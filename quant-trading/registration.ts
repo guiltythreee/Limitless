@@ -15,6 +15,7 @@ const QUANT_TRADING_LESSON_MODULE_IDS = new Set([
   "portfolio-optimization",
   "econometrics",
   "execution-transaction-costs",
+  "factor-models-alpha",
 ]);
 
 function lessonContentId(topicId: string, title: string): string {
