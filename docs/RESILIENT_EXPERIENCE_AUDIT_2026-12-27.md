@@ -64,9 +64,9 @@ Keep the mixed static/vanilla/React/Next architecture and current data owners. T
 - No production or account data was mutated. Awaiting independent review; not merged.
 
 ### PR #1633 — MT200/WO200 public paper recovery
-- Head at audit refresh: `9483f2c0a26cc49d58d6976c14bb51f85437319e`.
+- Current head: `3a97efa162083146619c92bc149b23f7f5d7acb3`.
 - Adds a route-owned bounded public-text loader used by MT200/WO200 paired paper sources, MT200 exam paper loading and MT200 paper-total loading.
-- The new regression test covers HTTP failure, manual retry, reconnect retry, fetch timeout, response-body timeout, cancellation on selection change and route wiring. Exact-head Metallurgy regression, five-export staging, visual quality, navigation, shared engine, guidelines, tooling and Agent evidence are still pending.
+- The new regression test's HTTP failure, manual retry, reconnect retry, fetch timeout, response-body timeout, stale-request cancellation and route-wiring step has passed on the current head. The full Metallurgy workflow is still running its static-export build and Chromium acceptance; exact-head five-export staging, visual quality, navigation, shared engine, tooling and Agent evidence remain pending.
 - No generated export or production deployment is included. The existing source-SHA freshness gate must publish the Metallurgy export after merge.
 - Independent review remains outstanding.
 
