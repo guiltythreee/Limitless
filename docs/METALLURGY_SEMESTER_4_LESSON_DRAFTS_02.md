@@ -479,6 +479,8 @@ A Pitot-static tube compares stagnation pressure and static pressure. For incomp
 
 A rotameter is a variable-area flow meter. Fluid flows upward through a tapered tube and lifts a float until drag, buoyancy and weight balance. The float height indicates flow, but the scale depends on fluid density and viscosity. A rotameter calibrated for one gas or liquid cannot be transferred blindly to another fluid.
 
+Quantity/totalising meters measure the accumulated amount passed over time, not just an instantaneous rate. Positive-displacement meters (for example oval-gear, piston or rotary types) trap and count known fluid volumes; they can handle some viscous liquids but introduce moving parts, pressure loss and pulsation, and require compatible seals. Turbine meters infer flow from rotor speed and can provide pulse outputs for a totaliser; they are sensitive to flow profile, viscosity, bearing condition and installation. A totaliser integrates a rate signal, `V=∫Q(t)dt`, so signal scaling and sampling must be checked as well as the primary meter.
+
 ### 2.4 Installation, calibration and uncertainty
 
 Flow meters are affected by straight-run length, pipe diameter, roughness, temperature, density, viscosity, pulsation and multiphase flow. A differential-pressure meter also introduces a permanent pressure loss, which can increase pumping demand. A measurement plan should specify the operating range and acceptable uncertainty before selecting the instrument.
@@ -491,6 +493,7 @@ Calibration compares indicated flow with a reference method over the intended op
 - Pitot-static velocity: `u=√(2ΔP/ρ)`.
 - Venturi flow: `Q=C_d A₂√[2ΔP/(ρ(1−β⁴))]`.
 - Diameter ratio: `β=D₂/D₁`.
+- Totalised volume: `V=∫Q(t)dt` (or the discrete sum of calibrated flow increments).
 
 ### Worked example 1 — Pressure difference from a manometer
 
