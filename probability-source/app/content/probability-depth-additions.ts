@@ -70,11 +70,13 @@ export const probabilityDepthAdditions: Record<string, Partial<Lesson>> = {
       "A stationary distribution is a fixed point of the transition operator, not automatically the distribution reached from every initial state. For a finite chain, irreducibility guarantees a unique stationary distribution; irreducibility together with aperiodicity guarantees convergence to it from every starting state. If periodicity or reducibility is present, the stationary equations can still have solutions while the time-t distribution fails to converge or depends on the initial state.",
       "Detailed balance is a useful sufficient condition for stationarity: if πᵢpᵢⱼ=πⱼpⱼᵢ for every pair of states and π is a probability vector, then summing over i gives (πP)ⱼ=πⱼ. It is not necessary for stationarity, and it should not be assumed merely because a transition matrix looks symmetric.",
       "For a target set B, a hitting probability hᵢ=Pᵢ(T_B<T_C) satisfies hᵢ=Σⱼpᵢⱼhⱼ away from the boundary, with h=1 on B and h=0 on C. Expected hitting times satisfy mᵢ=1+Σⱼpᵢⱼmⱼ on transient states, with m=0 on the target. Boundary conditions are part of the problem; omitting them leaves an underdetermined system."
+      ,"For a finite irreducible chain with stationary distribution π, the mean first positive return time to state i, starting from i, is 1/πᵢ. Periodicity does not invalidate this expected-return identity, even though a periodic chain may fail to converge in distribution. This is a return-time theorem, not a formula for the hitting time from an arbitrary starting state."
     ],
     formulas: [
       { label: "Detailed balance", text: "πᵢ pᵢⱼ = πⱼ pⱼᵢ ⇒ πP = π" },
       { label: "Hitting probability", text: "hᵢ = Σⱼ pᵢⱼ hⱼ, with boundary values fixed on target sets" },
-      { label: "Expected hitting time", text: "mᵢ = 1 + Σⱼ pᵢⱼ mⱼ, with m=0 on the target" }
+      { label: "Expected hitting time", text: "mᵢ = 1 + Σⱼ pᵢⱼ mⱼ, with m=0 on the target" },
+      { label: "Mean return time", text: "Eᵢ[Tᵢ⁺] = 1/πᵢ for a finite irreducible chain" }
     ],
     examples: [
       {
@@ -84,6 +86,15 @@ export const probabilityDepthAdditions: Record<string, Partial<Lesson>> = {
           "Writing π=(a,1−a), the equation πP=π gives (1−a,a)=(a,1−a), hence a=1/2.",
           "Starting in state 1, the chain is certainly in state 1 at even times and state 2 at odd times.",
           "The distribution therefore oscillates and does not converge, despite the stationary distribution (1/2,1/2). The chain is irreducible but periodic with period 2."
+        ]
+      },
+      {
+        title: "Mean return time from stationary mass",
+        problem: "A two-state chain has P(1→1)=0.9 and P(2→1)=0.5. Starting in state 1, find the expected number of steps until the first positive return to state 1.",
+        steps: [
+          "Stationary flow balance gives 0.1π₁=0.5π₂, so π₁:π₂=5:1 and π₁=5/6.",
+          "For a finite irreducible chain, Kac's return-time identity gives E₁[T₁⁺]=1/π₁=6/5.",
+          "A first-step check agrees: with probability 0.9 the return takes one step; with probability 0.1 the chain moves to state 2 and needs two further steps on average, giving 0.9·1+0.1·3=1.2."
         ]
       },
       {
