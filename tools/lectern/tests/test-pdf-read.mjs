@@ -184,7 +184,7 @@ const bytes = new Uint8Array([1, 2, 3, 4, 5]).buffer;
   assert.deepEqual(findActiveContentsEntry(entries, 4), { active: subsection, ambiguous: false });
   assert.deepEqual(findActiveContentsEntry(entries, 5), { active: nextChapter, ambiguous: false });
   assert.deepEqual(findActiveContentsEntry(entries, 1), { active: chapter, ambiguous: false });
-  assert.deepEqual(findActiveContentsEntry(entries, 0), { active: null, ambiguous: false });
+  assert.deepEqual(findActiveContentsEntry([{ item: { p: 2, title: 'Later chapter' }, depth: 0 }], 1), { active: null, ambiguous: false });
 }
 
 // Equal-page sibling bookmarks at the same depth are ambiguous without a
