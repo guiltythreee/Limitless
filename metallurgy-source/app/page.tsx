@@ -177,20 +177,18 @@ export default function Landing() {
                 <div><span className="semester-eyebrow">PROGRAMME CORE</span><h2>Semester 4 · Courses</h2></div>
                 <span className="semester-tag">6 COURSES</span>
               </div>
-              <div className="semester-four-grid">
+              <div className="semester-course-grid">
                 {SEMESTER_FOUR_COURSES.map((course, index) => (
-                  <Link className="semester-four-card" href={`/semester-four/${course.code.toLowerCase()}/`} key={course.code}>
-                    <div className="semester-four-card-top">
+                  <Link className="semester-course-card" href={`/semester-four/${course.code.toLowerCase()}/`} key={course.code}>
+                    <span className="semester-course-card-top">
                       <span className="semester-course-symbol">{["∿", "◈", "⚒", "⌬", "⌁", "⎈"][index]}</span>
                       <span className="semester-course-index">0{index + 1}</span>
-                    </div>
+                    </span>
                     <span className="semester-course-card-code">{course.code} · SEMESTER 4</span>
-                    <h3>{course.title}</h3>
-                    <div className="semester-four-meta">
-                      <div><span>Lecture · Tutorial · Practical</span><strong>{course.contactHours}</strong></div>
-                      <div><span>Credits</span><strong>{course.credits}</strong></div>
-                    </div>
-                    <span className="semester-four-open">Open lessons <span aria-hidden="true">→</span></span>
+                    <strong>{course.title}</strong>
+                    <span className="semester-course-card-subtitle">Lecture · Tutorial · Practical: {course.contactHours}</span>
+                    <span className="semester-course-card-meta">{course.credits} credits · 6 lessons · 36 practice items</span>
+                    <span className="semester-course-card-footer"><span>Course content</span><b>Open lessons <span aria-hidden="true">→</span></b></span>
                   </Link>
                 ))}
               </div>
