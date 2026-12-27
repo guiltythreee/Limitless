@@ -157,3 +157,16 @@ assert.ok(practiceWorkspace.includes("localStorage.setItem(storageKey"), "practi
 assert.ok(practiceWorkspace.includes("Reveal model solution"), "solutions must be learner-revealed");
 assert.ok(practiceWorkspace.includes("items[index]"), "only the current question should be rendered");
 console.log("Semester 4 lessons: 36 lessons, 72 worked examples, 216 solved practice items, 36 checkpoints and six dedicated practice workspaces passed.");
+
+
+// MT254 syllabus-critical coverage added during the 2026-12-27 remediation.
+const mt254LessonSources = [4, 5, 6].map((n) => readSource(new URL(`../../docs/METALLURGY_SEMESTER_4_LESSON_DRAFTS_${String(n).padStart(2, "0")}.md`, import.meta.url), "utf8"));
+const mt254SourceText = mt254LessonSources.join("\\n");
+for (const topic of ["stereographic projection", "pole figure", "D50", "field-ion microscopy (FIM)", "electron optics", "scanning tunnelling microscopy (STM)"]) {
+  assert.ok(mt254SourceText.toLowerCase().includes(topic.toLowerCase()), "MT254 source must explicitly teach " + topic);
+}
+const mt254Bundle = JSON.parse(readSource(new URL("../public/data/semester-four/mt254.json", import.meta.url), "utf8"));
+const mt254BundleText = JSON.stringify(mt254Bundle).toLowerCase();
+for (const topic of ["stereographic projection", "pole figure", "d50", "field-ion microscopy", "electron optics", "scanning tunnelling microscopy"]) {
+  assert.ok(mt254BundleText.includes(topic), "MT254 learner bundle must include " + topic);
+}
