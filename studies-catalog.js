@@ -3807,6 +3807,60 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
         ]
       },
       {
+        "id": "factor-models-alpha:lesson:lesson-1-factor-models-common-structure-identification-and-risk-premia",
+        "kind": "lesson",
+        "title": "Lesson 1. Factor models: common structure, identification and risk premia",
+        "parentId": "factor-models-alpha",
+        "capabilities": [
+          "theory"
+        ]
+      },
+      {
+        "id": "factor-models-alpha:lesson:lesson-2-cross-sectional-factor-construction-and-point-in-time-data",
+        "kind": "lesson",
+        "title": "Lesson 2. Cross-sectional factor construction and point-in-time data",
+        "parentId": "factor-models-alpha",
+        "capabilities": [
+          "theory"
+        ]
+      },
+      {
+        "id": "factor-models-alpha:lesson:lesson-3-signal-evaluation-ic-sorts-decay-and-uncertainty",
+        "kind": "lesson",
+        "title": "Lesson 3. Signal evaluation: IC, sorts, decay and uncertainty",
+        "parentId": "factor-models-alpha",
+        "capabilities": [
+          "theory"
+        ]
+      },
+      {
+        "id": "factor-models-alpha:lesson:lesson-4-factor-regressions-alpha-and-fama-macbeth",
+        "kind": "lesson",
+        "title": "Lesson 4. Factor regressions, alpha and Fama–MacBeth",
+        "parentId": "factor-models-alpha",
+        "capabilities": [
+          "theory"
+        ]
+      },
+      {
+        "id": "factor-models-alpha:lesson:lesson-5-neutralisation-combination-and-multiple-testing",
+        "kind": "lesson",
+        "title": "Lesson 5. Neutralisation, combination and multiple testing",
+        "parentId": "factor-models-alpha",
+        "capabilities": [
+          "theory"
+        ]
+      },
+      {
+        "id": "factor-models-alpha:lesson:lesson-6-systematic-research-validation-and-reproducibility",
+        "kind": "lesson",
+        "title": "Lesson 6. Systematic research validation and reproducibility",
+        "parentId": "factor-models-alpha",
+        "capabilities": [
+          "theory"
+        ]
+      },
+      {
         "id": "financial-machine-learning",
         "kind": "topic",
         "title": "Financial Machine Learning",
