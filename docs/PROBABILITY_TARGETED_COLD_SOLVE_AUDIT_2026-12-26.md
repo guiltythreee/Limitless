@@ -1570,3 +1570,129 @@ All eight active items in `likelihood-estimation` were independently checked.
 - No answer-key mismatch was found.
 
 **Updated cumulative unique cold-solve total: 538 of 638 active questions across 52 complete lesson banks.** There are 100 active questions outside this targeted cold-solve record.
+
+
+## 53rd lesson bank: Measure-theoretic convergence and integration (5/5)
+
+All five active items in `measure-theoretic-foundations` were independently checked.
+
+| Stable source | Independent verification |
+|---|---|
+| `new-MEASURE-01` | For measurable (0\le X_n\uparrow X), monotone convergence gives (E[X_n]\uparrow E[X]), including an infinite limit. |
+| `new-MEASURE-02` | For each fixed (x>0), eventually (n\ge1/x) and (X_n(x)=0), so convergence is almost sure; yet (E[X_n]=n(1/n)=1). |
+| `new-MEASURE-03` | Almost-sure convergence plus an integrable common bound gives (E|X_n-X|\to0) by dominated convergence, hence (E[X_n]\to E[X]). |
+| `new-MEASURE-04` | Fatou's lemma for nonnegative measurable variables states (E[\liminf X_n]\le\liminf E[X_n]). |
+| `new-MEASURE-05` | For every (K), choose (n>K); then (E[X_n1_{X_n>K}]=n(1/n)=1). The family is not uniformly integrable despite bounded expectations and almost-sure convergence to zero. |
+
+### Quality observations
+
+- The bank distinguishes monotone convergence, dominated convergence, Fatou's one-sided inequality, and uniform integrability.
+- The spike sequence is used twice for different purposes: first to disprove interchange of limits and expectations, then to identify the missing uniform-integrability condition.
+- The explanations correctly avoid treating bounded first moments as sufficient for uniform integrability.
+- No answer-key mismatch was found.
+
+**Updated cumulative unique cold-solve total: 543 of 638 active questions across 53 complete lesson banks.** There are 95 active questions outside this targeted cold-solve record.
+
+
+## 54th lesson bank: Multivariate normal distributions (4/4)
+
+All four active items in `multivariate-normal` were independently checked.
+
+| Stable source | Independent verification |
+|---|---|
+| `new-MVN-01` | (\operatorname{Cov}(AX+b)=A\Sigma A^T); the deterministic translation contributes no covariance. |
+| `new-MVN-02` | For jointly Gaussian variables, zero covariance implies independence; this implication is not valid for arbitrary distributions. |
+| `new-MVN-03` | (\operatorname{Var}(Y\mid X=x)=\sigma_Y^2(1-\rho^2)=9(0.75)=6.75), independent of (x). |
+| `new-MVN-04` | (\operatorname{Cov}(X+Y,X-Y)=\operatorname{Var}(X)-\operatorname{Var}(Y)=0). The transformed pair remains jointly Gaussian, so the zero covariance gives independence. |
+
+### Quality observations
+
+- The bank tests affine covariance propagation, the special independence property of joint Gaussianity, conditional variance, and linear transformations.
+- The final item requires both a covariance calculation and recognition that joint Gaussianity is preserved under linear maps.
+- No answer-key mismatch was found.
+
+**Updated cumulative unique cold-solve total: 547 of 638 active questions across 54 complete lesson banks.** There are 91 active questions outside this targeted cold-solve record.
+
+
+## 55th lesson bank: Copulas and dependence structure (4/4)
+
+All four active items in `copulas-dependence` were independently checked.
+
+| Stable source | Independent verification |
+|---|---|
+| `new-COPULA-01` | Sklar's theorem represents a joint distribution using its marginal CDFs and a copula; the copula is unique when all margins are continuous. |
+| `new-COPULA-02` | A Gaussian copula with (|\rho|<1) has zero asymptotic upper- and lower-tail dependence, despite possible strong dependence at finite thresholds. |
+| `new-COPULA-03` | Gaussian-copula Kendall correlation is (\tau=(2/\pi)\arcsin(\rho)); at (ho=0.5), (\tau=1/3). |
+| `new-COPULA-04` | The sharp Fréchet–Hoeffding bounds are (\max(u+v-1,0)\le C(u,v)\le\min(u,v)). At (0.8,0.7), this is (0.5\le C\le0.7). |
+
+### Quality observations
+
+- The bank distinguishes marginal distributions from dependence, rank correlation from the copula parameter, asymptotic tail dependence from finite-threshold co-movement, and independence from sharp universal bounds.
+- The Fréchet–Hoeffding question explicitly prevents the independence value (uv) from being mistaken for a universal lower bound.
+- No answer-key mismatch was found.
+
+**Updated cumulative unique cold-solve total: 551 of 638 active questions across 55 complete lesson banks.** There are 87 active questions outside this targeted cold-solve record.
+
+
+## 56th lesson bank: Heavy tails and extremes (4/4)
+
+All four active items in `heavy-tails-extremes` were independently checked.
+
+| Stable source | Independent verification |
+|---|---|
+| `new-TAIL-01` | For Pareto tail index (alpha), (E[X^k]<\infty) precisely when (k<\alpha); the boundary (k=\alpha) diverges logarithmically. |
+| `new-TAIL-02` | Setting (nP(X>x)\asymp1) for a Pareto tail gives the sample-maximum scale (M_n\asymp n^{1/\alpha}). |
+| `new-TAIL-03` | For (1<\alpha<2), the mean is finite and variance infinite. The IID strong law still applies under finite first absolute moment, but the classical finite-variance CLT does not. |
+| `new-TAIL-04` | A single exceedance probability is (0.008); independence gives (P(M_{100}>10)=1-(1-0.008)^{100}\approx0.552). The union-bound sum 0.8 is not the exact value. |
+
+### Quality observations
+
+- The bank links tail-index moment conditions to maxima, laws of large numbers, and the limits of the classical CLT.
+- The maximum-exceedance question distinguishes the exact independent formula from a union-bound approximation.
+- No answer-key mismatch was found.
+
+**Updated cumulative unique cold-solve total: 555 of 638 active questions across 56 complete lesson banks.** There are 83 active questions outside this targeted cold-solve record.
+
+
+## 57th lesson bank: Change of measure and likelihood weighting (4/4)
+
+All four active items in `change-of-measure` were independently checked.
+
+| Stable source | Independent verification |
+|---|---|
+| `new-MEASURECHANGE-01` | If (Q\ll P) and (L=dQ/dP), then (E_Q[X]=E_P[XL]) whenever the relevant expectation is well-defined. |
+| `new-MEASURECHANGE-02` | To estimate (E_P[h(X)]) using samples from (Q), the unbiased weight is (dP/dQ), under the stated absolute-continuity/support condition. |
+| `new-MEASURECHANGE-03` | A risk-neutral measure is a pricing measure under which discounted traded asset prices are martingales; it is not generally the physical forecasting measure. |
+| `new-MEASURECHANGE-04` | The likelihood ratio is normalised: (E_P[Z]=(1/4)2+(3/4)(2/3)=1). Then (E_Q[X]=E_P[ZX]=(1/4)2(10)+(3/4)(2/3)(4)=7). |
+
+### Quality observations
+
+- The bank covers Radon–Nikodym weighting, importance sampling, risk-neutral pricing, and finite-state expectation conversion.
+- The finite-state example checks both normalisation of the likelihood ratio and the weighted payoff expectation.
+- No answer-key mismatch was found.
+
+**Updated cumulative unique cold-solve total: 559 of 638 active questions across 57 complete lesson banks.** There are 79 active questions outside this targeted cold-solve record.
+
+
+## 58th lesson bank: Brownian motion, Gaussian processes, and mean reversion (8/8)
+
+All eight active items in `brownian-motion` were independently checked.
+
+| Stable source | Independent verification |
+|---|---|
+| `brownian-core-01` | Independent increments give (\operatorname{Cov}(W_s,W_t)=\operatorname{Var}(W_s)=s=\min(s,t)) for (s<t). |
+| `brownian-core-02` | The reflection principle gives (P(\sup_{0\le u\le4}W_u\ge2)=2[1-\Phi(2/\sqrt4)]=2[1-\Phi(1)]\approx0.3173). |
+| `brownian-core-03` | The lognormal mean is its median multiplied by (e^{\sigma^2t/2}), cancelling the (-\sigma^2t/2) term in the median exponent and giving (E[S_t]=S_0e^{\mu t}). |
+| `new-OU-01` | The OU conditional mean is (E[X_t\mid\mathcal F_s]=\theta+(X_s-\theta)e^{-\kappa(t-s)}). |
+| `new-OU-02` | The conditional variance is (\sigma^2\int_s^t e^{-2\kappa(t-u)}du=\frac{\sigma^2}{2\kappa}(1-e^{-2\kappa(t-s)})), zero at (t=s). |
+| `new-OU-03` | The mean-reversion half-life solves (e^{-\kappa h}=1/2), giving (h=\ln2/0.4\approx1.733) years. |
+| `new-OU-04` | Stationary OU covariance is (\frac{\sigma^2}{2\kappa}e^{-\kappa|t-s|}); at the stated values it is ((4/3)e^{-0.6}\approx0.732). |
+| `new-GP-01` | A Gaussian process has multivariate-normal finite-dimensional distributions, equivalently every finite linear combination of its coordinates is normal. Normal marginals alone do not suffice. |
+
+### Quality observations
+
+- The bank combines Brownian covariance and path-crossing probability with geometric Brownian mean/median distinction, exact OU conditional moments, mean-reversion half-life, stationary covariance, and the general definition of a Gaussian process.
+- The OU formulae are internally consistent at the limiting cases: conditional variance is zero at zero horizon and tends to the stationary variance as the horizon grows.
+- No answer-key mismatch was found.
+
+**Updated cumulative unique cold-solve total: 567 of 638 active questions across 58 complete lesson banks.** There are 71 active questions outside this targeted cold-solve record.
