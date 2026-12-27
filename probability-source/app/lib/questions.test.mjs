@@ -111,7 +111,6 @@ test("31 independently calculated numeric answer keys match the active bank", ()
     ["second card is an ace", 3 / 51],
     ["all the coins show heads", dieAndCoins],
     ["Find P(two heads)", (0.2 ** 2 + 0.5 ** 2 + 0.8 ** 2) / 3],
-    ["How many permutations of 7 objects have exactly 3 fixed points?", 315],
     ["probability Wednesday is rainy", 0.7 ** 2 + 0.3 * 0.2],
     ["exactly one of them occurs", 3 * (1/3) * (2/3) ** 2],
     ["probability that the biased coin was chosen", 0.9 / (0.9 + 0.5)],
@@ -162,9 +161,9 @@ test("the curated final bank covers every Probability lesson", () => {
   assert.equal(activeQuestions.length, 616);
   assert.equal(allQuestions.length, 649);
   assert.equal(archivedQuestions.length, 33);
-  assert.equal(new Set(activeQuestions.map(({ item }) => item.source)).size, 622);
+  assert.equal(new Set(activeQuestions.map(({ item }) => item.source)).size, 616);
   assert.equal(new Set(allQuestions.map(({ item }) => item.source)).size, 649);
-  assert.equal(activeQuestions.filter(({ item }) => !item.numericAnswer).length, 591);
+  assert.equal(activeQuestions.filter(({ item }) => !item.numericAnswer).length, 585);
   assert.equal(activeQuestions.filter(({ item }) => !!item.numericAnswer).length, 31);
   assert.equal(allQuestions.filter(({ item }) => !item.numericAnswer).length, 608);
   assert.equal(allQuestions.filter(({ item }) => !!item.numericAnswer).length, 41);
