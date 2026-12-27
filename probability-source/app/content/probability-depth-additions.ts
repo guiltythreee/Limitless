@@ -830,3 +830,123 @@ for (const [lessonId, addition] of Object.entries(probabilityChapter2DepthAdditi
   existing.formulas = [...(existing.formulas ?? []), ...(addition.formulas ?? [])];
   existing.examples = [...(existing.examples ?? []), ...(addition.examples ?? [])];
 }
+
+
+const probabilityFoundationDepthAdditions: Record<string, Partial<Lesson>> = {
+  "axioms": {
+    body: [
+      "A probability space is a triple (Ω, F, P). The sample space Ω contains the possible outcomes; F is a σ-algebra of measurable events, closed under complements and countable unions; and P is a probability measure on F. In a finite elementary model one usually takes F to be the power set of Ω. In general, not every subset of Ω is required to be measurable.",
+      "The third Kolmogorov axiom is countable additivity: for every sequence of pairwise disjoint events A₁,A₂,… in F, P(⋃ₙAₙ)=ΣₙP(Aₙ). Finite additivity is a consequence, not a substitute. Countable additivity is what controls limits of increasing or decreasing event sequences and rules out certain finitely additive assignments on infinite spaces.",
+      "Several useful inequalities follow from the axioms. If A⊆B, write B as the disjoint union A∪(B\\A) to obtain P(A)≤P(B). For arbitrary A and B, disjointly decompose A∪B into A and B\\A to obtain P(A∪B)=P(A)+P(B\\A)≤P(A)+P(B). Combining this with P(A∪B)≤1 gives max(0,P(A)+P(B)−1)≤P(A∩B)≤min(P(A),P(B)).",
+      "Continuity is a consequence of countable additivity. If Aₙ increases to A, then P(Aₙ) increases to P(A). If Aₙ decreases to A and P(A₁)<∞, then P(Aₙ) decreases to P(A). The second condition is automatic for probability spaces because P(A₁)≤1. These facts justify passing from finite approximations to limiting events.",
+      "A probability-zero event need not be empty. A singleton under a continuous distribution is nonempty but has probability zero. A countable union of null events is still null by countable additivity; an uncountable union need not be. For example, every singleton {x} in [0,1] has uniform probability zero, while their uncountable union is the whole interval and has probability one."
+    ],
+    formulas: [
+      { label: "Probability space", text: "(Ω, F, P), with F a σ-algebra and P a probability measure" },
+      { label: "Countable additivity", text: "Aᵢ∩Aⱼ=∅ (i≠j) ⇒ P(⋃ₙAₙ)=ΣₙP(Aₙ)" },
+      { label: "Fréchet bounds", text: "max(0,P(A)+P(B)−1) ≤ P(A∩B) ≤ min(P(A),P(B))" },
+      { label: "Continuity from below", text: "Aₙ↑A ⇒ P(Aₙ)↑P(A)" },
+      { label: "Continuity from above", text: "Aₙ↓A ⇒ P(Aₙ)↓P(A)" }
+    ],
+    examples: [
+      {
+        title: "A countable null set and an uncountable union",
+        problem: "Let U be Uniform(0,1). Explain why P(U is rational)=0 even though the rationals in (0,1) are dense, and why this does not imply P(U∈(0,1))=0.",
+        steps: [
+          "The rationals in (0,1) can be listed as q₁,q₂,…, and each singleton {qₙ} has probability zero under a continuous uniform law.",
+          "Countable additivity gives P(U∈Q∩(0,1))=ΣₙP(U=qₙ)=0.",
+          "The interval (0,1) is an uncountable union of singleton events. Countable additivity does not say that an arbitrary uncountable union of null events is null; indeed P(U∈(0,1))=1."
+        ]
+      },
+      {
+        title: "Continuity of probability along increasing events",
+        problem: "Let U be Uniform(0,1), and for n≥1 set Aₙ=(0,1−1/(n+1)]. Find limₙP(Aₙ) and identify the limiting event.",
+        steps: [
+          "The events increase: Aₙ⊆Aₙ₊₁, and their union is (0,1).",
+          "P(Aₙ)=1−1/(n+1), which increases to 1.",
+          "Continuity from below gives limₙP(Aₙ)=P(⋃ₙAₙ)=P(U∈(0,1))=1."
+        ]
+      }
+    ]
+  },
+  "events-operations": {
+    body: [
+      "Set operations can be translated into indicator identities. For every outcome, 1_(A∩B)=1_A1_B, 1_(A∪B)=1_A+1_B−1_A1_B, and 1_(A\\B)=1_A(1−1_B). These are pointwise identities, so taking expectations converts them into probability identities without requiring independence.",
+      "The symmetric difference A△B=(A\\B)∪(B\\A) is the event that exactly one of A and B occurs. Its two pieces are disjoint, giving P(A△B)=P(A)+P(B)−2P(A∩B). In particular, P(A△B)=0 means the two event indicators agree almost surely; it does not necessarily mean A and B are literally identical as sets.",
+      "For three events, inclusion–exclusion follows by adding their indicators and correcting for overlaps: P(A∪B∪C)=ΣP(Aᵢ)−ΣP(Aᵢ∩Aⱼ)+P(A∩B∩C). The triple intersection is added back because it was subtracted once too many after the pairwise corrections.",
+      "For any finite collection, the union bound P(⋃ᵢAᵢ)≤ΣᵢP(Aᵢ) follows by comparing indicators pointwise: 1_(⋃Aᵢ)≤Σ1_Aᵢ. No independence assumption is involved. The bound may be loose when events overlap heavily, but it remains valid under arbitrary dependence.",
+      "De Morgan's laws reverse unions and intersections under complements: (⋃ᵢAᵢ)ᶜ=⋂ᵢAᵢᶜ and (⋂ᵢAᵢ)ᶜ=⋃ᵢAᵢᶜ. Translate the verbal event before using a formula: 'none' is a complement of a union, 'at least one' is a union, and 'exactly one' is a symmetric-difference-type event."
+    ],
+    formulas: [
+      { label: "Indicator of a union", text: "1_(A∪B)=1_A+1_B−1_A1_B" },
+      { label: "Symmetric difference", text: "P(A△B)=P(A)+P(B)−2P(A∩B)" },
+      { label: "Three-event inclusion–exclusion", text: "P(A∪B∪C)=ΣP(Aᵢ)−ΣP(Aᵢ∩Aⱼ)+P(A∩B∩C)" },
+      { label: "Union bound", text: "P(⋃ᵢAᵢ)≤ΣᵢP(Aᵢ)" }
+    ],
+    examples: [
+      {
+        title: "Covariance of event indicators",
+        problem: "Suppose P(A)=0.55, P(B)=0.40 and P(A∪B)=0.75. Find Cov(1_A,1_B) and determine whether A and B are independent.",
+        steps: [
+          "Inclusion–exclusion gives P(A∩B)=0.55+0.40−0.75=0.20.",
+          "Since E[1_A]=P(A), E[1_B]=P(B), and 1_A1_B=1_(A∩B), the covariance is P(A∩B)−P(A)P(B).",
+          "Thus Cov(1_A,1_B)=0.20−(0.55)(0.40)=−0.02. The events are not independent because the intersection probability differs from the product 0.22."
+        ]
+      },
+      {
+        title: "A union bound without independence",
+        problem: "Twenty components each fail with probability 0.02. Their failures may be dependent. Give a guaranteed upper bound on the probability that at least one fails.",
+        steps: [
+          "Let Fᵢ be the failure event of component i. The event of any failure is ⋃ᵢFᵢ.",
+          "The union bound applies under arbitrary dependence: P(⋃ᵢFᵢ)≤ΣᵢP(Fᵢ)=20(0.02)=0.40.",
+          "The expression 1−0.98²⁰ would require mutual independence and is not justified by the information supplied."
+        ]
+      }
+    ]
+  },
+  "random-permutations": {
+    body: [
+      "Let Iᵢ=1 if position i is fixed and 0 otherwise, and X=ΣᵢIᵢ. For a uniform permutation, P(Iᵢ=1)=1/n, so E[X]=1. For i≠j, P(Iᵢ=Iⱼ=1)=(n−2)!/n!=1/[n(n−1)], which is not (1/n)². Thus fixed-point indicators are positively dependent even though their sum has a simple expectation.",
+      "The covariance of two distinct fixed-point indicators is 1/[n²(n−1)]. Therefore Var(X)=ΣVar(Iᵢ)+Σᵢ≠ⱼCov(Iᵢ,Iⱼ)=(n−1)/n+1/n=1 for n≥2. Treating the indicators as independent would instead give (n−1)/n and miss the covariance contribution.",
+      "A stronger identity is the factorial-moment formula E[(X)ₖ]=1 for 0≤k≤n, where (X)ₖ=X(X−1)…(X−k+1). There are (n)ₖ ordered k-tuples of distinct positions, and the probability that all are fixed is (n−k)!/n!=1/(n)ₖ. Summing their indicators gives expectation one. This identity yields P(X=0)→e⁻¹ and, more generally, convergence of the fixed-point count to a Poisson(1) law.",
+      "Cycle counts are different from fixed-point counts. A cycle of length one is a fixed point, but a permutation has cycles of every possible length. Mark k as a cycle-start when it is the smallest label in its cycle. Its probability is 1/k, so the expected total number of cycles is Hₙ=Σₖ₌₁ⁿ1/k, which grows like log n rather than remaining equal to one.",
+      "For a fixed pair {i,j}, the probability that they form a 2-cycle is (n−2)!/n!=1/[n(n−1)]. Summing over the C(n,2) possible pairs gives an expected number of swaps equal to 1/2. This is a cycle-count expectation, not the expected number of fixed points.",
+      "The 100-prisoner cycle-following strategy succeeds exactly when the random permutation has no cycle longer than 50. The failure events 'there is a cycle of length k' for k>50 are disjoint, and the probability of a k-cycle is 1/k. Hence the success probability is 1−Σₖ₌₅₁¹⁰⁰1/k. This conclusion depends on following the permutation cycles; opening 50 arbitrary boxes has a completely different success probability."
+    ],
+    formulas: [
+      { label: "Fixed-point count", text: "X=ΣᵢIᵢ; E[X]=1; Var(X)=1 (n≥2)" },
+      { label: "Joint fixed-point probability", text: "P(Iᵢ=Iⱼ=1)=1/[n(n−1)] (i≠j)" },
+      { label: "Factorial moments", text: "E[(X)ₖ]=1, 0≤k≤n" },
+      { label: "Expected number of cycles", text: "E[Cₙ]=Hₙ=Σₖ₌₁ⁿ1/k" },
+      { label: "Expected number of 2-cycles", text: "E[Sₙ]=C(n,2)/[n(n−1)]=1/2" }
+    ],
+    examples: [
+      {
+        title: "Why the fixed-point variance is one",
+        problem: "A uniform permutation of six objects is selected. Find the variance of its number of fixed points without assuming that fixed-point indicators are independent.",
+        steps: [
+          "Let Iᵢ indicate that object i is fixed. Then E[Iᵢ]=1/6 and Var(Iᵢ)=5/36.",
+          "For i≠j, P(Iᵢ=Iⱼ=1)=4!/6!=1/30, so Cov(Iᵢ,Iⱼ)=1/30−1/36=1/180.",
+          "There are six individual variances and 30 ordered covariance terms: Var(X)=6(5/36)+30(1/180)=5/6+1/6=1."
+        ]
+      },
+      {
+        title: "Expected number of cycles",
+        problem: "Find the expected number of cycles in a uniformly random permutation of ten labels.",
+        steps: [
+          "For each k, let Jₖ indicate that k is the smallest label in its cycle.",
+          "The probability that k is a cycle-start is 1/k, so E[Jₖ]=1/k.",
+          "By linearity, E[C₁₀]=1+1/2+⋯+1/10=H₁₀≈2.929. This is distinct from the expected fixed-point count, which is exactly one."
+        ]
+      }
+    ]
+  }
+};
+
+for (const [lessonId, addition] of Object.entries(probabilityFoundationDepthAdditions)) {
+  const existing = probabilityDepthAdditions[lessonId] ?? {};
+  existing.body = [...(existing.body ?? []), ...(addition.body ?? [])];
+  existing.formulas = [...(existing.formulas ?? []), ...(addition.formulas ?? [])];
+  existing.examples = [...(existing.examples ?? []), ...(addition.examples ?? [])];
+  probabilityDepthAdditions[lessonId] = existing;
+}
