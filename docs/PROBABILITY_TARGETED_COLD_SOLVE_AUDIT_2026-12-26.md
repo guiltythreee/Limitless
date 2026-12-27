@@ -2,7 +2,7 @@
 
 **Working branch:** `content/probability-priority-prune-20261225`  
 **Scope:** Four complete lesson banks, independently re-solved from the problem statements: Events & operations (12), Random permutations (15), De Morgan/complements (12), and Conditioning/total probability (19).  
-**Total:** 58 active questions. This is a targeted lesson-level audit, not a claim that all 639 active questions have been cold-solved.
+**Total:** 58 active questions. This is a targeted lesson-level audit, not a claim that all 638 active questions have been cold-solved.
 
 ## 1. Events and operations — 12/12
 
@@ -144,7 +144,7 @@ Both complete lesson banks were independently solved:
 | new-G06 | Normal posterior mean is (0·1/4+3·1)/(1/4+1)=2.4. |
 | new-G07 | Gamma(2,1) prior plus eight counts over two unit intervals gives Gamma(10,3), mean 10/3. |
 
-**Updated targeted audit total: 84 questions across seven complete lesson banks.** This is still not a full-bank cold-solve of all 639 items.
+**Updated targeted audit total: 84 questions across seven complete lesson banks.** This is still not a full-bank cold-solve of all 638 active items.
 
 
 ## 7. Occupancy and coupon collection — 19/19
@@ -559,3 +559,8 @@ The optimal-stopping item is well-posed because the decision is made after obser
 - `distributions:0` and the archived `distributions:9` both tested geometric memorylessness. The applied conditional-tail item is retained; the bare symbolic restatement was archived and replaced by `distributions:12`, which tests posterior selection in a persistent latent-regime mixture.
 - The rest of the reviewed set spans indicator linearity, optimal stopping by backward induction, record indicators, renewal-style hitting-time recurrences, finite-population correction, mixture variance, stochastic order, modular invariance, and discrete hazard/quantile interpretation.
 - This is an answer-key cold-solve for this 30-item active slice, not a full distractor audit or a certification of the complete Probability bank. The duplicate expectation pair is an explicit remaining quality issue.
+
+
+### Cumulative cold-solve coverage after this extension
+
+The earlier 289-question total already included the nine `random-variables` items. This extension rechecked those nine and adds 12 active `distributions` items plus nine `discrete-distributions` items. Therefore the cumulative unique cold-solved set is now **310 active questions across 27 complete lesson banks**, leaving **328 of the 638 active questions outside this targeted cold-solve record**. This remains answer-key verification, not a full distractor or cognitive-demand certification.
