@@ -547,14 +547,14 @@ export const QUANT_CURRICULUM_FACTOR_MODELS = {
           {
             "id": "factor-4-exercise-2",
             "level": "interview",
-            "q": "In a three-period Fama–MacBeth procedure, estimated cross-sectional slopes are 0.20, 0.10 and −0.10. Compute the average slope and explain why pooling all asset-period observations into one regression generally estimates a different object.",
-            "a": "The average is (0.20+0.10−0.10)/3=0.0667. Fama–MacBeth first estimates a separate cross-sectional slope each period, then averages the time series of slopes. A pooled regression combines observations under a common pooled fit and may weight periods differently or impose common coefficients; it does not reproduce the same sequence of period-specific relationships.",
+            "q": "Three period-specific cross-sectional regressions are centred within each period and have slopes γ₁=0.20, γ₂=0.10 and γ₃=−0.10. Their within-period regressor sums of squares are Sxx₁=10, Sxx₂=30 and Sxx₃=60. Compute (i) the equal-period Fama–MacBeth mean slope and (ii) the common slope from pooling all centred observations without period interactions. Explain why the pooled result can have the opposite sign and what each estimator targets.",
+            "a": "The equal-period Fama–MacBeth mean is (0.20+0.10−0.10)/3=0.0667. With each period's regressor and outcome centred and no period interactions, the pooled OLS slope is weighted by the within-period regressor sums of squares: [10(0.20)+30(0.10)+60(−0.10)]/(10+30+60)=(2+3−6)/100=−0.01. The estimates differ because Fama–MacBeth gives each period equal weight, while pooled OLS gives greater influence to periods with more within-period regressor variation. The pooled sign is negative because the third period dominates this weighting. The two coefficients answer different questions; neither is a universal replacement for the other.",
             "hints": [
-              "Average the period-specific estimates equally.",
-              "Describe the two-stage Fama–MacBeth construction.",
-              "Identify the restrictions/weighting implicit in a pooled regression."
+              "Compute the arithmetic mean of the three period-specific slopes for Fama–MacBeth.",
+              "For pooled OLS with within-period centring and no period interactions, weight each slope by its Sxx.",
+              "Compare the signs and identify which period dominates the pooled within-period variation."
             ],
-            "commonWrong": "A pooled panel coefficient is not automatically the average of period-specific cross-sectional slopes."
+            "commonWrong": "The pooled slope is not weighted only by the number of assets; in this centred setup its weights are the within-period regressor sums of squares."
           },
           {
             "id": "factor-4-exercise-3",
