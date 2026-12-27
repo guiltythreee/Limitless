@@ -5,9 +5,9 @@
 ## Current bank status
 
 - Historical catalogue: **649 questions** across 63 published lessons.
-- Current active bank: **628 questions** — 594 multiple-choice and 34 numeric-response.
-- Archived for historical resolution: **21 questions** — 14 multiple-choice and 7 numeric-response.
-- All 638 questions that were active immediately before the redundancy retirements were independently cold-solved. All ten subsequently retired questions were included in that verification; all remaining 631 active questions therefore have independently checked answer keys.
+- Current active bank: **627 questions** — 594 multiple-choice and 33 numeric-response.
+- Archived for historical resolution: **22 questions** — 14 multiple-choice and 8 numeric-response.
+- All 638 questions that were active immediately before the redundancy retirements were independently cold-solved. All eleven subsequently retired questions were included in that verification; all remaining 631 active questions therefore have independently checked answer keys.
 - Correct answer keys are necessary but not sufficient for study readiness. This audit does not yet certify every explanation, distractor, lesson exposition, accessibility path, or cognitive-demand classification.
 
 ## Redundancy decisions
@@ -69,4 +69,4 @@ Potentially repetitive items require mathematical comparison of the solution pat
 
 ## Readiness statement
 
-Probability is **answer-key verified across the full current active bank**, but it is not yet certified study-ready. The ten documented repetitive items have been retired. A full cognitive-demand, distractor, solution, exposition, and accessibility review is still required before calling the curriculum complete.
+Probability is **answer-key verified across the full current active bank**, but it is not yet certified study-ready. The eleven documented repetitive items have been retired. A full cognitive-demand, distractor, solution, exposition, and accessibility review is still required before calling the curriculum complete.
