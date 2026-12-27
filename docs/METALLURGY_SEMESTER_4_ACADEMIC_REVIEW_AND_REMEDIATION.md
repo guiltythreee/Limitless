@@ -15,7 +15,7 @@ The six-course set is a substantial authored draft, not a syllabus-complete or i
 | MT252 — Phase Diagrams | Needs external reference and independent review | Hume–Rothery/intermediate-phase and ternary isopleth/reaction content added; real Cu–Ni reference/database, quantitative validation and independent review remain |
 | MT253 — Principles of Extractive Metallurgy | Not ready | Halide metallurgy, magnesium, lead, ISP, cadmium recovery, nickel refining and deeper stoichiometry; P3's synthetic copper matte balance is now specified and closed, pending exact-head validation |
 | MT254 — X-ray Diffraction & Electron Microscopy | Not ready | Core text coverage expanded; licensed/original SEM/TEM/SAED imagery, deeper quantitative practice, exact-head validation and independent review remain |
-| MT255 — Instrumental Methods of Analysis | Not ready | Core theory and five-material project coverage expanded; validated quantitative datasets, P5 Fe 2p/survey reconciliation, exact-head validation and independent review remain |
+| MT255 — Instrumental Methods of Analysis | Not ready | Core theory and five-material project coverage expanded; validated quantitative datasets, P5 XPS fitting/charge-referencing validation, exact-head validation and independent review remain |
 | MT256 — Measurements and Control | Core text coverage expanded; practical/software validation pending | MATLAB/LabVIEW access and execution evidence, independent subject review, cohort confirmation and exact-head CI remain |
 
 **Evidence limitation:** the 216 practice items were cold-solved by the author. This is an author self-audit, not independent subject review or independent cold-solvability certification. These findings do not claim external Metallurgical Engineering approval.
@@ -292,7 +292,7 @@ Lesson 6 now introduces comparative measurement plans across the five material f
 - Lesson 3 teaches harmonic vibrational selection (`Δv=±1`), the IR dipole-moment condition, spin conservation (`ΔS=0`) and the Laporte parity rule with the limitations of forbidden transitions.
 - Lesson 4 covers deuterium and Zeeman background correction, spectral overlap, matrix-matched blank considerations and approximate LOD/LOQ calculations.
 - Lesson 5 covers AFM tip convolution, lateral/vertical calibration, scan/feedback/processing effects, `Ra`/`Rq`, STM constant-current/constant-height modes and electron-versus-scanning-probe method selection.
-- Remaining release gates are actual validated quantitative datasets for hyphenated methods/AFM/AAS, resolution of the P5 Fe 2p versus survey-table inconsistency, exact-head CI and independent subject review.
+- Remaining release gates are actual validated quantitative datasets for hyphenated methods/AFM/AAS, verification of the revised P5 C 1s/survey consistency and XPS fitting assumptions, exact-head CI and independent subject review.
 
 ## 7. MT256 — Measurements and Control
 
