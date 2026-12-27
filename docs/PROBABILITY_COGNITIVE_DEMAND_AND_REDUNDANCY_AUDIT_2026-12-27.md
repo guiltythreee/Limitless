@@ -823,3 +823,83 @@ The 32 Core lesson banks contain **350 active questions**. Assigning each questi
 This profile is a diagnostic, not a quota. The largest gap is not a lack of multi-step arithmetic; it is the shortage of genuinely unfamiliar transfer problems, proof/counterexample tasks, and problems combining several probability frameworks. The routine share is also substantially above the target. Some applied items may warrant reclassification after a second independent review, but reclassification must be based on the actual reasoning required, not on the story context.
 
 A question should not be retained merely to preserve a percentage or bank size. Foundational routine questions remain only where they establish a distinct prerequisite or theorem-use skill; parameter-only repetitions should be removed. The current 350-question Core bank is therefore **not yet at the requested cognitive-demand standard**, even though its answer keys have been independently checked.
+
+
+## Advanced stochastic-process banks — independent cold-solve extension
+
+**Scope:** all 36 active questions in the Markov, Markov-chain analysis, Poisson-process, and martingale banks. Every prompt was solved independently from its stated model before comparing the result with the keyed option and explanation. No answer-key mismatch was found in this batch.
+
+### Markov chains — 9 active questions
+
+| Key | Independent result | Main reasoning |
+|---|---|---|
+| `markov:0` | Expected return time (6/5=1.2) | Solve stationary balance, then apply the finite irreducible-chain return-time identity; direct first-step check agrees. |
+| `markov:1` | (pi_2=1/2) | Balance flows between adjacent states and normalise. |
+| `markov:2` | (P(X_2=1mid X_0=1)=0.67) | Sum the two two-step paths returning to state 1. |
+| `markov:3` | Return probability (1/2) | Enumerate the two length-two return paths on the four-cycle. |
+| `markov:4` | Expected absorption time (4) | Solve the gambler's-ruin first-step recurrence (E_i=1+(E_{i-1}+E_{i+1})/2), with zero boundary values. |
+| `markov:5` | (P(2	o1)=0.2) | Apply detailed balance for the stated reversible chain. |
+| `markov:6` | Centre stationary mass (1/2) | Use degree-proportional stationary mass for simple random walk on an undirected graph. |
+| `markov:7` | Expected absorption time (4) | Solve the two coupled first-step equations for transient states 1 and 2. |
+| `markov:8` | Expected return time (4) | Obtain (pi_0=1/4), then use the return-time identity; direct recurrence agrees. |
+
+### Markov-chain analysis — 11 active questions
+
+| Key | Independent result | Main reasoning |
+|---|---|---|
+| `markov-chain-analysis:0` | ((0.6,0.4)) | Solve the two-state stationary balance equation and normalisation. |
+| `markov-chain-analysis:1` | Long-run rainy fraction (0.4) | Solve the two-state stationary flow equation. |
+| `markov-chain-analysis:2` | (E[T(HH)]=6, E[T(HT)]=4) | Solve pattern-state first-step equations; the suffix after a failed toss differs. |
+| `markov-chain-analysis:3` | (E[T(HHH)]=14) | Solve the three run-length state equations. |
+| `markov-chain-analysis:4` | HHH, expected wait (14) | Compare self-overlap structure; HTH and THT have mean 10, HHT mean 8. |
+| `markov-chain-analysis:5` | Expected rolls (7) | One initial roll followed by a geometric((1/6)) number of additional rolls. |
+| `markov-chain-analysis:6` | Expected hitting time (16) | Solve the symmetric random-walk Dirichlet problem on the cycle with the target absorbing. |
+| `markov-chain-analysis:7` | Hit probability (11/16) | Use the recurrence (p_n=(p_{n-1}+p_{n-2})/2), (p_0=1,p_{-1}=0). |
+| `markov-chain-analysis:8` | Expected return time (4) | The graph has degree sum 12 and starting-vertex degree 3, so stationary mass is (1/4). |
+| `markov-chain-analysis:9` | (P(HHT	ext{ first})=2/3) | Solve the pattern-race state equations for suffixes H and HT. |
+| `markov-chain-analysis:10` | (P(THH	ext{ first})=7/8) | HHH wins only when the first three tosses are HHH; otherwise THH wins before a later HHH. |
+
+### Poisson processes — 8 active questions
+
+| Key | Independent result | Main reasoning |
+|---|---|---|
+| `poisson-processes:0` | (e^{-1}approx0.368) | The 15-minute count has Poisson mean 1. |
+| `poisson-processes:1` | (e^{-2}(1-e^{-3})approx0.129) | Independent zero-count and positive-count events. |
+| `poisson-processes:2` | (2/3) | Conditional on one arrival in a three-hour interval, its time is uniform. |
+| `poisson-processes:3` | (1-5e^{-2}approx0.323) | Complement of the Poisson(2) probabilities for 0, 1, or 2 arrivals. |
+| `poisson-processes:4` | Combined rate (4) per minute | Independent thinning changes rate 2 to 1; superposition adds rate 3. |
+| `poisson-processes:5` | (5/16) | Conditional on five arrivals, the first-half count is Binomial(5, 1/2). |
+| `poisson-processes:6` | ((2/5)^3=8/125) | Independent process labels in the merged stream have probabilities proportional to rates. |
+| `poisson-processes:7` | Expected containing gap (1) hour | The age and residual life at a stationary observation time are independent exponential variables, each with mean (1/2). |
+
+### Martingales — 8 active questions
+
+| Key | Independent result | Main reasoning |
+|---|---|---|
+| `martingales:0` | (E[M_{n+1}midmathcal F_n]=M_n) | Apply the tower property to the nested sigma-algebras. |
+| `martingales:1` | Upper-barrier probability (1/3) | Stop the fair walk at (-2) or (4); boundedness permits optional stopping for the stopped walk. |
+| `martingales:2` | Optional-stopping hypotheses fail | The walk hits (+1) almost surely, but the hitting time is unbounded with infinite expectation. |
+| `martingales:3` | Expected exit time (15) | Apply optional stopping to (S_n^2-n); terminal squared position has expectation 15. |
+| `martingales:4` | Expected hitting time (25) | The increment drift is (0.2); Wald's identity gives (5/0.2=25), with finite expected hitting time. |
+| `martingales:5` | Expected red fraction (1/3) | The red proportion in the Pólya urn is a martingale. |
+| `martingales:6` | Upper-barrier probability (8/15) | Stop the bounded exponential martingale ((1/2)^{S_n}) at (-1) or (3). |
+| `martingales:7` | Expected wait for HTHT (20) | The pattern has self-overlap lengths 2 and 4, giving (2^2+2^4). |
+
+### First-pass demand classification for this extension
+
+| Bank | Conceptual | Routine | Multi-step | Unfamiliar | Proof/counterexample | Mixed advanced |
+|---|---:|---:|---:|---:|---:|---:|
+| Markov chains (9) | 0 | 4 | 4 | 1 | 0 | 0 |
+| Markov-chain analysis (11) | 0 | 3 | 5 | 0 | 0 | 3 |
+| Poisson processes (8) | 0 | 2 | 5 | 1 | 0 | 0 |
+| Martingales (8) | 2 | 0 | 5 | 0 | 0 | 1 |
+| **Total (36)** | **2** | **9** | **19** | **2** | **0** | **4** |
+
+The classification is provisional and records the dominant reasoning demand, not the mathematical topic. In particular, the Markov-pattern race and martingale stopping questions combine several state/filtration arguments and are not treated as routine substitutions.
+
+**Teaching-quality observations:**
+- The two Markov banks have some overlap in stationary distributions and return-time identities, but their current examples differ in transition structure (two-state, three-state, reversible, absorbing, cycle and graph walks). No item was retired solely because it shares a theorem.
+- The Markov-chain-analysis bank has a coherent cluster of pattern-waiting and pattern-race problems. These test distinct quantities—expected first-occurrence time versus which pattern wins—and should not be merged.
+- The Poisson bank has a good progression from counts to conditional arrival locations, thinning/superposition, merged-stream labels and inspection-time bias. The inspection-gap problem is its strongest transfer item.
+- The martingale bank covers conditional-expectation martingales, optional-stopping failure, bounded stopping, quadratic and exponential martingales, Wald's identity, and a Pólya urn. However, the bank contains **no standalone proof/counterexample item**; the lesson exposition must carry the theorem hypotheses and proof logic rather than expecting the bank alone to teach them.
+- All 36 answer keys matched the independent derivations. This verifies keyed answers, not every distractor's diagnostic quality or the sufficiency of the associated lesson exposition.
