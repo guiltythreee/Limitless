@@ -842,15 +842,15 @@ export const QUANT_CURRICULUM_FACTOR_MODELS = {
         "exercises": [
           {
             "id": "factor-6-exercise-1",
-            "level": "foundation",
-            "q": "A researcher uses 2012–2020 for model development, 2021 for candidate selection and 2022–2023 as a final holdout. After viewing the holdout, they change a threshold and report the revised result on the same dates. Identify each period's role before the change and the status of the holdout afterward.",
-            "a": "2012–2020 is training/development; 2021 is validation; 2022–2023 is initially the final holdout. Once its result informs a threshold change, it is selection-contaminated and no longer an untouched holdout. The revised result is exploratory; a new untouched evaluation period is needed.",
+            "level": "interview",
+            "q": "A researcher compares four signal configurations using three inner chronological validation folds. Their mean validation scores are A=0.72, B=0.68, C=0.75 and D=0.70, so C is selected. A nested walk-forward evaluation, in which the complete inner selection is repeated using only each outer training window, produces outer-fold scores 0.41, 0.52 and 0.47. Compute the selected inner score and the mean outer score. Explain why the outer scores—not the winning inner score—are the relevant estimate of the selection procedure's out-of-sample performance, and state two safeguards required to make the nesting valid.",
+            "a": "Configuration C is selected with inner mean score 0.75. The mean outer score is (0.41+0.52+0.47)/3=1.40/3≈0.467. The inner maximum is conditional on choosing the best of four candidates and is therefore selection-optimistic as an estimate of generalisation. Each outer score evaluates the entire selection procedure on data excluded from that outer training window; the inner folds must choose the configuration without access to the outer evaluation fold. Safeguards include preserving chronological order and fitting every data-dependent operation (such as imputation, scaling, feature selection and cost calibration) using only the relevant inner-training data. The three-fold outer mean is itself uncertain and should not be treated as a precise universal estimate.",
             "hints": [
-              "Map each period to the decisions it may inform.",
-              "Identify the decision changed after seeing holdout results.",
-              "Explain why the holdout loses its independent status."
+              "Choose the largest of the four inner validation means, then average the three outer-fold scores.",
+              "Distinguish the score used to select a candidate from an evaluation of the selection procedure.",
+              "Check that outer evaluation data never influence inner selection or fitted preprocessing; preserve chronology in both levels."
             ],
-            "commonWrong": "A date range does not remain a holdout after it influences model selection."
+            "commonWrong": "Reporting the maximum inner validation score as final out-of-sample performance ignores the selection step that produced that maximum."
           },
           {
             "id": "factor-6-exercise-2",
