@@ -1064,7 +1064,7 @@ export const QUANT_TOPIC_RESOURCES = {
   },
   "execution-transaction-costs": {
     "status": "partial",
-    "gap": "Optional extra work: no free hands-on transaction-cost-analysis exercise was found. The Study notes explain implementation shortfall, impact and schedules, and the Labs section builds an impact-and-schedule exercise.",
+    "gap": "A six-lesson authored course now covers implementation shortfall, impact models, TWAP/VWAP/participation schedules, the Almgren–Chriss framework, child-order fill risk and TCA validation. Remaining enrichment includes richer venue-specific data examples and independently verified empirical datasets; the course uses synthetic data.",
     "items": [
       {
         "title": "Almgren & Chriss — Optimal Execution of Portfolio Transactions (1999)",
