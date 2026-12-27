@@ -35,6 +35,9 @@ export const retiredQuestionKeys: ReadonlySet<string> = new Set([
   "simpson-prosecutor:1", // repeats the rare-positive Bayes calculation represented by the larger-database DNA example.
   "simpson-prosecutor:12", // another parameter-only false-positive/base-rate calculation; retain one canonical rare-event application.
   "simpson-prosecutor:14", // repeats the same prior-times-likelihood-ratio calculation at a different scale.
+  "occupancy-coupon:1", // a small-n birthday plug-in duplicates the same collision calculation; retain the canonical 23-person problem.
+  "occupancy-coupon:11", // same 5-balls/3-bins no-empty-bin event is counted in advanced-counting:4; retain the exact counting foundation.
+  "occupancy-coupon:14", // repeats the coupon-collector P(T>n) inclusion-exclusion template; retain the four-type version.
 ]);
 
 export const allQuestions: Q[] = lessons.flatMap((l) =>
