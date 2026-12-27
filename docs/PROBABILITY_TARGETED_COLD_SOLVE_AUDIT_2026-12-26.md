@@ -1440,3 +1440,29 @@ All nine active items in `bayesian-computation` were independently checked.
 - No answer-key mismatch was found.
 
 **Updated cumulative unique cold-solve total: 492 of 638 active questions across 47 complete lesson banks.** There are 146 active questions outside this targeted cold-solve record.
+
+
+## 48th lesson bank: Markov chain Monte Carlo (9/9)
+
+All nine active items in `mcmc` were independently checked from the transition and acceptance kernels.
+
+| Stable source | Independent verification |
+|---|---|
+| `new-J20` | For a symmetric random-walk proposal from 0 to 1 under a standard normal target, acceptance is (\min(1,e^{-1/2})=e^{-1/2}\approx0.607). |
+| `new-J21` | The two-state Metropolis move from mass (3/4) to mass (1/4) is accepted with probability ((1/4)/(3/4)=1/3); detailed balance gives equal stationary flows (1/4). |
+| `new-V39` | Stationarity requires (0.2\pi_1=0.4\pi_2); normalising gives ((\pi_1,\pi_2)=(2/3,1/3)). |
+| `new-V40` | Under the uniform triangular target, (X\mid Y=0.4\sim U(0,0.6)), with mean 0.3. |
+| `new-W19` | Solve (10(0.9)^t<0.1): (t>\ln(0.01)/\ln(0.9)\approx43.71), so the first integer is 44. |
+| `new-W21` | Detailed balance for target ((1/3,2/3)) gives ((1/3)(0.4)=(2/3)P(2\to1)), hence 0.2. |
+| `new-K13` | From state 2, proposal probability for state 1 is (1/2), and acceptance is (1/2); the one-step transition probability is (1/4). |
+| `new-W20` | One full systematic Gibbs cycle transmits the dependence factor twice: (X' = \rho^2X+\text{noise}), so lag-one correlation is (0.9^2=0.81). |
+| `new-W18` | The asymmetric Metropolis–Hastings acceptance probability for 2→1 is ((0.2\cdot1)/(0.8\cdot0.5)=0.5); including the proposal probability 0.5 gives transition probability 0.25. Detailed balance is satisfied. |
+
+### Quality observations
+
+- The bank distinguishes target stationary probabilities from transition probabilities, proposal probabilities from accepted-move probabilities, and symmetric Metropolis from asymmetric Metropolis–Hastings corrections.
+- The Gibbs examples include both a conditional update on a constrained region and the induced autocorrelation under a full systematic sweep.
+- Several finite-state examples are short detailed-balance exercises. The asymmetric-proposal item is the strongest check that the proposal-density correction is not omitted.
+- No answer-key mismatch was found.
+
+**Updated cumulative unique cold-solve total: 501 of 638 active questions across 48 complete lesson banks.** There are 137 active questions outside this targeted cold-solve record.
