@@ -6550,7 +6550,7 @@ export const finalQuizBank: Record<string, QuizItem[]> =
       "source": "new-W35"
     },
     {
-      "question": "A one-sided test of H₀: μ = 0 against H₁: μ = 1 uses 9 observations with σ = 1 and rejects when the sample mean exceeds 1.645/3 (a 5% level test). If μ is really 1, what is the probability that the test rejects?",
+      "question": "Nine IID normal observations with known standard deviation σ = 1 are used for a one-sided z-test of H₀: μ = 0 against H₁: μ = 1. The test rejects when the sample mean exceeds 1.645/3 (a 5% level test). If μ is really 1, what is the probability that the test rejects?",
       "options": [
         "0.050",
         "0.088",
