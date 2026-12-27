@@ -15,6 +15,10 @@ Momentum transport describes how motion is transferred within a fluid and across
 
 A **Newtonian fluid** obeys a linear relation between shear stress and the velocity gradient. For simple shear, `τ_xy = μ(du_x/dy)`, where `μ` is dynamic viscosity. Viscosity has SI unit Pa s. A larger viscosity means a larger shear stress is required to maintain the same velocity gradient. Non-Newtonian fluids do not follow this simple proportionality over the full range of shear rates; their apparent viscosity can depend on shear rate or time.
 
+The momentum equation is the local conservation law for fluid motion. For an incompressible Newtonian fluid with constant viscosity, it can be written `ρ D𝐮/Dt = −∇p + μ∇²𝐮 + ρ𝐠`; the terms represent inertia, pressure force, viscous diffusion and body force. This is the Navier–Stokes equation in a common simplified form. It must be paired with continuity and boundary conditions. A full vector equation is not needed for every problem, but learners should recognise that Hagen–Poiseuille flow is a special solution under steady, fully developed, laminar, incompressible pipe-flow assumptions.
+
+Two classic laminar geometries are useful beyond circular pipes. In Couette flow, one plate moves relative to another and the velocity profile is linear when pressure gradient is negligible. In plane Poiseuille flow, pressure drives flow between stationary parallel plates and the profile is parabolic; an inclined film also has a gravity component along the plane. For a particle moving slowly relative to a viscous fluid at particle Reynolds number much less than one, Stokes' drag is `F_D=3πμd_pu_rel`; do not use it when inertia or turbulence is important.
+
 The no-slip boundary condition states that a viscous fluid in contact with a stationary solid surface has zero fluid velocity relative to that surface. This condition is a continuum model supported by a large body of experimental evidence for ordinary engineering flows. It produces a velocity gradient near the wall, and that gradient is the origin of wall shear stress.
 
 ### 2.2 Deriving the laminar pipe-flow profile
@@ -52,6 +56,8 @@ A pump must supply enough pressure rise or head to overcome distributed and loca
 - Hagen–Poiseuille: `Q = πR⁴ΔP/(8μL)`.
 - Mean velocity: `ū = Q/(πR²)`.
 - Fully developed laminar pipe wall shear: `τ_w = ΔP D/(4L)`.
+- Navier–Stokes (incompressible, constant-μ Newtonian): `ρD𝐮/Dt=−∇p+μ∇²𝐮+ρ𝐠`.
+- Stokes drag on a sphere (`Re_p≪1`): `F_D=3πμd_pu_rel`.
 
 ### Worked example 1 — Shear stress in a Newtonian liquid
 
