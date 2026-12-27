@@ -448,11 +448,11 @@ test("shrinking Uniform(0,1) intervals handle the initial support truncation", (
 
 
 test("the curated Probability bank has complete schemas and worked distractor rationales", () => {
-  assert.equal(activeQuestions.length, 625);
+  assert.equal(activeQuestions.length, 622);
   const numeric = activeQuestions.filter(({ item }) => item.numericAnswer);
   const multipleChoice = activeQuestions.filter(({ item }) => !item.numericAnswer);
-  assert.equal(numeric.length, 32);
-  assert.equal(multipleChoice.length, 593);
+  assert.equal(numeric.length, 31);
+  assert.equal(multipleChoice.length, 591);
 
   for (const { item } of numeric) {
     assert.equal(item.options.length, 0, item.source);
