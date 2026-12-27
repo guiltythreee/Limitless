@@ -764,3 +764,43 @@ The rare-event and convergence counterexamples are retained because they disting
 | Unfamiliar applications | 0 | No separate unfamiliar application. |
 | Proofs/counterexamples | 1 | Sharpness of Cantelli's inequality via an extremal two-point distribution. |
 | Mixed advanced | 0 | No mixed advanced item. |
+
+
+### Continuous random variables and transformations — 9 active items
+
+| Demand category | Count | Evidence/examples |
+|---|---:|---|
+| Conceptual understanding | 0 | No standalone conceptual item. |
+| Routine foundations | 6 | Density expectation, normal sixth moment, exponential memorylessness, exponential median, density normalisation/tail, and variance from a density. |
+| Multi-step reasoning | 3 | Density transformation under (Y=X^2), comparison of independent exponential variables, and a logarithmic expectation integral. |
+| Unfamiliar applications | 0 | No separate unfamiliar application. |
+| Proofs/counterexamples | 0 | No standalone proof/counterexample item. |
+| Mixed advanced | 0 | No mixed advanced item. |
+
+The transformed-density item must use the inverse map and Jacobian; it is not just substitution into the original density.
+
+### Gamma and Beta distributions — 8 active items
+
+| Demand category | Count | Evidence/examples |
+|---|---:|---|
+| Conceptual understanding | 0 | No standalone conceptual item. |
+| Routine foundations | 2 | Gamma and Beta variance formula applications. |
+| Multi-step reasoning | 5 | Maximum of independent exponentials, uniform order-statistic median variance, Gamma-sum tail, Gamma arrival-time CDF, and a Beta tail integral. |
+| Unfamiliar applications | 1 | Gamma–Gamma ratio and its Beta distribution, connecting independent Gamma variables to a new distribution. |
+| Proofs/counterexamples | 0 | No standalone proof/counterexample item. |
+| Mixed advanced | 0 | No mixed advanced item. |
+
+The Gamma-sum, arrival-time, and Gamma-ratio questions test different structural identities; they are not merely parameter changes.
+
+### Bayesian inference and conjugate updating — 9 active items
+
+| Demand category | Count | Evidence/examples |
+|---|---:|---|
+| Conceptual understanding | 1 | Why integrating over posterior uncertainty increases predictive variance relative to plugging in the posterior mean. |
+| Routine foundations | 4 | Beta posterior predictive mean, Beta posterior mean, uniform-prior posterior mean after failures, and normal posterior variance. |
+| Multi-step reasoning | 4 | Repeated diagnostic evidence, multi-trial Beta–Binomial prediction, normal posterior mean, and Gamma–Poisson updating. |
+| Unfamiliar applications | 0 | No separate unfamiliar application. |
+| Proofs/counterexamples | 0 | No standalone proof/counterexample item. |
+| Mixed advanced | 0 | No mixed advanced item. |
+
+The Beta–Binomial predictive-variance item is conceptually important: it prevents learners from replacing a random parameter by its posterior mean before integrating the predictive distribution.
