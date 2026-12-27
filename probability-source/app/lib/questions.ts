@@ -40,6 +40,7 @@ export const retiredQuestionKeys: ReadonlySet<string> = new Set([
   "occupancy-coupon:14", // repeats the coupon-collector P(T>n) inclusion-exclusion template; retain the four-type version.
   "occupancy-coupon:3", // repeats the standard coupon-collector expectation already represented by the six-face die problem.
   "bayes:2", // repeats the factory-source posterior template retained in Total Probability and Conditional Probability.
+  "gamblers-ruin:1", // symmetric two-state hitting-probability plug-in duplicates the retained asymmetric two-state system.
 ]);
 
 export const allQuestions: Q[] = lessons.flatMap((l) =>
