@@ -225,8 +225,8 @@ A leach circuit has high extraction but low final metal recovery. Identify likel
 ### MT253-P3 — Copper matte smelting and converting balance
 
 - **Aim:** Track copper, iron and sulfur through a simplified matte process.
-- **Synthetic dataset:** Concentrate feed `1000 kg` with `25 wt%` Cu, `25 wt%` Fe and `30 wt%` S; remaining material treated as gangue for the first balance. Instructor supplies a simplified matte/slag partition assumption.
-- **Tasks:** Establish feed element inventory; balance simplified iron oxidation and sulfur removal; calculate metal-bearing slag loss under supplied partition data; identify SO₂ capture requirement.
+- **Synthetic dataset:** Concentrate feed `1000 kg` with `25 wt%` Cu, `25 wt%` Fe, `30 wt%` S and `20 wt%` inert gangue. Use the complete, explicit partition and dry-air/flux assumptions in `METALLURGY_SEMESTER_4_PROJECT_DATA_PACK.md` under MT253-P3; no instructor-supplied partition is required.
+- **Tasks:** Establish the Cu/Fe/S/gangue inventory; calculate Cu retained in matte and lost to slag; oxidise the specified Fe to FeO and S to SO₂; calculate the stoichiometric silica flux needed to convert FeO to fayalite (`Fe₂SiO₄`); calculate dry-air oxygen and nitrogen streams; close Cu, Fe, S, O and overall mass balances; state why the idealised partition is not an industrial furnace model.
 - **Deliverables:** Element balance, reaction stoichiometry, slag/off-gas streams and limitations.
 - **Assessment:** Feed inventory (20%), reaction balance (25%), stream accounting (25%), emissions discussion (20%), presentation (10%).
 
