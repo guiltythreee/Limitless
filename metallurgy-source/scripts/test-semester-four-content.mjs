@@ -226,9 +226,9 @@ const mt252LessonSources = [1, 2, 3, 4, 5, 6].map((n) => readSource(new URL(`../
 const mt252SourceText = mt252LessonSources.map((source) => {
   const start = source.indexOf("# MT252 —");
   if (start < 0) return "";
-  const end = source.indexOf("\\n# MT253 —", start);
+  const end = source.indexOf("\n# MT253 —", start);
   return source.slice(start, end < 0 ? source.length : end);
-}).join("\\n");
+}).join("\n");
 const mt252Bundle = JSON.parse(readSource(new URL("../public/data/semester-four/mt252.json", import.meta.url), "utf8"));
 const mt252BundleText = JSON.stringify(mt252Bundle).toLowerCase();
 for (const topic of ["Hume–Rothery", "atomic-size difference", "intermetallic compounds", "electron compounds", "congruent", "incongruent", "miscibility gap", "more than one invariant point", "isopleth", "ternary eutectic", "Cu–Zn", "Al–Cu", "isothermal equilibration followed by quenching"]) {
