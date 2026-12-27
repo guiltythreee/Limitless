@@ -333,3 +333,8 @@ for (const id of ["numerical-methods", "monte-carlo-methods"]) {
 assert.match(QUANT_CURRICULUM["monte-carlo-methods"].lessons[3].teach.join(" "), /likelihood ratio/);
 assert.match(QUANT_CURRICULUM["monte-carlo-methods"].lessons[4].teach.join(" "), /low-discrepancy/);
 assert.match(QUANT_CURRICULUM["numerical-methods"].lessons[3].teach.join(" "), /stability/);
+
+assert.match(QUANT_LAB_SOLUTIONS["monte-carlo-methods"].code, /weights = np\.exp\(-m \* z_shift \+ m\*\*2 \/ 2\)/,
+  "Monte Carlo lab solution must include the importance-sampling likelihood ratio");
+assert.match(QUANT_LAB_SOLUTIONS["monte-carlo-methods"].code, /deep OTM importance/,
+  "Monte Carlo lab solution must report the deep out-of-the-money importance-sampling comparison");
