@@ -209,7 +209,7 @@
     "sections": [
       {
         "heading": "3.1 Temperature is inferred from a calibrated physical response",
-        "body": "Temperature scales must be stated with the measurement. Kelvin and Celsius have equal interval sizes with `T(K)=t(°C)+273.15`; Fahrenheit uses `t(°F)=1.8t(°C)+32`. Temperature differences in kelvin and degrees Celsius have the same numerical magnitude, but absolute-temperature equations require kelvin.\n\nA sensor does not measure temperature in the abstract; it produces a physical response that is related to temperature through a calibration model. Liquid-in-glass thermometers infer temperature from liquid expansion; bimetallic thermometers use differential expansion of bonded metals; filled-system thermometers transmit bulb-fluid expansion through a capillary to a pressure-responsive indicator. Their range, response, installation, mechanical shock, ambient compensation and calibration differ. Thermocouples use the Seebeck effect: a voltage develops around a circuit made from dissimilar conductors when their junctions are at different temperatures. The measured voltage depends on both the measuring and reference junction temperatures, so cold-junction compensation is essential.\n\nFor a limited temperature interval, a thermocouple may be approximated by `E≈S(T_h-T_c)`, where `S` is an average Seebeck coefficient. Real thermocouple response is nonlinear and type-specific; practical instruments use standard reference tables or calibrated polynomial functions. The simple linear approximation is useful for understanding, not for replacing the appropriate calibration."
+        "body": "Temperature scales must be stated with the measurement. Kelvin and Celsius have equal interval sizes with `T(K)=t(°C)+273.15`; Fahrenheit uses `t(°F)=1.8t(°C)+32`. Temperature differences in kelvin and degrees Celsius have the same numerical magnitude, but absolute-temperature equations require kelvin.\n\nA sensor does not measure temperature in the abstract; it produces a physical response that is related to temperature through a calibration model. Liquid-in-glass thermometers infer temperature from liquid expansion; bimetallic thermometers use differential expansion of bonded metals; filled-system thermometers transmit bulb-fluid expansion through a capillary to a pressure-responsive indicator. Their range, response, installation, mechanical shock, ambient compensation and calibration differ. Thermocouples use the Seebeck effect: a voltage develops around a circuit made from dissimilar conductors when their junctions are at different temperatures. The measured voltage depends on both the measuring and reference junction temperatures, so cold-junction compensation is essential.\n\nFor a limited temperature interval, a thermocouple may be approximated by `E≈S(T_h-T_c)`, where `S` is an average Seebeck coefficient. Real thermocouple response is nonlinear and type-specific; practical instruments use standard reference tables or calibrated polynomial functions. The simple linear approximation is useful for understanding, not for replacing the appropriate calibration. For a local high-temperature check, use the reference function and local Seebeck coefficient rather than extending one average sensitivity across the range. NIST Monograph 175, Table 7.3.3, gives a Type K reference emf of `41.2756 mV` and local Seebeck coefficient `38.981 μV °C⁻¹` at `1000 °C` with a `0 °C` reference junction. A small deviation may be estimated by `ΔT≈ΔE/S(T)`; final calibration should use the NIST ITS-90 reference table/inverse function and the probe's own calibration certificate."
       },
       {
         "heading": "3.2 Resistance thermometers and thermistors",
@@ -236,6 +236,10 @@
       {
         "name": "Linear thermocouple approximation",
         "expr": "`E≈S(T_h-T_c)` (local approximation only)"
+      },
+      {
+        "name": "Local thermocouple temperature error",
+        "expr": "ΔT≈ΔE/S(T)"
       },
       {
         "name": "First-order RTD model",
@@ -306,8 +310,8 @@
         "solution": "`1/T=1/T_b+(λ/c_2)ln ε_λ`, so `T=1/[1/1400+(1.00×10⁻⁶/1.4388×10⁻²)ln(0.80)]≈1431 K`. Assuming blackbody emissivity would under-read the surface by about `31 K` in this idealised case; reflected radiation and wavelength-dependent emissivity remain additional uncertainties."
       },
       {
-        "prompt": "Why does a strain gauge not directly provide force?",
-        "solution": "It measures local strain. Force requires a calibrated load-cell relationship or a mechanical model linking strain to stress and geometry."
+        "prompt": "At `1000 °C`, a Type K thermocouple has NIST reference emf `41.2756 mV` and local Seebeck coefficient `38.981 μV °C⁻¹` (reference junction `0 °C`). A measured emf is `41.2000 mV`. Estimate the local temperature error and indicated temperature. State what is still needed before accepting the probe.",
+        "solution": "`ΔE=41.2000−41.2756=−0.0756 mV=−75.6 μV`. Thus `ΔT≈ΔE/S(T)=−75.6/38.981=−1.94 °C`, so the local estimate is `998.1 °C`. This is a local linearisation; use the NIST inverse reference function for the exact conversion and compare with the probe's calibration certificate and the applicable ASTM E230/E230M tolerance/temperature-limit requirements before accepting it."
       }
     ],
     "checkpoint": "Choose between a thermocouple, Pt100 RTD and optical pyrometer for (a) a protected furnace thermowell, (b) a precision moderate-temperature bath and (c) a rapidly moving hot strip. Defend each choice using range, response, installation and dominant uncertainty. Then explain why a strain gauge on a load cell needs calibration."
