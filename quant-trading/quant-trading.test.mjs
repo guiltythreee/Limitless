@@ -427,3 +427,23 @@ assert.match(factorCourse.lessons[4].teach.join(" "), /multiple testing/i);
   assert.equal(new Set([...lesson.worked, ...lesson.exercises].map((problem) => problem.id)).size, 15);
   assert.ok([...lesson.worked, ...lesson.exercises].every((problem) => problem.a && problem.hints.length === 3 && problem.commonWrong));
 }
+
+{
+  const { existsSync, readFileSync } = await import("node:fs");
+  const { createRequire } = await import("node:module");
+  const { DOCUMENTS, renderDocument, resolveLink } = await import("./reader-render.mjs");
+  const { Marked } = await import("./vendor/marked/marked.esm.js");
+  const katex = createRequire(import.meta.url)("./vendor/katex/katex.min.js");
+  for (const path of Object.keys(DOCUMENTS)) {
+    const file = new URL(`./library/zcoderz/${path}`, import.meta.url);
+    assert.ok(existsSync(file), `library file missing: ${path}`);
+    const rendered = renderDocument(readFileSync(file, "utf8"), path, { marked: new Marked(), katex });
+    assert.deepEqual(rendered.errors, [], `formula errors in ${path}`);
+  }
+  const hostile = renderDocument('<img src=x onerror=alert(1)> [x](javascript:alert(1)) <a id="ok">', "docs/HOW_TO_STUDY.md", { marked: new Marked(), katex }).html;
+  assert.ok(!hostile.includes("<img") && !hostile.includes("javascript:") && hostile.includes('<a id="ok">'));
+  assert.equal(resolveLink("../solutions/ch14_solutions_a.md#x", "chapters/ch14_change_of_measure_girsanov.md"), "reader.html?doc=solutions/ch14_solutions_a.md#x");
+  assert.match(resolveLink("ch15_risk_neutral_pricing_fundamental_theorems.md", "chapters/GLOSSARY.md"), /^https:\/\/github\.com\/zcoderz\//);
+  const reading = QUANT_CURRICULUM["options-derivatives"].lessons.flatMap((lesson) => lesson.reading || []);
+  assert.ok(reading.length && reading.every((item) => Object.hasOwn(DOCUMENTS, item.href.split("doc=")[1])));
+}

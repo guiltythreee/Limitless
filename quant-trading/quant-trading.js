@@ -216,6 +216,9 @@ function renderCurriculum(topicId){
     if(lesson.openingProblem&&lesson.openingProblem.solution){
       const solution=make("details","quant-qa-answer"); solution.appendChild(make("summary","","Opening problem solution")); solution.appendChild(make("p","quant-note-text",lesson.openingProblem.solution)); body.appendChild(solution);
     }
+    for(const item of lesson.reading || []){
+      const line=make("p","quant-note-text"); const anchor=make("a","",item.label); anchor.href=item.href; line.appendChild(anchor); body.appendChild(line);
+    }
     if(lesson.failureCase){
       const failure=make("article","quant-lab"); failure.appendChild(make("strong","quant-lab-title",lesson.failureCase.title)); failure.appendChild(make("p","quant-note-text",lesson.failureCase.text)); body.appendChild(failure);
     }

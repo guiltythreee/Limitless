@@ -204,6 +204,11 @@ export const QUANT_CURRICULUM_OPTIONS_DERIVATIVES = {
       },
       {
         "title": "Lesson 8. Changing measure: real-world odds, pricing odds and Girsanov",
+        "reading": [
+          { "label": "Read the full chapter: change of measure and Girsanov (zcoderz, MIT)", "href": "reader.html?doc=chapters/ch14_change_of_measure_girsanov.md" },
+          { "label": "Worked solutions for the chapter", "href": "reader.html?doc=solutions/ch14_solutions_a.md" },
+          { "label": "Glossary", "href": "reader.html?doc=chapters/GLOSSARY.md" }
+        ],
         "time": "8 hours",
         "openingProblem": {
           "q": "A stock is at 100 and will be 120 or 90 next period. You believe up has probability 60%. The interest rate is zero. Is a 100-strike call worth 0.6 x 20 = 12?",
