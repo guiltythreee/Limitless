@@ -19,6 +19,8 @@ The momentum equation is the local conservation law for fluid motion. For an inc
 
 Two classic laminar geometries are useful beyond circular pipes. In Couette flow, one plate moves relative to another and the velocity profile is linear when pressure gradient is negligible. In plane Poiseuille flow, pressure drives flow between stationary parallel plates and the profile is parabolic; an inclined film also has a gravity component along the plane. For a particle moving slowly relative to a viscous fluid at particle Reynolds number much less than one, Stokes' drag is `F_D=3πμd_pu_rel`; do not use it when inertia or turbulence is important.
 
+Flow over a flat plate or submerged body creates a boundary layer in which velocity changes from zero at the wall to the external-flow value. For a smooth flat plate with zero pressure gradient and laminar boundary layer, the average skin-friction coefficient over length `L` is approximately `C_f,L=1.328/√Re_L`, where `Re_L=ρU∞L/μ`. The corresponding one-side skin-friction drag estimate is `D_f=(1/2)ρU∞²A C_f,L`. This correlation is not valid after transition or for strong pressure gradients, roughness and complex bodies; bluff-body pressure drag may dominate.
+
 The no-slip boundary condition states that a viscous fluid in contact with a stationary solid surface has zero fluid velocity relative to that surface. This condition is a continuum model supported by a large body of experimental evidence for ordinary engineering flows. It produces a velocity gradient near the wall, and that gradient is the origin of wall shear stress.
 
 ### 2.2 Deriving the laminar pipe-flow profile
