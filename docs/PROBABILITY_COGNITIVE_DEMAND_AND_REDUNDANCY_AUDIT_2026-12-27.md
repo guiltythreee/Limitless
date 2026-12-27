@@ -346,3 +346,19 @@ The forward and inverse sample-mean Chebyshev tasks are complementary rather tha
 
 The two upper-tail Chernoff forms are retained because they expose different parameterisations and levels of information: the multiplicative form uses the mean and relative deviation, while the KL form uses the exact Bernoulli rate function. The Poisson and Gaussian MGF optimisations are also distinct calculations. This bank is more structurally varied than the basic concentration bank, although its items still rely heavily on recognising a named inequality and substituting the correct parameters.
 
+
+
+## Lesson-exposition improvements in this pass
+
+Three foundational lessons received additional mathematical depth in `probability-depth-additions.ts`:
+
+- **Axioms:** formal probability-space triple ((\Omega,\mathcal F,P)); σ-algebra role; countable additivity; derivations of Fréchet bounds; continuity from below/above; and the distinction between countable unions of null events and uncountable unions. Added worked examples for a countable null set and continuity of probability.
+- **Event operations:** pointwise indicator identities; symmetric difference; three-event inclusion–exclusion; union bound without independence; and the almost-sure distinction between (P(A\triangle B)=0) and literal set equality. Added worked covariance and dependent-component union-bound examples.
+- **Random permutations:** pairwise dependence of fixed-point indicators; derivation of (\operatorname{Var}(X)=1); factorial moments and the Poisson(1) limit; expected cycle count; expected 2-cycles; and the cycle criterion for the 100-prisoner strategy. Added derivations for fixed-point variance and expected cycle count.
+
+The existing Limit Theorems depth addition already distinguishes WLLN, SLLN, and CLT assumptions and modes of convergence. This pass also deepened:
+
+- **Concentration inequalities:** pointwise derivations of Markov and Chebyshev; Cantelli's sharp one-sided bound; Hoeffding for independent non-identically distributed bounded variables; and theorem-selection assumptions.
+- **Chernoff/Hoeffding:** MGF finiteness, independence factorisation, optimization conditions, lower-tail sign, one-sided versus two-sided factors, and the binomial relative-entropy form. Added Poisson and Gaussian MGF optimisations.
+
+Regression tests now assert that the new body paragraphs, formula entries, and worked examples survive final lesson assembly and retain the stated assumptions. This is a targeted exposition improvement, not a full review of all 63 lessons.
