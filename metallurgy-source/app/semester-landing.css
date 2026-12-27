@@ -366,44 +366,25 @@
 }
 
 
-/* Four Semester 3 courses: use the available desktop width instead of
-   leaving the fourth card stranded on a second row. */
-@media (min-width: 1280px) {
-  .semester-course-grid {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    align-items: stretch;
-  }
+/* Semester 3 and Semester 4 share one course-card system and one grid rhythm. */
+.semester-course-grid {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: stretch;
 }
-@media (min-width: 900px) and (max-width: 1279px) {
-  .semester-course-grid {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
+.semester-course-card-footer {
+  margin-top: auto;
+  padding-top: .7rem;
+  border-top: 1px solid color-mix(in srgb, var(--course-accent, var(--hub-blue)) 20%, var(--line));
 }
-@media (min-width: 621px) and (max-width: 899px) {
-  .semester-course-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
+.semester-course-card[href] {
+  color: inherit;
+  text-decoration: none;
 }
-
-
-/* Semester 4 course sections */
-.semester-four-panel{max-width:1160px;margin:0 auto}
-.semester-four-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.85rem}
-.semester-four-card{min-width:0;padding:1.15rem 1.2rem;border:1px solid var(--line);border-radius:11px;background:var(--panel-bg);box-shadow:var(--panel-shadow)}
-.semester-four-card-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:.9rem}
-.semester-four-card .semester-course-symbol{width:38px;height:38px}
-.semester-four-card .semester-course-card-code{display:block;color:var(--gold);font-size:.75rem;font-weight:750;letter-spacing:.13em}
-.semester-four-card h3{min-height:2.8em;margin:.5rem 0 1rem;color:var(--paper);font:500 1.18rem/1.35 Georgia,serif}
-.semester-four-meta{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:.7rem;padding-top:.8rem;border-top:1px solid var(--line)}
-.semester-four-meta div{display:grid;gap:.2rem}
-.semester-four-meta span{color:var(--faint);font-size:.75rem}
-.semester-four-meta strong{color:var(--body);font-size:.83rem;font-variant-numeric:tabular-nums}
-.semester-four-note{margin:1rem 0 0;color:var(--faint);font-size:.75rem;line-height:1.6}
-@media(max-width:760px){.semester-four-grid{grid-template-columns:1fr}}
-
-.semester-four-card{display:block;color:inherit;text-decoration:none}
-.semester-four-card:hover{border-color:color-mix(in srgb,var(--gold) 55%,var(--line));background:color-mix(in srgb,var(--gold) 5%,var(--panel))}
-.semester-four-open{display:flex;justify-content:space-between;align-items:center;margin-top:1rem;padding-top:.8rem;border-top:1px solid var(--line);color:var(--gold);font-size:.75rem;font-weight:700}
+.semester-four-panel { max-width: 1160px; margin: 0 auto; }
+.semester-four-note { margin: 1rem 0 0; color: var(--faint); font-size: .75rem; line-height: 1.6; }
+@media (min-width: 621px) and (max-width: 1023px) {
+  .semester-course-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
 .semester-elective-details{margin-top:1.2rem;padding:1rem;border:1px solid var(--line);border-radius:10px;background:color-mix(in srgb,var(--panel) 85%,transparent)}
 .semester-elective-details summary{cursor:pointer;color:var(--paper);font-weight:650}
 .semester-elective-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.55rem;margin-top:1rem}
