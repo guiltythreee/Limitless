@@ -1,3 +1,9 @@
+# Current checkpoint — 27 December 2026 (MT255-P5 audit reconciliation)
+
+- Follow-up scan found two stale MT255-P5 blocker references in the consolidated audit after the data-pack correction. Updated both so the audit now records the Fe 2p/survey contradiction as resolved and retains only XPS fitting/charge-reference validation as a remaining technical check.
+- Latest audit correction commit: `ad1eebe79aefe6fa26256319a8b2be4411a5fe1f`. The preceding three commits corrected the data pack, consolidated audit and tracker. No learner-facing bundle or application code changed.
+- Workflow runs have not yet appeared for the documentation commits; do not claim exact-head CI for this correction until a terminal run is available. Backup branch `backup/mt255-p5-xps-consistency-before-fix-20261227` preserves the pre-change state.
+
 # Current checkpoint — 27 December 2026 (MT255-P5 XPS consistency correction)
 
 - Backed up the pre-change branch head `ba5414b7cbbb402c86ad01a5f6a318324f585293` as `backup/mt255-p5-xps-consistency-before-fix-20261227`.
