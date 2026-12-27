@@ -88,9 +88,10 @@ export async function runNetworkRecoveryChecks({ browser, baseUrl }) {
 
     await runCheck("probability-book-02-offline-reconnect", viewport, async (page, context) => {
       let chapterAttempts = 0;
+      let allowChapterRecovery = false;
       await page.route("**/probability-books/book-02/chapters/chapter-01.md", async (route) => {
         chapterAttempts += 1;
-        if (chapterAttempts === 1) {
+        if (!allowChapterRecovery) {
           await route.fulfill({
             status: 503,
             contentType: "text/plain",
@@ -122,6 +123,7 @@ export async function runNetworkRecoveryChecks({ browser, baseUrl }) {
       await page.getByRole("button", { name: "Retry chapter content", exact: true }).waitFor({ state: "visible" });
 
       await context.setOffline(true);
+      allowChapterRecovery = true;
       await context.setOffline(false);
       await page.waitForFunction(() => {
         const warning = [...document.querySelectorAll('[role="alert"]')].some((element) =>
