@@ -51,6 +51,13 @@ export const retiredQuestionKeys: ReadonlySet<string> = new Set([
   "axioms:8", // repeats the Fréchet lower-bound impossibility calculation at axioms:7 with changed numbers.
   "axioms:11", // repeats the nonempty probability-zero event distinction already demonstrated by the infinite null event at axioms:2.
   "random-permutations:7", // repeats the choose-k-fixed-points times derangement calculation at random-permutations:1 with different n and k.
+  "generating-functions:2", // another MGF derivative/variance substitution; retain the more general MGF moment-derivative foundation.
+  "generating-functions:3", // a geometric PGF coefficient plug-in duplicates the retained binomial coefficient-recovery foundation.
+  "generating-functions:4", // finite-support PGF mean is a one-step derivative substitution.
+  "generating-functions:5", // Poisson superposition repeats the independent-transform product rule without adding a new reasoning demand.
+  "generating-functions:6", // scaling an MGF is a single argument substitution, not a distinct application.
+  "generating-functions:7", // Poisson buyer thinning duplicates the retained explicit Poisson-thinning identity.
+  "generating-functions:11", // numeric parity substitution duplicates the retained general parity-extraction identity at generating-functions:8.
 ]);
 
 export const allQuestions: Q[] = lessons.flatMap((l) =>
