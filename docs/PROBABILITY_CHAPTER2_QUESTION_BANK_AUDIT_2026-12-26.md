@@ -102,7 +102,7 @@ I independently recalculated the keyed results from the prompt data for all 11 `
 | `total-probability:9` / `ch2-total-probability-01` | (P(D)=0.33), (P(B_3mid D)=0.16/0.33=16/33) | Keyed ((0.33,16/33)) |
 | `total-probability:10` / `ch2-total-probability-02` | Partition disjointness and exhaustiveness imply (sum_iP(B_imid E)=1) | Keyed partition condition |
 
-### Bayes — 12 items
+### Bayes — 12 items (pre-retirement snapshot)
 
 | Key / source | Independent result | Check |
 |---|---|---|
@@ -119,7 +119,7 @@ I independently recalculated the keyed results from the prompt data for all 11 `
 | `bayes:10` / `ch2-bayes-01` | Prior odds (1:49), posterior odds (16:49), probability (16/65) | Keyed 16/65 |
 | `bayes:11` / `ch2-bayes-02` | Equal priors and joint likelihoods 0.25, 0.4 give (0.25/(0.25+0.4)=5/13) | Keyed 5/13 |
 
-**Result:** 23/23 numerical or logical answer keys agree with independent calculations. This does not certify distractor quality, pedagogical value, wording, or the remaining 46 questions.
+**Historical result:** 23/23 numerical or logical answer keys agreed with independent calculations before the later redundancy retirements. This does not certify distractor quality, pedagogical value, wording, or the remaining 46 questions.
 
 ### Additional quality notes
 
@@ -613,7 +613,7 @@ The item is retained at its original historical key and excluded from new practi
 
 A regression test now confirms that `total-probability:9` remains resolvable through historical lookup but is excluded from active practice and progress counts. This retirement is a quality-driven reduction; no replacement was added merely to preserve a target count.
 
-**Audit boundary:** the earlier 72/72 cold-solve record still does not certify the current 68 active Chapter 2 questions. The item-by-item cold-solve and distractor/cognitive-demand audit remains in progress.
+**Historical note:** the earlier 72/72 cold-solve record did not certify the then-current 68 active Chapter 2 questions. That answer-key gap has since been closed: all 67 currently active Chapter 2 items have been independently cold-solved. The distractor/cognitive-demand audit remains in progress.
 
 
 ## Phase 20: repair equivalent distractors in the conditional-measure question
@@ -710,7 +710,7 @@ The post-retirement Chapter 2 bank was re-solved from the question statements an
 | `ch2-total-probability-04` | (P(E)=int_0^1x^2dx=1/3); joint high-quality mass (7/24); posterior (7/8). |
 | `ch2-total-probability-05` | (P(N=0)=(2e^{-1}+e^{-3})/3); Bayes gives turbulent-regime posterior (1/(2e^2+1)). |
 
-### Bayes — 12/12
+### Bayes — 12/12 (pre-retirement snapshot)
 
 | Source | Independent result |
 |---|---|
@@ -727,7 +727,7 @@ The post-retirement Chapter 2 bank was re-solved from the question statements an
 | `ch2-bayes-02` | Joint likelihoods (0.25) and (0.4) with equal priors give posterior (0.25/0.65=5/13). |
 | `ch2-bayes-03` | Beta(2,3) prior plus 3 successes and 1 failure gives Beta(5,4); next-trial predictive mean (5/9). |
 
-**Cold-solve result:** 67/67 current active Chapter 2 answer keys independently reproduce from the prompts and stated assumptions. This verifies the keyed answers and principal calculations; it does not by itself certify every distractor as pedagogically optimal or establish the desired six-category cognitive-demand distribution. The full Probability bank outside these 68 questions remains outside this cold-solve scope.
+**Cold-solve result:** 67/67 current active Chapter 2 answer keys independently reproduce from the prompts and stated assumptions. This verifies the keyed answers and principal calculations; it does not by itself certify every distractor as pedagogically optimal or establish the desired six-category cognitive-demand distribution. The full current Probability active bank has also now been independently cold-solved (626/626); pedagogical quality remains a separate open review.
 
 
 ## Phase 22: discrete-distribution mixture contrast and archive-safe replacement
