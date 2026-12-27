@@ -29,12 +29,17 @@ try {
   const context = await browser.newContext();
   const page = await context.newPage();
   const errors = [];
+  const diagnostics = [];
   page.on("pageerror", error => errors.push(error.message));
+  page.on("console", message => { if (message.type() === "error") diagnostics.push("console: " + message.text()); });
+  page.on("requestfailed", request => diagnostics.push("request failed: " + request.url() + " — " + (request.failure()?.errorText || "unknown")));
+  page.on("response", response => { if (response.status() >= 400) diagnostics.push("HTTP " + response.status() + ": " + response.url()); });
   await page.goto(origin + "/tools/lectern/", { waitUntil:"domcontentloaded" });
   try {
     await page.getByRole("heading", { name:"Lectern", exact:true }).waitFor({ timeout:15000 });
   } catch (error) {
-    throw new Error("Lectern did not mount. Browser errors: " + (errors.join(" | ") || error.message));
+    const bodyText = await page.locator("body").innerText().catch(() => "(body unavailable)");
+    throw new Error("Lectern did not mount. Browser errors: " + (errors.join(" | ") || "(none)") + ". Browser diagnostics: " + (diagnostics.join(" | ") || "(none)") + ". Body: " + bodyText.slice(0, 1200) + ". " + error.message);
   }
   assert.deepEqual(errors, [], "Lectern application modules must load without browser errors.");
   try {
