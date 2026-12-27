@@ -5,8 +5,8 @@
 ## Current bank status
 
 - Historical catalogue: **649 questions** across 63 published lessons.
-- Current active bank: **635 questions** — 596 multiple-choice and 39 numeric-response.
-- Archived for historical resolution: **14 questions** — 12 multiple-choice and 2 numeric-response.
+- Current active bank: **634 questions** — 595 multiple-choice and 39 numeric-response.
+- Archived for historical resolution: **15 questions** — 13 multiple-choice and 2 numeric-response.
 - All 638 questions that were active immediately before this quality pass were independently cold-solved. The three newly retired questions were included in that verification; all remaining 635 active questions therefore have independently checked answer keys.
 - Correct answer keys are necessary but not sufficient for study readiness. This audit does not yet certify every explanation, distractor, lesson exposition, accessibility path, or cognitive-demand classification.
 
@@ -19,6 +19,7 @@ Three multiple-choice questions were retired without replacement. Their original
 | `gamma-beta-distributions:1` (`new-V11`) | Retired | It asks for the variance of Beta(3,3) by direct substitution into the same Beta variance formula already exercised by `gamma-beta-distributions:2` (`new-R13`, Beta(2,8)). The skewed Beta(2,8) example is retained; a second parameter-only substitution does not add a distinct reasoning demand. |
 | `negative-binomial:3` (`new-V09`) | Retired | It is a second-success-on-a-fixed-trial point-mass calculation, differing from `negative-binomial:5` only in numerical parameters. |
 | `negative-binomial:5` (`legacy-395`) | Retired | It is the same second-success-on-a-fixed-trial point-mass template as `negative-binomial:3`. The bank retains `negative-binomial:0` (`new-G13`) as a representative fixed-trial negative-binomial probability with a nontrivial third-success condition, alongside distinct expectation, variance, CDF, sequential-stage, and waiting-time questions. |
+| `random-variables:3` (`new-N37`) | Retired | It is a second direct finite-support expectation plug-in. The bank retains `random-variables:0` (`new-R39`), which requires a weighted expectation over five support points; the repeated three-point substitution adds no new method. |
 
 No replacement questions were added to preserve a quota. The target distribution is a quality guide, not a reason to keep or create weak items.
 
@@ -62,4 +63,4 @@ Potentially repetitive items require mathematical comparison of the solution pat
 
 ## Readiness statement
 
-Probability is **answer-key verified across the full current active bank**, but it is not yet certified study-ready. The three documented redundant formula drills have been retired. A full cognitive-demand, distractor, solution, exposition, and accessibility review is still required before calling the curriculum complete.
+Probability is **answer-key verified across the full current active bank**, but it is not yet certified study-ready. The four documented redundant formula drills have been retired. A full cognitive-demand, distractor, solution, exposition, and accessibility review is still required before calling the curriculum complete.
