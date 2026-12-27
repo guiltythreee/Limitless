@@ -169,7 +169,18 @@ assert.ok(probabilityUnique < probabilityAppearances, "overlapping pathways must
 
 const metallurgy = METALLURGY_STUDIES_REGISTRATION;
 const courses = metallurgy.content.filter((item) => item.kind === "course");
-assert.deepEqual(courses.map((item) => item.id), ["mt200", "wo200", "mt201", "mt202", "mt203"]);
+assert.deepEqual(courses.map((item) => item.id), ["mt200", "wo200", "mt201", "mt202", "mt203", "mt251", "mt252", "mt253", "mt254", "mt255", "mt256"]);
+const semesterFourCourses = courses.filter((item) => /^mt25[1-6]$/.test(item.id));
+assert.equal(semesterFourCourses.length, 6);
+assert.ok(semesterFourCourses.every((item) =>
+  ["theory", "formulas", "examples"].every((capability) => item.capabilities.includes(capability))
+), "Semester 4 lesson-only courses expose theory, formulas and examples without fabricated question-bank capabilities");
+const semesterFourTopics = metallurgy.content.filter((item) => item.kind === "topic" && /^mt25[1-6]:/.test(item.id));
+const semesterFourLessons = metallurgy.content.filter((item) => item.kind === "lesson" && /^mt25[1-6]:/.test(item.id));
+assert.equal(semesterFourTopics.length, 36);
+assert.equal(semesterFourLessons.length, 36);
+assert.ok(semesterFourLessons.every((lesson) => semesterFourTopics.some((topic) => topic.id === lesson.parentId)),
+  "each Semester 4 lesson must remain nested under its canonical topic node");
 const mt200 = courses.find((item) => item.id === "mt200");
 assert.ok(mt200.capabilities.includes("practice") && mt200.capabilities.includes("answer-review"), "MT200 must expose its written-answer practice workspace and model-solution reveal");
 const wo200 = courses.find((item) => item.id === "wo200");

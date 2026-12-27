@@ -8,8 +8,12 @@ import { loadTheme, saveTheme } from "./lib/progress";
 import { HUB_COURSES } from "./courses/hub-courses";
 import { METALLURGY_STUDIES_REGISTRATION } from "./studies/registration";
 import { SEMESTER_FOUR_COURSES } from "./semester-four-courses";
+import { DEGREE_COURSES, HONORS_REQUIREMENT_NOTE, PROGRAMME_ELECTIVE_POOL, PROGRAMME_SEMESTER_PLAN } from "./degree-planner/catalog";
 
 const COURSES = HUB_COURSES;
+const DEGREE_COURSE_BY_CODE = new Map(DEGREE_COURSES.map((course) => [course.code, course]));
+const creditsForSemester = (semester: (typeof PROGRAMME_SEMESTER_PLAN)[number]) =>
+  semester.courseCodes.reduce((sum, code) => sum + (DEGREE_COURSE_BY_CODE.get(code)?.credits ?? 0), 0);
 type CourseId = (typeof COURSES)[number]["id"];
 
 const totalFor = (course: (typeof COURSES)[number]) =>
@@ -25,7 +29,12 @@ export default function Landing() {
   const [status, setStatus] = useState("all");
   const [sort, setSort] = useState("number");
   const [semester, setSemester] = useState("4");
-  const semesters = ["3", "4", "5", "6", "7", "8"];
+  const semesters = PROGRAMME_SEMESTER_PLAN.map((item) => String(item.semester));
+  const selectedSemester = PROGRAMME_SEMESTER_PLAN.find((item) => String(item.semester) === semester);
+  const selectedCourses = selectedSemester?.courseCodes.flatMap((code) => {
+    const course = DEGREE_COURSE_BY_CODE.get(code);
+    return course ? [course] : [];
+  }) ?? [];
 
   useEffect(() => {
     const handlePopState = (event: PopStateEvent) => {
@@ -105,14 +114,14 @@ export default function Landing() {
           <a className="semester-back" href="../">← <span>Home</span></a>
           <div className="semester-brand">
             <span className="semester-brand-mark">⚗</span>
-            <div><strong>Metallurgy</strong><small>Programme courses · {COURSES.length} available</small></div>
+            <div><strong>Metallurgy</strong><small>{COURSES.length} courses available in the practice archive</small></div>
           </div>
-          <div className="semester-sidebar-label">SEMESTER</div>
+          <div className="semester-sidebar-label">YEAR · SEMESTER</div>
           <div className="semester-year-list">
             {semesters.map((number) => (
               <button key={number} className={"semester-year " + (semester === number ? "is-active" : "")} aria-pressed={semester === number} onClick={() => { setSemester(number); setCourseOpen(false); }}>
                 <span className="semester-year-number">{number}</span>
-                <span className="semester-year-copy"><strong>Semester {number}</strong><small>{number === "3" ? `${COURSES.length} courses available` : number === "4" ? `${SEMESTER_FOUR_COURSES.length} courses · 23 credits` : "No courses available"}</small></span>
+                <span className="semester-year-copy"><strong>Year {PROGRAMME_SEMESTER_PLAN.find((item) => String(item.semester) === number)?.year} · Semester {number}</strong><small>{(() => { const item = PROGRAMME_SEMESTER_PLAN.find((entry) => String(entry.semester) === number); return item ? `${item.courseCodes.length} courses · ${creditsForSemester(item)} credits` : "Catalogue" })()}</small></span>
                 <span className="semester-year-arrow">{semester === number ? "−" : "+"}</span>
               </button>
             ))}
@@ -138,7 +147,7 @@ export default function Landing() {
 
           <div className="semester-sidebar-note">
             <span>YOUR PROGRAMME</span>
-            <strong>6 semesters</strong>
+            <strong>4 years · 8 semesters</strong>
             <small>Select a semester to view its available courses and learning materials.</small>
           </div>
         </aside>
@@ -146,30 +155,30 @@ export default function Landing() {
         <main className="semester-main">
           {semester === "4" ? <>
             <div className="semester-main-heading">
-              <div className="semester-breadcrumb">LIMITLESS <span>/</span> METALLURGY <span>/</span> SEMESTER 4</div>
+              <div className="semester-breadcrumb">LIMITLESS <span>/</span> METALLURGY <span>/</span> YEAR 2 <span>/</span> SEMESTER 4</div>
               <div className="semester-title-row">
                 <div>
-                  <div className="semester-eyebrow">YOUR REGISTERED COURSES</div>
+                  <div className="semester-eyebrow">PROGRAMME CORE</div>
                   <h1>Semester 4</h1>
-                  <p>Review the six programme course sections, including their registered workload and credits.</p>
+                  <p>Six Metallurgical and Materials Engineering courses, with the complete lesson sequence available in each course.</p>
                 </div>
                 <div className="semester-title-symbol">⚗</div>
               </div>
               <div className="semester-summary">
                 <div><strong>{SEMESTER_FOUR_COURSES.length}</strong><span>Courses</span></div>
-                <div><strong>23</strong><span>Credits</span></div>
+                <div><strong>{creditsForSemester(PROGRAMME_SEMESTER_PLAN[3])}</strong><span>Credits</span></div>
                 <div><strong>18</strong><span>Lecture periods</span></div>
-                <div><strong>5 + 1</strong><span>Tutorial + practical periods</span></div>
+                <div><strong>4 + 1</strong><span>Tutorial + practical periods</span></div>
               </div>
             </div>
             <section className="semester-course-panel semester-four-panel" aria-label="Semester 4 course sections">
               <div className="semester-panel-heading">
-                <div><span className="semester-eyebrow">PROGRAMME CORE</span><h2>Semester 4 · Course sections</h2></div>
+                <div><span className="semester-eyebrow">PROGRAMME CORE</span><h2>Semester 4 · Courses</h2></div>
                 <span className="semester-tag">6 COURSES</span>
               </div>
               <div className="semester-four-grid">
                 {SEMESTER_FOUR_COURSES.map((course, index) => (
-                  <article className="semester-four-card" key={course.code}>
+                  <Link className="semester-four-card" href={`/semester-four/${course.code.toLowerCase()}/`} key={course.code}>
                     <div className="semester-four-card-top">
                       <span className="semester-course-symbol">{["∿", "◈", "⚒", "⌬", "⌁", "⎈"][index]}</span>
                       <span className="semester-course-index">0{index + 1}</span>
@@ -180,38 +189,75 @@ export default function Landing() {
                       <div><span>Lecture · Tutorial · Practical</span><strong>{course.contactHours}</strong></div>
                       <div><span>Credits</span><strong>{course.credits}</strong></div>
                     </div>
-                  </article>
+                    <span className="semester-four-open">Open lessons <span aria-hidden="true">→</span></span>
+                  </Link>
                 ))}
               </div>
-              <p className="semester-four-note">Course names, contact hours and credits reflect the Semester 4 registration you supplied. Detailed lecture topics and learning materials can be added from the official course syllabi.</p>
             </section>
-          </> : semester !== "3" ? <section className="semester-course-panel" aria-live="polite"><div className="semester-panel-heading"><div><span className="semester-eyebrow">SEMESTER {semester}</span><h2>Learning materials</h2></div></div><p className="semester-empty">No courses are available in this semester.</p></section> : semester === "3" && !courseOpen ? <>
+          </> : semester !== "3" ? <section className="semester-course-panel" aria-live="polite">
+            <div className="semester-panel-heading">
+              <div><span className="semester-eyebrow">YEAR {selectedSemester?.year} · PROGRAMME PLAN</span><h2>Semester {semester} · Course catalogue</h2></div>
+              <span className="semester-tag">{selectedCourses.length} COURSES</span>
+            </div>
+            <div className="semester-summary">
+              <div><strong>{selectedCourses.length}</strong><span>Courses</span></div>
+              <div><strong>{selectedSemester ? creditsForSemester(selectedSemester) : "—"}</strong><span>Credits</span></div>
+              <div><strong>{selectedSemester?.electiveSlots ?? 0}</strong><span>Elective slots</span></div>
+              <div><strong>{selectedSemester?.year ?? "—"}</strong><span>Year</span></div>
+            </div>
+            {selectedSemester?.focusCourseCodes?.length ? <p className="semester-four-note">First-year Chemistry and Metallurgy focus: {selectedSemester.focusCourseCodes.join(", ")}.</p> : null}
+            <div className="semester-course-grid">
+              {selectedCourses.map((course) => (
+                <article className="semester-course-card" key={course.code}>
+                  <span className="semester-course-card-code">{course.code} · {course.category}</span>
+                  <strong>{course.title}</strong>
+                  <span className="semester-course-card-subtitle">{course.credits} credits</span>
+                  <span className="semester-course-card-meta">Programme catalogue entry</span>
+                </article>
+              ))}
+            </div>
+            {selectedSemester?.electiveNote ? <p className="semester-four-note">{selectedSemester.electiveNote}</p> : null}
+            {selectedSemester?.electiveSlots ? <details className="semester-elective-details">
+              <summary>Programme Specific Elective pool · {selectedSemester.electiveSlots} slots</summary>
+              <div className="semester-elective-grid">
+                {PROGRAMME_ELECTIVE_POOL.map((course) => <div key={course.code}><strong>{course.code}</strong><span>{course.title}</span><small>{course.credits} credits</small></div>)}
+              </div>
+            </details> : null}
+            {semester === "8" ? <details className="semester-elective-details">
+              <summary>Honours and Minor pathways</summary>
+              <p>{HONORS_REQUIREMENT_NOTE}</p>
+              <div className="semester-elective-grid">
+                {DEGREE_COURSES.filter((course) => course.category === "Minor Course").map((course) => <div key={course.code}><strong>{course.code}</strong><span>{course.title}</span><small>{course.credits} credits</small></div>)}
+              </div>
+            </details> : null}
+          </section> : semester === "3" && !courseOpen ? <>
             <div className="semester-main-heading">
-              <div className="semester-breadcrumb">LIMITLESS <span>/</span> METALLURGY <span>/</span> SEMESTER {semester}</div>
+              <div className="semester-breadcrumb">LIMITLESS <span>/</span> METALLURGY <span>/</span> YEAR 2 <span>/</span> SEMESTER 3</div>
               <div className="semester-title-row">
                 <div>
                   <div className="semester-eyebrow">YOUR PROGRAMME</div>
-                  <h1>Semester {semester}</h1>
-                  <p>Choose a course to view its chapters, questions and learning progress.</p>
+                  <h1>Semester 3</h1>
+                  <p>Five course learning spaces and the registered Workshop course.</p>
                 </div>
                 <div className="semester-title-symbol">⚗</div>
               </div>
               <div className="semester-summary">
-                <div><strong>{COURSES.length}</strong><span>Courses</span></div>
+                <div><strong>{PROGRAMME_SEMESTER_PLAN[2].courseCodes.length}</strong><span>Courses</span></div>
+                <div><strong>{creditsForSemester(PROGRAMME_SEMESTER_PLAN[2])}</strong><span>Credits</span></div>
                 <div><strong>{COURSES.reduce((sum, course) => sum + course.topics.length, 0)}</strong><span>Chapters</span></div>
                 <div><strong>{COURSES.reduce((sum, course) => sum + totalFor(course), 0).toLocaleString("en-IN")}</strong><span>Questions</span></div>
-                <div><strong>{COURSES.reduce((sum, course) => sum + courseStats(course).completed, 0)}</strong><span>Completed</span></div>
               </div>
             </div>
             <section className="semester-course-panel" aria-label={`Semester ${semester} courses`}>
               <div className="semester-panel-heading">
-                <div><span className="semester-eyebrow">AVAILABLE COURSES</span><h2>Semester {semester} · Courses</h2></div>
-                <span className="semester-tag">{COURSES.length} COURSES</span>
+                <div><span className="semester-eyebrow">AVAILABLE COURSES</span><h2>Semester 3 · Courses</h2></div>
+                <span className="semester-tag">6 COURSES · 18 CREDITS</span>
               </div>
               <div className="semester-course-grid">
                 {COURSES.map((course, index) => {
                   const stats = courseStats(course);
                   const completion = course.topics.length ? Math.round((stats.completed / course.topics.length) * 100) : 0;
+                  const registration = DEGREE_COURSE_BY_CODE.get(course.code.toUpperCase());
                   return (
                     <button
                       type="button"
@@ -226,17 +272,22 @@ export default function Landing() {
                       <span className="semester-course-card-code">{course.code} · SEMESTER {semester}</span>
                       <strong>{course.title}</strong>
                       <span className="semester-course-card-subtitle">{course.subtitle}</span>
-                      <span className="semester-course-card-meta">{course.id === "mt200" ? "5 modules · 4 practice papers" : course.id === "wo200" ? "7 modules · 126 questions" : `${course.topics.length} chapters · ${totalFor(course).toLocaleString("en-IN")} questions`}</span>
+                      <span className="semester-course-card-meta">{registration?.credits} credits · {course.id === "mt200" ? "5 modules · 4 practice papers" : course.id === "wo200" ? "7 modules · 126 questions" : `${course.topics.length} chapters · ${totalFor(course).toLocaleString("en-IN")} questions`}</span>
                       {course.id === "mt202" && <span className="semester-course-card-extra">522 chapter-wise MCQs</span>}
                       <span className="semester-course-card-progress"><i style={{ width: `${completion}%` }} /></span>
                       <span className="semester-course-card-footer">{completion}% complete <b>Open course <span aria-hidden="true">→</span></b></span>
                     </button>
                   );
                 })}
+                <article className="semester-course-card semester-catalogue-only">
+                  <span className="semester-course-card-code">ME200 · SEMESTER 3</span>
+                  <strong>Workshop</strong>
+                  <span className="semester-course-card-subtitle">0–0–2 · 1 credit</span>
+                  <span className="semester-course-card-meta">Programme catalogue entry</span>
+                </article>
               </div>
             </section>
-          </> : semester === "3" ? <>
-          <div className="semester-course-back-row">
+          </> : semester === "3" ? <>          <div className="semester-course-back-row">
             <button type="button" className="semester-course-back" onClick={() => { if ((window.history.state as { __limitlessMetallurgyCourse?: CourseId } | null)?.__limitlessMetallurgyCourse) window.history.back(); else setCourseOpen(false); }}>← <span>Back to Semester {semester} courses</span></button>
           </div>
           <div className="semester-main-heading">

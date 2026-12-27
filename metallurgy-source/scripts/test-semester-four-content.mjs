@@ -1,0 +1,140 @@
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { SEMESTER_FOUR_COURSES } from "../app/semester-four-courses.ts";
+import { DEGREE_COURSES, PROGRAMME_SEMESTER_PLAN } from "../app/degree-planner/catalog.ts";
+import { HUB_COURSES } from "../app/courses/hub-courses.ts";
+import { METALLURGY_STUDIES_REGISTRATION } from "../app/studies/registration.ts";
+import { METALLURGY_CURRICULUM_QUALITY_PROFILES } from "../app/studies/curriculum-quality-profiles.ts";
+import { validateCurriculumQualityConceptArchetypeEvidence } from "../../shared/studies/curriculum-quality-topic-archetypes.mjs";
+import { auditCurriculumQualityProfiles } from "../../shared/studies/curriculum-quality-contract.mjs";
+import { parseLessonFile } from "../app/platform/lesson-content.ts";
+import { readFileSync as readSource } from "node:fs";
+
+
+const semester3 = PROGRAMME_SEMESTER_PLAN.find((item) => item.semester === 3);
+const semester4 = PROGRAMME_SEMESTER_PLAN.find((item) => item.semester === 4);
+assert.ok(semester3 && semester4, "Semesters 3 and 4 must exist in the canonical programme plan");
+assert.deepEqual(semester3.courseCodes, ["ME200", "WO200", "MT200", "MT201", "MT202", "MT203"]);
+assert.equal(semester3.courseCodes.reduce((sum, code) => sum + (DEGREE_COURSES.find((course) => course.code === code)?.credits ?? 0), 0), 18);
+assert.deepEqual(semester4.courseCodes, SEMESTER_FOUR_COURSES.map((course) => course.code));
+assert.equal(semester4.courseCodes.reduce((sum, code) => sum + (DEGREE_COURSES.find((course) => course.code === code)?.credits ?? 0), 0), 23);
+assert.deepEqual(HUB_COURSES.map((course) => course.code).sort(), ["MT200", "MT201", "MT202", "MT203", "WO200"].sort());
+assert.ok(HUB_COURSES.every((course) => course.capabilities.practice), "all five content-backed Semester 3 courses must retain their native practice capability");
+assert.ok(!HUB_COURSES.some((course) => course.code === "ME200"), "catalogue-only ME200 must not be registered as a content-backed course");
+const registeredSemesterFour = SEMESTER_FOUR_COURSES.map((course) => {
+  const courseId = course.code.toLowerCase();
+  const courseRef = METALLURGY_STUDIES_REGISTRATION.content.find((item) => item.id === courseId);
+  assert.ok(courseRef?.capabilities?.includes("practice"), course.code + " course must advertise its real practice workspace");
+  assert.ok(!courseRef.capabilities.includes("assessment"), course.code + " must not imply a formal assessment system");
+  for (const topic of course.topics) {
+    const topicId = courseId + ":" + topic.id;
+    const topicRef = METALLURGY_STUDIES_REGISTRATION.content.find((item) => item.id === topicId);
+    const lessonRef = METALLURGY_STUDIES_REGISTRATION.content.find((item) => item.id === topicId + ":lesson");
+    assert.ok(topicRef?.capabilities?.includes("practice"), topicId + " topic must advertise practice");
+    assert.ok(lessonRef?.capabilities?.includes("practice"), topicId + " lesson must advertise its authored exercises");
+  }
+  return courseId;
+});
+assert.equal(registeredSemesterFour.length, 6);
+const programmeLanding = readSource(new URL("../app/page.tsx", import.meta.url), "utf8");
+assert.ok(programmeLanding.includes("ME200 · SEMESTER 3") && programmeLanding.includes("semester-catalogue-only"), "ME200 must remain visible as a catalogue-only Semester 3 entry");
+
+let lessonCount = 0;
+let exampleCount = 0;
+let exerciseCount = 0;
+for (const course of SEMESTER_FOUR_COURSES) {
+  const path = new URL("../public/data/semester-four/" + course.code.toLowerCase() + ".json", import.meta.url);
+  const bundle = JSON.parse(readFileSync(path, "utf8"));
+  assert.deepEqual(Object.keys(bundle), ["l1", "l2", "l3", "l4", "l5", "l6"], course.code + " must have six ordered lessons");
+  for (const topic of course.topics) {
+    const parsed = parseLessonFile(bundle[topic.id], topic.id);
+    assert.ok(parsed.value, course.code + " " + topic.id + ": " + parsed.problems.join("; "));
+    assert.equal(parsed.value.sections.length, 4);
+    assert.ok(parsed.value.sections.every((section) => section.body.trim().length > 0));
+    assert.ok(parsed.value.sections.every((section) => !/### (?:Formula sheet|Worked example|Solved practice|Checkpoint)/.test(section.body)), course.code + " " + topic.id + " must not duplicate non-theory lesson blocks inside theory sections");
+    assert.ok(parsed.value.formulas.length > 0, course.code + " " + topic.id + " needs a formula sheet");
+    assert.equal(parsed.value.examples.length, 2);
+    assert.equal(parsed.value.exercises?.length, 6);
+    assert.ok(parsed.value.checkpoint?.trim());
+    lessonCount++;
+    exampleCount += parsed.value.examples.length;
+    exerciseCount += parsed.value.exercises?.length ?? 0;
+  }
+}
+assert.equal(lessonCount, 36);
+assert.equal(exampleCount, 72);
+assert.equal(exerciseCount, 216);
+
+// The existing curriculum-quality profile system must cover every S4 course
+// and resolve every evidence locator to its source-owned lesson bundle.
+const semesterFourProfiles = METALLURGY_CURRICULUM_QUALITY_PROFILES.filter((profile) => profile.profileId.startsWith("metallurgy.mt25"));
+const qualityAudit = auditCurriculumQualityProfiles([METALLURGY_STUDIES_REGISTRATION]);
+const qualityAuditProfiles = qualityAudit.profiles.filter((profile) => profile.profileId?.startsWith("metallurgy.mt25"));
+assert.equal(qualityAuditProfiles.length, 6, "the existing curriculum-quality audit must discover all six Semester 4 profiles");
+assert.ok(qualityAuditProfiles.every((profile) => profile.qualityStatus === "needs-review" && profile.errorCount === 0), "draft profiles must pass deterministic structure without claiming academic approval");
+assert.ok(qualityAudit.findings.some((finding) => finding.code === "curriculum-quality-core-worked-example-missing" && finding.profileId?.startsWith("metallurgy.mt25")), "the audit must retain the open worked-example quality gap instead of silently passing it");
+
+assert.equal(semesterFourProfiles.length, 6, "all six Semester 4 courses need profiles in the existing quality system");
+for (const course of SEMESTER_FOUR_COURSES) {
+  const courseId = course.code.toLowerCase();
+  const profile = semesterFourProfiles.find((item) => item.unitId === courseId);
+  assert.ok(profile, course.code + " quality profile must exist");
+  assert.equal(profile.review?.profileStatus, "draft", course.code + " must remain unapproved");
+  assert.equal(profile.scope.scopeReviewStatus, "pending", course.code + " scope must remain pending academic review");
+  assert.deepEqual(profile.scope.core, course.topics.map((topic) => topic.title), course.code + " authored lesson topics must be classified as proposed core scope for evidence auditing");
+  assert.deepEqual(profile.scope.planned, [], course.code + " must not label already-authored lessons as merely planned");
+  assert.deepEqual(profile.references, [], course.code + " must not claim unverified references");
+  const expectedOutcomeCounts = { mt251: 3, mt252: 3, mt253: 3, mt254: 2, mt255: 3, mt256: 3 };
+  assert.equal(profile.outcomes.length, expectedOutcomeCounts[courseId], course.code + " must map every outcome family from the curriculum draft");
+  assert.ok(profile.outcomes.every((outcome) => ["teaching", "demonstration", "practice", "assessment"].every((kind) => outcome.evidence[kind]?.length > 0)), course.code + " outcomes must map all four evidence types");
+  for (const outcome of profile.outcomes) for (const contentId of outcome.evidence.teaching) assert.ok(course.topics.some((topic) => contentId === courseId + ":" + topic.id + ":lesson"), course.code + " outcome evidence must resolve to a registered lesson");
+  const coveredLessonIds = new Set(profile.outcomes.flatMap((outcome) => outcome.evidence.teaching));
+  assert.deepEqual([...coveredLessonIds].sort(), course.topics.map((topic) => courseId + ":" + topic.id + ":lesson").sort(), course.code + " outcome map must cover all six registered lessons");
+  for (const outcome of profile.outcomes) assert.deepEqual(outcome.evidence.demonstration, outcome.evidence.teaching);
+  for (const outcome of profile.outcomes) assert.deepEqual(outcome.evidence.practice, outcome.evidence.teaching);
+  for (const outcome of profile.outcomes) assert.deepEqual(outcome.evidence.assessment, outcome.evidence.teaching);
+  assert.ok(profile.sourceEvidence.sourcePaths.includes("docs/METALLURGY_SEMESTER_4_CURRICULUM_DRAFT.md"), course.code + " outcome source must be recorded");
+  assert.equal(profile.topicEvidence?.length, 6, course.code + " must map all six topics to source evidence");
+  const bundle = JSON.parse(readFileSync(new URL("../public/data/semester-four/" + courseId + ".json", import.meta.url), "utf8"));
+  for (const topic of course.topics) {
+    const evidence = profile.topicEvidence.find((item) => item.topicId === courseId + ":" + topic.id);
+    assert.ok(evidence, course.code + " " + topic.id + " evidence must resolve");
+    assert.equal(evidence.evidenceContentId, courseId + ":" + topic.id + ":lesson");
+    assert.equal(evidence.scopeClass, "core");
+    assert.equal(evidence.concepts[0].id, courseId + ":" + topic.id, "concept evidence must reuse the stable registered topic ID");
+    assert.equal(evidence.concepts.length, 1);
+    const concept = evidence.concepts[0];
+    assert.deepEqual(concept.workedExamples, [], "do not fabricate worked-example quality records before subject review");
+    const archetypeReport = validateCurriculumQualityConceptArchetypeEvidence(concept);
+    assert.equal(archetypeReport.findings.length, 0, course.code + " " + topic.id + " concept must satisfy the shared archetype vocabulary and required elements");
+    assert.deepEqual(concept.canonicalElements.map((item) => item.evidence.map((reference) => reference.locator)), [["sections[0]"], ["sections[1]"], ["examples[0]", "examples[1]"]]);
+    const exampleEvidence = concept.canonicalElements.find((item) => item.kind === "canonical-example").evidence;
+    assert.equal(exampleEvidence.length, 2);
+    for (const example of exampleEvidence) {
+      const index = Number(example.locator.match(/^examples\[(\d+)\]$/)?.[1]);
+      assert.ok(Number.isInteger(index) && bundle[topic.id].examples[index], course.code + " " + topic.id + " worked-example locator must resolve");
+    }
+    const practice = concept.practiceFamilies[0].stages[0].evidence;
+    assert.equal(practice.length, 6);
+    for (const item of practice) {
+      const index = Number(item.locator.match(/^exercises\[(\d+)\]$/)?.[1]);
+      assert.ok(Number.isInteger(index) && bundle[topic.id].exercises[index], course.code + " " + topic.id + " exercise locator must resolve");
+    }
+    assert.ok(bundle[topic.id].checkpoint?.trim(), course.code + " " + topic.id + " formative assessment checkpoint must exist");
+  }
+}
+const lessonView = readSource(new URL("../app/courses/LessonView.tsx", import.meta.url), "utf8");
+const practiceWorkspace = readSource(new URL("../app/components/CoursePracticeWorkspace.tsx", import.meta.url), "utf8");
+const courseClient = readSource(new URL("../app/components/SemesterFourCourseClient.tsx", import.meta.url), "utf8");
+assert.match(lessonView, /lesson\.exercises/, "the reader must render solved practice");
+assert.match(lessonView, /<details>/, "exercise solutions must be collapsed by default");
+assert.match(lessonView, /lesson\.checkpoint/, "the reader must render the lesson checkpoint");
+assert.ok(courseClient.includes("CoursePracticeWorkspace"), "each Semester 4 course must expose the shared practice workspace");
+assert.ok(courseClient.includes("item.lesson.exercises"), "the workspace must use authored exercises");
+assert.ok(courseClient.includes('setMode("practice")'), "learners must be able to enter practice mode");
+assert.ok(practiceWorkspace.includes("mm-${courseCode.toLowerCase()}-practice-v1"), "each course must have an isolated browser draft key");
+assert.ok(practiceWorkspace.includes("localStorage.getItem(storageKey)"), "existing drafts must be restored");
+assert.ok(practiceWorkspace.includes("localStorage.setItem(storageKey"), "practice drafts must be saved locally");
+assert.ok(practiceWorkspace.includes("Reveal model solution"), "solutions must be learner-revealed");
+assert.ok(practiceWorkspace.includes("items[index]"), "only the current question should be rendered");
+console.log("Semester 4 lessons: 36 lessons, 72 worked examples, 216 solved practice items, 36 checkpoints and six dedicated practice workspaces passed.");
