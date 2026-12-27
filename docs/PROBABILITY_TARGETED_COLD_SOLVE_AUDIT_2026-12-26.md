@@ -1354,3 +1354,37 @@ Two complete banks were independently checked.
 - No answer-key mismatch was found in these fourteen items.
 
 **Updated cumulative unique cold-solve total: 602 of 638 active questions across 62 complete lesson banks.** There are 36 active questions outside this targeted cold-solve record.
+
+
+## Additional lesson bank: Simpson's paradox and evidential reasoning (17/17)
+
+All seventeen active items in `simpson-prosecutor` were independently checked, including the multi-select items.
+
+| Stable source | Independent verification |
+|---|---|
+| `new-V05` | Weighted mean is ((10\cdot70+40\cdot90)/50=86). |
+| `new-V04` | Posterior guilt probability is (0.01/[0.01+0.99(0.001)]\approx0.910). |
+| `repair-345` | A beats B in both stone-size strata, but aggregate rates are A (273/350=0.78), B (289/350\approx0.826); the reversal is Simpson's paradox. |
+| `new-M15` | Standardising women's department mix to men's weights gives (0.8(17/20)+0.2(10/80)=0.705). |
+| `new-SP1` | Prior guilt probability is (1/5{,}000{,}000); posterior after a match is approximately (1/(1+5)=1/6). |
+| `new-W22` | A wins within both pitcher strata (0.40 vs 0.35; 0.30 vs 0.25), but aggregate rates are A (34/110\approx0.309), B (40/120\approx0.333). |
+| `new-W23` | Likelihood ratio is (1/0.001=1000); it multiplies prior odds and does not itself equal posterior probability. |
+| `new-W24` | True positives (=100(0.8)=80); false positives (=900(0.05)=45). Positive predictive value (=80/125=0.64). |
+| `priority-simpson-01` | Two conditionally independent positive tests multiply prior odds by (9^2), not by a single likelihood ratio and not independently of the prior. |
+| `priority-simpson-02` | Different treatment weights across strata can reverse an aggregate comparison even when A wins in each stratum. |
+| `priority-simpson-03` | Prior odds (1:999) multiplied by LR 100 give posterior odds (100:999\approx1:10). |
+| `priority-simpson-04` | To rule out a weighting reversal, one needs treatment-specific stratum rates and the corresponding stratum weights, not only aggregate totals. |
+| `simpson-prosecutor-b05` | Prior (10^{-5}), false-match probability (10^{-3}); posterior is (10^{-5}/[10^{-5}+(1-10^{-5})10^{-3}]\approx0.0099). |
+| `simpson-prosecutor-b06` | Correct multi-select: subgroup rates aggregate as weighted averages; Simpson reversal can occur without arithmetic error; within-stratum comparison is relevant when the stratum is a genuine confounder. |
+| `simpson-prosecutor-b07` | Prior (10^{-6}), false-match probability (10^{-5}); posterior guilt probability is approximately (10^{-6}/(10^{-6}+10^{-5})=1/11\approx0.0909). |
+| `simpson-prosecutor-b08` | Identical stratum weights for A and B preserve the within-stratum ordering under aggregation; a reversal is impossible if A is higher in every stratum. |
+| `simpson-prosecutor-b09` | Correct multi-select: prosecutor's fallacy, defence-attorney fallacy, and base-rate neglect are fallacies; multiplying prior odds by a likelihood ratio is valid Bayes reasoning. |
+
+### Quality observations
+
+- The bank connects Simpson reversals to actual subgroup data, standardisation, and the mathematical structure of weighted averages.
+- The forensic examples distinguish (P(\text{match}\mid\text{innocent})) from (P(\text{innocent}\mid\text{match})), and likelihood ratios from posterior odds.
+- The multi-select items are logically consistent with their answer arrays. The examples are useful for testing base-rate reasoning, though some numerical variants repeat the same Bayes calculation at different population scales.
+- No answer-key mismatch was found in this seventeen-item bank.
+
+**Updated cumulative unique cold-solve total: 619 of 638 active questions across 63 complete lesson banks.** There are 19 active questions outside this targeted cold-solve record; their bank-level reconciliation is still needed before claiming the full active bank has been cold-solved.
