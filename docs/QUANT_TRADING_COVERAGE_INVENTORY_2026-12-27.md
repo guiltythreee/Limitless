@@ -4,7 +4,7 @@
 
 **Branch:** `quant/options-volatility-surface-20261227`  
 **PR:** [#1621](https://github.com/guiltythreee/Limitless/pull/1621)  
-**Inventory basis:** `quant-trading/curriculum.mjs`, the eight imported curriculum modules, `topics.mjs`, and the corresponding lab/solution registry.
+**Inventory basis:** `quant-trading/curriculum.mjs`, the twelve imported curriculum modules, `topics.mjs`, and the corresponding lab/solution registry.
 
 ## 1. Authored course modules already present
 
