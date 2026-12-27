@@ -908,3 +908,8 @@ The classification is provisional and records the dominant reasoning demand, not
 ### Distractor-quality correction in the stochastic-process extension
 
 The first distractor pass found one non-diagnostic rationale in `markov:4`: option C was described merely as “a guess with no calculation behind it.” It has been replaced with the actual misconception it is intended to diagnose—adding the two symmetric conditional expected durations instead of averaging over the first-step alternatives. The keyed answer and options are unchanged.
+
+
+### Markov lesson gap closed: mean return time
+
+The Markov-chain cold-solve exposed a teaching gap: three active questions used (E_i[T_i^+]=1/\pi_i), but the assembled Markov lesson did not state or derive that return-time identity. Added its finite-irreducible-chain assumptions, clarified that periodicity does not invalidate the expected-return formula, distinguished a positive return time from a hit from another starting state, and added a stationary-mass worked example with a first-step verification. A regression test now protects the body, formula and example.
