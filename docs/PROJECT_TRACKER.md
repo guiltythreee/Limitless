@@ -1,3 +1,8 @@
+# Current checkpoint — 27 December 2026 (MT253 numerical-audit precision)
+
+- Rechecked the apparent MT253 Lesson 4 Hall–Héroult discrepancy against the authored inputs: 3,017 g = 3.017 kg, which rounds correctly to 3.02 kg at three significant figures. The earlier audit called this a small discrepancy; that was a false positive. Corrected the consolidated audit and left the valid lesson calculation unchanged.
+- This is an audit correction only; no learner bundle change was necessary.
+
 
 # Current checkpoint — 27 December 2026 (MT254 stereographic worked example)
 
