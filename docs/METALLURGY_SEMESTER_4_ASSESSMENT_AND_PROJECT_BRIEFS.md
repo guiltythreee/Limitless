@@ -406,13 +406,13 @@ A concentration result depends on calibration, dilution, repeatability and diges
 - **Deliverables:** XPS assignment table, AFM roughness comparison and surface-history report.
 - **Assessment:** Surface interpretation (25%), quantitative analysis (20%), artefact reasoning (25%), cross-method synthesis (20%), clarity (10%).
 
-### MT255-P6 — Select an analytical method for an unknown alloy
+### MT255-P6 — Multi-material reverse-engineering investigation
 
-- **Aim:** Design an analysis plan from a defined materials question.
-- **Synthetic dataset:** Unknown alloy brief requiring bulk elemental composition, surface oxidation state, thermal stability and a molecular/coating identification.
-- **Tasks:** Select AAS/UV–Vis/IR/thermal/XPS/AFM as appropriate; define sample preparation and calibration; identify cross-method dependencies; prepare an uncertainty and limitations plan.
-- **Deliverables:** Method-selection matrix, sample workflow, calibration plan and report template.
-- **Assessment:** Method fit (25%), preparation/calibration (25%), uncertainty (20%), integration (20%), communication (10%).
+- **Aim:** Demonstrate analytical method selection and evidence integration across metals, polymers, ceramics, composites and biomedical materials.
+- **Synthetic case set:** Five product briefs are supplied in the project data pack: (1) an unknown metallic component, (2) a polymer housing/coating, (3) an oxide ceramic component, (4) a fibre-reinforced composite and (5) a Ti-alloy biomedical component. The supplied cues are synthetic teaching evidence, not certified reference data or real product measurements.
+- **Tasks:** For each case, define the measurand and select a defensible combination of methods. Consider AAS for validated bulk elemental quantification after digestion; FTIR for polymer-family evidence; TGA/DSC for thermal response; XRD for crystalline phases; SEM/EDS or EPMA/WDS for morphology and local elemental analysis; XPS for surface composition/chemical state; and AFM/STM where surface topography or electronic structure is the actual question. State sample preparation, calibration/reference requirements, sampling volume, uncertainty, interferences and what the evidence cannot establish.
+- **Deliverables:** Five concise material dossiers; a cross-material method-selection matrix; sample-preparation and calibration flowcharts; evidence/limitation tables; and a final reverse-engineering report that separates candidate identification from confirmation.
+- **Assessment:** Method fit and measurand definition (20%), preparation/calibration (20%), interpretation across material classes (25%), uncertainty/artefact reasoning (20%), evidence provenance and communication (15%).
 
 ---
 
