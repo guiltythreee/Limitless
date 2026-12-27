@@ -11,7 +11,7 @@ The six-course set is a substantial authored draft, not a syllabus-complete or i
 
 | Course | Review decision | Principal release blockers |
 |---|---|---|
-| MT251 — Transport Phenomena | Core text coverage expanded; deeper design problems pending | Ergun correction and major momentum/heat/mass-transfer relations added; tube-bundle/vacuum/nozzle, finite-difference, radiation-gas and staged-stage-count exercises remain |
+| MT251 — Transport Phenomena | Core text coverage expanded; selected engineering-design calculations added | Ergun correction, tube-bank loss using a supplied geometry-specific coefficient, choked-nozzle critical state and vacuum pump/line sizing added; full tube-bank correlation selection, nozzle mass-flow/divergent expansion, specialist vacuum-pump selection, finite-difference, radiation-gas and staged-stage-count exercises remain |
 | MT252 — Phase Diagrams | Needs external reference and independent review | Hume–Rothery/intermediate-phase and ternary isopleth/reaction content added; real Cu–Ni reference/database, quantitative validation and independent review remain |
 | MT253 — Principles of Extractive Metallurgy | Not ready | Halide metallurgy, magnesium, lead, ISP, cadmium recovery, nickel refining and deeper stoichiometry; P3's synthetic copper matte balance is now specified and closed, pending exact-head validation |
 | MT254 — X-ray Diffraction & Electron Microscopy | Not ready | Core text coverage expanded; licensed/original SEM/TEM/SAED imagery, deeper quantitative practice, exact-head validation and independent review remain |
@@ -44,7 +44,7 @@ The departmental outline allocates 56 teaching hours: 26 momentum transfer, 20 h
 | Isentropic flow; convergent-divergent nozzles | Choking and convergent-divergent nozzle behaviour described qualitatively | Partial; no full isentropic nozzle calculation |
 | Vacuum pumps, conductance, throughput, diffusion and ion pumps | Lesson 3 throughput, conductance and effective pumping-speed relations | Partial; diffusion/ion-pump mechanisms need separate depth |
 
-Darcy–Weisbach and Darcy porous-media flow are now distinguished explicitly. Pump head and hydraulic power are included; a full pump-system curve and specialist vacuum-pump selection remain beyond the present worked examples.
+Darcy–Weisbach and Darcy porous-media flow are now distinguished explicitly. Pump head and hydraulic power are included. Lesson 3 now adds a tube-bank pressure-drop calculation using an explicitly supplied geometry-specific bank coefficient referenced to maximum gap velocity; it does not pretend to replace arrangement- and Reynolds-dependent tube-bank correlation selection. A convergent-nozzle exercise calculates the critical pressure ratio and choked throat state, but not nozzle mass flow or supersonic divergent-section design. A vacuum exercise sizes effective chamber speed and nominal pump speed with finite line conductance under a zero-gas-load, constant-speed approximation. Diffusion/ion-pump selection, outgassing and process gas load remain open.
 
 ### 2.2 Heat transfer — Lesson 4
 
