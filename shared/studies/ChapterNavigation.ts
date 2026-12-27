@@ -15,7 +15,7 @@ export interface ChapterNavigationPathway {
   outcome?: string;
 }
 
-export interface ChapterNavigationRank {
+export interface ChapterNavigationChapter {
   num: number;
 }
 
@@ -26,7 +26,7 @@ export interface ChapterNavigationProps {
   pathwayId: string;
   pathways: readonly ChapterNavigationPathway[];
   lessons: readonly ChapterNavigationLesson[];
-  ranks: readonly ChapterNavigationRank[];
+  chapters: readonly ChapterNavigationChapter[];
   activeId: string;
   completed: readonly string[];
   unitOf: Readonly<Record<string, string>>;
@@ -46,7 +46,7 @@ export function createChapterNavigation(
   props: ChapterNavigationProps,
 ) {
   const {
-    navLabel, pathwayInputId, idPrefix, pathwayId, pathways, lessons, ranks,
+    navLabel, pathwayInputId, idPrefix, pathwayId, pathways, lessons, chapters,
     activeId, completed, unitOf, open, onSave, onChoose, onPathwayChange,
   } = props;
   const selectedPathway = pathways.find((pathway) => pathway.id === pathwayId);
@@ -56,7 +56,7 @@ export function createChapterNavigation(
         (lesson): lesson is ChapterNavigationLesson => lesson !== undefined,
       )
     : [...lessons];
-  const withLessons = ranks.filter((chapter) =>
+  const withLessons = chapters.filter((chapter) =>
     visibleLessons.some((lesson) => lesson.rank === chapter.num),
   );
   const allOpen = withLessons.length > 0 &&
