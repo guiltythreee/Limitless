@@ -484,7 +484,7 @@ Static characteristics describe behaviour when the input is constant or changes 
 
 Dynamic characteristics describe response to changing inputs. A zero-order instrument is modelled by `y=Kx` and responds without a dynamic lag in the ideal model. A first-order instrument is often modelled by `τ dy/dt + y = Kx`; its step response reaches 63.2% of the final change after one time constant. A second-order instrument is modelled by `d²y/dt²+2ζω_n(dy/dt)+ω_n²y=Kω_n²x`, where `ω_n` is natural frequency and `ζ` is damping ratio. For `0<ζ<1` the response is underdamped and oscillatory; `ζ=1` is critically damped; `ζ>1` is overdamped. A sensor can be accurate at steady state yet too slow or too oscillatory to capture a rapid process transient.
 
-Standard test inputs reveal different dynamic properties. A step input tests rise time, overshoot and settling; a ramp tests tracking lag; an impulse probes transient response; and a sinusoidal input reveals frequency response, phase lag and bandwidth. In practice, test amplitude and duration must remain within the sensor's safe and calibrated range.
+Standard test inputs reveal different dynamic properties. A step input tests rise time, overshoot and settling; a ramp input tests tracking lag and steady tracking error; an impulse probes transient response; and a sinusoidal input reveals frequency response, phase lag and bandwidth. In practice, test amplitude and duration must remain within the sensor's safe and calibrated range.
 
 ### 1.3 Error, uncertainty and repeated measurements
 
