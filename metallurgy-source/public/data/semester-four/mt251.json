@@ -55,7 +55,7 @@
         "problem": "A liquid metal surrogate of density `7000 kg m⁻³` flows steadily through a circular pipe. The inlet diameter is `0.080 m` and the mean inlet velocity is `0.50 m s⁻¹`. The outlet diameter is `0.040 m`. Assume constant density and no leakage. Find the mass flow rate and outlet mean velocity.",
         "steps": [
           "1. Inlet area: `A₁ = πD₁²/4 = π(0.080 m)²/4 = 5.027 × 10⁻³ m²`.\n2. Volumetric flow: `Q = u₁A₁ = (0.50 m s⁻¹)(5.027 × 10⁻³ m²) = 2.513 × 10⁻³ m³ s⁻¹`.\n3. Mass flow: `ṁ = ρQ = (7000 kg m⁻³)(2.513 × 10⁻³ m³ s⁻¹) = 17.6 kg s⁻¹`.\n4. Outlet area is one quarter of inlet area because the diameter is halved. Continuity therefore requires `u₂ = 4u₁ = 2.00 m s⁻¹`.",
-          "The same `Q` passes both sections. The velocity increases when the area decreases; the mass flow remains unchanged."
+          "Check: The same `Q` passes both sections. The velocity increases when the area decreases; the mass flow remains unchanged."
         ]
       },
       {
@@ -65,7 +65,7 @@
           "Fourier's law gives the magnitude `q″ = k(T_h − T_c)/L`.",
           "`q″ = (1.5 W m⁻¹ K⁻¹)(800 K)/(0.20 m) = 6000 W m⁻²`.",
           "Heat flows from the hot face to the cold face. The negative sign in Fourier's law indicates that direction when the positive coordinate points toward increasing temperature.",
-          "Doubling wall thickness would halve the heat flux under the same idealised conditions. Surface convection and temperature-dependent conductivity are not included."
+          "Check: Doubling wall thickness would halve the heat flux under the same idealised conditions. Surface convection and temperature-dependent conductivity are not included."
         ]
       }
     ],
@@ -165,7 +165,7 @@
         "problem": "A liquid with density `1260 kg m⁻³` and viscosity `0.80 Pa s` flows at mean velocity `0.010 m s⁻¹` through a straight tube of diameter `0.010 m` and length `1.0 m`. Check the flow regime and estimate the pressure drop if the flow is fully developed and laminar.",
         "steps": [
           "1. Reynolds number: `Re = ρuD/μ = (1260)(0.010)(0.010)/0.80 = 0.158`. The flow is strongly laminar.\n2. For laminar pipe flow, `ΔP = 32μuL/D²`.\n3. `ΔP = 32(0.80)(0.010)(1.0)/(0.010)² = 2560 Pa = 2.56 kPa`.",
-          "The low Reynolds number is consistent with the laminar assumption. The result excludes entrance losses and fittings."
+          "Check: The low Reynolds number is consistent with the laminar assumption. The result excludes entrance losses and fittings."
         ]
       }
     ],
