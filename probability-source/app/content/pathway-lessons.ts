@@ -181,13 +181,21 @@ export const pathwayLessons: Lesson[] = [
       "Linearity, E[aX+bY+c]=aE[X]+bE[Y]+c, holds whenever expectations exist, even if X and Y are dependent. Independence is not a requirement for linearity.",
       "Variance measures squared deviation from the mean: Var(X)=E[(X−E[X])²]=E[X²]−E[X]². It has squared units, while standard deviation returns to the original units.",
       "For sums, Var(X+Y)=Var(X)+Var(Y)+2Cov(X,Y). The covariance term disappears for independent variables, but dependence can make the variance larger or smaller than the sum of variances.",
-      "An indicator 1_A equals 1 when A occurs and 0 otherwise. Since E[1_A]=P(A), indicators turn a count into a sum and often make expectations easy."
+      "An indicator 1_A equals 1 when A occurs and 0 otherwise. Since E[1_A]=P(A), indicators turn a count into a sum and often make expectations easy.",
+      "Covariance is bilinear in its arguments when the required second moments exist: Cov(aX+b,Y)=aCov(X,Y), and Cov(X,Y)=E[XY]−E[X]E[Y]. For a vector X with finite second moments, its covariance matrix Σ has entries Σᵢⱼ=Cov(Xᵢ,Xⱼ). Every covariance matrix is symmetric and positive semidefinite because aᵀΣa=Var(aᵀX)≥0 for every deterministic vector a.",
+      "The covariance matrix therefore constrains admissible dependence parameters. In two dimensions, positive semidefiniteness implies Cov(X,Y)²≤Var(X)Var(Y), equivalently |Corr(X,Y)|≤1 when both variances are positive. Equality in the Cauchy–Schwarz bound occurs only when the centred variables are linearly dependent almost surely.",
+      "For a linear combination aᵀX, the full variance is aᵀΣa. Omitting off-diagonal terms is justified only when the relevant covariances vanish. Independence is sufficient for zero covariance when moments exist, but zero covariance does not generally imply independence.",
+      "For events Aᵢ with indicators Iᵢ, Var(ΣᵢIᵢ)=Σᵢpᵢ(1−pᵢ)+2Σᵢ<ⱼCov(Iᵢ,Iⱼ), where Cov(Iᵢ,Iⱼ)=P(Aᵢ∩Aⱼ)−P(Aᵢ)P(Aⱼ). Thus the variance of a count depends on pairwise overlap, not just the marginal event probabilities."
+
     ],
     formulas: [
       { label: "Expectation", text: "E[X] = Σₓ x P(X=x)" },
       { label: "Variance", text: "Var(X) = E[X²] − (E[X])²" },
       { label: "Variance of a sum", text: "Var(X+Y) = Var(X) + Var(Y) + 2 Cov(X,Y)" },
-      { label: "Indicator", text: "E[1_A] = P(A)" }
+      { label: "Indicator", text: "E[1_A] = P(A)" },
+      { label: "Covariance", text: "Cov(X,Y)=E[XY]−E[X]E[Y]" },
+      { label: "Linear-form variance", text: "Var(aᵀX)=aᵀΣa" },
+      { label: "Indicator-count variance", text: "Var(Σᵢ1_Aᵢ)=Σᵢpᵢ(1−pᵢ)+2Σᵢ<ⱼCov(1_Aᵢ,1_Aⱼ)" }
     ],
     examples: [
       { title: "Expected number of successes", problem: "Ten trials each succeed with probability 0.2. Find the expected number of successes without using the binomial formula.", steps: [
@@ -204,7 +212,10 @@ export const pathwayLessons: Lesson[] = [
         "Expectation transforms linearly: E[Y]=3E[X]−2=3(5)−2=13.",
         "Adding or subtracting a constant does not change variance, while multiplying by 3 multiplies variance by 3².",
         "Thus Var(Y)=9Var(X)=36. Variance has squared units, so the factor is 9 rather than 3."
-      ] }
+      ] },
+      { title: "Variance from a covariance matrix", problem: "A random vector (X,Y) has covariance matrix Σ=[[4,−3],[−3,9]]. Find Var(2X−Y).", steps: ["Use a=(2,−1) and Var(aᵀX)=aᵀΣa.", "The diagonal contributions are 2²·4+(-1)²·9=25; the cross contribution is 2·2·(-1)·(-3)=12.", "Therefore Var(2X−Y)=37. The covariance term is positive here because the coefficient product and covariance are both negative."] },
+      { title: "Uncorrelated does not mean independent", problem: "Let X be Uniform(−1,1) and Y=X². Show that X and Y are uncorrelated but dependent.", steps: ["Symmetry gives E[X]=0 and E[X³]=0; also E[Y]=E[X²]=1/3.", "Since XY=X³, Cov(X,Y)=E[X³]−E[X]E[Y]=0.", "But Y is the nonconstant deterministic function X², so Y is not independent of X. Zero covariance is weaker than independence."] }
+
     ],
     quiz: [
       { question: "A random variable equals 0 with probability 1/4 and 4 with probability 3/4. Its expectation is", options: ["1", "2", "3", "4"], answer: 2, difficulty: "easy", explanation: "E[X]=0·1/4+4·3/4=3. The most likely value is 4, but expectation is a weighted average, not a mode." },
