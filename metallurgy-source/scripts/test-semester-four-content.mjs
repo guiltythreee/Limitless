@@ -40,6 +40,8 @@ const programmeLanding = readSource(new URL("../app/page.tsx", import.meta.url),
 assert.ok(programmeLanding.includes("ME200 · SEMESTER 3") && programmeLanding.includes("semester-catalogue-only"), "ME200 must remain visible as a catalogue-only Semester 3 entry");
 assert.ok(SEMESTER_FOUR_CURRICULUM_SCOPE_NOTE.includes("2025 NITK curriculum") && SEMESTER_FOUR_CURRICULUM_SCOPE_NOTE.includes("AY 2026–27"), "the old Semester 4 course set must declare its cohort applicability and 2026–27 exclusion");
 assert.ok(programmeLanding.includes("SEMESTER_FOUR_CURRICULUM_SCOPE_NOTE") && programmeLanding.includes("semester-four-scope-note"), "the programme landing must visibly display the 2025 curriculum scope on Semester 4");
+assert.ok(programmeLanding.includes('<Link className="semester-course-card" href={`/semester-four/'), "Semester 4 must use the shared Semester 3 course-card component styles");
+assert.ok((programmeLanding.match(/className="semester-course-grid"/g) ?? []).length >= 2, "Semesters 3 and 4 must use the same course-grid layout");
 const semesterFourCourseClient = readSource(new URL("../app/components/SemesterFourCourseClient.tsx", import.meta.url), "utf8");
 assert.ok(semesterFourCourseClient.includes("SEMESTER_FOUR_CURRICULUM_SCOPE_NOTE") && semesterFourCourseClient.includes("semester-four-scope-note"), "direct Semester 4 course routes must visibly display the cohort scope");
 
