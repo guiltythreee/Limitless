@@ -74,10 +74,10 @@ In a real plant, the measured pressure difference may include elevation head, ac
 - Isentropic nozzle area–Mach relation: `A/A*=(1/M)[(2/(γ+1))(1+(γ−1)M²/2)]^{(γ+1)/[2(γ−1)]}`.
 - Chamber evacuation at constant effective speed and negligible gas load: `S_eff=(V/t)ln(p_0/p_1)`.
 - Pump speed with finite line conductance: `1/S_eff=1/S_p+1/C`.
-- Total vacuum gas load: `Q_total=q_sA_s+Q_process+Q_leak+Q_permeation` (include only applicable terms).
+- Total vacuum gas load: `Q_total=q_sA_s+Q_process+Q_leak+Q_permeation`.
 - Steady chamber pressure under constant gas load: `p=Q_total/S_eff`.
 - Rate-of-rise gas-load estimate after isolation: `Q≈V(Δp/Δt)`.
-- Constant-load chamber transient: `V(dp/dt)=Q−S_eff p`; `p(t)=Q/S_eff+[p(0)−Q/S_eff]e^{−S_eff t/V}`.
+- Constant-load chamber transient: `V(dp/dt)=Q−S_eff p; p(t)=Q/S_eff+[p(0)−Q/S_eff]e^{−S_eff t/V}`.
 
 ### Worked example 1 — Pressure loss in a turbulent pipe
 
@@ -116,7 +116,7 @@ Thus `ΔP/L ≈ 198.8 Pa m⁻¹`. For a uniform bed of length `2.0 m`, the predi
 3. **Vacuum pump and line sizing.** A `2.0 m³` chamber must be evacuated from `1000 Pa` to `100 Pa` in `300 s`. Neglect gas load and assume constant speed. The connecting-line conductance is `C=0.020 m³ s⁻¹`. Find the required effective speed at the chamber and the nominal pump speed.  
    `S_eff=(V/t)ln(p_0/p_1)=(2.0/300)ln(10)=0.01535 m³ s⁻¹`. Since `1/S_eff=1/S_p+1/C`, `S_p=S_eff C/(C−S_eff)=0.0660 m³ s⁻¹` (approximately `3.96 m³ min⁻¹`). The nominal pump speed must exceed the chamber speed because the line conductance limits throughput.
 
-4. **Vacuum gas-load and pump sizing.** A chamber has internal surface area `A_s=5.0 m²` and a qualified outgassing rate `q_s=2.0×10⁻⁷ Pa m³ s⁻¹ m⁻²`. During the process it also receives a gas load `Q_process=4.0×10⁻⁶ Pa m³ s⁻¹`. Size the effective chamber pumping speed for `p_target=1.0×10⁻⁴ Pa`. The pump is connected through a line with conductance `C=0.20 m³ s⁻¹`; find the nominal pump speed. State one suitable high-vacuum pump arrangement and one limitation that must be checked.**  
+4. **Vacuum gas-load and pump sizing. A chamber has internal surface area `A_s=5.0 m²` and a qualified outgassing rate `q_s=2.0×10⁻⁷ Pa m³ s⁻¹ m⁻²`. During the process it also receives a gas load `Q_process=4.0×10⁻⁶ Pa m³ s⁻¹`. Size the effective chamber pumping speed for `p_target=1.0×10⁻⁴ Pa`. The pump is connected through a line with conductance `C=0.20 m³ s⁻¹`; find the nominal pump speed. State one suitable high-vacuum pump arrangement and one limitation that must be checked.**  
    The wall load is `Q_wall=q_sA_s=(2.0×10⁻⁷)(5.0)=1.0×10⁻⁶ Pa m³ s⁻¹`. Thus `Q_total=Q_wall+Q_process=5.0×10⁻⁶ Pa m³ s⁻¹`. At steady state, `S_eff=Q_total/p_target=0.050 m³ s⁻¹`. With finite line conductance, `S_p=S_eff C/(C−S_eff)=(0.050×0.20)/(0.20−0.050)=0.0667 m³ s⁻¹` (approximately `240 m³ h⁻¹`). A diffusion or turbomolecular high-vacuum pump with a correctly sized backing pump is a possible arrangement; check throughput/forepressure limits, and for a diffusion pump control oil backstreaming. The supplied outgassing rate is a design datum, not a universal value; actual gas load changes with surface preparation, temperature and time.
 
 5. **Why must the Ergun equation use superficial velocity as defined?**  
