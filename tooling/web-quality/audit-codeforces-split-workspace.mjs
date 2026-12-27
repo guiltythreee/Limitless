@@ -32,10 +32,10 @@ try {
   const statement = await box(".cf-practice-statement-panel");
   const editor = await box(".cf-practice-editor-panel");
   assert.ok(Math.abs(statement.width - editor.width) < 80, "two halves");
-  assert.ok((await box("#cf-practice-code")).height >= 380, "tall editor");
+  assert.ok((await box("#cf-code-editor")).height >= 380, "tall editor");
   assert.equal(await page.locator("#cf-test-drawer").isVisible(), false, "drawer starts closed");
 
-  await page.locator("#cf-practice-code").fill("int main(){}");
+  await page.locator("#cf-code-editor .cm-content").fill("int main(){}");
   await page.locator("#cf-test-tab").click();
   assert.equal(await page.locator("#cf-test-drawer").isVisible(), true);
   await page.locator("#cf-test-list button").nth(1).click();
@@ -45,7 +45,7 @@ try {
   assert.equal(await page.locator("#cf-test-drawer").isVisible(), false, "Escape closes the drawer first");
   assert.equal(await page.locator("#cf-practice-workspace").isVisible(), true);
 
-  await page.locator("#cf-practice-code").press("Control+Enter");
+  await page.locator("#cf-code-editor .cm-content").press("Control+Enter");
   await page.waitForFunction(() => window.__ran.length === 3);
   assert.equal(await page.locator("#cf-test-drawer").isVisible(), true, "running opens the drawer");
 

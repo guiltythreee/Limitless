@@ -31,3 +31,17 @@ html:has(#cf-practice-workspace.cf-split:not([hidden])) { overflow: hidden; }
 #cf-practice-workspace.cf-split:not([hidden]) { background: var(--cf-bg, Canvas); }
 /* Light theme: several labels inherited near-white text on pale buttons and cards. */
 html[data-theme="light"] #cf-practice-workspace :is(button:not(.cf-practice-run):not(.cf-practice-submit), summary, summary *, h2, .cf-practice-result > strong, .cf-practice-result pre, .cf-practice-result small) { color: var(--cf-ink); opacity: 1; }
+
+/* CodeMirror editor (tools/codeforces-editor). Dark in both site themes, like the box it replaces. */
+#cf-practice-code[hidden] { display: none !important; }
+#cf-code-editor { display: flex; height: 460px; min-width: 0; min-height: 0; overflow: hidden; border: 1px solid var(--comp-border); border-radius: 9px; background: #10233a; color: #e8f1fc; /* visual-exception: fixed code surface */ }
+#cf-code-editor .cm-editor { flex: 1; min-width: 0; font-size: 14px; }
+#cf-code-editor .cm-editor.cm-focused { outline: 2px solid var(--cf-focus, Highlight); outline-offset: -2px; }
+#cf-code-editor .cm-scroller { overflow: auto; font-family: ui-monospace, SFMono-Regular, Consolas, monospace; line-height: 1.55; }
+#cf-code-editor .cm-gutters { background: #0d1d31; color: #8ba6c4; border: 0; } /* visual-exception: fixed code surface */
+#cf-code-editor :is(.cm-activeLine, .cm-activeLineGutter) { background: rgb(255 255 255 / 6%); } /* visual-exception: fixed code surface */
+#cf-code-editor .cm-cursor { border-left-color: #fff; } /* visual-exception: fixed code surface */
+#cf-code-editor .cm-selectionBackground, #cf-code-editor .cm-focused .cm-selectionBackground { background: #2d5a8a !important; } /* visual-exception: fixed code surface */
+#cf-code-editor .cm-matchingBracket { background: #3d6b4f; } /* visual-exception: fixed code surface */
+.cf-split .cf-practice-editor-panel > #cf-code-editor { flex: 1 0 400px; height: auto; }
+@media (max-width: 900px) { .cf-split .cf-practice-editor-panel > #cf-code-editor { flex: none; height: 55vh; } }
