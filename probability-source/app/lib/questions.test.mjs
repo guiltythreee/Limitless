@@ -460,7 +460,7 @@ test("the curated Probability bank has complete schemas and worked distractor ra
   const numeric = activeQuestions.filter(({ item }) => item.numericAnswer);
   const multipleChoice = activeQuestions.filter(({ item }) => !item.numericAnswer);
   assert.equal(numeric.length, 39);
-  assert.equal(multipleChoice.length, 596);
+  assert.equal(multipleChoice.length, 595);
 
   for (const { item } of numeric) {
     assert.equal(item.options.length, 0, item.source);
