@@ -413,6 +413,19 @@ For every case, learners must record the exact question, specimen location and p
 
 ## MT256 — Measurements and Control
 
+### MT256-P1 — Temperature-sensor calibration data
+
+All readings below are synthetic. The reference thermometer is assumed traceable over 50–200 °C; the indication readings are three repeats on increasing and decreasing temperature runs.
+
+| Reference (°C) | Increasing run readings (°C) | Decreasing run readings (°C) |
+| ---: | --- | --- |
+| 50 | 50.7, 50.8, 50.7 | 50.5, 50.6, 50.5 |
+| 100 | 100.8, 100.9, 100.8 | 100.6, 100.7, 100.6 |
+| 150 | 151.1, 151.2, 151.1 | 150.8, 150.9, 150.8 |
+| 200 | 201.4, 201.5, 201.4 | 201.1, 201.2, 201.1 |
+
+Calculate the increasing-run calibration by ordinary least squares, inspect residuals, estimate repeatability from the within-level readings and estimate hysteresis from the difference between increasing/decreasing run means at each reference point. Do not combine hysteresis with repeatability as if they were the same error source.
+
 ### MT256-P2 — Pressure measurement arrangement
 
 Design case: water line at 80 °C; nominal gauge pressure 250 kPa; expected operating range 0–500 kPa; occasional pulsation; pipe internal diameter 50 mm; transmitter available range 0–600 kPa; pressure tap locations are 10D downstream of a bend and 5D upstream of a control valve. Discuss whether the location is suitable, the need for impulse-line damping and the calibration range. Do not specify a safety rating without the process hazard data.
