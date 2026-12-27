@@ -259,6 +259,26 @@
       {
         "name": "Vacuum throughput",
         "expr": "Q_th=pS`; conductance: `C=Q_th/(p_1−p_2)"
+      },
+      {
+        "name": "Tube-bank pressure drop",
+        "expr": "ΔP=K_bank(ρU_max²/2)"
+      },
+      {
+        "name": "Isentropic critical pressure ratio",
+        "expr": "p*/p_0=[2/(γ+1)]^{γ/(γ−1)}"
+      },
+      {
+        "name": "Choked-throat temperature",
+        "expr": "T*/T_0=2/(γ+1)"
+      },
+      {
+        "name": "Constant-speed chamber evacuation",
+        "expr": "S_eff=(V/t)ln(p_0/p_1)"
+      },
+      {
+        "name": "Pump and line conductance",
+        "expr": "1/S_eff=1/S_p+1/C"
       }
     ],
     "memorise": [],
