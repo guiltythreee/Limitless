@@ -4156,3 +4156,15 @@ Branch `claude/probability-chapter-1`. All 15 sequence 09 lessons gained an open
 - Metallurgy Content Regression Tests completed successfully. Current check summary: 14 success, 8 skipped, 15 in progress, 6 queued, 0 failures.
 - Manual source-to-generated-bundle parity check passed for all six courses; each course retains six lessons, four teaching sections per lesson, two worked examples and six solved exercises per lesson.
 - Do not mark the PR validated or merge until all exact-head checks are terminal and release gates are satisfied. No deployment.
+
+
+## MT251 Transport Phenomena remediation — 27 December 2026
+
+- Preserved the corrected Ergun worked example: viscous term 67.5 Pa m⁻¹, inertial term 131.3 Pa m⁻¹, total 198.8 Pa m⁻¹ and 2.0 m bed drop 397.5 Pa.
+- Extended Lesson 2 with Navier–Stokes (simplified incompressible Newtonian form), Couette/plane-Poiseuille/inclined-film flow, Stokes drag and laminar flat-plate boundary-layer relations.
+- Extended Lesson 3 with minimum-fluidisation force balance, Darcy porous-media law, tube-bank correlation limits, Bernoulli/pump head and power, Venturi/orifice/Pitot principles, compressible/nozzle behaviour and vacuum throughput/conductance.
+- Extended Lesson 4 with critical insulation radius, semi-infinite transient conduction/error-function solutions, finite-difference stability, Dittus–Boelter/natural-convection correlation selection, LMTD, Chvorinov and radiation shields.
+- Extended Lesson 5 with bulk-flow contribution, logarithmic mean concentration difference, Knudsen/Bosanquet diffusion and staged counter-current operation.
+- Replaced selected practice items with Stokes-drag, minimum-fluidisation, LMTD and Knudsen-diffusion calculations. Regenerated `metallurgy-source/public/data/semester-four/mt251.json`; six lessons, four sections, two worked examples and six exercises per lesson remain.
+- Backup branch `backup/mt251-before-remediation-20261227` preserves the pre-MT251-remediation head `5cf1579dcf2e0c58ff534ee4ca3da45f7b9ff1fe`.
+- Remaining depth: tube-bundle/vacuum-pump design, isentropic nozzle calculations, full finite-difference/heat-exchanger design, radiation in participating gases, quantitative counter-current stage count and ladle-flow application. Exact-head CI and independent subject review remain release gates.
