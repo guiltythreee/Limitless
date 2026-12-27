@@ -529,6 +529,10 @@ A stable feedback loop returns toward its operating point after a sufficiently s
 
 The final control element may be a valve, motor drive, heater or power controller. Its range, fail position, response and nonlinear characteristics matter. Alarms, interlocks and emergency shutdowns are separate protection functions; they must not be treated as ordinary PID control. A control diagram should identify sensor, transmitter, controller, actuator, process, disturbance and independent safety boundary.
 
+Manual control relies on an operator observing the process and adjusting the manipulated variable through a hand station or regulator. Automatic control uses a controller to compare the measured process variable with its setpoint and adjust the final element continuously. A manual/automatic transfer should avoid a sudden output jump (bumpless transfer) and should make the active mode clear to the operator. A regulator is the controller function that maintains a variable near its setpoint; its architecture may be pneumatic, electronic or digital.
+
+A servomechanism is a closed-loop system that controls a mechanical position, speed or torque using feedback from a position/velocity sensor. A typical position servo contains a command, comparator, controller/drive, motor and encoder/resolver feedback. Its performance depends on gain, damping, inertia, friction, backlash, actuator limits and sensor resolution. Servomechanisms are relevant to valve actuators, positioning tables and drive systems; they are not synonymous with every process PID loop.
+
 ### Formula sheet
 
 - Control error: `e(t)=r(t)-y_m(t)`.
