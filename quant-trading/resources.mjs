@@ -1088,7 +1088,7 @@ export const QUANT_TOPIC_RESOURCES = {
   },
   "portfolio-optimization": {
     "status": "partial",
-    "gap": "Optional extra work: no verified free resource covers risk parity or turnover-constrained optimisation in depth. The Study notes explain both, and Ledoit-Wolf and Black-Litterman are covered by the linked sources.",
+    "gap": "The new six-lesson authored course now covers mean–variance and minimum-variance formulations, covariance estimation/shrinkage, robust allocation, turnover constraints, tail risk, factor attribution and stress testing. Risk parity and full Black–Litterman derivations remain enrichment topics; the linked papers and implementation references provide deeper follow-up.",
     "items": [
       {
         "title": "Convex Optimization — Boyd and Vandenberghe",
