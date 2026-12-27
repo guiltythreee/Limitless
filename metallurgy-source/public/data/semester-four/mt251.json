@@ -362,7 +362,7 @@
       },
       {
         "name": "Dittus–Boelter (turbulent internal flow)",
-        "expr": "Nu=0.023Re^0.8Pr^n` (`n≈0.4` heating, `0.3` cooling; check applicability)"
+        "expr": "`Nu=0.023Re^0.8Pr^n` (`n≈0.4` heating, `0.3` cooling; check applicability)"
       },
       {
         "name": "Grey-surface radiation to a large enclosure",
@@ -378,7 +378,7 @@
       },
       {
         "name": "Explicit 1-D finite-difference Fourier number",
-        "expr": "Fo=α_tΔt/(Δx)²` (simple scheme stable for `Fo≤1/2`)"
+        "expr": "`Fo=α_tΔt/(Δx)²` (simple scheme stable for `Fo≤1/2`)"
       },
       {
         "name": "Heat-exchanger LMTD",
@@ -594,7 +594,7 @@
       },
       {
         "name": "Scheil relation",
-        "expr": "C_l=C_0(1-f_s)^{k_p-1}` under its limiting assumptions"
+        "expr": "`C_l=C_0(1-f_s)^{k_p-1}` under its limiting assumptions"
       },
       {
         "name": "Sensible heat",
