@@ -9,12 +9,17 @@ on:
         required: false
         type: boolean
         default: false
+      stage_key:
+        description: Unique concurrency key supplied by the calling workflow
+        required: false
+        type: string
+        default: ''
 
 permissions:
   contents: read
 
 concurrency:
-  group: limitless-static-export-stage-v2-${{ github.event.pull_request.number || github.ref }}
+  group: limitless-static-export-stage-v2-${{ inputs.stage_key || github.ref }}
   cancel-in-progress: true
 
 jobs:
