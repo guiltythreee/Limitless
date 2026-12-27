@@ -45,7 +45,8 @@ function normalizeAdapter(adapter) {
 /**
  * Registry for the central Downloads inventory. It coordinates metadata
  * discovery and owner-delegated removal only; it never stores package payloads,
- * controls service workers, or owns feature storage.
+ * controls service workers, or owns feature storage. Each metadata read is bounded
+ * so one unavailable section cannot block the rest of the inventory.
  */
 export function createDownloadsAdapterRegistry() {
   const adapters = new Map();
