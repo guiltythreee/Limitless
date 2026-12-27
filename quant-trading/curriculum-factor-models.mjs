@@ -130,18 +130,18 @@ export const QUANT_CURRICULUM_FACTOR_MODELS = {
             ],
             "commonWrong": "Equal fitted covariance does not identify a unique latent factor basis."
           },
-          {
-            "id": "factor-1-exercise-6",
-            "level": "hard",
-            "q": "Suppose a two-factor model has residual covariance matrix with nonzero off-diagonal entries. Which part of the usual diagonal-specific-risk interpretation fails, and how does the full return covariance decompose?",
-            "a": "The residuals are not cross-sectionally independent, so residual risk is not purely asset-specific. The full covariance is BΣfB′+Σε (assuming residuals are uncorrelated with factors); off-diagonal entries of Σε contribute to cross-asset covariance. Ignoring them understates or misattributes shared residual structure.",
-            "hints": [
-              "Write the matrix covariance decomposition.",
-              "Identify which assumptions set cross-residual covariances to zero.",
-              "Explain how nonzero off-diagonal Σε changes the interpretation."
-            ],
-            "commonWrong": "A factor model does not imply residual cross-sectional independence unless it is assumed or established."
-          },
+                  {
+          "id": "factor-1-exercise-6",
+          "level": "hard",
+          "q": "Two assets have loading matrix B=[[1,0.5],[-0.5,1]], factor covariance Σf=[[4,1],[1,9]], and residual covariance Σε=[[0.25,0.12],[0.12,0.36]]. Assume residuals are uncorrelated with the factors. Compute the full return covariance matrix, compare it with the result obtained by incorrectly setting the residual covariance off-diagonal entries to zero, and interpret the residual correlation.",
+          "a": "The factor component is BΣfB′=[[7.25,3.25],[3.25,9.00]]. Adding Σε gives Σr=[[7.50,3.37],[3.37,9.36]]. If residual covariance is incorrectly forced to be diagonal, the off-diagonal return covariance is 3.25 rather than 3.37, an understatement of 0.12. The residual correlation is 0.12/√(0.25·0.36)=0.40. Thus residuals share material cross-asset variation; calling all residual risk asset-specific would be incorrect. The decomposition is Σr=BΣfB′+Σε only because factor-residual covariance was assumed zero.",
+          "hints": [
+            "First calculate BΣfB′, retaining the off-diagonal factor covariance.",
+            "Add the full residual covariance matrix entry by entry; do not discard its off-diagonal terms.",
+            "Compute residual correlation as Cov(ε₁,ε₂)/√(Var(ε₁)Var(ε₂)) and compare the two return covariance matrices."
+          ],
+          "commonWrong": "Treating residual variances as diagonal by default silently removes the 0.12 residual covariance contribution and changes the implied cross-asset risk."
+        },
           {
             "id": "factor-1-exercise-7",
             "level": "hard",
