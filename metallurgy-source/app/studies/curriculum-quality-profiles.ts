@@ -68,6 +68,7 @@ const lessonEvidence = (courseId:string, topicId:string, title:string): Curricul
     {kind:"canonical-example",evidence:[{contentId,locator:"examples[0]"},{contentId,locator:"examples[1]"}]},
     {kind:"interpretation",evidence:[{contentId,locator:"sections[3]"}]}
    ],
+   workedExamples:[],
    illustration:{applicability:"recommended",reason:"No verified source-owned visual asset is mapped in this draft; a subject reviewer must decide which concepts require diagrams, micrographs or data plots and attach licensed/original assets with accessible alternatives."},
    practiceFamilies:[{
     id:courseId+"-"+topicId+"-lesson-exercises",
@@ -129,7 +130,7 @@ const semesterFourProfiles: CurriculumQualityProfile[] = SEMESTER_FOUR_COURSES.m
   accessibilityReview:{status:"pending"},
   sourceEvidence:{sourcePaths:["metallurgy-source/app/semester-four-courses.ts","metallurgy-source/public/data/semester-four/"+courseId+".json","metallurgy-source/scripts/test-semester-four-content.mjs"]},
   review:{profileStatus:"draft",independentSampleStatus:"pending"},
-  evidenceGranularity:"Topic evidence classifies the currently authored lesson topics as proposed core scope while scopeReviewStatus remains pending; this is not an approved syllabus classification. Outcome statements are provisional and require subject-owner confirmation. Outcome teaching, demonstration, practice and formative-assessment evidence resolves to the existing registered lesson node; its checkpoint locator is `checkpoint`. Topic evidence maps the two source-owned worked examples and six solved exercises by their actual JSON array locators; nested items have no separately authored stable IDs, so no synthetic IDs are invented. Example completeness and correctness remain human-review gates. Lesson checkpoints are formative assessment evidence, not a separate formal assessment system. No formal assessment IDs, reference claims or learner progress records are invented."
+  evidenceGranularity:"Topic evidence classifies the currently authored lesson topics as proposed core scope while scopeReviewStatus remains pending; this is not an approved syllabus classification. Outcome statements are provisional and require subject-owner confirmation. Outcome teaching, demonstration, practice and formative-assessment evidence resolves to the existing registered lesson node; its checkpoint locator is `checkpoint`. Topic evidence maps the two source-owned worked examples and six solved exercises by their actual JSON array locators; nested items have no separately authored stable IDs, so no synthetic IDs are invented. Source locators are verified, but structured worked-example quality records remain intentionally empty until a subject reviewer has checked and authored their method/setup/reasoning/interpretation/result-check metadata; the quality audit must retain this finding. Lesson checkpoints are formative assessment evidence, not a separate formal assessment system. No formal assessment IDs, reference claims or learner progress records are invented."
  } satisfies CurriculumQualityProfile;
 });
 
