@@ -129,7 +129,7 @@ const semesterFourProfiles: CurriculumQualityProfile[] = SEMESTER_FOUR_COURSES.m
   accessibilityReview:{status:"pending"},
   sourceEvidence:{sourcePaths:["metallurgy-source/app/semester-four-courses.ts","metallurgy-source/public/data/semester-four/"+courseId+".json","metallurgy-source/scripts/test-semester-four-content.mjs"]},
   review:{profileStatus:"draft",independentSampleStatus:"pending"},
-  evidenceGranularity:"Outcome evidence resolves to the existing registered lesson node. Topic evidence uses source-owned JSON locators (sections[0..3], examples[0..1], exercises[0..5]); the source JSON has no separately authored stable IDs for nested examples or exercises. Lesson checkpoints are formative assessment evidence, not a separate formal assessment system. No question IDs, formal assessment IDs, reference claims or learner progress records are invented."
+  evidenceGranularity:"Outcome teaching, demonstration, practice and formative-assessment evidence resolves to the existing registered lesson node; its checkpoint locator is `checkpoint`. Topic evidence uses source-owned JSON locators (sections[0..3], examples[0..1], exercises[0..5]); the source JSON has no separately authored stable IDs for nested examples or exercises. Lesson checkpoints are formative assessment evidence, not a separate formal assessment system. No question IDs, formal assessment IDs, reference claims or learner progress records are invented."
  } satisfies CurriculumQualityProfile;
 });
 
