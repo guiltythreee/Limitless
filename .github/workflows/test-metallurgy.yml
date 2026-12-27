@@ -119,6 +119,9 @@ jobs:
       - name: Course loading retry and partial-failure recovery
         working-directory: metallurgy-source
         run: npm run test:resilience
+      - name: MT200/WO200 public paper timeout and reconnect recovery
+        working-directory: metallurgy-source
+        run: node --experimental-strip-types --import ./scripts/ts-resolve-hook.mjs scripts/test-public-text-recovery.mjs
       - name: Back / Forward walk through in-app views (history module)
         working-directory: metallurgy-source
         run: node --import ./scripts/ts-resolve-hook.mjs scripts/test-view-history.mjs
