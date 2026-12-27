@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { homepageScriptPaths } from "./homepage-script-references.mjs";
+import { createFetchWithTimeout } from "./production-smoke-fetch.mjs";
 
 const deployWorkflow = readFileSync(new URL("../.github/workflows/deploy-cloudflare.yml", import.meta.url), "utf8");
 const dispatchWorkflow = readFileSync(new URL("../.github/workflows/dispatch-cloudflare-deploy.yml", import.meta.url), "utf8");
@@ -9,6 +10,7 @@ const readOnlyProductionSmokeWorkflow = readFileSync(new URL("../.github/workflo
 const projectTracker = readFileSync(new URL("../docs/PROJECT_TRACKER.md", import.meta.url), "utf8");
 
 const verifier = readFileSync(new URL("./verify-static-assets-production.mjs", import.meta.url), "utf8");
+const fetchHelper = readFileSync(new URL("./production-smoke-fetch.mjs", import.meta.url), "utf8");
 const codeforcesAnalyticsUi = readFileSync(new URL("../codeforces-red/codeforces-analytics-ui.js", import.meta.url), "utf8");
 const routesBlock = verifier.match(/const routes = \[([\s\S]*?)\];/);
 const viewerAssetsBlock = verifier.match(/const lecternViewerAssets = \[([\s\S]*?)\];/);
@@ -369,17 +371,28 @@ test("Codeforces analytics module is verified as a dynamic asset, not an HTML sc
 });
 
 
-test("production smoke bounds every network request and cancels rejected retry response bodies", () => {
-  assert.match(verifier, /const REQUEST_TIMEOUT_MS = 15_000;/,
-    "every production smoke request must have a finite 15-second deadline");
-  assert.match(verifier, /function fetchWithTimeout\([\s\S]*?AbortSignal\.timeout\(REQUEST_TIMEOUT_MS\)/,
-    "the shared fetch wrapper must abort stalled headers and response-body reads");
-  assert.equal([...verifier.matchAll(/\bfetch\(/g)].length, 1,
-    "production smoke must route every network request through the timeout wrapper");
+test("production smoke fetch helper aborts a stalled request at its deadline", async () => {
+  let observedSignal;
+  const boundedFetch = createFetchWithTimeout((_url, options) => new Promise((_resolve, reject) => {
+    observedSignal = options.signal;
+    options.signal.addEventListener("abort", () => reject(options.signal.reason), { once: true });
+  }), 5);
+
+  await assert.rejects(boundedFetch("https://limitless.example/slow"), error => error.name === "TimeoutError");
+  assert.equal(observedSignal.aborted, true, "the request signal must be aborted after the deadline");
+});
+
+test("production smoke routes every request through the bounded helper and cancels rejected retry bodies", () => {
+  assert.match(fetchHelper, /AbortSignal\.timeout\(timeoutMs\)/,
+    "the shared helper must apply a finite AbortSignal timeout to each request");
+  assert.match(verifier, /createFetchWithTimeout\(\)/,
+    "the production verifier must instantiate the shared bounded fetch helper");
+  assert.equal([...verifier.matchAll(/\bfetch\(/g)].length, 0,
+    "the production verifier must not make raw unbounded fetch calls");
   assert.match(verifier, /fetchWithTimeout\(url, \{ cache: "no-store", redirect: "follow", headers: versionHeaders \}\)/,
     "retrying route and asset probes must use the bounded fetch wrapper");
   assert.match(verifier, /await response\.body\?\.cancel\(\)/,
-    "a rejected retry response must release its unused body stream before retrying");
+    "a rejected retry response must release its unused response stream before retrying");
   assert.match(verifier, /fetchWithTimeout\(new URL\("\/api\/internal\/dev-dashboard\/summary", origin\)/,
     "the final dashboard method probe must also be bounded");
 });
