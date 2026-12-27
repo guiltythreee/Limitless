@@ -181,6 +181,11 @@ assert.ok(mt254SourceText.includes("back focal plane") && mt254BundleText.includ
 assert.ok(mt254Bundle.l6.formulas.some((formula) => formula.name === "TEM image plane") && mt254Bundle.l6.formulas.some((formula) => formula.name === "TEM back focal plane"), "MT254 formula sheet must identify the TEM image and diffraction planes");
 assert.ok(mt254Bundle.l3.formulas.some((formula) => formula.name === "Tetragonal spacing") && mt254Bundle.l3.formulas.some((formula) => formula.name === "Hexagonal spacing"), "MT254 must expose non-cubic spacing relations in the learner formula sheet");
 assert.ok(mt254Bundle.l4.sections.some((section) => section.body.includes("equilibrium boundary") && section.body.includes("superlattice reflections")), "MT254 must teach solvus and order-disorder evidence");
+const stereographicWorkedExample = mt254Bundle.l4.examples.find((example) => example.title.includes("stereographic projection"));
+assert.ok(stereographicWorkedExample, "MT254 must include a worked stereographic-projection construction");
+assert.ok(stereographicWorkedExample.problem.includes("[101]") && stereographicWorkedExample.problem.includes("[111]"), "MT254 projection example must specify two crystallographic directions");
+assert.ok(stereographicWorkedExample.steps.some((step) => step.includes("0.4142")) && stereographicWorkedExample.steps.some((step) => step.includes("0.3660")), "MT254 projection example must calculate and report pole coordinates");
+assert.ok(mt254SourceText.includes("0.4142") && mt254SourceText.includes("0.3660"), "MT254 authored source must preserve the worked projection coordinates");
 
 
 // MT255 syllabus-outcome remediation: hyphenated methods, spectroscopy rules,
