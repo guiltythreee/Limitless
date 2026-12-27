@@ -292,13 +292,13 @@ No substantive arithmetic error was found in the checked examples:
 - **P1 TGA/DSC:** 0.60 J / 10 mg = 60 J g⁻¹; main mass-loss interval approximately 250–350 °C; final mass 89.3%.
 - **P3 FTIR:** supplied data support a nylon-family candidate, not unique identification of nylon 6,6. The caveat is scientifically appropriate; full reference spectra are needed.
 - **P5 XPS/AFM:** survey compositions sum to 100 at.% (cleaned Al 66/O 24/C 10; oxidised Al 48/O 45/C 7). AFM RMS roughness changes from 4 nm to 18 nm. The supplied Fe 2p peak at 710.8 eV conflicts with Fe being absent from the survey table; explain whether it is trace/below quantification, substrate, contamination or a separate high-resolution acquisition.
-- **P6:** replaced the single unknown-alloy task with five synthetic case studies spanning metal, polymer, oxide ceramic, fibre-reinforced composite and a Ti-alloy biomedical component. The brief requires a method matrix, sample preparation/calibration, uncertainty and evidence/limitations, and separates candidate identification from confirmation.
+- **P6:** replaced the single unknown-alloy task with five synthetic case studies spanning metal, polymer, oxide ceramic, fibre-reinforced composite and a Ti-alloy biomedical component. The data pack now supplies numerical AAS calibration/dilution, XRD peaks, FTIR bands, DSC/TGA traces, EDS regional compositions, XPS survey/chemical-state cues and AFM roughness summaries. It explicitly states that no actual SEM/AFM micrographs or height maps are included, so image-based marking remains blocked.
 
 Synthetic datasets are teaching inputs, not experimental measurements.
 
 ### 6.5 Bounded cross-material remediation — 27 December 2026
 
-Lesson 6 now introduces comparative measurement plans across the five material families. The new P6 brief and data pack supply five synthetic evidence cards and require five material dossiers, a cross-material method-selection matrix, sample-preparation/calibration plans, uncertainty and limitations, and a report that separates screening evidence from confirmation. The generated MT255 learner bundle has been regenerated and source/bundle regression assertions added. A complete independent subject review remains outstanding.
+Lesson 6 now introduces comparative measurement plans across the five material families. The new P6 brief and data pack supply five synthetic evidence cards with numerical AAS, XRD, FTIR, DSC/TGA, EDS, XPS and AFM cues. Learners must produce five material dossiers, a cross-material method-selection matrix, sample-preparation/calibration plans, uncertainty and limitations, and a report that separates screening evidence from confirmation. The pack is text/numerical only; actual image-based interpretation remains blocked until licensed/original assets and accessible alternatives are supplied. The generated MT255 learner bundle has been regenerated and source/bundle regression assertions added. A complete independent subject review remains outstanding.
 
 ### 6.6 MT255 syllabus-outcome remediation — 27 December 2026
 
