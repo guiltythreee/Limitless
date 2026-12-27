@@ -1,3 +1,12 @@
+# Current checkpoint — 27 December 2026 (Semester 4 curriculum-quality evidence)
+
+- PR [#1597](https://github.com/guiltythreee/Limitless/pull/1597) now extends the existing Metallurgy curriculum-quality profile system; no parallel ledger, registry, assessment engine, question bank or learner-progress store was introduced.
+- Six draft profiles cover MT251–MT256. Seventeen course outcome families from the internal curriculum draft are mapped to the 36 registered lesson nodes; 36 topic-evidence records map four theory-section locators, both worked-example locators, six solved-exercise locators and each formative checkpoint per lesson.
+- The profile classifies authored topics as proposed core scope so the existing quality auditor evaluates their evidence. Scope approval, prerequisites, reference provenance, accessibility and independent review remain pending. The 17 outcome statements are internal draft outcomes, not verified admission-batch NITK outcomes.
+- Source-owned worked-example locators are mapped, but structured worked-example quality records remain empty until a subject reviewer checks and records method selection, setup, reasoning, interpretation and result-check evidence. The quality audit must retain this gap.
+- Generated Studies catalogue, capability parity matrix and curriculum-evidence catalogue are refreshed. The branch was reconciled with current `main` after confirming no overlapping changed paths: latest head `100f570b53884c3ecd9cb2f24a9cf1a2881cd609`, 70 commits ahead, zero behind, 40 changed files.
+- Exact-head CI is running. No merge or production deployment has occurred. Keep PR #1597 draft until exact-head checks pass and independent Metallurgical Engineering review plus admission-batch syllabus/reference confirmation are complete.
+
 # Current checkpoint — 26 December 2026 (Semester 4 Metallurgy native course experience)
 
 - The Semester 4 curriculum draft covers MT251–MT256: 36 lessons, 144 teaching sections, 72 worked examples, 216 solved practice items and 36 lesson checkpoints. The separate assessment/project brief and synthetic project data pack remain draft material pending academic review.
