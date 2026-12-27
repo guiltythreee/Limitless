@@ -128,8 +128,6 @@ test("39 independently calculated numeric answer keys match the active bank", ()
     ["Find P(B| A)", 0.1 / (0.1 + 0.1 * 0.9)],
     ["Find the probability it is spam", 0.2 / (0.2 + 0.6 * 0.05)],
     ["search finds nothing", (0.6 * 0.2) / (0.6 * 0.2 + 0.4)],
-    ["one of whom is guilty", 0.00001 / (0.00001 + 0.99999 * 0.001)],
-    ["one guilty. A test always matches", 0.000001 / (0.000001 + 0.999999 * 0.00001)],
     ["From A it moves to L or B with probability 1/2 each", 1 / 3],
     ["From A it moves to L with probability 1/4", 0.6],
     ["expected number of transitions to absorption from A", 2],
@@ -147,7 +145,7 @@ test("39 independently calculated numeric answer keys match the active bank", ()
     assert.ok(Math.abs(item.numericAnswer.value - answer) < 0.00003,
       `${fragment}: stored ${item.numericAnswer.value}, independently calculated ${answer}`);
   }
-  assert.equal(expected.length, 39);
+  assert.equal(expected.length, 37);
 });
 
 test("every bank question that requests decimal places accepts its rounded target", () => {
@@ -167,12 +165,12 @@ test("every bank question that requests decimal places accepts its rounded targe
 
 
 test("the curated final bank covers every Probability lesson", () => {
-  assert.equal(activeQuestions.length, 634);
+  assert.equal(activeQuestions.length, 631);
   assert.equal(allQuestions.length, 649);
-  assert.equal(archivedQuestions.length, 15);
-  assert.equal(new Set(activeQuestions.map(({ item }) => item.source)).size, 634);
+  assert.equal(archivedQuestions.length, 18);
+  assert.equal(new Set(activeQuestions.map(({ item }) => item.source)).size, 631);
   assert.equal(new Set(allQuestions.map(({ item }) => item.source)).size, 649);
-  assert.equal(activeQuestions.filter(({ item }) => !item.numericAnswer).length, 595);
+  assert.equal(activeQuestions.filter(({ item }) => !item.numericAnswer).length, 594);
   assert.equal(activeQuestions.filter(({ item }) => !!item.numericAnswer).length, 39);
   assert.equal(allQuestions.filter(({ item }) => !item.numericAnswer).length, 608);
   assert.equal(allQuestions.filter(({ item }) => !!item.numericAnswer).length, 41);
@@ -1502,8 +1500,8 @@ test("Chapter 2 additions preserve every pre-existing question index", () => {
   assert.equal(chapter2.length + archivedChapter2.length, 78);
   assert.equal(archivedChapter2.filter((question) => question.item.numericAnswer).length, 2);
   assert.equal(archivedChapter2.filter((question) => !question.item.numericAnswer).length, 8);
-  assert.equal(archivedQuestions.filter((question) => question.item.numericAnswer).length, 2);
-  assert.equal(archivedQuestions.filter((question) => !question.item.numericAnswer).length, 13);
+  assert.equal(archivedQuestions.filter((question) => question.item.numericAnswer).length, 4);
+  assert.equal(archivedQuestions.filter((question) => !question.item.numericAnswer).length, 14);
   assert.equal(new Set(chapter2.map((question) => question.item.source)).size, 68);
   const expectedKeys = {
     "ch2-conditional-01": "conditional:19",
@@ -1531,7 +1529,7 @@ test("Chapter 2 additions preserve every pre-existing question index", () => {
   assert.equal(bySource.get("ch2-conditional-04"), "conditional:22");
   assert.equal(bySource.get("repair-348"), "bayes:0");
   assert.equal(bySource.get("bayes-foundations-b06"), "conditional-independence:11");
-  for (const key of ["conditional:15", "conditional:16", "conditional-independence:9", "conditional-independence:10", "conditional-independence:11", "total-probability:2", "total-probability:6", "total-probability:7", "total-probability:9", "bayes:5", "distributions:9", "gamma-beta-distributions:1", "negative-binomial:3", "negative-binomial:5", "random-variables:3"]) {
+  for (const key of ["conditional:15", "conditional:16", "conditional-independence:9", "conditional-independence:10", "conditional-independence:11", "total-probability:2", "total-probability:6", "total-probability:7", "total-probability:9", "bayes:5", "distributions:9", "gamma-beta-distributions:1", "negative-binomial:3", "negative-binomial:5", "random-variables:3", "simpson-prosecutor:1", "simpson-prosecutor:12", "simpson-prosecutor:14"]) {
     assert.ok(retiredQuestionKeys.has(key));
     assert.equal(activeQuestions.some((question) => question.key === key), false);
     assert.equal(activeQuestionByKey[key], undefined);
@@ -1552,6 +1550,9 @@ test("Chapter 2 additions preserve every pre-existing question index", () => {
   assert.equal(questionByKey["negative-binomial:3"].item.source, "new-V09");
   assert.equal(questionByKey["negative-binomial:5"].item.source, "legacy-395");
   assert.equal(questionByKey["random-variables:3"].item.source, "new-N37");
+  assert.equal(questionByKey["simpson-prosecutor:1"].item.source, "new-V04");
+  assert.equal(questionByKey["simpson-prosecutor:12"].item.source, "simpson-prosecutor-b05");
+  assert.equal(questionByKey["simpson-prosecutor:14"].item.source, "simpson-prosecutor-b07");
   const oneHeadCoin = questionByKey["bayes:0"].item;
   assert.ok(oneHeadCoin.explanation.includes("joint probability of choosing the fair coin"));
   const sequentialSignals = questionByKey["bayes:10"].item;
