@@ -1824,3 +1824,26 @@ All twelve active items in `conditional-expectation` were independently re-solve
 - No answer-key mismatch was found.
 
 **Updated cumulative unique cold-solve total: 630 of 638 active questions.** There are 8 active questions outside this targeted cold-solve record.
+
+
+## Final active-bank completion: Conditional probability, Bayes, and persistent mixtures (8/8)
+
+The remaining eight active questions outside the source-indexed cold-solve record were independently re-solved. This closes answer-key cold-solve coverage of the complete active bank.
+
+| Stable source | Independent verification |
+|---|---|
+| `ch2-conditional-01` | Chain rule gives (P(A\cap B\cap C)=0.6(0.5)(0.2)=0.06). Conditioning on A and partitioning by B gives (P(C\mid A)=0.5(0.2)+0.5(0.4)=0.30). |
+| `ch2-conditional-02` | The sets (A_i\cap B) remain disjoint and their union is (B\cap(\cup_iA_i)). Countable additivity gives (Q(\cup_iA_i)=\sum_iP(A_i\cap B)/P(B)). |
+| `ch2-conditional-03` | With the specified knowledgeable-host protocol, switching wins exactly when the initial choice is wrong, probability (5/6). |
+| `ch2-conditional-04` | (P(X<1/4,X<Y)=\int_0^{1/4}(1-x)dx=7/32), while (P(X<Y)=1/2); the conditional probability is (7/16). |
+| `ch2-bayes-01` | Prior odds are (1:49); conditionally independent signals multiply the likelihood ratio to 16, giving posterior odds (16:49) and posterior probability (16/65). |
+| `ch2-bayes-02` | With equal priors and joint likelihoods 0.25 and 0.4, posterior probability is (0.25/(0.25+0.4)=5/13). Marginal likelihoods cannot be multiplied because the signals are not independent under (H^c). |
+| `ch2-bayes-03` | The prior is Beta(2,3); three successes and one failure give Beta(5,4), so the next-success predictive probability is the posterior mean (5/9). |
+| `priority-dist-05` | Two non-occurrences update the persistent regime posterior to (P(A\mid\text{two non-occurrences})=9/10); the next non-occurrence probability is ((9/10)(3/4)+(1/10)(1/4)=0.70). |
+
+### Final answer-key verification boundary
+
+- All **638/638 active questions** have now been independently cold-solved against their keyed answers. The 11 archived questions are excluded from the active denominator.
+- No answer-key mismatch remains in the active bank after the documented prompt-assumption corrections.
+- This is a complete answer-key check, not yet a complete study-readiness certification. The remaining work is to assess lesson-level mathematical completeness and exposition, cognitive demand, distractor quality, duplicate/redundancy, accessibility/first-use clarity, and whether worked solutions teach the reasoning rather than merely state the answer.
+- The audit does not claim that every problem is high quality simply because its key is correct; weak or repetitive items still need to be retired or replaced under the curriculum standard.
