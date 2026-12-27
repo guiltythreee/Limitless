@@ -99,3 +99,59 @@ test("does not advertise removal when the owner has no remove handler", async ()
   assert.equal(result.packages[0].canRemove, false);
   await assert.rejects(() => registry.remove(result.packages[0]), /does not currently support/);
 });
+
+test("isolates a stalled adapter behind its own bounded inventory deadline", async () => {
+  const registry = createDownloadsAdapterRegistry();
+  registry.register({
+    id: "stalled",
+    section: "Stalled section",
+    timeoutMs: 10,
+    list: () => new Promise(() => {}),
+  });
+  registry.register({
+    id: "codeforces",
+    section: "Codeforces",
+    list: async () => [{ id: "codeforces:1", title: "Saved problem" }],
+  });
+
+  const result = await registry.listAll();
+  assert.deepEqual(result.packages.map(item => item.id), ["codeforces:1"]);
+  assert.deepEqual(result.errors, [{
+    section: "Stalled section",
+    message: "Offline inventory check timed out after 10 ms.",
+  }]);
+});
+
+test("isolates synchronous adapter failures instead of rejecting the whole inventory", async () => {
+  const registry = createDownloadsAdapterRegistry();
+  registry.register({
+    id: "broken",
+    section: "Broken section",
+    list: () => { throw new Error("storage access denied"); },
+  });
+  registry.register({
+    id: "math-trainer",
+    section: "Math Trainer",
+    list: async () => [{ id: "math-trainer:app", title: "Offline app" }],
+  });
+
+  const result = await registry.listAll();
+  assert.deepEqual(result.packages.map(item => item.id), ["math-trainer:app"]);
+  assert.deepEqual(result.errors, [{ section: "Broken section", message: "storage access denied" }]);
+});
+
+test("validates optional adapter inventory deadlines", () => {
+  const registry = createDownloadsAdapterRegistry();
+  assert.throws(() => registry.register({
+    id: "invalid-timeout",
+    section: "Invalid timeout",
+    timeoutMs: 0,
+    list: async () => [],
+  }), /timeoutMs must be an integer/);
+  assert.throws(() => registry.register({
+    id: "fractional-timeout",
+    section: "Fractional timeout",
+    timeoutMs: 1.5,
+    list: async () => [],
+  }), /timeoutMs must be an integer/);
+});
