@@ -393,21 +393,21 @@ Since `cos(20°)=0.9397`,
 
 This is a coherent diffraction-domain estimate. It is not automatically a particle diameter or metallographic grain size, and microstrain must be negligible or separately accounted for.
 
-### Worked example 2 — A simple texture-coefficient comparison
+### Worked example 2 — Plot crystallographic poles on a stereographic projection
 
-**Problem.** Two selected reflections have measured-to-reference intensity ratios of `2.0` and `1.0`. Using only these two reflections, calculate their normalised texture coefficients.
+**Problem.** For a cubic crystal, construct the upper-hemisphere stereographic coordinates of directions [101] and [111]. Take [001] as the projection axis, [100] as the zero-azimuth reference and [010] as the positive azimuth direction. Use a unit projection-circle radius, so report x/R and y/R. Then calculate the two-reflection texture coefficients if the measured-to-reference intensity ratios are 2.0 and 1.0.
 
 **Solution.**
 
-The average ratio is `(2.0+1.0)/2=1.5`.
+For a direction [uvw], first normalise its Cartesian vector. The colatitude θ is measured from [001], and azimuth φ is measured from [100] toward [010]. For the stated upper-hemisphere convention, the stereographic radial coordinate is `r/R=tan(θ/2)`, with `x/R=(r/R)cosφ` and `y/R=(r/R)sinφ`.
 
-For reflection 1:
-`TC_1=2.0/1.5=1.33`.
+For [101], the normalised direction is `(1/√2, 0, 1/√2)`. Thus `θ=cos⁻¹(1/√2)=45°` and `φ=0°`. Therefore `r/R=tan(22.5°)=0.4142`, giving `(x/R,y/R)=(0.4142,0)`.
 
-For reflection 2:
-`TC_2=1.0/1.5=0.667`.
+For [111], the normalised direction is `(1/√3, 1/√3, 1/√3)`. Thus `θ=cos⁻¹(1/√3)=54.7356°` and `φ=45°`. Therefore `r/R=tan(27.3678°)=0.5176`, giving `x/R=y/R=0.5176/√2=0.3660`.
 
-The first reflection is enhanced relative to the two-reflection average and the second is suppressed. This small example illustrates normalisation only; a real texture analysis requires more reflections and a justified reference pattern.
+For the two-reflection texture comparison, the average measured-to-reference ratio is `(2.0+1.0)/2=1.5`. Hence `TC_1=2.0/1.5=1.33` and `TC_2=1.0/1.5=0.667`. This two-reflection calculation illustrates normalisation only; a real texture analysis requires more reflections and a justified reference pattern.
+
+The projection coordinates depend on the stated specimen axes, hemisphere and azimuth convention. A different convention rotates or reflects the plotted points; it does not change the crystallographic directions.
 
 ### Solved practice
 
