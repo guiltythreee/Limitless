@@ -488,7 +488,7 @@ Standard test inputs reveal different dynamic properties. A step input tests ris
 
 ### 1.3 Error, uncertainty and repeated measurements
 
-An error is the difference between a measured value and a reference value. In routine work, the true value is not known exactly, so measurement results are reported with an uncertainty that characterises the dispersion of values reasonably attributable to the measurand. Systematic effects include calibration bias and thermal drift; random effects cause scatter between repeated observations.
+An error is the difference between a measured value and a reference value. In routine work, the true value is not known exactly, so measurement results are reported with an uncertainty that characterises the dispersion of values reasonably attributable to the measurand. Systematic effects include calibration bias and thermal drift; random effects cause scatter between repeated observations. Tolerance is different: it is the permitted range for a product or process characteristic. Measurement uncertainty describes the confidence/dispersion of the reported measurement, while tolerance defines the acceptance limits. A conformity decision should state its decision rule and whether a guard band is used when the uncertainty interval approaches a tolerance limit.
 
 For independent standard uncertainties, a simple propagation rule for a result `y=f(x₁,…,xₙ)` is `u_y² ≈ Σ[(∂f/∂xᵢ)uᵢ]²`. This first-order expression assumes small uncertainties and negligible correlations. If inputs are correlated, covariance terms are required. State whether a reported uncertainty is standard uncertainty or an expanded interval with a coverage factor.
 
