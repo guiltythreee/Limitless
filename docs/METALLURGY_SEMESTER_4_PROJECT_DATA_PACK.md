@@ -451,6 +451,41 @@ Use a synthetic first-order temperature response to a setpoint step from 25 °C 
 
 Use the heater-output history from the instructor only if process gain is to be estimated. This table alone supports first-order response/settling analysis, not a full controller-tuning claim.
 
+### MT256-P6 — Second-order response, sensor selection and fault isolation
+
+**Second-order unit-step response (synthetic):** use damping ratio `ζ=0.50`, natural frequency `ω_n=10 rad s⁻¹`, unit steady-state gain and zero initial conditions. The damped natural frequency is `ω_d=ω_n√(1-ζ²)=8.660 rad s⁻¹`; theoretical percent overshoot is approximately 16.3%; the 2% settling-time estimate is `4/(ζω_n)=0.80 s`.
+
+| Time (s) | Normalised output |
+| ---: | ---: |
+| 0.000 | 0.0000 |
+| 0.100 | 0.3403 |
+| 0.200 | 0.8494 |
+| 0.300 | 1.1244 |
+| 0.363 | 1.1630 |
+| 0.400 | 1.1531 |
+| 0.500 | 1.0746 |
+| 0.600 | 1.0023 |
+| 0.800 | 0.9790 |
+| 1.000 | 1.0022 |
+| 1.200 | 1.0026 |
+| 1.500 | 0.9994 |
+| 2.000 | 1.0000 |
+
+These are generated model values, not measurements. Use them to fit/check a second-order model and discuss sampling resolution around the peak and settling band.
+
+**Acceleration and humidity sensor-selection scenarios (synthetic design prompts):**
+
+| Measurand | Operating question | Candidate method | Main limitation to address |
+|---|---|---|---|
+| Machine vibration acceleration | Dynamic vibration over a specified frequency band | Piezoelectric accelerometer | Requires suitable mounting, charge conditioning and calibration; not a static-acceleration sensor |
+| Tilt/static acceleration | Low-frequency or gravity-referenced acceleration | Capacitive MEMS accelerometer | Bias, cross-axis sensitivity, temperature drift and orientation calibration |
+| Process-gas relative humidity | Continuous humidity trend in a conditioned gas sample | Capacitive or resistive humidity sensor | Temperature compensation, contamination, condensation and upper operating-temperature limit |
+| Reference humidity | Verification of a process sensor | Chilled-mirror dew-point instrument or calibrated psychrometer | Sampling/conditioning and reference-temperature control |
+
+**P&ID fault-isolation case (synthetic):** a furnace loop uses a thermowell RTD, a temperature transmitter configured for 0–800 °C and a control-room indication. A calibrated portable reference reads 750 °C; the local transmitter display reads 748 °C; measured loop current is 18.96 mA; the control-room display reads 704 °C; and the heater output is near its upper limit. For a linear 4–20 mA, 0–800 °C range, 18.96 mA corresponds to 748 °C. The evidence therefore points first to signal scaling/analog-input configuration or display conversion downstream of the transmitter, not immediate RTD replacement. Trace the P&ID, verify the loop current and configured range using approved test equipment, inspect the controller's PV scaling and document the safe corrective/proof test. The high-high trip remains an independent protection function and must not be bypassed.
+
+**Software evidence:** the MATLAB response script is provided in Lesson 6. The LabVIEW assignment requires a VI with a simulated or approved DAQ input, calibration scaling, display/trend, timestamped logging and out-of-range indication. If the institution cannot provide licensed MATLAB/LabVIEW access, record the unmet course outcome and obtain formal approval for an alternative; do not claim tool equivalence by assumption.
+
 ## Data-pack readiness
 
 - The datasets above close several gaps identified in the cold-solve audit.
