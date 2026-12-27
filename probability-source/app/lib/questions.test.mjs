@@ -178,14 +178,14 @@ test("Gamma-Poisson posterior prediction includes parameter uncertainty", () => 
 });
 
 test("the curated final bank covers every Probability lesson", () => {
-  assert.equal(activeQuestions.length, 618);
-  assert.equal(allQuestions.length, 652);
-  assert.equal(archivedQuestions.length, 34);
+  assert.equal(activeQuestions.length, 615);
+  assert.equal(allQuestions.length, 656);
+  assert.equal(archivedQuestions.length, 41);
   assert.equal(new Set(activeQuestions.map(({ item }) => item.source)).size, 618);
   assert.equal(new Set(allQuestions.map(({ item }) => item.source)).size, 652);
-  assert.equal(activeQuestions.filter(({ item }) => !item.numericAnswer).length, 587);
+  assert.equal(activeQuestions.filter(({ item }) => !item.numericAnswer).length, 584);
   assert.equal(activeQuestions.filter(({ item }) => !!item.numericAnswer).length, 31);
-  assert.equal(allQuestions.filter(({ item }) => !item.numericAnswer).length, 611);
+  assert.equal(allQuestions.filter(({ item }) => !item.numericAnswer).length, 615);
   assert.equal(allQuestions.filter(({ item }) => !!item.numericAnswer).length, 41);
 });
 
@@ -467,11 +467,11 @@ test("shrinking Uniform(0,1) intervals handle the initial support truncation", (
 
 
 test("the curated Probability bank has complete schemas and worked distractor rationales", () => {
-  assert.equal(activeQuestions.length, 618);
+  assert.equal(activeQuestions.length, 615);
   const numeric = activeQuestions.filter(({ item }) => item.numericAnswer);
   const multipleChoice = activeQuestions.filter(({ item }) => !item.numericAnswer);
   assert.equal(numeric.length, 31);
-  assert.equal(multipleChoice.length, 587);
+  assert.equal(multipleChoice.length, 584);
 
   for (const { item } of numeric) {
     assert.equal(item.options.length, 0, item.source);
@@ -1595,7 +1595,7 @@ test("Chapter 2 additions preserve every pre-existing question index", () => {
   assert.equal(bySource.get("ch2-conditional-04"), "conditional:22");
   assert.equal(bySource.get("repair-348"), "bayes:0");
   assert.equal(bySource.get("bayes-foundations-b06"), "conditional-independence:11");
-  for (const key of ["conditional:15", "conditional:16", "conditional-independence:9", "conditional-independence:10", "conditional-independence:11", "total-probability:2", "total-probability:6", "total-probability:7", "total-probability:9", "bayes:5", "distributions:9", "gamma-beta-distributions:1", "negative-binomial:3", "negative-binomial:5", "random-variables:3", "bayesian-inference:1", "simpson-prosecutor:1", "simpson-prosecutor:12", "simpson-prosecutor:14", "occupancy-coupon:1", "occupancy-coupon:11", "occupancy-coupon:14", "occupancy-coupon:3", "bayes:2", "gamblers-ruin:1", "events-operations:6", "probability-counting:5", "de-morgan:11", "de-morgan:4", "probability-counting:0", "exhaustive-partitions:5", "axioms:8", "axioms:11", "random-permutations:7"]) {
+  for (const key of ["conditional:15", "conditional:16", "conditional-independence:9", "conditional-independence:10", "conditional-independence:11", "total-probability:2", "total-probability:6", "total-probability:7", "total-probability:9", "bayes:5", "distributions:9", "gamma-beta-distributions:1", "negative-binomial:3", "negative-binomial:5", "random-variables:3", "bayesian-inference:1", "simpson-prosecutor:1", "simpson-prosecutor:12", "simpson-prosecutor:14", "occupancy-coupon:1", "occupancy-coupon:11", "occupancy-coupon:14", "occupancy-coupon:3", "bayes:2", "gamblers-ruin:1", "events-operations:6", "probability-counting:5", "de-morgan:11", "de-morgan:4", "probability-counting:0", "exhaustive-partitions:5", "axioms:8", "axioms:11", "random-permutations:7", "generating-functions:2", "generating-functions:3", "generating-functions:4", "generating-functions:5", "generating-functions:6", "generating-functions:7", "generating-functions:11"]) {
     assert.ok(retiredQuestionKeys.has(key));
     assert.equal(activeQuestions.some((question) => question.key === key), false);
     assert.equal(activeQuestionByKey[key], undefined);
@@ -1699,4 +1699,34 @@ test("Chapter 2 additions preserve every pre-existing question index", () => {
   assert.equal(replacement.answer, 0);
   assert.ok(replacement.explanation.includes("173/1500"));
   assert.ok(replacement.explanation.includes("151/1200"));
+});
+
+
+test("generating-functions assessment emphasizes transfer, dependence and limit reasoning", () => {
+  const retired = ["generating-functions:2", "generating-functions:3", "generating-functions:4", "generating-functions:5", "generating-functions:6", "generating-functions:7", "generating-functions:11"];
+  for (const key of retired) {
+    assert.ok(retiredQuestionKeys.has(key));
+    assert.ok(questionByKey[key], key + " remains historically resolvable");
+    assert.equal(activeQuestionByKey[key], undefined);
+  }
+  const compound = questionByKey["generating-functions:15"].item;
+  assert.equal(compound.source, "new-GF-APPLICATION-01");
+  assert.equal(compound.answer, 0);
+  assert.ok(compound.explanation.includes("λE[Y²]"));
+  assert.equal(2 * ((1 ** 2 + 2 ** 2) / 2), 5);
+  assert.equal(2 * ((1 + 2) / 2), 3);
+  const randomSum = questionByKey["generating-functions:16"].item;
+  assert.equal(randomSum.source, "new-GF-RANDOM-SUM-01");
+  assert.equal(randomSum.answer, 0);
+  assert.ok(randomSum.explanation.includes("G_N(H(s))"));
+  assert.ok(Math.abs(3 / 64 - 0.046875) < 1e-12);
+  const dependence = questionByKey["generating-functions:17"].item;
+  assert.equal(dependence.source, "new-GF-DEPENDENCE-COUNTEREXAMPLE-01");
+  assert.equal(dependence.answer, 0);
+  assert.ok(dependence.explanation.includes("joint dependence structure"));
+  const limit = questionByKey["generating-functions:18"].item;
+  assert.equal(limit.source, "new-GF-POISSON-CLT-01");
+  assert.equal(limit.answer, 0);
+  assert.ok(limit.explanation.includes("Lévy's continuity theorem"));
+  assert.equal(activeQuestions.filter((question) => question.lessonId === "generating-functions").length, 12);
 });
