@@ -377,6 +377,19 @@ export const finalQuizBank: Record<string, QuizItem[]> =
       "explanation": "Answer (C). The events “first n tosses are all tails” decrease, with probabilities (1/2)ⁿ → 0. By continuity of probability, P(no head ever) = lim (1/2)ⁿ = 0. The outcome “all tails” is possible but has probability 0. Why the others are wrong: (A) The event “no head ever” requires all tosses to be tails, which has probability (1/2)ⁿ after n tosses. (B) This is the chance of 100 tails in a row. The event here needs tails forever, which is even less likely. (D) Although “all tails” is a possible sequence, its probability is the limit of (1/2)ⁿ, which is exactly 0.",
       "difficulty": "medium",
       "source": "new-Y03"
+    },
+    {
+      "question": "On ℝ with Lebesgue measure, let Bₙ = [n, ∞) for n = 1, 2, …. Then Bₙ decreases to ∅. Why does λ(Bₙ) not converge to λ(∅)?",
+      "options": [
+        "Because Bₙ is not a decreasing sequence.",
+        "Because the intersection is a nonempty singleton.",
+        "Because countable additivity fails for infinite-measure sets.",
+        "Because λ(B₁)=∞, so the finite-first-measure hypothesis for continuity from above fails; λ(Bₙ)=∞ for every n."
+      ],
+      "answer": 3,
+      "explanation": "Answer (D). The sets are nested decreasing and their intersection is empty, but every tail [n,∞) has infinite Lebesgue measure. Continuity from above requires λ(B₁)<∞. Without that hypothesis, the conclusion can fail: λ(Bₙ)=∞ for all n while λ(⋂Bₙ)=λ(∅)=0. Probability measures automatically satisfy the finite-first-measure condition because P(B₁)≤1.",
+      "difficulty": "hard",
+      "source": "new-CONTINUITY-COUNTEREXAMPLE-01"
     }
   ],
   "counting": [
