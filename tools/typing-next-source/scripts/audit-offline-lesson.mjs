@@ -152,6 +152,19 @@ try {
   await uiPage.setViewportSize({ width: 1280, height: 900 });
   await uiPage.goto(origin + basePath + "?lesson=" + encodeURIComponent(lessonId));
   await uiPage.getByRole("heading", { name: lesson.title }).waitFor();
+  if (moduleName === "probability") {
+    await uiPage.setViewportSize({ width: 1440, height: 900 });
+    const readingMetrics = await uiPage.locator(".probability-lesson-panel .measure").first().evaluate((element) => {
+      const paragraph = element.querySelector(".theory p");
+      return {
+        measureWidth: element.getBoundingClientRect().width,
+        paragraphWidth: paragraph?.getBoundingClientRect().width ?? 0,
+      };
+    });
+    assert.ok(readingMetrics.measureWidth >= 900, "Probability theory uses the expanded 920px reading measure on desktop");
+    assert.ok(readingMetrics.paragraphWidth >= 750, "Probability theory prose is allowed to use the wider reading measure");
+    await uiPage.setViewportSize({ width: 1280, height: 900 });
+  }
   await assertCompactIntro(uiPage, config.courseHero, moduleName + " desktop course intro", { maxHeadingPx: 56, maxPaddingPx: 30 });
   await captureScreenshot(uiPage, "course-desktop-dark");
   await setStudyWorkspaceScreenshotTheme(uiPage, "light");
@@ -235,6 +248,24 @@ try {
   await setStudyWorkspaceScreenshotTheme(uiPage, "light");
   await captureScreenshot(uiPage, "practice-question-desktop-light");
   await setStudyWorkspaceScreenshotTheme(uiPage, "dark");
+  if (moduleName === "probability") {
+    const desktopActionBar = uiPage.locator(".learning-player-actions.actionbar");
+    const desktopDock = await desktopActionBar.evaluate((element) => ({
+      position: getComputedStyle(element).position,
+      bottom: element.getBoundingClientRect().bottom,
+      viewportHeight: window.innerHeight,
+    }));
+    assert.equal(desktopDock.position, "fixed", "Probability question navigation is fixed to the desktop viewport");
+    assert.ok(Math.abs(desktopDock.bottom - desktopDock.viewportHeight) <= 5,
+      "Probability question navigation is already visible at the viewport bottom without scrolling to it");
+    await filteredQueue.first().click();
+    await uiPage.locator(".learning-player-feedback").waitFor();
+    const nextAfterReview = desktopActionBar.getByRole("button", { name: "Next" });
+    assert.equal(await nextAfterReview.isVisible(), true, "Next remains visible alongside the submitted answer and explanation");
+    await nextAfterReview.click();
+    assert.equal(await activeQueueItem.getAttribute("aria-label"), "Question 2, unattempted",
+      "the persistent Next action advances directly from a submitted review");
+  }
   await filteredQueue.last().click();
   assert.equal(await activeQueueItem.getAttribute("aria-label"), `Question ${lessonQuestions.length}, unattempted`, "the final chapter question remains directly reachable from the player palette");
   let playerPosition = await uiPage.locator(".learning-player-meta > div").first().innerText();
@@ -261,9 +292,24 @@ try {
   await uiPage.setViewportSize({ width: 390, height: 844 });
   await assertNoHorizontalOverflow(uiPage, moduleName + " mobile question player");
   const mobileActionBar = uiPage.locator(".learning-player-actions.actionbar");
-  assert.equal(await mobileActionBar.evaluate(element => getComputedStyle(element).position), "static",
-    "the mobile player action bar remains in document flow");
-  await mobileActionBar.scrollIntoViewIfNeeded();
+  const mobileActionPosition = await mobileActionBar.evaluate(element => getComputedStyle(element).position);
+  if (moduleName === "probability") {
+    assert.equal(mobileActionPosition, "fixed", "Probability question navigation remains fixed to the mobile viewport");
+    const contentPaddingBottom = await uiPage.locator('[data-learning-player-content="true"]').evaluate(element => Number.parseFloat(getComputedStyle(element).paddingBottom));
+    assert.ok(contentPaddingBottom >= 100, "Probability question content reserves space below the explanation for the fixed navigation dock");
+    const viewportHeight = await uiPage.evaluate(() => window.innerHeight);
+    const beforeScrollDock = await mobileActionBar.boundingBox();
+    assert.ok(beforeScrollDock && Math.abs(beforeScrollDock.y + beforeScrollDock.height - viewportHeight) <= 5,
+      "Probability Previous / Next actions are visible at the mobile viewport bottom without scrolling to them");
+    await uiPage.evaluate(() => window.scrollBy(0, 120));
+    await uiPage.waitForTimeout(50);
+    const afterScrollDock = await mobileActionBar.boundingBox();
+    assert.ok(afterScrollDock && Math.abs(afterScrollDock.y + afterScrollDock.height - viewportHeight) <= 5,
+      "Probability question navigation stays fixed while the learner scrolls through the explanation");
+  } else {
+    assert.equal(mobileActionPosition, "static", "the mobile player action bar remains in document flow");
+    await mobileActionBar.scrollIntoViewIfNeeded();
+  }
   const mobileActionBounds = await mobileActionBar.boundingBox();
   const mobilePromptBounds = await uiPage.locator('[data-learning-player-content="true"] .qtext').first().boundingBox();
   assert.ok(mobileActionBounds && mobilePromptBounds && mobileActionBounds.y >= mobilePromptBounds.y + mobilePromptBounds.height,
