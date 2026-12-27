@@ -128,6 +128,10 @@ For a binary A–B alloy, composition is commonly specified by mass fraction or 
 
 A solid solution is a single crystalline phase containing more than one component. Substitutional solutes occupy host lattice sites; interstitial solutes occupy spaces between host atoms. Intermediate compounds may have a narrow or nearly fixed composition range. These are structural/chemical distinctions, not merely different labels on a diagram.
 
+The empirical Hume–Rothery rules help screen whether extensive substitutional solid solubility is plausible: (1) atomic-size difference is usually small (often quoted as roughly 15% or less), (2) the elements preferably have the same crystal structure, (3) electronegativity should be similar to limit compound formation, and (4) valence influences solubility, with a higher-valence solute generally more soluble in a lower-valence solvent than the reverse. These are guidelines, not thermodynamic laws or guarantees; temperature, ordering, defects and competing compounds can change the observed solubility.
+
+Intermediate phases are distinct from terminal solid solutions. Intermetallic compounds have ordered or otherwise distinct crystal structures and may have narrow homogeneity ranges; interstitial compounds form when small atoms occupy interstitial sites; electron compounds are associated with characteristic valence-electron concentration ranges. A line compound is represented by an almost vertical composition line, whereas a phase with a finite homogeneity range occupies a narrow but non-zero composition interval. The phase diagram and diffraction/structural evidence are needed to identify which type is present.
+
 ### 1.2 Equilibrium is a minimum in Gibbs energy
 
 At fixed temperature and pressure, the stable equilibrium state is the state that minimises total Gibbs free energy subject to the overall composition constraint. If a homogeneous liquid has higher Gibbs energy than a mixture of solid and liquid at the same overall composition, the mixture is thermodynamically favoured.
@@ -150,6 +154,8 @@ A cast alloy may show coring because solid-state diffusion is too slow to homoge
 
 - General phase rule: `F = C − P + 2`.
 - Fixed-pressure condensed phase rule: `F = C − P + 1`.
+- Atomic-size mismatch screening: `δ_r=|r_A-r_B|/r_A×100%` (state the chosen solvent radius `r_A`).
+- Hume–Rothery rules are empirical solid-solubility guidelines, not sufficient conditions.
 - Binary lever rule in `α + L`: `f_α = (C_L − C_0)/(C_L − C_α)`; `f_L = (C_0 − C_α)/(C_L − C_α)`.
 
 ### Worked example 1 — Degrees of freedom
