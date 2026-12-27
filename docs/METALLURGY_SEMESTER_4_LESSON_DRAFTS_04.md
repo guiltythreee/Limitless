@@ -539,7 +539,11 @@ For example, a load cell rated at `2 mV/V` with `10 V` excitation has a nominal 
 
 ### 4.3 Other process measurements
 
-Metallurgical processes may require measurement of level, density, specific gravity, viscosity, humidity, acceleration, speed and displacement. Each variable is inferred through a transducer or physical measurement principle. A level sensor may use hydrostatic pressure, radar or a float; density can be estimated from mass and volume or a calibrated instrument; viscosity depends on the measurement geometry and shear conditions.
+Metallurgical processes may require measurement of level, density, specific gravity, viscosity, humidity, acceleration, speed and displacement. Density can be measured from calibrated mass and volume, hydrostatic pressure or a vibrating-tube instrument; specific gravity is a density ratio and must state the reference temperature. Viscosity may be measured with capillary, rotational or falling-ball methods. A viscosity result is incomplete without temperature, geometry and (for non-Newtonian materials) shear rate or shear history.
+
+Acceleration is measured with accelerometers. A piezoelectric accelerometer converts dynamic inertial force into charge and is well suited to vibration but does not measure static acceleration reliably; a capacitive MEMS accelerometer can measure static gravity and low-frequency acceleration. Mounting orientation, cross-axis sensitivity, frequency response, cable/conditioning and calibration on a vibration reference affect the result.
+
+Humidity may be measured using capacitive or resistive sensors, a psychrometer or a chilled-mirror dew-point instrument. Relative humidity is the ratio of actual water-vapour partial pressure to saturation vapour pressure at the same temperature, expressed as a percentage. Capacitive sensors infer moisture-dependent dielectric change; resistive sensors infer electrical-property change. Temperature compensation, condensation, contamination, response time and calibration are important limitations.
 
 The method must match the material and operating environment. Slurries can foul probes; molten metals impose extreme temperature and chemical compatibility requirements; vibrating equipment can bias force measurements; and non-Newtonian fluids require a defined shear rate for viscosity. The instrument's range, response time, installation, calibration and uncertainty should be selected together.
 
@@ -552,6 +556,9 @@ A measurement specification should state the measurand, range, units, reference,
 ### Formula sheet
 
 - Torque: `T=Fr_⊥`.
+- Density: `ρ=m/V`; specific gravity is a dimensionless density ratio at stated reference temperatures.
+- Relative humidity: `RH=100 p_v/p_{sat}(T)`.
+- Accelerometer output: interpret through its calibrated sensitivity and frequency response.
 - Load-cell full-scale output: `V_FS=S V_ex` (consistent mV/V and mV units).
 - Linear load estimate: `F/F_rated≈V_out/V_FS` after zero correction.
 - Normalised measurement error: `e=(x_indicated-x_reference)`.
