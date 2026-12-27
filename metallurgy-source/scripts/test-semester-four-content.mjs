@@ -4,6 +4,7 @@ import { SEMESTER_FOUR_COURSES } from "../app/semester-four-courses.ts";
 import { DEGREE_COURSES, PROGRAMME_SEMESTER_PLAN } from "../app/degree-planner/catalog.ts";
 import { HUB_COURSES } from "../app/courses/hub-courses.ts";
 import { METALLURGY_STUDIES_REGISTRATION } from "../app/studies/registration.ts";
+import { METALLURGY_CURRICULUM_QUALITY_PROFILES } from "../app/studies/curriculum-quality-profiles.ts";
 import { parseLessonFile } from "../app/platform/lesson-content.ts";
 import { readFileSync as readSource } from "node:fs";
 
@@ -61,6 +62,42 @@ for (const course of SEMESTER_FOUR_COURSES) {
 assert.equal(lessonCount, 36);
 assert.equal(exampleCount, 72);
 assert.equal(exerciseCount, 216);
+assert.equal(exerciseCount, 216);
+
+// The existing curriculum-quality profile system must cover every S4 course
+// and resolve every evidence locator to its source-owned lesson bundle.
+const semesterFourProfiles = METALLURGY_CURRICULUM_QUALITY_PROFILES.filter((profile) => profile.profileId.startsWith("metallurgy.mt25"));
+assert.equal(semesterFourProfiles.length, 6, "all six Semester 4 courses need profiles in the existing quality system");
+for (const course of SEMESTER_FOUR_COURSES) {
+  const courseId = course.code.toLowerCase();
+  const profile = semesterFourProfiles.find((item) => item.unitId === courseId);
+  assert.ok(profile, course.code + " quality profile must exist");
+  assert.equal(profile.review?.profileStatus, "draft", course.code + " must remain unapproved");
+  assert.equal(profile.scope.scopeReviewStatus, "pending", course.code + " scope must remain pending academic review");
+  assert.deepEqual(profile.references, [], course.code + " must not claim unverified references");
+  assert.equal(profile.outcomes.length, 6, course.code + " must map all six authored lessons to outcomes");
+  assert.equal(profile.topicEvidence?.length, 6, course.code + " must map all six topics to source evidence");
+  const bundle = JSON.parse(readFileSync(new URL("../public/data/semester-four/" + courseId + ".json", import.meta.url), "utf8"));
+  for (const topic of course.topics) {
+    const evidence = profile.topicEvidence.find((item) => item.topicId === courseId + ":" + topic.id);
+    assert.ok(evidence, course.code + " " + topic.id + " evidence must resolve");
+    assert.equal(evidence.evidenceContentId, courseId + ":" + topic.id + ":lesson");
+    assert.equal(evidence.concepts.length, 1);
+    const concept = evidence.concepts[0];
+    assert.deepEqual(concept.canonicalElements.map((item) => item.evidence[0].locator), ["sections[0]", "sections[1]", "sections[3]"]);
+    assert.equal(concept.workedExamples.length, 2);
+    for (const example of concept.workedExamples) {
+      const index = Number(example.locator.match(/^examples\\[(\\d+)\\]$/)?.[1]);
+      assert.ok(Number.isInteger(index) && bundle[topic.id].examples[index], course.code + " " + topic.id + " worked-example locator must resolve");
+    }
+    const practice = concept.practiceFamilies[0].stages[0].evidence;
+    assert.equal(practice.length, 6);
+    for (const item of practice) {
+      const index = Number(item.locator.match(/^exercises\\[(\\d+)\\]$/)?.[1]);
+      assert.ok(Number.isInteger(index) && bundle[topic.id].exercises[index], course.code + " " + topic.id + " exercise locator must resolve");
+    }
+  }
+}
 const lessonView = readSource(new URL("../app/courses/LessonView.tsx", import.meta.url), "utf8");
 const practiceWorkspace = readSource(new URL("../app/components/CoursePracticeWorkspace.tsx", import.meta.url), "utf8");
 const courseClient = readSource(new URL("../app/components/SemesterFourCourseClient.tsx", import.meta.url), "utf8");
