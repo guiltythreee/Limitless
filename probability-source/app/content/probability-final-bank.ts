@@ -5715,7 +5715,7 @@ export const finalQuizBank: Record<string, QuizItem[]> =
       "explanation": "Both constructions have Bernoulli(1/2) marginals. Under Y=X, X+Y is 0 or 2 with equal probabilities; under Y=1−X, X+Y=1 almost surely. The marginal PGFs are identical across the two models, but the sum laws differ because the joint dependence structure differs. This is a counterexample to any claim that marginal transforms alone determine a sum. Why the other options are wrong: (B) gives only one coupling; (C) changes a marginal, so it does not establish non-identifiability from fixed marginals; (D) relabelling does not change a distribution."
     },
     {
-      "question": "Let Xₙ~Poisson(n) and Zₙ=(Xₙ−n)/√n. Its characteristic function is φₙ(t)=exp(n(eⁱᵗ/√ⁿ−1−it/√n)). What is the correct limiting argument as n→∞?",
+      "question": "Let Xₙ~Poisson(n) and Zₙ=(Xₙ−n)/√n. Its characteristic function is φₙ(t)=exp(n(exp(it/√n)−1−it/√n)). What is the correct limiting argument as n→∞?",
       "options": [
         "Taylor expansion gives n(eⁱᵗ/√ⁿ−1−it/√n)→−t²/2; Lévy's continuity theorem then gives Zₙ⇒N(0,1).",
         "The Poisson variables converge almost surely to a standard normal variable.",
