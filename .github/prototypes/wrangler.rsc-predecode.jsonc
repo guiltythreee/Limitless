@@ -1,0 +1,20 @@
+{
+  "name": "limitless-rsc-predecode-prototype",
+  "main": "../../worker.js",
+  "compatibility_date": "2026-10-30",
+  "vars": {
+    "LIMITLESS_RSC_GUARD_ENABLED": "1"
+  },
+  "assets": {
+    "directory": "../..",
+    "binding": "ASSETS",
+    "run_worker_first": [
+      "/api/*",
+      "/probability/*.txt",
+      "/logical-reasoning/*.txt",
+      "/statistics/*.txt",
+      "/linear-algebra/*.txt",
+      "/metallurgy/*.txt"
+    ]
+  }
+}
