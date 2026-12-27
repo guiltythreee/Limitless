@@ -335,6 +335,8 @@ Texture can be measured using pole figures or inferred using suitable diffractio
 
 A stereographic projection converts crystal directions or plane normals on a reference sphere into a two-dimensional map. In the standard construction, a point at colatitude `θ` and azimuth `φ` is projected from the north pole onto the equatorial plane. Its radial distance from the projection centre is `r=R tan(θ/2)`, where `R` is the sphere radius. Thus a direction 60° from the projection axis lies at `r=0.577R`. Great circles represent planes through the sphere centre; their projected traces are circles or straight lines. A pole is the normal to a plane, so a pole figure plots the distribution of selected crystallographic plane normals relative to specimen axes. A stereographic net supports angle measurement, zone-axis relationships and orientation construction; it does not by itself provide a complete orientation distribution function. Always state the projection convention, reference direction and specimen coordinate system.
 
+A solvus is the equilibrium boundary between a single solid-solution field and a two-solid-phase field. Crossing the solvus on cooling can make a supersaturated solid solution thermodynamically unstable with respect to precipitation of a second phase. The solvus indicates the equilibrium limit; it does not specify the precipitate nucleation rate, size or spacing, which depend on diffusion and the time-temperature path. In an ordered alloy, different atomic species occupy distinct sublattices. Long-range order can produce superlattice reflections in XRD that are absent or weak in the disordered parent structure. Compare patterns across the ordering transition and distinguish genuine superlattice peaks from impurities, multiple diffraction and instrumental artefacts.
+
 To construct a simple projection, draw the primitive circle, mark the projection centre and reference axes, locate each direction using its angular distance and azimuth, and project it using the half-angle relation. Check symmetry-equivalent poles and distinguish upper- from lower-hemisphere conventions before comparing diagrams.
 
 Particle-size analysis must also be distinguished from Scherrer broadening. Sieving reports an aperture-based size for suitable coarse particles; laser diffraction infers an equivalent-sphere distribution from angular scattering; image analysis measures projected dimensions and depends on segmentation and sampling. Report the distribution basis (number, area or volume), dispersion protocol and statistic such as `D50`. A Scherrer value is a coherent-domain size and must not be relabelled as a particle-size median.
@@ -352,6 +354,8 @@ The diffraction method samples a near-surface volume whose depth depends on radi
 - Convert peak width: `β_{rad}=β_{deg}π/180`.
 - Simple texture coefficient: `TC_i=(I_i/I_{ref,i})/[ (1/N)Σ_j(I_j/I_{ref,j}) ]`.
 - Stereographic radial coordinate: `r=R tan(θ/2)`.
+- Solvus: equilibrium boundary between one- and two-solid-phase fields.
+- Order–disorder: long-range order can produce superlattice reflections.
 - Particle-size median: `D50` is the size below which 50% of the stated distribution basis lies.
 - Small lattice strain: `ε_d≈Δd/d`.
 - Stress measurement: use a validated multi-tilt `sin²ψ` model with suitable diffraction elastic constants; do not infer stress from one uncorrected peak shift.
