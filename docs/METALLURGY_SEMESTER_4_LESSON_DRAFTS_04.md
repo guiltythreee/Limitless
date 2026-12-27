@@ -40,6 +40,14 @@ where `ε` is emissivity and `σ=5.670×10⁻⁸ W m⁻² K⁻⁴`. Absolute tem
 
 Heat-transfer models support furnace sizing, refractory selection, casting cooling estimates, heat treatment and thermal protection. The dominant mechanism changes with the process: conduction through a refractory, convection to a cooling fluid and radiation across a hot furnace chamber can act simultaneously. Build a resistance network only when the physical paths and boundary conditions justify it.
 
+Transient conduction in a semi-infinite solid with an imposed surface-temperature step has the error-function solution `[(T(x,t)−T_i)/(T_s−T_i)]=erfc[x/(2√(α_t t))]`. A finite slab or cylinder requires finite-body solutions, Heisler charts or a numerical method; a finite-difference scheme discretises the heat equation in space and time. For a one-dimensional explicit scheme, the Fourier number `Fo=α_tΔt/(Δx)²` must satisfy a stability restriction (for the simple uniform-grid scheme, `Fo≤1/2`). State the boundary conditions and whether latent heat is included.
+
+Insulation has a critical radius because adding insulation increases the outer heat-transfer area while increasing conduction resistance. For a long cylinder, `r_c=k_ins/h`; for a sphere, `r_c=2k_ins/h`. Adding insulation below the critical radius can initially increase heat loss; above it, heat loss decreases. This is a geometric effect and should not be confused with a recommendation to use less insulation in a real furnace, where other constraints dominate.
+
+A heat exchanger transfers energy between hot and cold streams. For an overall coefficient `U` and area `A`, `Q̇=UAΔT_lm`, where `ΔT_lm=(ΔT_1−ΔT_2)/ln(ΔT_1/ΔT_2)` is the logarithmic mean temperature difference; define terminal differences for parallel or counter-current flow consistently. Casting solidification time is often estimated with Chvorinov's rule `t_s=B(V/A)^n`, with `n` near 2 in a simple moulding context; `B` is empirical and depends on mould/alloy conditions.
+
+Radiation between real surfaces requires emissivity, view factors and surface resistances. A radiation shield reduces net exchange by adding radiative resistance; multiple shields can reduce transfer further if their emissivity and geometry are known. Participating furnace gases can absorb and emit radiation, so a surface-to-surface grey enclosure model is not sufficient for every furnace. Use a gas-radiation model or validated furnace correlation where required.
+
 For a casting, latent heat released during solidification changes the energy balance. A simple sensible-heat cooling calculation cannot predict a solidification plateau unless latent heat and phase-change behaviour are included. For refractory design, conductivity can vary with temperature and porosity; a constant-`k` model should be labelled as an approximation. Report whether temperatures are surface, bulk-fluid or furnace-gas values.
 
 ### Formula sheet
@@ -52,6 +60,11 @@ For a casting, latent heat released during solidification changes the energy bal
 - Biot number: `Bi=hL_c/k_s`.
 - Convection: `Q̇=hA(T_s-T_∞)`.
 - Grey-surface radiation to a large enclosure: `Q̇=εσA(T_s⁴-T_sur⁴)`.
+- Critical insulation radius, cylinder: `r_c=k_ins/h`; sphere: `r_c=2k_ins/h`.
+- Semi-infinite solid surface-step solution: `(T−T_i)/(T_s−T_i)=erfc[x/(2√(α_t t))]`.
+- Explicit 1-D finite-difference Fourier number: `Fo=α_tΔt/(Δx)²` (simple scheme stable for `Fo≤1/2`).
+- Heat-exchanger LMTD: `ΔT_lm=(ΔT_1−ΔT_2)/ln(ΔT_1/ΔT_2)`; `Q̇=UAΔT_lm`.
+- Chvorinov's rule: `t_s=B(V/A)^n`.
 
 ### Worked example 1 — Heat loss through a cylindrical refractory
 
