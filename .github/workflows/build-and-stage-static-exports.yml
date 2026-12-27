@@ -3,6 +3,12 @@ name: Build and stage static exports (reusable, non-production)
 
 on:
   workflow_call:
+    inputs:
+      enable_rsc_guard:
+        description: Run isolated Next.js RSC deployment-ID mismatch acceptance
+        required: false
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -13,6 +19,8 @@ concurrency:
 
 jobs:
   build-module-exports:
+    env:
+      LIMITLESS_RSC_GUARD_ENABLED: ${{ inputs.enable_rsc_guard && '1' || '0' }}
     name: Build ${{ matrix.label }} export
     runs-on: ubuntu-latest
     timeout-minutes: 40
@@ -362,6 +370,33 @@ jobs:
           set -euo pipefail
           node "$LIMITLESS_STAGE_DIR/scripts/verify-static-assets-production.mjs" --check-config
           node scripts/verify-static-export-stage.mjs "$LIMITLESS_STAGE_DIR" | tee "$RUNNER_TEMP/stage-metrics.json"
+      - name: Test the opt-in pre-decode RSC deployment guard
+        if: inputs.enable_rsc_guard
+        run: node --experimental-default-type=module --test scripts/test-static-export-rsc-guard.mjs
+      - name: Install existing Playwright dependencies for RSC browser acceptance
+        if: inputs.enable_rsc_guard
+        working-directory: tools/typing-next-source
+        run: npm ci --no-audit --no-fund
+      - name: Install Chromium for RSC browser acceptance
+        if: inputs.enable_rsc_guard
+        working-directory: tools/typing-next-source
+        run: npx playwright install chromium
+      - name: Assemble independent previous-version asset fixture
+        if: inputs.enable_rsc_guard
+        shell: bash
+        run: |
+          set -euo pipefail
+          previous="$RUNNER_TEMP/limitless-static-stage-previous"
+          cp -a "$LIMITLESS_STAGE_DIR" "$previous"
+          node scripts/create-static-export-rsc-previous-fixture.mjs "$previous"
+      - name: Verify matching, forward-mismatch and rollback navigation in Chromium
+        if: inputs.enable_rsc_guard
+        working-directory: tools/typing-next-source
+        env:
+          LIMITLESS_RSC_STAGE_DIR: ${{ runner.temp }}/limitless-static-stage
+          LIMITLESS_RSC_PREVIOUS_STAGE_DIR: ${{ runner.temp }}/limitless-static-stage-previous
+          LIMITLESS_RSC_STATE_DIR: ${{ runner.temp }}/wrangler-rsc-two-worker-state
+        run: npx playwright test --config playwright.rsc-predecode.config.ts
       - name: Build a Wrangler dry-run bundle from the staged directory (never deploy)
         shell: bash
         run: |
