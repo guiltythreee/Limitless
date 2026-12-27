@@ -950,3 +950,77 @@ for (const [lessonId, addition] of Object.entries(probabilityFoundationDepthAddi
   existing.examples = [...(existing.examples ?? []), ...(addition.examples ?? [])];
   probabilityDepthAdditions[lessonId] = existing;
 }
+
+
+const probabilityTailBoundDepthAdditions: Record<string, Partial<Lesson>> = {
+  "concentration-inequalities": {
+    body: [
+      "Markov's inequality follows from the pointwise bound X≥a·1_{X≥a} for X≥0 and a>0. Taking expectations gives aP(X≥a)≤E[X]. It needs no variance or independence, but it can be weak because it uses only the first moment.",
+      "Chebyshev applies Markov to (X−μ)², giving P(|X−μ|≥t)≤σ²/t² when the variance is finite. For independent observations with common variance σ², Var(X̄ₙ)=σ²/n and the sample-mean bound is σ²/(nt²). Identical distribution is not essential to the variance calculation; independence and the variance sum are the key requirements.",
+      "Cantelli's inequality is the one-sided variance bound P(X−μ≥t)≤σ²/(σ²+t²), for t>0. It is sharper than two-sided Chebyshev for a single upper tail and is sharp: an appropriate two-point distribution with the specified mean and variance attains equality. A normality assumption is not needed.",
+      "Hoeffding uses more information than Chebyshev. For independent variables Xᵢ∈[aᵢ,bᵢ], P(Σ(Xᵢ−E[Xᵢ])≥t)≤exp(−2t²/Σ(bᵢ−aᵢ)²); the two-sided version has an additional factor 2. Boundedness and independence are essential. Identical distribution is not required, and the range widths—not just the means—control the exponent.",
+      "Choose a bound from the assumptions actually available. Markov needs nonnegativity and a mean; Chebyshev needs finite variance; Cantelli gives a one-sided variance bound; Hoeffding needs independent bounded variables. Bounds may be conservative and can be capped at 1, but they are never exact probabilities merely because equality holds in a numerical substitution."
+    ],
+    formulas: [
+      { label: "Markov", text: "P(X≥a)≤E[X]/a, X≥0, a>0" },
+      { label: "Chebyshev", text: "P(|X−μ|≥t)≤σ²/t²" },
+      { label: "Cantelli", text: "P(X−μ≥t)≤σ²/(σ²+t²), t>0" },
+      { label: "Hoeffding for independent bounded sums", text: "P(S−E[S]≥t)≤exp(−2t²/Σᵢ(bᵢ−aᵢ)²)" }
+    ],
+    examples: [
+      {
+        title: "A sharp one-sided variance bound",
+        problem: "A nonnegative random variable has mean 10 and variance 4. Find the best universal upper bound on P(X≥16) using only these moments, and show it can be attained.",
+        steps: [
+          "The threshold is 6 above the mean. Cantelli gives P(X−10≥6)≤4/(4+36)=0.1.",
+          "Place probability 0.1 at 16 and probability 0.9 at 28/3. The mean is 0.1(16)+0.9(28/3)=10.",
+          "The variance is 0.1(6²)+0.9((−2/3)²)=3.6+0.4=4, and P(X≥16)=0.1. Therefore the bound is attained and cannot be improved from these moment constraints alone."
+        ]
+      }
+    ]
+  },
+  "chernoff-hoeffding": {
+    body: [
+      "For any t>0 for which the moment-generating function M_S(t)=E[e^{tS}] is finite, Markov applied to e^{tS} gives P(S≥a)≤e^{−ta}M_S(t). Taking the infimum over t>0 gives the Chernoff bound. If the MGF is infinite for every admissible t, this method gives no finite improvement over the trivial probability bound.",
+      "If S=ΣᵢXᵢ and the summands are independent, M_S(t)=∏ᵢM_{Xᵢ}(t). This factorisation is the main reason Chernoff bounds are effective for sums. Without independence, the MGF of the sum generally does not factor into the product of marginal MGFs.",
+      "When the optimum is attained in the interior, differentiate −ta+log M_S(t); the minimizing t solves (d/dt)log M_S(t)=a. This says the tilted distribution has mean at the threshold. A boundary infimum must also be considered, and the optimizing t depends on the threshold and the distribution.",
+      "For a lower tail, use t<0 (or apply the upper-tail method to −S). For a two-sided deviation, bound the upper and lower tails separately and add them. Do not insert a factor of two into a one-sided bound.",
+      "Hoeffding is distribution-robust once independence and bounded ranges are known. Chernoff can be sharper when the MGF is known because it uses the full distributional structure. For a Binomial(n,p) variable, the optimized Chernoff bound at nq with q>p is exp(−nD(q∥p)), where D(q∥p)=q log(q/p)+(1−q)log((1−q)/(1−p)). The multiplicative form is a reparameterisation in terms of the relative excess δ=q/p−1.",
+      "An exponential upper bound can still be numerically loose, especially for moderate deviations. Compare it with exact probabilities, a normal approximation where justified, or a simpler moment bound when possible. The best bound is the strongest one whose assumptions are actually satisfied, not the one with the most elaborate name."
+    ],
+    formulas: [
+      { label: "Chernoff via the MGF", text: "P(S≥a)≤infₜ>₀ exp(−ta)M_S(t)" },
+      { label: "Independent sum MGF", text: "M_{ΣXᵢ}(t)=∏ᵢM_{Xᵢ}(t)" },
+      { label: "Binomial relative-entropy bound", text: "P(Bin(n,p)≥nq)≤exp(−nD(q∥p)), q>p" },
+      { label: "Bernoulli multiplicative upper tail", text: "P(S≥(1+δ)μ)≤[eᵟ/(1+δ)^(1+δ)]^μ, δ>0" }
+    ],
+    examples: [
+      {
+        title: "Optimising a Poisson Chernoff bound",
+        problem: "Let X be Poisson with mean 5. Use its MGF to bound P(X≥10) by the Chernoff method.",
+        steps: [
+          "The Poisson MGF is M_X(t)=exp(5(eᵗ−1)). The bound is exp(−10t+5(eᵗ−1)).",
+          "Differentiate the exponent: −10+5eᵗ=0, so the minimizer is t=log 2.",
+          "Substitution gives exp(−10 log 2+5)=e⁵/2¹⁰=e⁻⁵(e/2)¹⁰≈0.145. This is an upper bound, not the exact tail probability."
+        ]
+      },
+      {
+        title: "A Gaussian Chernoff bound",
+        problem: "For Z standard normal, use the MGF to bound P(Z≥2).",
+        steps: [
+          "M_Z(t)=exp(t²/2), so the Chernoff exponent is −2t+t²/2.",
+          "The derivative −2+t vanishes at t=2, the minimizer over t>0.",
+          "The bound is exp(−2)≈0.135. The exact normal tail is smaller; the MGF method supplies a valid exponential bound rather than an equality."
+        ]
+      }
+    ]
+  }
+};
+
+for (const [lessonId, addition] of Object.entries(probabilityTailBoundDepthAdditions)) {
+  const existing = probabilityDepthAdditions[lessonId] ?? {};
+  existing.body = [...(existing.body ?? []), ...(addition.body ?? [])];
+  existing.formulas = [...(existing.formulas ?? []), ...(addition.formulas ?? [])];
+  existing.examples = [...(existing.examples ?? []), ...(addition.examples ?? [])];
+  probabilityDepthAdditions[lessonId] = existing;
+}
