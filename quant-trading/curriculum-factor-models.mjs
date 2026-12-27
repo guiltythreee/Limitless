@@ -29,38 +29,38 @@ export const QUANT_CURRICULUM_FACTOR_MODELS = {
           {
             "id": "factor-1-worked-1",
             "level": "foundation",
-            "q": "A two-factor model has β=(1.2,−0.5), f=(2%,1%) and ε=−0.1%.",
-            "a": "1.2(2%)−0.5(1%)−0.1%=1.8%.",
+            "q": "Two assets follow rᵢ=βᵢf+εᵢ. Let Var(f)=4, βA=1.2, βB=−0.5, Var(εA)=0.36 and Var(εB)=0.25. Assume residuals are mutually uncorrelated and independent of f. Compute both variances and their covariance.",
+            "a": "Var(A)=1.2²(4)+0.36=6.12. Var(B)=(−0.5)²(4)+0.25=1.25. Cov(A,B)=1.2(−0.5)(4)=−2.4. The common factor creates negative covariance because the loadings have opposite signs; residual variances add only to the individual variances.",
             "hints": [
-              "Write the relevant definition or equation.",
-              "Substitute the stated values carefully.",
-              "Check units, assumptions and interpretation."
+              "Write the two returns as βf+ε and list the covariance assumptions.",
+              "For each asset use β²Var(f)+Var(ε).",
+              "For cross-asset covariance retain only terms that are not zero under the assumptions."
             ],
-            "commonWrong": "Do not infer statistical significance, causality or out-of-sample stability from a single arithmetic result."
+            "commonWrong": "Adding both residual variances to Cov(A,B) is incorrect when the residuals are uncorrelated."
           },
           {
             "id": "factor-1-worked-2",
             "level": "interview",
-            "q": "For Σf=[[4,1],[1,9]] and β=(1,0.5), compute β'Σfβ.",
-            "a": "4+1+2.25=7.25.",
+            "q": "Let Σf=[[4,1],[1,9]] and β=(1,0.5)′. Compute the factor-driven variance β′Σfβ, identify the covariance contribution, and compare it with the diagonal-only result.",
+            "a": "Σfβ=(4.5,5.5)′, so β′Σfβ=4.5+2.75=7.25. The covariance contribution is 2β₁β₂Cov(f₁,f₂)=1. The diagonal-only result is 4+2.25=6.25, understating variance by 1.",
             "hints": [
-              "Write the relevant definition or equation.",
-              "Substitute the stated values carefully.",
-              "Check units, assumptions and interpretation."
+              "Multiply the covariance matrix by β before taking the outer product.",
+              "Alternatively expand β₁²σ₁²+β₂²σ₂²+2β₁β₂σ₁₂.",
+              "Compare with the result obtained by setting the off-diagonal terms to zero."
             ],
-            "commonWrong": "Do not infer statistical significance, causality or out-of-sample stability from a single arithmetic result."
+            "commonWrong": "The off-diagonal covariance appears twice in the quadratic form; omitting it changes the risk estimate."
           },
           {
             "id": "factor-1-worked-3",
             "level": "hard",
-            "q": "If a latent factor is doubled and its loading halved, what changes?",
-            "a": "The fitted contribution βf is unchanged; only the arbitrary scale convention changes.",
+            "q": "A one-factor latent model is written r=βf+ε. Show algebraically how replacing f by cf and β by β/c leaves fitted returns unchanged for any nonzero c. What does this imply for interpreting the numerical scale of a latent loading?",
+            "a": "β* f*=(β/c)(cf)=βf. Thus the fitted common component is unchanged. Without a scale normalisation, the numerical scale of f and β separately is arbitrary; only their product and appropriately identified model implications are invariant.",
             "hints": [
-              "Write the relevant definition or equation.",
-              "Substitute the stated values carefully.",
-              "Check units, assumptions and interpretation."
+              "Write the transformed factor and loading explicitly.",
+              "Multiply the transformed quantities.",
+              "Distinguish a parameterisation change from a change in fitted values."
             ],
-            "commonWrong": "Do not infer statistical significance, causality or out-of-sample stability from a single arithmetic result."
+            "commonWrong": "An unchanged fitted return does not mean the latent factor scale is empirically identified."
           }
         ],
         "exercises": [
@@ -176,38 +176,38 @@ export const QUANT_CURRICULUM_FACTOR_MODELS = {
           {
             "id": "factor-2-worked-1",
             "level": "foundation",
-            "q": "Three asset returns are 1%, 0%, −1%. Compare equal weights with weights (0.8,0.1,0.1).",
-            "a": "Equal-weight return is 0%; weighted return is 0.8(1%)+0+0.1(−1%)=0.7%.",
+            "q": "Three assets have returns (1%,0%,−1%). Compare the equal-weight portfolio with weights (0.8,0.1,0.1). Verify that weights sum to one and explain why the two portfolio returns differ.",
+            "a": "Equal weights give (1+0−1)/3=0%. The second weights sum to 1 and give 0.8(1%)+0.1(0%)+0.1(−1%)=0.7%. The difference comes from assigning most weight to the positive-return asset; this is a mechanical weighting illustration, not evidence that the weights could have been chosen ex ante.",
             "hints": [
-              "Write the relevant definition or equation.",
-              "Substitute the stated values carefully.",
-              "Check units, assumptions and interpretation."
+              "Check the weight sum before computing a portfolio return.",
+              "Take the weighted sum of asset returns.",
+              "Separate arithmetic from the question of whether weights were knowable before returns occurred."
             ],
-            "commonWrong": "Do not infer statistical significance, causality or out-of-sample stability from a single arithmetic result."
+            "commonWrong": "Do not treat weights chosen after observing returns as a valid historical portfolio construction."
           },
           {
             "id": "factor-2-worked-2",
             "level": "interview",
-            "q": "A value is observed at quarter-end but released 45 days later. State the valid timestamp rule.",
-            "a": "Do not use it before release; the feature becomes available only at its actual publication time.",
+            "q": "A characteristic describes quarter-end fundamentals on 31 March but is first released 45 days later. A portfolio is formed at the 31 March close. Can the characteristic be used? What if the portfolio is formed after the actual release time?",
+            "a": "It cannot be used for the 31 March-close portfolio because it was not yet public. It may be used only after the actual release is available and processed, subject to realistic timestamp and execution conventions. The reference date is not the availability date.",
             "hints": [
-              "Write the relevant definition or equation.",
-              "Substitute the stated values carefully.",
-              "Check units, assumptions and interpretation."
+              "Identify the portfolio decision timestamp.",
+              "Add the publication delay to the reference date and compare timestamps.",
+              "Account for any processing or market-close cutoff between publication and use."
             ],
-            "commonWrong": "Do not infer statistical significance, causality or out-of-sample stability from a single arithmetic result."
+            "commonWrong": "Backdating a value to its reference period creates look-ahead bias."
           },
           {
             "id": "factor-2-worked-3",
             "level": "hard",
-            "q": "Signal values are (1,2,9). Compute the population mean and variance.",
-            "a": "Mean=4; variance=[9+4+25]/3=38/3≈12.667.",
+            "q": "Signal values are (1,2,9). Compute the population mean, variance and standard deviation, then the z-score of 9. Explain the effect of replacing the largest observation with 90.",
+            "a": "Mean=4. Squared deviations are 9,4,25, so population variance=38/3≈12.667 and SD≈3.559. The z-score of 9 is 5/3.559≈1.405. Replacing 9 by 90 changes the mean, variance and all z-scores, while the rank ordering remains unchanged. This illustrates magnitude sensitivity, not a reason by itself to remove an observation.",
             "hints": [
-              "Write the relevant definition or equation.",
-              "Substitute the stated values carefully.",
-              "Check units, assumptions and interpretation."
+              "Compute the mean and squared deviations.",
+              "Use n in the population variance denominator.",
+              "Recompute conceptually: z-scores depend on the entire cross-section, ranks depend only on order."
             ],
-            "commonWrong": "Do not infer statistical significance, causality or out-of-sample stability from a single arithmetic result."
+            "commonWrong": "Do not assume standardisation neutralises outliers; it can propagate an extreme value's influence to every z-score."
           }
         ],
         "exercises": [
@@ -323,38 +323,38 @@ export const QUANT_CURRICULUM_FACTOR_MODELS = {
           {
             "id": "factor-3-worked-1",
             "level": "foundation",
-            "q": "IC observations are 0.10, 0.04, −0.02 and 0.08. Find the mean.",
-            "a": "Mean=(0.10+0.04−0.02+0.08)/4=0.05.",
+            "q": "Four monthly IC estimates are 0.10, 0.04, −0.02 and 0.08. Compute the mean, sample standard deviation and naive iid t-statistic. State the assumption behind the last quantity.",
+            "a": "Mean=0.05. Squared deviations sum to 0.0084, so sample variance=0.0084/3=0.0028 and s≈0.0529. The naive t-statistic is 0.05/(0.0529/2)≈1.89. This uses an iid standard error; serial dependence or overlapping horizons would invalidate that calculation.",
             "hints": [
-              "Write the relevant definition or equation.",
-              "Substitute the stated values carefully.",
-              "Check units, assumptions and interpretation."
+              "Compute the arithmetic mean first.",
+              "Use n−1 for the sample variance and take its square root.",
+              "Only then compute mean divided by s/√n, stating the iid assumption."
             ],
-            "commonWrong": "Do not infer statistical significance, causality or out-of-sample stability from a single arithmetic result."
+            "commonWrong": "The mean alone is not a t-statistic; uncertainty and dependence assumptions matter."
           },
           {
             "id": "factor-3-worked-2",
             "level": "interview",
-            "q": "Gross spread is 80 bps and assumed cost is 95 bps. Compute net spread.",
-            "a": "80−95=−15 bps under the stated cost assumption.",
+            "q": "A hypothetical signal portfolio has gross spread 80 basis points and estimated total implementation cost 95 basis points over the same horizon. Compute net spread and explain what further information is needed before interpreting it.",
+            "a": "Net spread=80−95=−15 basis points under the stated cost estimate. Interpretation still depends on whether the cost estimate includes spread, fees, impact, borrow and delay; whether it is applied to the same turnover and horizon; and on uncertainty in both gross returns and costs.",
             "hints": [
-              "Write the relevant definition or equation.",
-              "Substitute the stated values carefully.",
-              "Check units, assumptions and interpretation."
+              "Confirm gross return and cost use the same units and horizon.",
+              "Subtract costs from gross spread.",
+              "Audit what is included in the cost estimate and how uncertain it is."
             ],
-            "commonWrong": "Do not infer statistical significance, causality or out-of-sample stability from a single arithmetic result."
+            "commonWrong": "A cost-adjusted result is only as credible as the cost model and consistent units."
           },
           {
             "id": "factor-3-worked-3",
             "level": "hard",
-            "q": "A signal has IC 0.06 at one month and 0.02 at three months. Describe decay.",
-            "a": "The measured association falls by 0.04 correlation points across these horizons; uncertainty and selection still need assessment.",
+            "q": "A signal's measured IC is 0.06 at a one-month horizon and 0.02 at a three-month horizon. Compute the absolute and proportional decline. Why is this not enough to establish a decay law?",
+            "a": "The absolute decline is 0.04. Relative to the one-month value, the decline is (0.06−0.02)/0.06=2/3, or about 66.7%. Two horizon estimates do not establish a functional decay shape; their uncertainty, overlapping outcomes, sample construction and multiple horizon selection must also be assessed.",
             "hints": [
-              "Write the relevant definition or equation.",
-              "Substitute the stated values carefully.",
-              "Check units, assumptions and interpretation."
+              "Compute the difference in IC points.",
+              "Divide the decline by the initial IC for the proportional change.",
+              "Distinguish two point estimates from an estimated time-decay function."
             ],
-            "commonWrong": "Do not infer statistical significance, causality or out-of-sample stability from a single arithmetic result."
+            "commonWrong": "Do not infer smooth exponential decay from only two noisy horizon estimates."
           }
         ],
         "exercises": [
@@ -470,38 +470,38 @@ export const QUANT_CURRICULUM_FACTOR_MODELS = {
           {
             "id": "factor-4-worked-1",
             "level": "foundation",
-            "q": "An estimated alpha is 0.15% monthly with HAC SE 0.10%.",
-            "a": "t=1.5; the estimate is positive but evidence against zero is not strong under this inference.",
+            "q": "A monthly factor regression estimates alpha=0.15 percentage points with HAC standard error 0.10 percentage points. Compute the t-statistic and approximate 95% normal interval, then state the narrowest defensible conclusion.",
+            "a": "t=0.15/0.10=1.5. The approximate interval is 0.15±1.96(0.10)=[−0.046,0.346] percentage points per month. The interval includes zero, so this sample and specification do not provide strong evidence that the conditional intercept differs from zero at the approximate 5% two-sided level. This does not prove alpha is exactly zero.",
             "hints": [
-              "Write the relevant definition or equation.",
-              "Substitute the stated values carefully.",
-              "Check units, assumptions and interpretation."
+              "Keep estimate and standard error in the same units.",
+              "Compute t and estimate±1.96SE separately.",
+              "Phrase the conclusion as a statement about evidence under this model, not proof of absence."
             ],
-            "commonWrong": "Do not infer statistical significance, causality or out-of-sample stability from a single arithmetic result."
+            "commonWrong": "Failure to reject zero is not proof that the true intercept equals zero."
           },
           {
             "id": "factor-4-worked-2",
             "level": "interview",
-            "q": "Three Fama–MacBeth monthly slopes are 0.2, 0.1 and −0.1. Find their mean.",
-            "a": "(0.2+0.1−0.1)/3=0.0667.",
+            "q": "Three monthly Fama–MacBeth cross-sectional slopes are 0.2, 0.1 and −0.1. Compute their average and explain why the cross-sectional regressions are performed separately by period.",
+            "a": "The average slope is (0.2+0.1−0.1)/3≈0.0667. Separate period regressions allow the cross-sectional relationship to vary over time; inference is then based on the time series of estimated slopes, with dependence and finite-sample issues considered.",
             "hints": [
-              "Write the relevant definition or equation.",
-              "Substitute the stated values carefully.",
-              "Check units, assumptions and interpretation."
+              "Average the three period-specific estimates.",
+              "Identify the time index of the slope sequence.",
+              "Do not confuse averaging slopes with pooling all asset-month rows into one regression."
             ],
-            "commonWrong": "Do not infer statistical significance, causality or out-of-sample stability from a single arithmetic result."
+            "commonWrong": "A pooled regression and a Fama–MacBeth average generally estimate different objects."
           },
           {
             "id": "factor-4-worked-3",
             "level": "hard",
-            "q": "A coefficient remains 0.4 but its standard error rises from 0.1 to 0.2 after HAC correction. Compare t-statistics.",
-            "a": "It falls from 4 to 2; the point estimate is unchanged but uncertainty is larger.",
+            "q": "An estimated coefficient is 0.4 under both conventional and HAC inference. Its standard error rises from 0.1 to 0.2. Compute both t-statistics and explain the change.",
+            "a": "The conventional statistic is 0.4/0.1=4; the HAC statistic is 0.4/0.2=2. The point estimate remains fixed because the regression fit is unchanged; the estimated covariance matrix changes the uncertainty assigned to it. HAC validity depends on the dependence structure and estimator settings.",
             "hints": [
-              "Write the relevant definition or equation.",
-              "Substitute the stated values carefully.",
-              "Check units, assumptions and interpretation."
+              "Divide the coefficient by each standard error.",
+              "Keep the fitted coefficient distinct from its estimated sampling variance.",
+              "Explain the dependence adjustment and its assumptions."
             ],
-            "commonWrong": "Do not infer statistical significance, causality or out-of-sample stability from a single arithmetic result."
+            "commonWrong": "A larger HAC standard error does not mean the coefficient itself was re-estimated."
           }
         ],
         "exercises": [
@@ -617,38 +617,38 @@ export const QUANT_CURRICULUM_FACTOR_MODELS = {
           {
             "id": "factor-5-worked-1",
             "level": "foundation",
-            "q": "A signal x=(1,2,3) is regressed on an intercept only. What are residuals?",
-            "a": "The mean is 2, so residuals are (−1,0,1).",
+            "q": "A signal x=(1,2,3) is residualised against an intercept only using ordinary least squares. Compute the fitted value for each observation and the residual vector. Verify its sum is zero.",
+            "a": "The fitted value is the sample mean, 2, for each observation. Residuals are (−1,0,1), whose sum is zero. This is the OLS normal equation for the included intercept; it says nothing about orthogonality to exposures that were not included.",
             "hints": [
-              "Write the relevant definition or equation.",
-              "Substitute the stated values carefully.",
-              "Check units, assumptions and interpretation."
+              "For an intercept-only regression, the fitted value is the sample mean.",
+              "Subtract the fitted value from each observation.",
+              "Check the residual sum and identify which regressor creates this constraint."
             ],
-            "commonWrong": "Do not infer statistical significance, causality or out-of-sample stability from a single arithmetic result."
+            "commonWrong": "Residualising against an intercept alone does not remove market, sector or other exposures."
           },
           {
             "id": "factor-5-worked-2",
             "level": "interview",
-            "q": "There are 100 independent null tests at 5%. Expected false positives?",
-            "a": "100×0.05=5.",
+            "q": "One hundred independent true null hypotheses are each tested at a 5% significance level. Find the expected false-positive count and the probability of at least one false positive.",
+            "a": "The expected count is 100(0.05)=5. Under independence, the probability of no false positives is 0.95¹⁰⁰≈0.00592, so the probability of at least one is about 0.99408. The expected count does not mean exactly five occur in every experiment.",
             "hints": [
-              "Write the relevant definition or equation.",
-              "Substitute the stated values carefully.",
-              "Check units, assumptions and interpretation."
+              "Use linearity of expectation for the count.",
+              "Use the complement event that all tests fail to reject.",
+              "Apply independence only for the family-wise probability calculation."
             ],
-            "commonWrong": "Do not infer statistical significance, causality or out-of-sample stability from a single arithmetic result."
+            "commonWrong": "The expected number and the probability of at least one event are different quantities."
           },
           {
             "id": "factor-5-worked-3",
             "level": "hard",
-            "q": "Two standardised signals have correlation 0.9. Compute the variance of their equal-weight average if each has variance 1.",
-            "a": "Var((X+Y)/2)=(1+1+2(0.9))/4=0.95.",
+            "q": "Two standardised signals X and Y each have variance 1 and correlation 0.9. Compute the variance of their equal-weight average and compare it with the independent case.",
+            "a": "Var((X+Y)/2)=(1+1+2·0.9)/4=0.95. If independent, the variance would be (1+1)/4=0.5. Standardisation fixes marginal scale but does not remove shared variation; the combined signal remains highly dependent.",
             "hints": [
-              "Write the relevant definition or equation.",
-              "Substitute the stated values carefully.",
-              "Check units, assumptions and interpretation."
+              "Use the variance-of-a-sum identity.",
+              "Replace covariance with correlation because both variances equal one.",
+              "Compare the covariance term with the independent case."
             ],
-            "commonWrong": "Do not infer statistical significance, causality or out-of-sample stability from a single arithmetic result."
+            "commonWrong": "Do not assume equal weighting of standardised inputs creates independent information."
           }
         ],
         "exercises": [
@@ -764,38 +764,38 @@ export const QUANT_CURRICULUM_FACTOR_MODELS = {
           {
             "id": "factor-6-worked-1",
             "level": "foundation",
-            "q": "A model is selected on years 1–5 and evaluated once on years 6–7. What does the later period represent?",
-            "a": "A chronological holdout for frozen model choices, assuming it was not inspected or used for tuning.",
+            "q": "A model is selected using years 1–5 and evaluated once on years 6–7. Under what conditions is years 6–7 a valid final holdout, and what invalidates that interpretation?",
+            "a": "It is a valid chronological holdout only if model definitions, thresholds, features and evaluation choices were frozen without using years 6–7, and the period was not repeatedly inspected to guide changes. Any adaptive tuning based on its outcomes contaminates its final-evaluation role.",
             "hints": [
-              "Write the relevant definition or equation.",
-              "Substitute the stated values carefully.",
-              "Check units, assumptions and interpretation."
+              "List all decisions that must be frozen before the holdout is opened.",
+              "Check whether any result from years 6–7 influenced model or reporting choices.",
+              "Distinguish a date split from genuine procedural independence."
             ],
-            "commonWrong": "Do not infer statistical significance, causality or out-of-sample stability from a single arithmetic result."
+            "commonWrong": "A later date range is not automatically a holdout if it influenced research decisions."
           },
           {
             "id": "factor-6-worked-2",
             "level": "interview",
-            "q": "A paired simulation compares methods A and B on the same 100 paths. Why pair?",
-            "a": "Common paths reduce comparison noise; analyse paired differences and repeat with additional seeds.",
+            "q": "Two simulation methods A and B are evaluated on the same 100 random paths. Define paired differences and explain why their variance can be smaller than the variance from independent path sets.",
+            "a": "For path i define Dᵢ=Aᵢ−Bᵢ and estimate the mean difference from the Dᵢ values. Var(A−B)=Var(A)+Var(B)−2Cov(A,B); when common paths induce positive covariance, the variance of the difference is reduced. Pairing does not remove Monte Carlo error, so independent seeds or replications remain useful.",
             "hints": [
-              "Write the relevant definition or equation.",
-              "Substitute the stated values carefully.",
-              "Check units, assumptions and interpretation."
+              "Construct one difference per matched path.",
+              "Expand Var(A−B) and inspect the covariance term.",
+              "Explain why matching reduces comparison noise only when path outcomes are positively associated."
             ],
-            "commonWrong": "Do not infer statistical significance, causality or out-of-sample stability from a single arithmetic result."
+            "commonWrong": "Common random numbers reduce variance of a difference under positive covariance; they do not make a single run exact."
           },
           {
             "id": "factor-6-worked-3",
             "level": "hard",
-            "q": "A portfolio has gross return 1.0%, costs 0.6% and turnover 150%. Compute net return and note a caveat.",
-            "a": "Net return is 0.4% under the assumed cost model; the result is sensitive to cost calibration and turnover definition.",
+            "q": "A synthetic portfolio has gross return 1.0%, estimated costs 0.6%, and reported turnover of 150% over the same period. Compute net return under the stated cost estimate and identify two interpretation caveats.",
+            "a": "Net return is 1.0%−0.6%=0.4% under the assumed cost model. The estimate is conditional on cost calibration and on the turnover convention (one-way versus two-way, period and denominator). It also does not establish that costs remain stable as capacity or market conditions change.",
             "hints": [
-              "Write the relevant definition or equation.",
-              "Substitute the stated values carefully.",
-              "Check units, assumptions and interpretation."
+              "Check that gross return and cost cover the same period and use the same unit.",
+              "Subtract cost from gross return.",
+              "Clarify turnover definition and sensitivity of the cost model."
             ],
-            "commonWrong": "Do not infer statistical significance, causality or out-of-sample stability from a single arithmetic result."
+            "commonWrong": "Net return is not meaningful if costs and turnover use inconsistent conventions or horizons."
           }
         ],
         "exercises": [
@@ -916,44 +916,44 @@ export const QUANT_CURRICULUM_FACTOR_MODELS = {
       "title": "Factor Models and Systematic Research checkpoint",
       "questions": [
         {
-          "q": "Write a linear factor return model.",
-          "a": "rₜ=α+Bfₜ+εₜ, with definitions and timing stated."
+          "q": "Two assets have loadings 1.4 and 0.8 on a factor with variance 4. Their residual variances are 0.36 and 0.25, and residuals are mutually uncorrelated and independent of the factor. Compute each total variance and their covariance.",
+          "a": "Var(A)=1.4²(4)+0.36=8.20; Var(B)=0.8²(4)+0.25=2.81; Cov(A,B)=1.4(0.8)(4)=4.48. Residual variances affect own variances, not cross-covariance under the assumptions."
         },
         {
-          "q": "Why are latent factors not uniquely identified without normalisations?",
-          "a": "Scale and rotation transformations can preserve fitted returns or covariance."
+          "q": "For Σ=[[4,1],[1,9]] and β=(1,0.5)′, compute β′Σβ and quantify the error from treating factors as uncorrelated.",
+          "a": "β′Σβ=4+2.25+1=7.25. The diagonal-only calculation is 6.25, understating factor variance by 1 because it omits 2β₁β₂Σ₁₂."
         },
         {
-          "q": "What timestamps are required for point-in-time characteristics?",
-          "a": "Both the economic observation/reference date and the date/time the value became available."
+          "q": "A characteristic refers to 31 March, is first published on 10 May, and revised on 20 May. Which vintage can a 15 May decision use, and what fields must the dataset preserve?",
+          "a": "Only the first-release vintage is available. Preserve reference period, actual publication/availability timestamp, vintage/revision timestamp and source; the revised value cannot be backdated."
         },
         {
-          "q": "What does a cross-sectional IC measure?",
-          "a": "Association between signal values and subsequent returns across the defined universe and horizon."
+          "q": "A five-day forward return is recorded each day. Assuming independent daily returns with common variance σ², calculate the correlation between adjacent five-day outcomes and explain the inference consequence.",
+          "a": "Adjacent windows share four of five daily increments. Their covariance is 4σ² and each variance is 5σ², so correlation is 4/5. Daily observations are dependent; iid standard errors are invalid."
         },
         {
-          "q": "Why can overlapping return horizons invalidate independent-observation standard errors?",
-          "a": "Adjacent observations share return increments and are serially dependent."
+          "q": "A factor regression estimates alpha=0.15 percentage points per month with HAC SE=0.10. Calculate its t-statistic and approximate 95% interval. What can you conclude?",
+          "a": "t=1.5 and interval=[−0.046,0.346] percentage points per month. The interval includes zero; evidence against zero is weak under this specification, but this does not prove alpha is exactly zero or validate the model."
         },
         {
-          "q": "What does a factor-regression intercept represent?",
-          "a": "Average residual return conditional on the chosen factor specification, not proof of skill or causality."
+          "q": "A cross-sectional regression residualises signal x against an intercept and exposure z. State the normal-equation conditions and explain why they do not imply zero exposure to an omitted variable w.",
+          "a": "Under unweighted OLS, X′e=0 for the included design columns (intercept and z). There is no corresponding constraint w′e=0 unless w is included or happens to be orthogonal; neutralisation is relative to the specified projection."
         },
         {
-          "q": "What does Fama–MacBeth estimate?",
-          "a": "Period-by-period cross-sectional slopes whose time-series average is the estimated premium/relationship."
+          "q": "Two unit-variance signals have correlation 0.9. Find the variance of their equal-weight average and compare it with the independent case.",
+          "a": "The variance is (1+1+2(0.9))/4=0.95, versus 0.5 under independence. Standardising marginal variances does not remove dependence."
         },
         {
-          "q": "What does neutralisation guarantee?",
-          "a": "Only orthogonality to the included exposures under the chosen sample, weighting and projection."
+          "q": "A researcher tests 100 independent true nulls at 5%. Find the expected number of false positives and the probability of at least one. Explain why selecting the smallest p-value is especially problematic.",
+          "a": "Expected count=5. Probability of at least one=1−0.95¹⁰⁰≈0.9941. Reporting the minimum p-value conditions on an extreme selected result and exaggerates apparent evidence."
         },
         {
-          "q": "Why is selecting the best of many signals hazardous?",
-          "a": "Multiple testing and selection inflate apparent performance and false-positive risk."
+          "q": "A model is tuned on a validation period, then evaluated on a final holdout. After seeing the holdout, the researcher changes a threshold. What is the status of the reported revised result?",
+          "a": "The holdout has influenced selection and is no longer untouched. The revised result is exploratory; a new independent chronological evaluation is needed for a fresh final assessment."
         },
         {
-          "q": "What makes a final holdout valid?",
-          "a": "It is chronological, untouched during model selection, and used once for frozen evaluation."
+          "q": "A placebo pipeline produces positive ICs across most randomised runs. State two plausible diagnoses and one required follow-up before trusting the original signal.",
+          "a": "Possible causes include timing leakage, shared time/universe artefacts or a flawed evaluation pipeline. Audit timestamps and joins, verify the randomisation preserves nuisance structure while breaking the hypothesised alignment, and rerun a prespecified test."
         }
       ]
     }
