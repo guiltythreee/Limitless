@@ -857,3 +857,32 @@ All eight active `concentration-inequalities` items were independently checked.
 - No answer-key mismatch was found.
 
 **Updated cumulative unique cold-solve total: 416 of 638 active questions across 38 complete lesson banks.** There are 222 active questions outside this targeted cold-solve record.
+
+
+## 39th lesson bank: Limit theorems and normal approximations (9/9)
+
+All nine active items in `limit-theorems` were independently checked, including the approximation assumptions.
+
+| Stable source | Independent verification |
+|---|---|
+| `new-H37` | (operatorname{Var}(\hat p)\le1/(4n)). Chebyshev requires (1/(4n(0.05)^2)\le0.05), giving (n\ge2000). |
+| `new-H38` | For IID observations with standard deviation 3, the sample-mean standard error is (3/\sqrt{36}=0.5). The CLT approximation is (P(|Z|<1)\approx0.683). |
+| `new-V19` | For 49 IID observations, the sum has mean 98 and standard deviation 21. The normalised threshold is (12/21\approx0.571), giving upper tail about 0.284. |
+| `new-V20` | For 900 fair tosses, (\operatorname{sd}(\hat p)=\sqrt{0.25/900}=1/60). The threshold is 1.2 standard errors, giving probability about 0.770. |
+| `new-R23` | Poisson(100) normal approximation with continuity correction uses 119.5; (z=1.95), giving upper tail about 0.0256. |
+| `new-R24` | A fair die has variance (35/12). For 100 IID rolls, the sample-mean standard error is (\sqrt{35/12}/10\approx0.1708); (z\approx1.76), giving upper tail about 0.0395. |
+| `new-R25` | The sum of 1,000 IID Uniform(0,1) variables has mean 500 and variance (1000/12\approx83.33), so (z=20/\sqrt{1000/12}\approx2.19) and the upper tail is about 0.0142. |
+| `new-M08` | The standard Cauchy characteristic function is (e^{-|t|}). The average of (n) IID standard Cauchy variables has characteristic function ([e^{-|t|/n}]^n=e^{-|t|}), so it remains exactly standard Cauchy. |
+| `new-H36` | For Binomial(100,1/2), mean 50 and standard deviation 5. Continuity correction for (X\ge60) starts at 59.5, giving (z=1.9) and upper tail about 0.0287. |
+
+### Assumption correction
+
+The two generic CLT prompts previously said only that observations were independent with a common mean and variance. That is not, by itself, a sufficient general CLT hypothesis: independent variables with matching first two moments need not satisfy a central limit theorem. I corrected both prompts in `probability-final-bank.ts` to state that the observations are IID and explicitly identify the CLT approximation. This makes the intended theorem applicable without changing either numerical answer.
+
+### Quality observations
+
+- The bank contrasts Chebyshev sample-size guarantees, CLT approximations, continuity correction, and a heavy-tailed counterexample where neither the ordinary finite-variance CLT nor the usual law of large numbers applies.
+- The Cauchy item is a valuable counterexample to the idea that averaging always concentrates a sample mean.
+- No answer-key mismatch was found in this nine-item bank. The two prompt-assumption corrections are recorded above.
+
+**Updated cumulative unique cold-solve total: 425 of 638 active questions across 39 complete lesson banks.** There are 213 active questions outside this targeted cold-solve record.
