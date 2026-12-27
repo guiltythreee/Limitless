@@ -32,6 +32,8 @@ Transient conduction occurs when temperature changes with time. The thermal diff
 
 Convection transfers heat between a surface and a moving fluid. Newton's cooling law is `Q̇=hA(T_s-T_∞)`, where `h` is the convective heat-transfer coefficient. Its value depends on geometry, flow regime, fluid properties and boundary conditions; it is not a universal material constant. Correlations often use Nusselt, Reynolds and Prandtl numbers to estimate `h`.
 
+For fully developed turbulent flow in a smooth circular tube, the Dittus–Boelter correlation is a common first estimate: `Nu=0.023Re^0.8Pr^n`, with `n≈0.4` when the fluid is heated and `n≈0.3` when it is cooled. It is not a universal formula; verify the Reynolds/Prandtl range, tube development length, property evaluation temperature and surface condition before use. Natural-convection correlations use Rayleigh and Prandtl numbers and depend on orientation and geometry; choose a correlation for the actual plate, cylinder or enclosure rather than reusing a forced-flow relation.
+
 Thermal radiation is electromagnetic energy emitted by matter. For a small grey surface exchanging radiation with a large isothermal enclosure,
 `Q̇=εσA(T_s⁴-T_sur⁴)`,
 where `ε` is emissivity and `σ=5.670×10⁻⁸ W m⁻² K⁻⁴`. Absolute temperature in kelvin is required. Radiation rises strongly with temperature because of the fourth-power dependence. A real furnace may involve view factors, participating gases and multiple surfaces; the simple enclosure model is an estimate, not a full furnace radiation network.
@@ -59,6 +61,7 @@ For a casting, latent heat released during solidification changes the energy bal
 - Thermal diffusivity: `α_t=k/(ρc_p)`.
 - Biot number: `Bi=hL_c/k_s`.
 - Convection: `Q̇=hA(T_s-T_∞)`.
+- Dittus–Boelter (turbulent internal flow): `Nu=0.023Re^0.8Pr^n` (`n≈0.4` heating, `0.3` cooling; check applicability).
 - Grey-surface radiation to a large enclosure: `Q̇=εσA(T_s⁴-T_sur⁴)`.
 - Critical insulation radius, cylinder: `r_c=k_ins/h`; sphere: `r_c=2k_ins/h`.
 - Semi-infinite solid surface-step solution: `(T−T_i)/(T_s−T_i)=erfc[x/(2√(α_t t))]`.
