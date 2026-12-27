@@ -15,8 +15,11 @@ test("Game Theory downloads its curriculum and works offline", async ({ browser 
     const response = await page.goto("http://127.0.0.1:4175/game-theory/", { waitUntil: "domcontentloaded" });
     expect(response?.ok()).toBeTruthy();
     await expect(page.getByRole("heading", { name: "Game Theory", exact: true })).toBeVisible();
-    await expect(page.locator("#curriculum-empty")).toBeHidden();
-    await expect(page.locator("#stage-cards .stage-card")).toHaveCount(3);
+    await expect(page.locator("#area-cards .area-card")).toHaveCount(3);
+    await page.locator("#area-cards .area-card").first().click();
+    await expect(page.locator("#area-view")).toBeVisible();
+    await expect(page.locator("#area-list .area-topic")).toHaveCount(3);
+    await expect(page.locator("#area-cards .area-card")).toHaveCount(3);
     await expect(page.locator("#topic-nav .topic-link")).toHaveCount(7);
     if (!(await page.locator("#topic-nav .topic-link").first().isVisible())) await page.locator("#game-theory-browse > summary").click();
     await page.locator("#topic-nav .topic-link").first().click();
@@ -37,6 +40,8 @@ test("Game Theory downloads its curriculum and works offline", async ({ browser 
 
     const html = await fs.readFile(filePath, "utf8");
     expect(html).toContain('id="topic-nav"');
+    expect(html).toContain('id="area-cards"');
+    expect(html).toContain("All areas");
     expect(html).toContain("Expected value and its limits");
     expect(html).toContain("Game Theory — standalone offline copy.");
     expect(html).not.toMatch(/<script\b[^>]*\bsrc=/i);
@@ -55,7 +60,10 @@ test("Game Theory downloads its curriculum and works offline", async ({ browser 
     if (!(await page.locator("#topic-nav .topic-link").first().isVisible())) await page.locator("#game-theory-browse > summary").click();
     await page.locator("#topic-nav .topic-link").first().click();
     await expect(page.locator("#topic-view")).toBeVisible();
-    const firstAnswer = page.locator("#lesson-list .qa-item details").first();
+    const firstLesson = page.locator("#lesson-list details.lesson").first();
+    await firstLesson.locator(":scope > summary").click();
+    await expect(firstLesson).toHaveAttribute("open", "");
+    const firstAnswer = firstLesson.locator(".qa-item details").first();
     await firstAnswer.locator("summary").click();
     await expect(firstAnswer.locator("p")).toBeVisible();
     expect(pageErrors).toEqual([]);

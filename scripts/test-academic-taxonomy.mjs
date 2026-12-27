@@ -276,16 +276,16 @@ assert.equal(subjects.filter((item) => item.status === "planned").length, 23, "M
 assert.equal(subjects.filter((item) => item.curriculumReadiness === "published").length, 2, "Mathematics must identify two published curricula");
 assert.equal(subjects.filter((item) => item.curriculumReadiness === "partial").length, 6, "Mathematics must identify six partial curricula, including Game Theory, Combinatorics, Guesstimation and Statistics");
 assert.equal(subjects.filter((item) => item.curriculumReadiness === "empty").length, 0, "Statistics has partial published content; no Mathematics route should remain empty");
-assert.ok(mathematics.includes("Courses and upcoming subjects by branch"), "Mathematics explains that the directory includes upcoming subjects");
+assert.ok(mathematics.includes("Mathematical branches and published courses"), "Mathematics directory must describe published courses rather than future study plans");
+assert.ok(!/coming soon|upcoming subjects|future subjects/i.test(mathematics), "Mathematics directory must not advertise future subjects");
 for (const subject of subjects) {
   const title = "<strong>" + subject.title + "</strong>";
-  assert.ok(mathematics.includes(title), subject.title + " must be visible in the learner-facing directory");
   if (subject.status === "available") {
+    assert.ok(mathematics.includes(title), subject.title + " must be visible in the learner-facing directory");
     assert.ok(mathematics.includes('href="../' + subject.route + '"'), subject.title + " must keep its existing route");
-    assert.ok(mathematics.includes('<span class="math-subject-state">Study</span>' + title), subject.title + " must retain its Study label");
+    assert.ok(mathematics.includes('<span class="math-subject-state">Course</span>' + title), subject.title + " must be labelled as a published course");
   } else {
-    assert.ok(mathematics.includes('<div class="math-subject-card math-subject-planned" aria-label="' + subject.title + ', coming soon">'), subject.title + " must render as a non-clickable Coming Soon card");
-    assert.ok(mathematics.includes('<span class="math-subject-state">Coming Soon</span>' + title), subject.title + " must show the learner-facing Coming Soon label");
+    assert.ok(!mathematics.includes(title), subject.title + " must remain internal taxonomy metadata, not a learner-facing roadmap item");
     assert.ok(!mathematics.includes('href="../' + subject.id + '/"'), subject.title + " must not invent or expose a route");
   }
 }

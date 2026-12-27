@@ -42,7 +42,7 @@ export function createStudiesLanding(
         h("h1", null, registration.descriptor.title),
         h("p", null, registration.descriptor.description),
         h("div", { className: "studies-landing__hero-meta" },
-          h("span", null, courses.length + (courses.length === 1 ? " learning route" : " learning routes")),
+          h("span", null, courses.length + (courses.length === 1 ? " course" : " courses")),
           showPathways && h("span", null, pathways.length + (pathways.length === 1 ? " pathway" : " pathways")),
         ),
       ),
@@ -91,7 +91,7 @@ export function createStudiesLanding(
           h("div", { className: "studies-landing__eyebrow" }, "Start learning"),
           h("h2", { id: "studies-courses-title" }, courses.length === 1 ? "Course" : "Courses"),
         ),
-        h("span", { className: "studies-landing__meta" }, "Choose a learning route"),
+        h("span", { className: "studies-landing__meta" }, "Open a course"),
       ),
       h("div", { className: "studies-landing__grid studies-landing__grid--courses" },
         ...courses.map((course, index) => {

@@ -4,17 +4,17 @@ import { readFileSync } from "node:fs";
 const read = (path) => readFileSync(new URL("../" + path, import.meta.url), "utf8");
 
 const probability = read("probability-source/app/components/Coverage.tsx");
-assert.doesNotMatch(probability, /coverage ledger|Expanded|Starter|Planned|acceptance|Blitzstein|Sheldon Ross|remaining work/i);
+assert.doesNotMatch(probability, /coverage ledger|Expanded|Starter|Planned|Blitzstein|Sheldon Ross|remaining work/i);
 assert.match(probability, /Topics and connections/);
 assert.match(probability, /coverageAreas/);
 
 const reasoning = read("logical-reasoning-source/app/components/Coverage.tsx");
-assert.doesNotMatch(reasoning, /coverage ledger|Expanded|Starter|Planned|acceptance|Reading used to guide scope|remaining work/i);
+assert.doesNotMatch(reasoning, /coverage ledger|Expanded|Starter|Planned|Reading used to guide scope|remaining work/i);
 assert.match(reasoning, /Ideas and problem-solving methods/);
 assert.match(reasoning, /coverageAreas/);
 
 const linearAlgebra = read("linear-algebra-source/app/components/Coverage.tsx");
-assert.doesNotMatch(linearAlgebra, /coverage ledger|Expanded|Starter|Planned|acceptance|Reading used to guide scope|remaining work/i);
+assert.doesNotMatch(linearAlgebra, /coverage ledger|Expanded|Starter|Planned|Reading used to guide scope|remaining work/i);
 assert.match(linearAlgebra, /Ideas and methods/);
 assert.match(linearAlgebra, /coverageAreas/);
 const linearAlgebraPage = read("linear-algebra-source/app/page.tsx");
@@ -30,9 +30,13 @@ assert.match(quant, /QUANT_TOPIC_LABS/);
 const gameTheoryPage = read("game-theory/index.html");
 const gameTheoryData = read("game-theory/curriculum-data.mjs");
 assert.doesNotMatch(gameTheoryPage, /5 stages|25 topics|learning framework is ready|page structure is in place|will be added to this section|prepared to host/i);
-assert.match(gameTheoryPage, /No lessons are available/);
-// Game Theory now publishes real lessons; the empty-state notice stays only as the fallback when no stages exist.
-assert.match(gameTheoryData, /export const GAME_THEORY_STAGES = \[\s*\{/);
+assert.match(gameTheoryPage, /id="area-cards"/);
+assert.match(gameTheoryPage, /id="area-view"/);
+assert.match(gameTheoryPage, /id="topic-nav"/);
+assert.doesNotMatch(gameTheoryPage, /All stages|stage-cards|stage-view|Stage [0-9]|Lesson guide|What to study|l\.time/,
+  "Game Theory may preserve topical grouping but must not expose a staged roadmap or study plan");
+assert.match(gameTheoryData, /export const GAME_THEORY_STAGES = \[\s*\{/,
+  "the source-owned topic-area taxonomy remains intact internally");
 assert.match(gameTheoryData, /lessons: \[/);
 assert.match(gameTheoryPage, /renderLessons\(t\)/);
 

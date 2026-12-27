@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
-import { lessons, pathways } from "../content";
+import { lessons } from "../content";
 import { allQuestions } from "../lib/questions";
 import type { StudyProgressSnapshot } from "../../../shared/studies/contracts";
 import { summarizeStudyProgress } from "../../../shared/studies/registry";
@@ -88,20 +88,13 @@ export default function LinearAlgebraStudiesLanding() {
                   </section>
         </details>
 
-        <section className="algebra-studies-grid mt-7 grid gap-4 xl:grid-cols-[1.05fr_1fr_1fr]">
+        <section className="algebra-studies-grid mt-7 grid gap-4 xl:grid-cols-[1fr_1fr_1fr]">
           <article className="algebra-studies-card algebra-studies-card--continue study-dark-surface border border-gold/35 bg-[linear-gradient(145deg,rgba(19,74,132,.42),rgba(9,25,44,.9))] p-5">
             <div className="eyebrow">Pick up where you left off</div>
             <h2 className="serif mt-3 text-2xl text-parchment">Continue learning</h2>
             <Link href={`/?lesson=${encodeURIComponent(nextLesson.id)}#study`} className="mt-5 flex items-center justify-between gap-3 border border-gold/30 p-4 transition hover:border-gold/70 hover:bg-gold/5">
               <span><span className="block text-[10px] text-dim">Next chapter</span><strong className="serif mt-1 block text-lg text-parchment">{nextLesson.title}</strong><span className="mt-2 block text-[10px] text-dim">Sequence {String(nextLesson.rank).padStart(2, "0")} · {nextLesson.minutes} min</span></span><span className="text-xl text-gold">→</span>
             </Link>
-          </article>
-
-          <article id="pathways" className="algebra-studies-card border border-gold/20 bg-panel/70 p-5">
-            <div className="eyebrow">Curriculum</div><h2 className="serif mt-3 text-2xl text-parchment">Learning pathways</h2>
-            <div className="mt-4 space-y-1">
-              {pathways.map((pathway, index) => <Link key={pathway.id} href={`/?pathway=${encodeURIComponent(pathway.id)}#study`} className="flex items-center gap-3 border-t border-gold/10 py-3 text-sm text-body transition hover:bg-gold/5"><span className="serif text-gold">{String(index + 1).padStart(2, "0")}</span><span className="min-w-0 flex-1">{pathway.label}</span><span className="text-xs text-dim">{pathway.lessonIds.length}</span><span className="text-gold">→</span></Link>)}
-            </div>
           </article>
 
             <article id="practice" className="algebra-studies-card border border-gold/20 bg-panel/70 p-5">

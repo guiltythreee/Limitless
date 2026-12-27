@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "description": "Canonical academic placement and learner-facing curriculum readiness for the Limitless Studies directory. Route status and curriculum readiness are separate; discipline registrations remain authoritative for course content and learning capabilities.",
+  "description": "Canonical academic classification and route metadata for the Limitless Studies directory. Unpublished subject entries are internal taxonomy records, not learner-facing roadmaps or promises; discipline registrations remain authoritative for published course content and learning capabilities.",
   "directories": [
     {
       "id": "studies-disciplines",

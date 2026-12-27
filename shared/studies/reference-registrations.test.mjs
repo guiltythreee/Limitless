@@ -7,6 +7,9 @@ import {
   resolveStudyContentReference,
 } from "./registry.ts";
 import { PROBABILITY_STUDIES_REGISTRATION } from "../../probability-source/app/studies/registration.ts";
+import { STATISTICS_STUDIES_REGISTRATION } from "../../statistics-source/app/studies/registration.ts";
+import { GAME_THEORY_STUDIES_REGISTRATION } from "../../game-theory/registration.ts";
+import { GUESSTIMATION_STUDIES_REGISTRATION } from "../../guesstimation/registration.ts";
 import { LINEAR_ALGEBRA_STUDIES_REGISTRATION } from "../../linear-algebra-source/app/studies/registration.ts";
 import { coverageAreas as linearAlgebraCoverageAreas } from "../../linear-algebra-source/app/content/index.ts";
 import { LOGICAL_REASONING_STUDIES_REGISTRATION } from "../../logical-reasoning-source/app/studies/registration.ts";
@@ -29,8 +32,22 @@ const registrations = STUDY_REGISTRATIONS;
 
 assert.deepEqual(validateStudyRegistry(registrations), []);
 
+const mathematicsRegistrations = [
+  PROBABILITY_STUDIES_REGISTRATION,
+  STATISTICS_STUDIES_REGISTRATION,
+  LINEAR_ALGEBRA_STUDIES_REGISTRATION,
+  LOGICAL_REASONING_STUDIES_REGISTRATION,
+  CALCULUS_STUDIES_REGISTRATION,
+  COMBINATORICS_STUDIES_REGISTRATION,
+  GAME_THEORY_STUDIES_REGISTRATION,
+  GUESSTIMATION_STUDIES_REGISTRATION,
+];
+for (const registration of mathematicsRegistrations) {
+  assert.deepEqual(registration.pathways, [], `${registration.descriptor.id} must not publish learner-facing roadmaps or study plans`);
+}
+
 // Game Theory currently has three stages and seven authored topics with lessons and checkpoints.
-// Keep its existing partial route discoverable; it is not a complete theory curriculum.
+// The mathematical stage/topic order remains in the subject content; it is not registered as a learner-facing study plan.
 assert.equal(GAME_THEORY_STAGES.length, 3);
 assert.equal(GAME_THEORY_TOPICS.length, 7);
 assert.ok(GAME_THEORY_TOPICS.every((topic) => topic.lessons.length >= 2 && topic.checkpoint.questions.length >= 5));
@@ -44,7 +61,7 @@ assert.equal(gameTheoryResolved?.route, "/game-theory/");
 assert.equal(gameTheoryResolved?.curriculumState?.curriculumReadiness, "partial");
 
 const probability = PROBABILITY_STUDIES_REGISTRATION;
-assert.equal(probability.pathways.length, 5);
+assert.deepEqual(probability.pathways, [], "Probability registers the complete subject without learner-facing study plans");
 assert.ok(probability.content.some((item) => item.id === "sample-space" && item.kind === "lesson"));
 const probabilityTopics = probability.content.filter((item) => item.kind === "topic");
 const probabilityLessons = probability.content.filter((item) => item.kind === "lesson");
@@ -162,10 +179,8 @@ for (const topic of PUBLISHED_CALCULUS_TOPICS) {
   assert.equal(lessonNode?.route, `/calculus/#topic-${topic.id}`, "existing Calculus hash routes must remain intact");
 }
 
-const probabilityAppearances = probability.pathways.reduce((sum, pathway) => sum + pathway.contentIds.length, 0);
-const probabilityUnique = uniquePathwayContentRefs([probability])
-  .filter((item) => item.disciplineId === "probability").length;
-assert.ok(probabilityUnique < probabilityAppearances, "overlapping pathways must reuse canonical Probability lessons");
+assert.equal(uniquePathwayContentRefs([probability]).filter((item) => item.disciplineId === "probability").length, 0,
+  "Probability does not publish pathway content references");
 
 const metallurgy = METALLURGY_STUDIES_REGISTRATION;
 const courses = metallurgy.content.filter((item) => item.kind === "course");

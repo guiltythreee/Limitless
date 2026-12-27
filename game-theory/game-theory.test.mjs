@@ -5,6 +5,8 @@ import { GAME_THEORY_STUDIES_REGISTRATION } from "./registration.ts";
 const html = readFileSync(new URL("./index.html", import.meta.url), "utf8");
 const ids = new Set(GAME_THEORY_TOPICS.map((topic) => topic.id));
 assert.equal(ids.size, GAME_THEORY_TOPICS.length, "topic ids must be unique");
+assert.deepEqual(GAME_THEORY_STUDIES_REGISTRATION.pathways, [],
+  "Game Theory is a mathematical reference, not a learner-facing roadmap or study plan");
 const registeredTopicIds = new Set(GAME_THEORY_STUDIES_REGISTRATION.content
   .filter((item) => item.kind === "topic")
   .map((item) => item.id));
@@ -50,5 +52,13 @@ assert.ok(!utilityTeaching.includes("u(E[W]) is greater than E[u(W)]"),
 
 const all = JSON.stringify(GAME_THEORY_TOPICS);
 assert.ok(!/rate limit|usage limit|quota|I could not|subagent|\.\.\./.test(all), "no process wording or unfinished text");
+assert.ok(html.includes('id="area-cards"') && html.includes('id="area-view"') && html.includes('id="area-list"'),
+  "Game Theory must preserve its mathematical topic-area grouping as navigation");
+assert.ok(html.includes("Areas of Game Theory") && html.includes("All areas"),
+  "topic groups must be presented as subject classification, not as ordered stages");
+assert.doesNotMatch(html, /All stages|stage-cards|stage-view|Stage [0-9]|Lesson guide|What to study|l\.time/,
+  "learner-facing Game Theory must not present a staged roadmap, lesson plan or time schedule");
+assert.ok(html.includes('id="topic-nav"') && html.includes("renderNav()"),
+  "the searchable topic navigator must remain available");
 assert.ok(html.includes('id="lesson-list"') && html.includes("renderLessons(t)"), "page must render lessons");
 console.log("Game Theory curriculum: " + GAME_THEORY_TOPICS.length + " topics, " + GAME_THEORY_TOPICS.reduce((n, t) => n + t.lessons.length, 0) + " lessons passed.");

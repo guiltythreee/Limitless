@@ -1,4 +1,4 @@
-import { lessons, pathways, coverageAreas } from "../content";
+import { lessons, coverageAreas } from "../content";
 import { allQuestions } from "../lib/questions";
 import {
   activitySnapshot,
@@ -33,8 +33,8 @@ const PROBABILITY_STORAGE_KEY = "hc3-progress-v3";
  * Probability registration for the shared Studies directory.
  *
  * This is a read-only catalogue projection. Probability continues to own its
- * lesson content, pathway definitions, question bank, grading and progress
- * store. Its optional progress projection reads the canonical payload directly
+ * lesson content, question bank, grading and progress store. No learner-facing
+ * study plan is registered. Its optional progress projection reads the canonical payload directly
  * and never calls the store's mutating hydration path.
  */
 export const PROBABILITY_STUDIES_REGISTRATION = {
@@ -93,21 +93,7 @@ export const PROBABILITY_STUDIES_REGISTRATION = {
       route: `/probability/?lesson=${lesson.id}`,
     })),
   ],
-  pathways: pathways.map((pathway) => ({
-    id: pathway.id,
-    disciplineId: "probability",
-    title: pathway.label,
-    description: pathway.description,
-    sequenceLabel: (() => {
-      const sequenceNumbers = [...new Set(
-        lessons.filter((lesson) => pathway.lessonIds.includes(lesson.id)).map((lesson) => lesson.rank),
-      )].sort((a, b) => b - a);
-      return sequenceNumbers.length
-        ? `Sequences ${sequenceNumbers.map((number) => String(number).padStart(2, "0")).join(", ")}`
-        : "No sequences assigned";
-    })(),
-    contentIds: [...pathway.lessonIds],
-  })),
+  pathways: [],
   /**
    * Read only the canonical v3 payload. In particular, do not call useStore():
    * its normal hydration path may initialise reward metadata or persist a
