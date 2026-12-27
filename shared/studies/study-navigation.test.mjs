@@ -18,6 +18,16 @@ for (const app of ["metallurgy-source", "probability-source"]) {
   assert.ok(layout.includes("shared/studies/study-navigation.css"), `${app} loads shared navigation focus styles`);
 }
 
+for (const app of ["probability-source", "linear-algebra-source", "logical-reasoning-source"]) {
+  const types = readFileSync(resolve(root, app, "app/content/types.ts"), "utf8");
+  assert.ok(types.includes("export const chapters: ChapterNumber[]"), `${app} exposes plain chapter metadata`);
+  assert.ok(!/name: "(Initiate|Observer|Apprentice|Diviner|Adept|Arithmetician|Scholar|Theoretician|Sage|Archon)"/.test(types), `${app} removes obsolete themed rank names`);
+  assert.ok(!types.includes("export const ranks:"), `${app} no longer exports rank-based chapter metadata`);
+  for (const component of ["Practice.tsx", "Test.tsx", "Analysis.tsx", "TopicTree.tsx"]) {
+    const source = readFileSync(resolve(root, app, "app/components", component), "utf8");
+    assert.ok(!/Sequence\\s+\\d+/i.test(source), `${app}/${component} has no learner-facing sequence labels`);
+  }
+}
 const sharedTree = readFileSync(resolve(root, "shared/studies/ChapterNavigation.ts"), "utf8");
 assert.ok(sharedTree.includes('"data-study-topic-tree": "true"'), "shared chapter renderer exposes the stable topic-tree styling boundary");
 for (const app of ["probability-source", "linear-algebra-source", "logical-reasoning-source"]) {
@@ -31,7 +41,7 @@ assert.ok(page.includes('data-study-topic-picker="true"'), "mobile Probability t
 const sharedAnalysis = readFileSync(resolve(root, "shared/studies/StudyAnalysis.ts"), "utf8");
 assert.ok(sharedAnalysis.includes('h("option", { value: "rank" }, "One chapter")'), "shared analysis offers chapter-level filtering");
 assert.ok(sharedAnalysis.includes('h("option", { value: "lesson" }, "One topic")'), "shared analysis offers topic-level filtering");
-assert.ok(sharedAnalysis.includes('`Chapter ${10 - chapter.num}`'), "shared analysis presents legacy ranks as ordinary chapter numbers");
+assert.ok(sharedAnalysis.includes('`Chapter ${10 - chapter.num}`'), "shared analysis presents retained internal ordering as ordinary chapter numbers");
 assert.ok(sharedAnalysis.includes("question.rank === rank"), "chapter filtering uses the existing question rank identity");
 for (const app of ["probability-source", "linear-algebra-source", "logical-reasoning-source"]) {
   const analysis = readFileSync(resolve(root, app, "app/components/Analysis.tsx"), "utf8");
