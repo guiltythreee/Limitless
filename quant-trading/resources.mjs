@@ -818,7 +818,7 @@ export const QUANT_TOPIC_RESOURCES = {
   },
   "factor-models-alpha": {
     "status": "partial",
-    "gap": "No verified free source covers signal construction, information coefficient, decay and turnover end to end; the Labs section provides the alpha-research workflow.",
+    "gap": "A six-lesson authored Factor Models and Systematic Research course now covers point-in-time construction, IC/sorts/decay, factor regressions, Fama–MacBeth, neutralisation, multiple testing and chronological validation. Existing references provide supplementary Fama–MacBeth and factor-model material; deeper verified datasets and specialist factor families remain enrichment gaps.",
     "items": [
       {
         "title": "R. Susmel — Financial Econometrics, Lecture 3-d (CAPM tests, Fama–MacBeth, Fama–French 3 and 5 factors)",
