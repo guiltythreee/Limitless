@@ -27,4 +27,16 @@ for (const app of ["probability-source", "linear-algebra-source", "logical-reaso
 const page = readFileSync(resolve(root, "probability-source/app/page.tsx"), "utf8");
 assert.ok(page.includes('data-study-topic-picker="true"'), "mobile Probability topic disclosure exposes the shared focus styling boundary");
 
-console.log("Shared study navigation focus: 11 assertions passed");
+
+const sharedAnalysis = readFileSync(resolve(root, "shared/studies/StudyAnalysis.tsx"), "utf8");
+assert.ok(sharedAnalysis.includes('option value="rank">One chapter</option>'), "shared analysis offers chapter-level filtering");
+assert.ok(sharedAnalysis.includes('option value="lesson">One topic</option>'), "shared analysis offers topic-level filtering");
+assert.ok(sharedAnalysis.includes("Chapter {10 - chapter.num}"), "shared analysis presents legacy ranks as ordinary chapter numbers");
+assert.ok(sharedAnalysis.includes("question.rank === rank"), "chapter filtering uses the existing question rank identity");
+for (const app of ["probability-source", "linear-algebra-source", "logical-reasoning-source"]) {
+  const analysis = readFileSync(resolve(root, app, "app/components/Analysis.tsx"), "utf8");
+  assert.ok(analysis.includes('shared/studies/StudyAnalysis'), `${app} delegates analysis presentation to the shared component`);
+  assert.ok(analysis.includes("StatsPanel={StatsPanel}"), `${app} retains its discipline-owned statistics panel`);
+}
+
+console.log("Shared study navigation and analysis: 20 assertions passed");
