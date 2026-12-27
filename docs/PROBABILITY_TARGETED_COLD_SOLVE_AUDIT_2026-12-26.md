@@ -1414,3 +1414,29 @@ All nine active items in `reliability-hazards` were independently checked.
 - No answer-key mismatch was found.
 
 **Updated cumulative unique cold-solve total: 483 of 638 active questions across 46 complete lesson banks.** There are 155 active questions outside this targeted cold-solve record.
+
+
+## 47th lesson bank: Bayesian computation and Monte Carlo diagnostics (9/9)
+
+All nine active items in `bayesian-computation` were independently checked.
+
+| Stable source | Independent verification |
+|---|---|
+| `legacy-478` | With integrated autocorrelation time (\tau=8), (n_{\rm eff}\approx2000/8=250). |
+| `new-J14` | For a standard bivariate normal with correlation 0.8, (\operatorname{Var}(X\mid Y)=1-0.8^2=0.36). |
+| `new-V41` | The maximum of (6x(1-x)) on (0,1) occurs at (x=1/2), giving the optimal rejection envelope (M=1.5) and acceptance probability (2/3). |
+| `new-W25` | Equal prior weights and likelihoods proportional to (p^3(1-p)) give posterior (0.1024/(0.0064+0.0625+0.1024)\approx0.598) for (p=0.8). |
+| `new-W26` | Integrating the likelihood over the uniform prior gives (P(HH)=\int_0^1p^2dp=1/3), not (1/4); the shared latent (p) induces positive marginal dependence. |
+| `legacy-479` | Near-one \(\hat R\) cannot override trace plots showing chains stuck in distinct regions; convergence is not established by conflicting diagnostics. |
+| `new-M12` | For (\rho_k=0.5^k), integrated autocorrelation time is (1+2\sum_{k\ge1}0.5^k=3), so (n_{\rm eff}\approx1000/3=333). |
+| `new-V42` | Normalised weights give (n_{\rm eff}=1/(0.5^2+0.25^2+0.25^2)=8/3\approx2.67). |
+| `new-W27` | At the mode (p=0.7), (-\ell''=7/0.7^2+3/0.3^2\approx47.62). Laplace variance is (1/47.62\approx0.021), so SD is (0.145). |
+
+### Quality observations
+
+- The bank covers conditional Gaussian updates, rejection-envelope optimisation, finite-parameter Bayesian updating, prior-predictive dependence, MCMC convergence diagnostics, autocorrelation-adjusted ESS, importance-weight ESS, and Laplace approximation.
+- The two ESS questions use different sources of dependence/information loss: serial autocorrelation versus unequal importance weights.
+- The diagnostic question correctly treats (\hat R) as evidence rather than a convergence proof; separated/stuck traces prevent a positive conclusion even if one scalar diagnostic looks reassuring.
+- No answer-key mismatch was found.
+
+**Updated cumulative unique cold-solve total: 492 of 638 active questions across 47 complete lesson banks.** There are 146 active questions outside this targeted cold-solve record.
