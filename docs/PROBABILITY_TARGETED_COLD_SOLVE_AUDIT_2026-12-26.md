@@ -1317,3 +1317,40 @@ All eleven active items in `markov-chain-analysis` were independently checked.
 - No answer-key mismatch was found in this eleven-item bank.
 
 **Updated cumulative unique cold-solve total: 588 of 638 active questions across 60 complete lesson banks.** There are 50 active questions outside this targeted cold-solve record.
+
+
+## Additional lesson banks: Advanced counting and measure-theoretic convergence (14/14)
+
+Two complete banks were independently checked.
+
+### Advanced counting (9/9)
+
+| Stable source | Independent verification |
+|---|---|
+| `inclusion-exclusion-b04` | Inclusion–exclusion gives (100-(50+33+20)+(16+10+6)-3=26) integers divisible by none of 2, 3, 5. |
+| `inclusion-exclusion-b06` | From 1 to 1000, union size is (333+200+142-(66+47+28)+9=543). |
+| `new-W10` | Stars and bars gives ({10+3-1\choose3-1}={12\choose2}=66). |
+| `new-R04` | Probability all five birth months differ is (12\cdot11\cdot10\cdot9\cdot8/12^5\approx0.382); collision probability is about 0.618. |
+| `inclusion-exclusion-b07` | Onto assignments of five labelled balls to three bins: (3^5-3{2^5}+3=150). |
+| `inclusion-exclusion-b09` | (arphi(60)=60(1-1/2)(1-1/3)(1-1/5)=16). |
+| `new-N41` | The union of three record fields has size (60+45+35-25-15-20+10=90); 10 records contain none. |
+| `new-N42` | Inclusion–exclusion over six missing faces gives (\sum_{k=0}^6(-1)^k{6\choose k}((6-k)/6)^{10}\approx0.272). |
+| `new-K30` | Non-decreasing triples from six faces correspond to multisets of size 3: ({8\choose3}=56) out of 216 ordered outcomes, probability (56/216\approx0.259). |
+
+### Measure-theoretic foundations (5/5)
+
+| Stable source | Independent verification |
+|---|---|
+| `new-MEASURE-01` | For nonnegative measurable (X_n\uparrow X), monotone convergence gives (E[X_n]\uparrow E[X]), including an infinite limit. |
+| `new-MEASURE-02` | (X_n=n1_{(0,1/n)}	o0) almost everywhere, but (E[X_n]=n(1/n)=1) for every (n). |
+| `new-MEASURE-03` | Almost-sure convergence plus an integrable dominating variable gives (E[|X_n-X|]\to0) and (E[X_n]\to E[X]) by dominated convergence. |
+| `new-MEASURE-04` | Fatou's lemma gives (E[\liminf X_n]\le\liminf E[X_n]) for nonnegative measurable variables. |
+| `new-MEASURE-05` | For (X_n=n1_{\{U<1/n\}}), every (K) admits (n>K) with (E[|X_n|1_{|X_n|>K}]=1). The family is not uniformly integrable despite bounded expectations and almost-sure convergence to zero. |
+
+### Quality observations
+
+- Advanced counting combines inclusion–exclusion, onto functions, Euler's totient function, and occupancy rather than treating each as an isolated formula.
+- The measure-theory bank correctly separates monotone convergence, dominated convergence, Fatou's one-sided inequality, and uniform integrability. The rare-large-value example demonstrates why bounded expectations do not imply uniform integrability.
+- No answer-key mismatch was found in these fourteen items.
+
+**Updated cumulative unique cold-solve total: 602 of 638 active questions across 62 complete lesson banks.** There are 36 active questions outside this targeted cold-solve record.
