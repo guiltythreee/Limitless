@@ -179,13 +179,13 @@ test("Gamma-Poisson posterior prediction includes parameter uncertainty", () => 
 
 test("the curated final bank covers every Probability lesson", () => {
   assert.equal(activeQuestions.length, 615);
-  assert.equal(allQuestions.length, 656);
-  assert.equal(archivedQuestions.length, 41);
+  assert.equal(allQuestions.length, 658);
+  assert.equal(archivedQuestions.length, 43);
   assert.equal(new Set(activeQuestions.map(({ item }) => item.source)).size, 615);
-  assert.equal(new Set(allQuestions.map(({ item }) => item.source)).size, 656);
+  assert.equal(new Set(allQuestions.map(({ item }) => item.source)).size, 658);
   assert.equal(activeQuestions.filter(({ item }) => !item.numericAnswer).length, 584);
   assert.equal(activeQuestions.filter(({ item }) => !!item.numericAnswer).length, 31);
-  assert.equal(allQuestions.filter(({ item }) => !item.numericAnswer).length, 615);
+  assert.equal(allQuestions.filter(({ item }) => !item.numericAnswer).length, 617);
   assert.equal(allQuestions.filter(({ item }) => !!item.numericAnswer).length, 41);
 });
 
@@ -1567,7 +1567,7 @@ test("Chapter 2 additions preserve every pre-existing question index", () => {
   assert.equal(archivedChapter2.filter((question) => question.item.numericAnswer).length, 2);
   assert.equal(archivedChapter2.filter((question) => !question.item.numericAnswer).length, 9);
   assert.equal(archivedQuestions.filter((question) => question.item.numericAnswer).length, 10);
-  assert.equal(archivedQuestions.filter((question) => !question.item.numericAnswer).length, 31);
+  assert.equal(archivedQuestions.filter((question) => !question.item.numericAnswer).length, 33);
   assert.equal(new Set(chapter2.map((question) => question.item.source)).size, 67);
   const expectedKeys = {
     "ch2-conditional-01": "conditional:19",
@@ -1595,7 +1595,7 @@ test("Chapter 2 additions preserve every pre-existing question index", () => {
   assert.equal(bySource.get("ch2-conditional-04"), "conditional:22");
   assert.equal(bySource.get("repair-348"), "bayes:0");
   assert.equal(bySource.get("bayes-foundations-b06"), "conditional-independence:11");
-  for (const key of ["conditional:15", "conditional:16", "conditional-independence:9", "conditional-independence:10", "conditional-independence:11", "total-probability:2", "total-probability:6", "total-probability:7", "total-probability:9", "bayes:5", "distributions:9", "gamma-beta-distributions:1", "negative-binomial:3", "negative-binomial:5", "random-variables:3", "bayesian-inference:1", "simpson-prosecutor:1", "simpson-prosecutor:12", "simpson-prosecutor:14", "occupancy-coupon:1", "occupancy-coupon:11", "occupancy-coupon:14", "occupancy-coupon:3", "bayes:2", "gamblers-ruin:1", "events-operations:6", "probability-counting:5", "de-morgan:11", "de-morgan:4", "probability-counting:0", "exhaustive-partitions:5", "axioms:8", "axioms:11", "random-permutations:7", "generating-functions:2", "generating-functions:3", "generating-functions:4", "generating-functions:5", "generating-functions:6", "generating-functions:7", "generating-functions:11"]) {
+  for (const key of ["conditional:15", "conditional:16", "conditional-independence:9", "conditional-independence:10", "conditional-independence:11", "total-probability:2", "total-probability:6", "total-probability:7", "total-probability:9", "bayes:5", "distributions:9", "gamma-beta-distributions:1", "negative-binomial:3", "negative-binomial:5", "random-variables:3", "bayesian-inference:1", "simpson-prosecutor:1", "simpson-prosecutor:12", "simpson-prosecutor:14", "occupancy-coupon:1", "occupancy-coupon:11", "occupancy-coupon:14", "occupancy-coupon:3", "bayes:2", "gamblers-ruin:1", "events-operations:6", "probability-counting:5", "de-morgan:11", "de-morgan:4", "probability-counting:0", "exhaustive-partitions:5", "axioms:8", "axioms:11", "random-permutations:7", "generating-functions:2", "generating-functions:3", "generating-functions:4", "generating-functions:5", "generating-functions:6", "generating-functions:7", "generating-functions:11", "equally-likely:1", "equally-likely:9"]) {
     assert.ok(retiredQuestionKeys.has(key));
     assert.equal(activeQuestions.some((question) => question.key === key), false);
     assert.equal(activeQuestionByKey[key], undefined);
@@ -1781,4 +1781,34 @@ test("cold-solve audit verifies every retained and newly added generating-functi
   const exponent = n * (Math.cos(t0 / Math.sqrt(n)) - 1);
   assert.ok(Math.abs(exponent + t0 ** 2 / 2) < 1e-8);
   assert.ok(Math.abs(Math.hypot(Math.cos(t0), Math.sin(t0)) - 1) < 1e-14);
+});
+
+
+test("equally-likely outcomes bank preserves theorem-level and applied counting", () => {
+  const proof = questionByKey["equally-likely:13"].item;
+  assert.equal(proof.source, "new-EL-PROOF-01");
+  assert.equal(proof.answer, 0);
+  assert.ok(proof.explanation.includes("equal cardinality"));
+  assert.equal(2 / 12, 1 / 6);
+  assert.equal(4 / 12, 1 / 3);
+  assert.equal(6 / 12, 1 / 2);
+
+  const hand = questionByKey["equally-likely:14"].item;
+  assert.equal(hand.source, "new-EL-APPLICATION-01");
+  assert.equal(hand.answer, 0);
+  assert.ok(hand.explanation.includes("ace of hearts"));
+  const caseAceHearts = 12 * (36 * 35 * 34 / 6);
+  const caseAceElsewhere = (12 * 11 / 2) * 3 * (36 * 35 / 2);
+  const totalHands = 52 * 51 * 50 * 49 * 48 / 120;
+  assert.equal(caseAceHearts, 85680);
+  assert.equal(caseAceElsewhere, 124740);
+  assert.equal(totalHands, 2598960);
+  assert.equal((caseAceHearts + caseAceElsewhere) / totalHands, 501 / 6188);
+
+  for (const key of ["equally-likely:1", "equally-likely:9"]) {
+    assert.ok(retiredQuestionKeys.has(key));
+    assert.ok(questionByKey[key]);
+    assert.equal(activeQuestionByKey[key], undefined);
+  }
+  assert.equal(activeQuestions.filter((question) => question.lessonId === "equally-likely").length, 13);
 });
