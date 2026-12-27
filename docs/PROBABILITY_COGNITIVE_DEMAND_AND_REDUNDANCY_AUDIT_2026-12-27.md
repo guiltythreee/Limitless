@@ -6,7 +6,7 @@
 
 - Historical catalogue: **650 questions** across 63 published lessons.
 - Current active bank: **616 questions** — 585 multiple-choice and 31 numeric-response.
-- Archived for historical resolution: **34 questions** — 23 multiple-choice and 10 numeric-response.
+- Archived for historical resolution: **34 questions** — 24 multiple-choice and 10 numeric-response.
 - All 638 questions that were active immediately before the redundancy retirements were independently cold-solved. All twenty-two subsequently retired questions were included in that verification; all remaining 616 active questions therefore have independently checked answer keys.
 - Correct answer keys are necessary but not sufficient for study readiness. This audit does not yet certify every explanation, distractor, lesson exposition, accessibility path, or cognitive-demand classification.
 
@@ -284,7 +284,7 @@ Two repetitions were retired:
 
 The geometric-series questions are retained: the die waiting-time parity, alternating first-head game, and even-valued discrete distribution arise from different probability models, although each uses a convergent geometric series. The countable-additivity contradiction is also distinct from merely summing a supplied disjoint sequence.
 
-### Event operations and indicator identities — 12 active items
+### Event operations and indicator identities — 11 active items (reconciled)
 
 | Demand category | Count | Evidence/examples |
 |---|---:|---|
@@ -297,7 +297,7 @@ The geometric-series questions are retained: the die waiting-time parity, altern
 
 The two three-event inclusion–exclusion items are retained because one is a finite population-count interpretation and the other is an abstract probability calculation. The set-difference calculation and the “independence is not required” item are also complementary: one executes the identity, while the other tests its assumptions. The bank's union-bound question explicitly withholds dependence information, preventing an unjustified independent-failure product.
 
-### Random permutations and cycle structure — 14 active items
+### Random permutations and cycle structure — 13 active items (reconciled)
 
 | Demand category | Count | Evidence/examples |
 |---|---:|---|
@@ -469,7 +469,7 @@ The retired three-group weighted average duplicated a retained total-probability
 
 Two retired items repeated the same Fréchet lower-bound check and the same nonempty-null-event distinction with altered wording or values.
 
-### Random permutations and cycle structure — 14 active items
+### Random permutations and cycle structure — 13 active items (reconciled)
 
 | Demand category | Count | Evidence/examples |
 |---|---:|---|
@@ -942,3 +942,22 @@ A lesson-assembly regression test now checks the support and moment caveats, ran
 ### Audit reconciliation note
 
 The canonical source currently contains **650 historical questions**, **616 active questions**, and **34 archived questions** (609 historical MCQs plus 41 numeric-response items; 585 active MCQs plus 31 active numeric-response items). The retired-key set and questions.test.mjs both assert 34 archived keys. Earlier 649/33 figures in this audit were stale and have been corrected. The full cognitive-demand ledger still needs a reconciliation pass where repeated bank headings contain competing first-pass classifications; those snapshots must not be silently combined or treated as a single validated classification.
+
+
+## Classification reconciliation — exact active-bank snapshot
+
+The repeated bank headings above were written at different stages of the audit. Their tables are historical snapshots, not independent samples and must not be added together. The canonical source and `retiredQuestionKeys` were rechecked at the current branch head. The following table is the authoritative reconciliation for the three banks whose earlier snapshots disagreed or used pre-retirement totals. It classifies only currently active items; retired items remain in the historical catalogue but are excluded from these counts.
+
+| Bank | Active items | Conceptual | Routine | Multi-step | Unfamiliar | Proof/counterexample | Mixed advanced |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Event operations | 11 | 2 | 3 | 5 | 0 | 1 | 0 |
+| Probability axioms | 10 | 3 | 3 | 3 | 0 | 1 | 0 |
+| Random permutations | 13 | 0 | 4 | 4 | 3 | 1 | 1 |
+
+**Classification basis and exclusions**
+
+- **Event operations:** the subset relation and indicator-sum interpretation are conceptual; the two-set population count, nested-event difference, and mutually-exclusive complement are routine; conditional exactly-one, three-event inclusion–exclusion, indicator covariance, and the dependence-robust union bound require multiple steps; the item rejecting an unnecessary independence assumption is classified as a proof/assumption check. The direct symmetric-difference substitution at `events-operations:6` is archived and excluded.
+- **Probability axioms:** impossible-assignment and null-event distinctions, together with the range constraint on a union, are conceptual; checking a finite probability assignment, summing the even support of a geometric law, and applying the Fréchet lower bound are routine; the geometric waiting-time parity, alternating first-head game, and countable disjoint geometric sum are multi-step; the countable-additivity contradiction is a proof/counterexample task. The two archived repetitions at `axioms:8` and `axioms:11` are excluded.
+- **Random permutations:** four retained items are routine recurrence/counting or point-probability calculations; four require inclusion–exclusion, indicator/covariance reasoning, or cycle-expectation derivations; the airplane-seat, adjacent-ace bijection, and finite secretary-rule problems are unfamiliar applications; the derangement identities item checks exact identities against a limiting statement; the 100-prisoner strategy is mixed advanced. The fixed-point-count parameter repeat at `random-permutations:7` is archived and excluded. The retained fixed-point variance item is counted as multi-step, not routine.
+
+These classifications are still first-pass dominant-demand judgements and remain open to independent review. This reconciliation resolves the arithmetic and snapshot conflicts; it does not certify the entire 63-lesson bank or imply study readiness.
