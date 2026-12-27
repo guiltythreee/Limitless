@@ -5,9 +5,9 @@
 ## Current bank status
 
 - Historical catalogue: **649 questions** across 63 published lessons.
-- Current active bank: **625 questions** — 593 multiple-choice and 32 numeric-response.
-- Archived for historical resolution: **24 questions** — 15 multiple-choice and 9 numeric-response.
-- All 638 questions that were active immediately before the redundancy retirements were independently cold-solved. All thirteen subsequently retired questions were included in that verification; all remaining 627 active questions therefore have independently checked answer keys.
+- Current active bank: **622 questions** — 591 multiple-choice and 31 numeric-response.
+- Archived for historical resolution: **27 questions** — 17 multiple-choice and 10 numeric-response.
+- All 638 questions that were active immediately before the redundancy retirements were independently cold-solved. All thirteen subsequently retired questions were included in that verification; all remaining 622 active questions therefore have independently checked answer keys.
 - Correct answer keys are necessary but not sufficient for study readiness. This audit does not yet certify every explanation, distractor, lesson exposition, accessibility path, or cognitive-demand classification.
 
 ## Redundancy decisions
@@ -69,7 +69,7 @@ Potentially repetitive items require mathematical comparison of the solution pat
 
 ## Readiness statement
 
-Probability is **answer-key verified across the full current active bank**, but it is not yet certified study-ready. The thirteen documented repetitive items have been retired. A full cognitive-demand, distractor, solution, exposition, and accessibility review is still required before calling the curriculum complete.
+Probability is **answer-key verified across the full current active bank**, but it is not yet certified study-ready. The sixteen documented repetitive items have been retired. A full cognitive-demand, distractor, solution, exposition, and accessibility review is still required before calling the curriculum complete.
 
 
 ## First-pass bank classifications
@@ -252,3 +252,56 @@ The unconditional geometric tail and conditional memorylessness application are 
 | Unfamiliar applications | 0 | No separate unfamiliar application. |
 | Proofs/counterexamples | 0 | No standalone proof/counterexample item. |
 | Mixed advanced | 0 | No item integrates multiple advanced frameworks. |
+
+
+### Probability axioms and countable additivity — 10 active items
+
+| Demand category | Count | Evidence/examples |
+|---|---:|---|
+| Conceptual understanding | 3 | Valid discrete probability assignment; nonempty null events; range restriction for event probabilities. |
+| Routine foundations | 2 | Monotonicity bound for an intersection and the Fréchet lower bound. |
+| Multi-step reasoning | 4 | Geometric waiting-time parity, alternating-player first-head probability, even mass of a geometric-on-positive-integers law, and countable-additivity over a disjoint geometric sequence. |
+| Unfamiliar applications | 0 | No separate unfamiliar-context item. |
+| Proofs/counterexamples | 1 | Countable additivity rules out assigning zero to every singleton of a countably infinite sample space while assigning probability one to the whole space. |
+| Mixed advanced | 0 | No item integrates a second advanced framework. |
+
+Two repetitions were retired:
+
+- `axioms:8` (`priority-axioms-01`) repeated the Fréchet lower-bound impossibility calculation already tested by `axioms:7` (`new-Z03`), changing only the marginal values and answer choices.
+- `axioms:11` (`priority-axioms-04`) repeated the nonempty probability-zero event distinction already established more strongly by `axioms:2` (`E27`), which explicitly uses an infinite null set.
+
+The geometric-series questions are retained: the die waiting-time parity, alternating first-head game, and even-valued discrete distribution arise from different probability models, although each uses a convergent geometric series. The countable-additivity contradiction is also distinct from merely summing a supplied disjoint sequence.
+
+### Event operations and indicator identities — 12 active items
+
+| Demand category | Count | Evidence/examples |
+|---|---:|---|
+| Conceptual understanding | 3 | Set inclusion and intersection; mutual exclusivity versus independence; interpretation of a sum of two indicators. |
+| Routine foundations | 5 | Two-set inclusion–exclusion in a population count, set difference under inclusion, three-set population count, symmetric-difference probability, and three-event probability union. |
+| Multi-step reasoning | 3 | Conditional probability of exactly one event given their union; covariance of event indicators reconstructed from the union probability; union bound under unspecified dependence. |
+| Unfamiliar applications | 0 | The population-count examples are standard applications of inclusion–exclusion rather than genuinely unfamiliar model construction. |
+| Proofs/counterexamples | 1 | Explains why the set-difference identity under A⊆B needs no independence assumption. |
+| Mixed advanced | 0 | No item integrates multiple advanced frameworks. |
+
+The two three-event inclusion–exclusion items are retained because one is a finite population-count interpretation and the other is an abstract probability calculation. The set-difference calculation and the “independence is not required” item are also complementary: one executes the identity, while the other tests its assumptions. The bank's union-bound question explicitly withholds dependence information, preventing an unjustified independent-failure product.
+
+### Random permutations and cycle structure — 14 active items
+
+| Demand category | Count | Evidence/examples |
+|---|---:|---|
+| Conceptual understanding | 1 | Probability that two specified labels lie in the same cycle, derived from the random length and membership of the cycle containing one label. |
+| Routine foundations | 4 | A derangement recurrence value, an exact fixed-point count, the complement of a derangement event, and counting one specified cycle type. |
+| Multi-step reasoning | 5 | Inclusion–exclusion for two specified fixed points; expected swaps by indicator linearity; variance of the total fixed-point count including pairwise covariance; expected cycle count via cycle minima; and a card-adjacency bijection. |
+| Unfamiliar applications | 2 | The airplane-seat displacement process and the finite secretary-selection rule. |
+| Proofs/counterexamples | 1 | The derangement recurrence/alternating-sum identity and its limiting ratio are checked together; the factorial approximation is not mistaken for an exact integer formula. |
+| Mixed advanced | 1 | The 100-prisoner cycle-following strategy combines permutation cycle structure with a global success event. |
+
+The numeric item `random-permutations:7` (`random-permutations-b09`) was retired because it repeats the same ({n\choose k}D_{n-k}) fixed-point count already exercised by `random-permutations:1` (`random-permutations-b05`), changing only (n) and (k). The retained five-object probability example still tests choosing the fixed positions and deranging the remainder. The cycle-type, expected-swap, fixed-point variance, expected-cycle, adjacency, secretary, and prisoner questions have distinct solution structures and are not removed merely for sharing the permutation setting.
+
+### Current counts after this audit extension
+
+- Historical catalogue: **649 questions**.
+- Archived: **27 questions** (17 multiple-choice, 10 numeric-response).
+- Active: **622 questions** (591 multiple-choice, 31 numeric-response).
+- The 638 questions active before the redundancy passes were all independently cold-solved; the 16 subsequently retired items were included in that check. All 622 remaining active questions therefore have independently checked answer keys.
+- These three banks add item-level cognitive-demand evidence, but the global 63-lesson classification and full lesson-exposition review remain incomplete.
