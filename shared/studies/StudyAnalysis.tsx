@@ -52,7 +52,7 @@ export default function StudyAnalysis({
   StatsPanel,
 }: StudyAnalysisProps) {
   const [kind, setKind] = useState<"all" | "rank" | "lesson">("all");
-  const [rank, setRank] = useState(ranks[0]?.num ?? 9);
+  const [rank, setRank] = useState(9);
   const [lessonId, setLessonId] = useState(lessons[0]?.id ?? "");
   const scope: StudyAnalysisScope = kind === "all"
     ? { kind: "all" }
