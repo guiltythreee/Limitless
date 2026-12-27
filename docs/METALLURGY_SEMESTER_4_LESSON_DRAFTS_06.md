@@ -295,6 +295,10 @@ Transmission electron microscopy (TEM) sends a high-energy electron beam through
 
 TEM can resolve nanoscale and atomic-scale structural features under suitable conditions. Bright-field images often use the transmitted beam; dark-field images select a diffracted beam. Contrast can arise from mass-thickness differences, diffraction, strain, defects and phase boundaries. An image must be interpreted with its imaging condition because contrast is not a direct composition map.
 
+In conventional TEM, the objective lens forms a real-space image in its image plane and a diffraction pattern in its back focal plane. The intermediate/projector lens system selects which plane is projected to the viewing screen or camera: image mode projects the image plane, while diffraction mode projects the back focal plane. A selected-area aperture in the image plane limits the specimen region contributing to SAED; an objective aperture in the back focal plane selects transmitted or diffracted beams for bright-field or dark-field imaging.
+
+Diffraction contrast is orientation-sensitive. Local strain, dislocations, interfaces and bend contours change how regions satisfy the Bragg condition, so contrast can change when the specimen is tilted or the selected reflection changes. Under simplified two-beam conditions, the criterion `g·b=0` is commonly used as an invisibility condition for a dislocation, but it is not a universal guarantee of zero contrast; line direction, residual excitation and dynamical effects also matter. Do not interpret diffraction contrast as a direct map of composition.
+
 ### 6.2 Electron diffraction and reciprocal space
 
 Electrons have wave character and can diffract from crystal lattices. The selected-area electron diffraction (SAED) pattern records reciprocal-lattice information from a selected region. Spot patterns are associated with single-crystal or strongly oriented regions; rings can arise from many randomly oriented crystallites. The geometry of the pattern can reveal crystal symmetry, lattice spacings and orientation relationships.
@@ -329,6 +333,9 @@ For method selection, use XRD for representative crystalline phase/lattice infor
 - EDS: characteristic X-rays; EELS: energy loss of transmitted electrons.
 - STM: tunnelling current varies strongly with tip–sample separation; conductive surface required.
 - FIM: field-ion image from a sharp, high-field specimen tip.
+- TEM image plane: objective lens forms a real-space image.
+- TEM back focal plane: objective lens forms a diffraction pattern.
+- Simplified dislocation invisibility: `g·b=0` under stated two-beam assumptions.
 
 ### Worked example 1 — Interplanar spacing from a calibrated diffraction pattern
 
