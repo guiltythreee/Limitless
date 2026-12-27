@@ -66,6 +66,8 @@ For a casting, latent heat released during solidification changes the energy bal
 - Critical insulation radius, cylinder: `r_c=k_ins/h`; sphere: `r_c=2k_ins/h`.
 - Semi-infinite solid surface-step solution: `(T−T_i)/(T_s−T_i)=erfc[x/(2√(α_t t))]`.
 - Explicit 1-D finite-difference Fourier number: `Fo=α_tΔt/(Δx)²` (simple scheme stable for `Fo≤1/2`).
+- Explicit interior-node update: `T_i^{n+1}=T_i^n+Fo(T_{i+1}^n−2T_i^n+T_{i−1}^n)`.
+- Insulated end-node update: `T_N^{n+1}=T_N^n+2Fo(T_{N−1}^n−T_N^n)` for a uniform one-dimensional grid.
 - Heat-exchanger LMTD: `ΔT_lm=(ΔT_1−ΔT_2)/ln(ΔT_1/ΔT_2)`; `Q̇=UAΔT_lm`.
 - Chvorinov's rule: `t_s=B(V/A)^n`.
 
@@ -89,21 +91,34 @@ Now consider adding a cylindrical insulation layer with conductivity `k_ins=0.08
 
 The bare radius (`200 mm`) is much greater than the critical radius. Under this convection-only criterion, adding insulation increases the total thermal resistance and reduces heat loss. The critical-radius test predicts the direction of the change; calculating the new heat rate still requires the insulation thickness and the outer boundary conditions.
 
-### Worked example 2 — Radiation from a hot surface
+### Worked example 2 — Transient temperature field in a finite refractory slab
 
-**Problem.** A surface of area `1.0 m²` and emissivity `0.80` is at `800 K` inside a large enclosure at `300 K`. Estimate net radiative heat transfer using `σ=5.670×10⁻⁸ W m⁻² K⁻⁴`.
+**Problem.** A one-dimensional refractory slab is initially at `800 °C`. At `t=0`, its left face (`x=0`) is suddenly held at `300 °C`; the right face (`x=0.040 m`) is insulated. Use an explicit finite-difference model with `α_t=5.0×10⁻⁶ m² s⁻¹`, uniform spacing `Δx=0.010 m` and time step `Δt=5.0 s`. Calculate the temperature field through `25 s`. Neglect internal heat generation and temperature dependence of properties.
 
 **Solution.**
 
-`Q̇=εσA(T_s⁴-T_sur⁴)`.
+Use five nodes at `x=0, 0.010, 0.020, 0.030, 0.040 m`. Set the surface node to `300 °C` and the four interior nodes to `800 °C` initially. The right boundary has zero heat flux, `∂T/∂x=0`.
 
-`800⁴=4.096×10¹¹ K⁴` and `300⁴=8.10×10⁹ K⁴`.
+The Fourier number is `Fo=α_tΔt/(Δx)²=(5.0×10⁻⁶×5.0)/(0.010)²=0.25`. Since `Fo≤0.5`, the explicit interior scheme is stable. The maximum stable step is `Δt_max=0.5(Δx)²/α_t=10.0 s`.
 
-Therefore
-`Q̇=0.80(5.670×10⁻⁸)(1.0)(4.015×10¹¹)`
-`≈18,230 W≈18.2 kW`.
+For interior nodes `i=1,2,3`, update
+`T_i^{n+1}=T_i^n+Fo(T_{i+1}^n−2T_i^n+T_{i−1}^n)`.
+At the insulated end node, use the zero-gradient ghost-node condition:
+`T_4^{n+1}=T_4^n+2Fo(T_3^n−T_4^n)`.
+The left boundary remains `T_0=300 °C` at every time step.
 
-The fourth-power law requires kelvin. The result assumes a large enclosure and a suitable effective emissivity/view factor of one.
+Applying the recurrence gives the following temperature field (values rounded to 0.1 °C):
+
+| Time (s) | x=0 m | x=0.010 m | x=0.020 m | x=0.030 m | x=0.040 m |
+|---:|---:|---:|---:|---:|---:|
+| 0 | 300.0 | 800.0 | 800.0 | 800.0 | 800.0 |
+| 5 | 300.0 | 675.0 | 800.0 | 800.0 | 800.0 |
+| 10 | 300.0 | 612.5 | 768.8 | 800.0 | 800.0 |
+| 15 | 300.0 | 573.4 | 737.5 | 792.2 | 800.0 |
+| 20 | 300.0 | 546.1 | 710.2 | 780.5 | 796.1 |
+| 25 | 300.0 | 525.6 | 686.7 | 766.8 | 788.3 |
+
+At `25 s`, the near-surface node has cooled substantially while the insulated far face remains near its initial temperature. This is a transient temperature field, not a single lumped body temperature. The result depends on the stated sudden surface-temperature boundary, uniform properties and one-dimensional geometry; a convective boundary or phase change requires a different boundary/energy model.
 
 ### Solved practice
 
@@ -116,8 +131,8 @@ The fourth-power law requires kelvin. The result assumes a large enclosure and a
 3. **A solid has `k=20 W m⁻¹ K⁻¹`, density `8000 kg m⁻³` and heat capacity `500 J kg⁻¹ K⁻¹`. Find thermal diffusivity.**  
    `α_t=20/(8000×500)=5.0×10⁻⁶ m² s⁻¹`.
 
-4. **A surface at `500 K` exchanges heat with fluid at `400 K`; `h=30 W m⁻² K⁻¹` and `A=0.50 m²`. Find convective heat rate.**  
-   `Q̇=30×0.50×100=1500 W`.
+4. **A grey surface of area `1.0 m²` and emissivity `0.80` is at `800 K` inside a large enclosure at `300 K`. Estimate net radiative heat transfer using `σ=5.670×10⁻⁸ W m⁻² K⁻⁴`.**  
+   `Q̇=εσA(T_s⁴−T_sur⁴)=0.80(5.670×10⁻⁸)(1.0)(4.015×10¹¹)≈18,230 W=18.2 kW`. Use kelvin in the fourth-power relation.
 
 5. **An explicit one-dimensional finite-difference model uses `α_t=5.0×10⁻⁶ m² s⁻¹`, grid spacing `Δx=0.010 m` and time step `Δt=5.0 s`. Calculate the Fourier number and the maximum time step allowed by `Fo≤1/2`. Is the chosen step stable?**  
    `Fo=α_tΔt/(Δx)²=(5.0×10⁻⁶×5.0)/(0.010)²=0.25`. The maximum stable time step is `Δt_max=0.5(Δx)²/α_t=10.0 s`; the chosen `5.0 s` step satisfies the stability limit.
