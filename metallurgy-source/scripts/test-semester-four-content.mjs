@@ -189,3 +189,33 @@ assert.ok(mt254SourceText.includes("back focal plane") && mt254BundleText.includ
 assert.ok(mt254Bundle.l6.formulas.some((formula) => formula.name === "TEM image plane") && mt254Bundle.l6.formulas.some((formula) => formula.name === "TEM back focal plane"), "MT254 formula sheet must identify the TEM image and diffraction planes");
 assert.ok(mt254Bundle.l3.formulas.some((formula) => formula.name === "Tetragonal spacing") && mt254Bundle.l3.formulas.some((formula) => formula.name === "Hexagonal spacing"), "MT254 must expose non-cubic spacing relations in the learner formula sheet");
 assert.ok(mt254Bundle.l4.sections.some((section) => section.body.includes("equilibrium boundary") && section.body.includes("superlattice reflections")), "MT254 must teach solvus and order-disorder evidence");
+
+
+// MT255 syllabus-outcome remediation: hyphenated methods, spectroscopy rules,
+// AAS interferences, surface-probe metrology and cross-material reverse engineering.
+const mt255LessonSources = [1, 2, 3, 4, 5, 6].map((n) => readSource(new URL(`../../docs/METALLURGY_SEMESTER_4_LESSON_DRAFTS${n === 1 ? "" : "_" + String(n).padStart(2, "0")}.md`, import.meta.url), "utf8"));
+const mt255SourceText = mt255LessonSources.map((source) => {
+  const start = source.indexOf("# MT255 —");
+  if (start < 0) return "";
+  const end = source.indexOf("\\n# MT256 —", start);
+  return source.slice(start, end < 0 ? source.length : end);
+}).join("\\n");
+const mt255Bundle = JSON.parse(readSource(new URL("../public/data/semester-four/mt255.json", import.meta.url), "utf8"));
+const mt255BundleText = JSON.stringify(mt255Bundle).toLowerCase();
+for (const topic of ["TGA–MS", "GC–MS", "heated transfer line", "Δv=±1", "ΔS=0", "Laporte", "deuterium continuum", "Zeeman correction", "LOD≈3σ_blank/m", "tip convolution", "constant-current mode", "constant-height mode", "scanning-probe microscopy"]) {
+  assert.ok(mt255SourceText.toLowerCase().includes(topic.toLowerCase()), "MT255 source must explicitly teach " + topic);
+  assert.ok(mt255BundleText.includes(topic.toLowerCase()), "MT255 learner bundle must include " + topic);
+}
+assert.ok(mt255Bundle.l2.sections.some((section) => section.body.includes("TGA–MS") && section.body.includes("transfer delay") && section.body.includes("GC–MS")), "MT255 must teach hyphenated-method coupling and interpretation limits");
+assert.ok(mt255Bundle.l3.sections.some((section) => section.body.includes("Δv=±1") && section.body.includes("ΔS=0") && section.body.includes("Laporte rule")), "MT255 must teach vibrational and electronic selection rules");
+assert.ok(mt255Bundle.l4.sections.some((section) => section.body.includes("deuterium continuum") && section.body.includes("Zeeman correction") && section.body.includes("LOD≈3σ_blank/m")), "MT255 must teach AAS background correction and method limits");
+assert.ok(mt255Bundle.l5.sections.some((section) => section.body.includes("tip convolution") && section.body.includes("constant-current mode") && section.body.includes("constant-height mode")), "MT255 must teach AFM/STM metrology and operating modes");
+assert.ok(mt255Bundle.l5.sections.some((section) => section.body.includes("Electron microscopy and scanning-probe microscopy")), "MT255 must compare electron and scanning-probe methods");
+assert.ok(mt255Bundle.l6.sections.some((section) => section.body.includes("polymer") && section.body.includes("ceramic") && section.body.includes("composite") && section.body.includes("biomedical")), "MT255 must teach cross-material method selection");
+const mt255ProjectBriefs = readSource(new URL("../../docs/METALLURGY_SEMESTER_4_ASSESSMENT_AND_PROJECT_BRIEFS.md", import.meta.url), "utf8");
+const mt255ProjectData = readSource(new URL("../../docs/METALLURGY_SEMESTER_4_PROJECT_DATA_PACK.md", import.meta.url), "utf8");
+for (const material of ["metal", "polymer", "ceramic", "composite", "biomedical"]) {
+  assert.ok(mt255ProjectBriefs.toLowerCase().includes(material) && mt255ProjectData.toLowerCase().includes(material), "MT255-P6 must include " + material + " case evidence");
+}
+assert.ok(mt255ProjectBriefs.includes("MT255-P6 — Multi-material reverse-engineering investigation"), "MT255-P6 must be a cross-material investigation");
+assert.ok(mt255ProjectData.includes("MT255-P6 — Multi-material reverse-engineering case set"), "MT255-P6 must have a matching synthetic evidence pack");
