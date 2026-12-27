@@ -190,7 +190,7 @@
       },
       {
         "heading": "3.4 Indexing workflow and common errors",
-        "body": "A defensible introductory indexing workflow is: calibrate or verify the instrument; identify candidate peaks; convert `2θ` to `θ`; calculate `d) using Bragg's law; test candidate `hkl) sequences; estimate `a` from several reflections; check systematic absences; and compare all strong peaks against a reference pattern. Report the radiation wavelength and whether a correction for instrumental zero shift or specimen displacement was applied.\n\nPeak overlap, Kα doublets, residual stress, crystallite-size broadening and microstrain can complicate the pattern. A broad peak is not automatically evidence of a small particle: coherent diffraction-domain size, microstrain and instrumental broadening all contribute. Use multiple peaks and an appropriate model before drawing a microstructural conclusion."
+        "body": "A defensible introductory indexing workflow is: calibrate or verify the instrument; identify candidate peaks; convert `2θ` to `θ`; calculate `d` using Bragg's law; test candidate `(hkl)` sequences; estimate `a` from several reflections; check systematic absences; and compare all strong peaks against a reference pattern. Report the radiation wavelength and whether a correction for instrumental zero shift or specimen displacement was applied.\n\nPeak overlap, Kα doublets, residual stress, crystallite-size broadening and microstrain can complicate the pattern. A broad peak is not automatically evidence of a small particle: coherent diffraction-domain size, microstrain and instrumental broadening all contribute. Use multiple peaks and an appropriate model before drawing a microstructural conclusion."
       }
     ],
     "formulas": [
@@ -503,7 +503,7 @@
     "sections": [
       {
         "heading": "6.1 TEM forms images from transmitted electrons",
-        "body": "Transmission electron microscopy (TEM) sends a high-energy electron beam through a thin specimen. Electrons transmitted without strong scattering and electrons scattered by the specimen are focused by electromagnetic lenses to form images or diffraction patterns. The specimen must be sufficiently thin for useful transmission; thickness, density, orientation and preparation influence contrast.\n\nTEM can resolve nanoscale and atomic-scale structural features under suitable conditions. Bright-field images often use the transmitted beam; dark-field images select a diffracted beam. Contrast can arise from mass-thickness differences, diffraction, strain, defects and phase boundaries. An image must be interpreted with its imaging condition because contrast is not a direct composition map."
+        "body": "Transmission electron microscopy (TEM) sends a high-energy electron beam through a thin specimen. Electrons transmitted without strong scattering and electrons scattered by the specimen are focused by electromagnetic lenses to form images or diffraction patterns. The specimen must be sufficiently thin for useful transmission; thickness, density, orientation and preparation influence contrast.\n\nTEM can resolve nanoscale and atomic-scale structural features under suitable conditions. Bright-field images often use the transmitted beam; dark-field images select a diffracted beam. Contrast can arise from mass-thickness differences, diffraction, strain, defects and phase boundaries. An image must be interpreted with its imaging condition because contrast is not a direct composition map.\n\nIn conventional TEM, the objective lens forms a real-space image in its image plane and a diffraction pattern in its back focal plane. The intermediate/projector lens system selects which plane is projected to the viewing screen or camera: image mode projects the image plane, while diffraction mode projects the back focal plane. A selected-area aperture in the image plane limits the specimen region contributing to SAED; an objective aperture in the back focal plane selects transmitted or diffracted beams for bright-field or dark-field imaging.\n\nDiffraction contrast is orientation-sensitive. Local strain, dislocations, interfaces and bend contours change how regions satisfy the Bragg condition, so contrast can change when the specimen is tilted or the selected reflection changes. Under simplified two-beam conditions, the criterion `g·b=0` is commonly used as an invisibility condition for a dislocation, but it is not a universal guarantee of zero contrast; line direction, residual excitation and dynamical effects also matter. Do not interpret diffraction contrast as a direct map of composition."
       },
       {
         "heading": "6.2 Electron diffraction and reciprocal space",
@@ -550,6 +550,18 @@
       {
         "name": "FIM",
         "expr": "field-ion image from a sharp, high-field specimen tip"
+      },
+      {
+        "name": "TEM image plane",
+        "expr": "objective lens forms a real-space image"
+      },
+      {
+        "name": "TEM back focal plane",
+        "expr": "objective lens forms a diffraction pattern"
+      },
+      {
+        "name": "Simplified dislocation invisibility",
+        "expr": "g·b=0 under stated two-beam assumptions"
       }
     ],
     "memorise": [],
