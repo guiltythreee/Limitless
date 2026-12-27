@@ -52,5 +52,7 @@ jobs:
         run: node tools/typing-next-source/scripts/audit-competition-offline-app.mjs
       - name: Verify Competition data backup and restore contracts
         run: node competition/competition-backup.test.mjs
+      - name: Verify CSES profile reconnect retry and local account preservation
+        run: node competition/accounts-recovery.test.mjs
       - name: Verify Codeforces sync and learning intelligence contracts
         run: node competition/codeforces-sync.test.mjs && node competition/learning-intelligence.test.mjs
