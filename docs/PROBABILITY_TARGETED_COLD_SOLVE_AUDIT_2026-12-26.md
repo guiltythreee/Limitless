@@ -886,3 +886,30 @@ The two generic CLT prompts previously said only that observations were independ
 - No answer-key mismatch was found in this nine-item bank. The two prompt-assumption corrections are recorded above.
 
 **Updated cumulative unique cold-solve total: 425 of 638 active questions across 39 complete lesson banks.** There are 213 active questions outside this targeted cold-solve record.
+
+
+## 40th lesson bank: Deeper limit theorems and asymptotic methods (10/10)
+
+All ten active items in `limit-theorems-deep` were independently checked.
+
+| Stable source | Independent verification |
+|---|---|
+| `new-M09` | The sum of 100 IID Exp(1) variables has mean 100 and variance 100. The CLT gives (z=(110-100)/10=1), hence upper tail (1-\Phi(1)\approx0.159). |
+| `new-W01` | For IID data with finite positive variance, the CLT and consistency of (S), via Slutsky's theorem, give (T\Rightarrow N(0,1)). The asymptotic two-sided tail beyond 1.96 is about 0.05; it is not an exact finite-sample Student-t claim without further assumptions. |
+| `new-W04` | (Z_n\Rightarrow Z\sim N(0,1)) implies (Z_n^2\Rightarrow Z^2) by the continuous mapping theorem. Since the boundary points ±1 have zero normal probability, (P(Z_n^2\le1)\to P(|Z|\le1)\approx0.683). |
+| `new-M10` | Every (X_n=(-1)^nX) has the standard normal law, so convergence in distribution holds. But adjacent differences have magnitude (2|X|), which does not tend to zero in probability; hence no convergence in probability. |
+| `new-V21` | (P(X_n=1)=1/n\to0), so (X_n\to0) in probability. Independence and (sum1/n=\infty) imply (X_n=1) infinitely often almost surely by Borel–Cantelli. |
+| `new-V22` | (P(X_n\ne0)=1/n\to0), so (X_n\to0) in probability, while (E[X_n]=n(1/n)=1) for every (n). |
+| `new-W02` | (operatorname{Var}(\bar X)=4/100=0.04). For (g(x)=\sqrt{x}), (g'(4)=1/4); delta-method variance is ((1/4)^2(0.04)=0.0025). |
+| `new-W03` | By the strong law applied to (ln X_i), the log geometric mean tends to (E[\ln X]=\int_0^1\ln x\,dx=-1). The geometric mean tends to (e^{-1}\approx0.368). |
+| `new-W05` | For standard normal data, the sample median has asymptotic variance (1/(4nf(0)^2)=\pi/(2n)). At (n=100), its standard deviation is about 0.1253, above the sample mean's 0.1. |
+| `new-CLT-CF-01` | Mean zero and variance one give (\phi(u)=1-u^2/2+o(u^2)). Thus ([\phi(t/\sqrt n)]^n\to e^{-t^2/2}), the standard-normal characteristic function; Lévy's theorem yields the CLT. |
+
+### Quality observations
+
+- This bank covers Slutsky's theorem, the continuous mapping theorem, convergence in probability versus distribution, Borel–Cantelli counterexamples, failure of expectation convergence, the delta method, asymptotic efficiency, and a characteristic-function proof of the CLT.
+- The Cauchy-free oscillation example and rare-large-value example are useful counterexamples to common but invalid implications. The characteristic-function item gives a compact first-principles route to the Gaussian limit.
+- The normal approximation for the exponential sum correctly notes its skewness and distinguishes the approximation from the exact Gamma tail.
+- No answer-key mismatch was found in this ten-item bank.
+
+**Updated cumulative unique cold-solve total: 435 of 638 active questions across 40 complete lesson banks.** There are 203 active questions outside this targeted cold-solve record.
