@@ -1773,3 +1773,12 @@ All nine active martingale questions were re-solved from their stated probabilit
 | `new-MART-09` | Option B (index 1) | All unconditional means are zero, but (E[M_2\mid F_1]=0\ne M_1=ε) on every outcome. |
 
 No answer-index mismatch was found in this independent pass. A regression test now checks all nine active source keys, the derived numerical results, and the critical optional-stopping assumptions. These checks have been added to the test suite but are **not yet reported as executed or passed**; exact-head CI is still required.
+
+
+## Predictable trading P&L — independent verification of martingale application
+
+The new item `martingales:9` / `new-MART-10` was solved using only the stated conditional moments; independence is neither assumed nor needed.
+
+Let ξ₁ be symmetric on ± 1, (q_1=2), and (q_2=3) when ξ₁=+1 and (q_2=1) otherwise. Then (E[Π]=E[2ξ_1]+E[q_2E[ξ_2\mid\mathcal F_1]]=0). For the second moment, the first term contributes (4E[ξ_1^2]=4). The cross term is zero because (q_2ξ_1) is ℱ₁-measurable and (E[ξ_2\mid\mathcal F_1]=0). The second-period contribution is (E[q_2^2E[ξ_2^2\mid\mathcal F_1]]=4E[q_2^2]=4((9+1)/2)=20). Therefore (Var(Π)=24). The correct answer is option A (index 0).
+
+This problem requires predictable-position reasoning and conditional variance aggregation. The regression test independently checks the answer key, zero-mean condition, and (4+20=24) decomposition. It has been added but is not claimed as executed until exact-head CI completes.
