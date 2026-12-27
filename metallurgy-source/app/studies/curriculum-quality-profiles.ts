@@ -67,7 +67,7 @@ const lessonEvidence = (courseId:string, topicId:string, title:string): Curricul
     {kind:"method",evidence:[{contentId,locator:"sections[1]"}]},
     {kind:"interpretation",evidence:[{contentId,locator:"sections[3]"}]}
    ],
-   illustration:{applicability:"required"},
+   illustration:{applicability:"recommended",reason:"No verified source-owned visual asset is mapped in this draft; a subject reviewer must decide which concepts require diagrams, micrographs or data plots and attach licensed/original assets with accessible alternatives."},
    workedExamples:[example(0),example(1)],
    practiceFamilies:[{
     id:courseId+"-"+topicId+"-lesson-exercises",
