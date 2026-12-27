@@ -522,7 +522,7 @@ Installation can matter as much as sensor choice. A thermocouple inserted too sh
 
 A resistance strain gauge changes electrical resistance when stretched or compressed. Its gauge factor is
 `GF=(ΔR/R)/ε_s`,
-where `ε_s` is mechanical strain. Strain is dimensionless and is often reported in microstrain (`με`), where `1 με=10⁻⁶`). Bonded foil gauges are attached directly to the test surface and measure local surface strain; unbonded wire gauges are tensioned between supports inside a transducer and are commonly used in load-cell/force-sensor assemblies. The bridge circuit converts the small resistance change into a measurable voltage. Temperature compensation, gauge alignment, bonding quality, lead-wire effects and mechanical creep must be controlled.
+where `ε_s` is mechanical strain. Strain is dimensionless and is often reported in microstrain (`με`), where `1 με=10⁻⁶`. Bonded foil gauges are attached directly to the test surface and measure local surface strain; unbonded wire gauges are tensioned between supports inside a transducer and are commonly used in load-cell/force-sensor assemblies. The bridge circuit converts the small resistance change into a measurable voltage. Temperature compensation, gauge alignment, bonding quality, lead-wire effects and mechanical creep must be controlled.
 
 Gauge alloys are selected for gauge factor, temperature coefficient, fatigue life, stability, self-heating and service environment. Constantan and Ni–Cr-based Karma-type alloys are common foil-gauge materials; the exact grade and compensation range must be taken from the manufacturer's data. Do not assume one alloy is suitable for high-temperature service merely because it has a high gauge factor.
 
