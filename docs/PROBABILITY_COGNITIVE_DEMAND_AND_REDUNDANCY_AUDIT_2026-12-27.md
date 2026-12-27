@@ -970,3 +970,16 @@ The martingale bank now has **9 active questions**. Added `martingales:8` (`new-
 ### Current catalogue after martingale assessment addition
 
 The canonical bank now contains **651 historical questions**, **617 active questions** (586 MCQ and 31 numeric-response), and **34 archived questions** (24 MCQ and 10 numeric-response). The new item is an MCQ and does not alter the numeric-response count or the 350-question Core demand profile; the stochastic-process extension is outside that Core aggregate.
+
+
+### Martingale lesson exposition pass — optional sampling and uniform integrability
+
+The `martingales` lesson has been expanded beyond the assessment-bank counterexample. The exposition now:
+
+- Defines a stopping time relative to a filtration and explains why `{τ>n}∈Fₙ` is the measurability step that makes the bounded-stopping decomposition work.
+- States bounded optional sampling conditionally for `S≤T≤N`, including the stopped σ-algebra `F_S), rather than presenting only the unconditional expectation identity.
+- Gives a precise sufficient unbounded-stopping route: `τ<∞` almost surely and the stopped sequence `{M_{τ∧n}}` uniformly integrable. It explains bounded truncations, almost-sure convergence, the UI-to-`L¹` step, and passage of expectations.
+- Separates a deterministic integrable dominating bound from the more general UI condition, and warns that optional-stopping criteria with different hypotheses are not interchangeable.
+- Explicitly distinguishes the necessary equality of unconditional means from the defining conditional-mean identity, and works through the finite counterexample already added to the assessment.
+
+A lesson-assembly regression test now checks the stopping-time definition, conditional optional-sampling statement, UI criterion and its convergence argument, formula entries, and worked counterexample. This is a substantive exposition improvement; it does not by itself certify every optional-stopping problem in the bank or the entire martingale chapter.
