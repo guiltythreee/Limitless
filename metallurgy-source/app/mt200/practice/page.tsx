@@ -16,7 +16,7 @@ import WeakAreaPanel from "../../courses/WeakAreaPanel";
 import MasteryPanel from "../../courses/MasteryPanel";
 import { TheoryPanel, FormulaSheetPanel, ExamplesPanel, ToolsPanel } from "../../courses/ContentPanels";
 import { loadCourseLessons } from "../../platform/course-lessons";
-import { useRetryableTextFiles } from "../../platform/useRetryableTextFiles";
+import { fetchPublicTextFiles, useRetryableTextFiles } from "../../platform/useRetryableTextFiles";
 import { useCourseLessons } from "../../platform/useCourseLessons";
 import { useViewHistory } from "../../platform/useViewHistory";
 import WrittenExam, { type ExamQuestion, type WrittenExamResult } from "../../courses/WrittenExam";
@@ -69,21 +69,31 @@ export default function Mt200Practice() {
   useEffect(() => {
     if ((view !== "weak" && view !== "mastery") || paperCounts) return;
     let cancelled = false;
+    const controller = new AbortController();
     setPaperCountsError("");
-    Promise.all(papers.map(async (p) => {
-      const response = await fetch(`${basePath}/data/mt200/${p.questions}`);
-      if (!response.ok) throw new Error(`Paper ${p.id} could not be loaded (${response.status}).`);
-      const source = await response.text();
-      const count = splitQuestions(source).length;
-      if (!count) throw new Error(`Paper ${p.id} contained no recognizable questions.`);
-      return [p.id, count] as const;
-    })).then((pairs) => {
+    fetchPublicTextFiles(
+      papers.map((paper) => `${basePath}/data/mt200/${paper.questions}`),
+      papers.map((paper) => `Paper ${paper.id} question paper`),
+      { signal: controller.signal },
+    ).then((sources) => {
+      const pairs = sources.map((source, index) => {
+        const count = splitQuestions(source).length;
+        if (!count) throw new Error(`Paper ${papers[index].id} contained no recognizable questions.`);
+        return [papers[index].id, count] as const;
+      });
       if (!cancelled) setPaperCounts(Object.fromEntries(pairs));
     }).catch((reason: unknown) => {
       if (!cancelled) setPaperCountsError(reason instanceof Error ? reason.message : "Paper totals could not be loaded.");
     });
-    return () => { cancelled = true; };
+    return () => { cancelled = true; controller.abort(); };
   }, [view, paperCounts, paperCountsAttempt]);
+
+  useEffect(() => {
+    if (!paperCountsError || (view !== "weak" && view !== "mastery") || paperCounts) return;
+    const retryOnReconnect = () => setPaperCountsAttempt((value) => value + 1);
+    window.addEventListener("online", retryOnReconnect);
+    return () => window.removeEventListener("online", retryOnReconnect);
+  }, [paperCountsError, view, paperCounts]);
   const paperTopics = MT200_PAPER_IDS.map((id) => ({ id: mt200TopicId(id), title: `Paper ${id}`, count: paperCounts?.[id] ?? 0 }));
   const pendingJump = useRef<string | null>(null);
   const startedAt = useRef(Date.now());
