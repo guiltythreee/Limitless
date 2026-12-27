@@ -69,14 +69,16 @@ const bytes = new Uint8Array([1, 2, 3, 4, 5]).buffer;
       : null,
     getPageIndex: async ref => ref.num
   }));
+  // The parser orders siblings by resolved page while preserving their
+  // original order within a page.
   assert.deepEqual(result.outline, [
-    { p: 1, title: 'XYZ section', destination: { mode: 'XYZ', args: [72, 650, 1.5] } },
-    { p: 1, title: 'FitH section', destination: { mode: 'FitH', args: [700] } },
-    { p: 2, title: 'Default view', destination: { mode: 'XYZ', args: [null, null, null] } },
     { p: 0, title: 'Fit page', destination: { mode: 'Fit', args: [] } },
     { p: 0, title: 'Fit bounding box', destination: { mode: 'FitB', args: [] } },
+    { p: 1, title: 'XYZ section', destination: { mode: 'XYZ', args: [72, 650, 1.5] } },
+    { p: 1, title: 'FitH section', destination: { mode: 'FitH', args: [700] } },
     { p: 1, title: 'Fit vertical', destination: { mode: 'FitV', args: [90] } },
     { p: 1, title: 'Fit horizontal bounding box', destination: { mode: 'FitBH', args: [620] } },
+    { p: 2, title: 'Default view', destination: { mode: 'XYZ', args: [null, null, null] } },
     { p: 2, title: 'Fit vertical bounding box', destination: { mode: 'FitBV', args: [110] } },
     { p: 2, title: 'Fit rectangle', destination: { mode: 'FitR', args: [10, 20, 300, 400] } }
   ]);
