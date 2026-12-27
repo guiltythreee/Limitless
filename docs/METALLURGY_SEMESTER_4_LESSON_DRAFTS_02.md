@@ -390,6 +390,10 @@ Sample mass, pan type, heating rate and atmosphere should be chosen to avoid the
 
 Modulated DSC can help separate reversing and non-reversing heat-flow contributions; dynamic mechanical thermal analysis (DMTA) measures mechanical response as a function of temperature and frequency. These techniques are complementary, not interchangeable. Use TGA for mass change, DSC for heat-flow/enthalpy, DTA for temperature-difference events and DMTA for viscoelastic mechanical response.
 
+In TGA–MS, evolved gas leaves the thermobalance through a heated transfer line and enters a mass spectrometer, which separates ions by mass-to-charge ratio. The transfer line must be hot enough to limit condensation but must not alter the species being measured. MS fragmentation patterns can overlap, so identify gases using reference spectra, blanks and, where possible, certified gas standards. Check transfer delay and response time before aligning a gas signal with a TGA mass-loss step. TGA–FTIR instead identifies infrared-active evolved species from their absorption bands; water vapour and overlapping bands can complicate assignment.
+
+GC–MS first separates volatile or derivatised compounds in a gas chromatographic column and then records mass spectra for the eluting components. Retention-time standards, internal standards, calibration mixtures, blank runs and validated response factors are needed for quantitative work. A chromatographic peak and a library spectrum support an identification but do not prove it when co-elution or similar fragmentation is possible. For any hyphenated method, document the interface, transfer conditions, calibration of both instruments, blank/background treatment and the limits of the combined measurement.
+
 ### Formula sheet
 
 - Mass loss percentage: `% loss = (m₀−m_T)/m₀ × 100%`.
