@@ -804,3 +804,22 @@ The Gamma-sum, arrival-time, and Gamma-ratio questions test different structural
 | Mixed advanced | 0 | No mixed advanced item. |
 
 The Beta–Binomial predictive-variance item is conceptually important: it prevents learners from replacing a random parameter by its posterior mean before integrating the predictive distribution.
+
+
+## Aggregate Core-bank demand profile
+
+The 32 Core lesson banks contain **350 active questions**. Assigning each question one dominant demand category gives the following provisional profile:
+
+| Demand category | Current count | Current share | Target share |
+|---|---:|---:|---:|
+| Conceptual understanding | 55 | 15.7% | 10% |
+| Routine foundations | 124 | 35.4% | 10% |
+| Multi-step reasoning | 137 | 39.1% | 25% |
+| Unfamiliar applications | 12 | 3.4% | 25% |
+| Proofs and counterexamples | 6 | 1.7% | 15% |
+| Mixed advanced problems | 16 | 4.6% | 15% |
+| **Total** | **350** | **100%** | **100%** |
+
+This profile is a diagnostic, not a quota. The largest gap is not a lack of multi-step arithmetic; it is the shortage of genuinely unfamiliar transfer problems, proof/counterexample tasks, and problems combining several probability frameworks. The routine share is also substantially above the target. Some applied items may warrant reclassification after a second independent review, but reclassification must be based on the actual reasoning required, not on the story context.
+
+A question should not be retained merely to preserve a percentage or bank size. Foundational routine questions remain only where they establish a distinct prerequisite or theorem-use skill; parameter-only repetitions should be removed. The current 350-question Core bank is therefore **not yet at the requested cognitive-demand standard**, even though its answer keys have been independently checked.
