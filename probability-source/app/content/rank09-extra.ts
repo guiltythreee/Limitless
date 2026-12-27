@@ -280,7 +280,8 @@ export const rank09Extra: Lesson[] = [
       "A sequence of events A₁⊆A₂⊆… is increasing. Its union A=⋃ₙAₙ contains every outcome that enters at some finite stage. Continuity from below states P(Aₙ) increases to P(A).",
       "A sequence B₁⊇B₂⊇… is decreasing. Its intersection B=⋂ₙBₙ contains outcomes that survive every stage. Continuity from above states P(Bₙ) decreases to P(B). In a probability space the required finite-measure condition is automatic because P(B₁)≤1.",
       "These results are consequences of countable additivity. For an increasing sequence, split the union into the disjoint increments A₁, A₂\\A₁, A₃\\A₂, and so on; partial sums of their probabilities are exactly P(Aₙ).",
-      "Continuity is not the same as saying P(lim Aₙ)=lim P(Aₙ) for every arbitrary sequence. Monotonicity of the events is essential in these two theorems. For non-monotone sequences, additional tools and hypotheses are needed."
+      "Continuity is not the same as saying P(lim Aₙ)=lim P(Aₙ) for every arbitrary sequence. Monotonicity of the events is essential in these two theorems. For non-monotone sequences, additional tools and hypotheses are needed.",
+      "The finite-measure hypothesis in continuity from above is essential outside probability spaces. On ℝ with Lebesgue measure, Bₙ=[n,∞) decreases to the empty set, but λ(Bₙ)=∞ for every n, so the measures do not converge to λ(∅)=0. In a probability space this obstruction cannot occur because every event has measure at most one."
     ],
     formulas: [
       { label: "Continuity from below", text: "Aₙ ↑ A=⋃ₙAₙ  ⟹  P(Aₙ) ↑ P(A)" },
