@@ -1545,3 +1545,49 @@ Current bank: **627 active questions** (594 MCQ, 33 numeric-response), with **22
 `bayes:2` (`bayes-foundations-q1`) was retired because it repeated a factory-source posterior calculation already represented by the retained two-supplier example in Conditional Probability and three-supplier example in Total Probability. The Bayes bank retains distinct coin, diagnostic, witness, spam, likelihood-ratio, and continuous-parameter updates. Its original key remains resolvable.
 
 Current bank: **626 active questions** (593 MCQ, 33 numeric-response), with **23 archived** (15 MCQ, 8 numeric-response). Chapter 2 now has **67 active questions** (21 Conditional, 25 Conditional Independence, 10 Total Probability, 11 Bayes). All 638 questions active before the redundancy passes were independently cold-solved; all 12 newly retired items were included in that verification, and all 626 remaining active questions have independently checked keys.
+
+
+## Source-indexed completion: Advanced counting and inclusion–exclusion (9/9)
+
+All nine active `advanced-counting` items were independently checked.
+
+| Stable source | Independent verification |
+|---|---|
+| `inclusion-exclusion-b04` | Multiples of 2, 3, or 5: (50+33+20-(16+10+6)+3=74); complement in 1–100 is 26. |
+| `inclusion-exclusion-b06` | Multiples of 3, 5, or 7: (333+200+142-(66+47+28)+9=543). |
+| `new-W10` | Stars and bars gives ({10+3-1\choose3-1}={12\choose2}=66). |
+| `new-R04` | Five independent uniform birth months: (1-(12\cdot11\cdot10\cdot9\cdot8)/12^5\approx0.618). |
+| `inclusion-exclusion-b07` | Five labelled balls into three labelled nonempty bins: (3^5-3(2^5)+3=150). |
+| `inclusion-exclusion-b09` | For 60, count multiples of 2, 3, or 5: (30+20+12-(10+6+4)+2=44); Euler totient is (60-44=16). |
+| `new-N41` | Three-set union has (60+45+35-25-15-20+10=90); 10 records contain none. |
+| `new-N42` | Inclusion–exclusion gives (\sum_{k=0}^6(-1)^k{6\choose k}((6-k)/6)^{10}\approx0.272). This agrees with (6!S(10,6)/6^{10}). |
+| `new-K30` | Non-decreasing triples from six faces are multisets of size 3: ({8\choose3}=56), so probability is (56/216=7/27\approx0.2593). |
+
+### Quality observations
+
+- The bank covers complements of unions, pair/triple intersections, totient counting, stars and bars, occupancy, and ordered sequences represented by multisets.
+- The five-balls/three-bins count is retained as the exact counting foundation; the duplicate probability-only version in Occupancy was retired.
+- The two divisibility questions use the same inclusion–exclusion identity but different union/complement targets and scales. The coprimality and database-field questions introduce distinct interpretations.
+- No answer-key mismatch was found.
+
+
+## Source-indexed completion: Finite Markov-chain absorption and gambler's ruin (8/8)
+
+All eight active `gamblers-ruin` items were independently checked.
+
+| Stable source | Independent verification |
+|---|---|
+| `legacy-325` | First-step conditioning gives (h_i=\sum_jP_{ij}h_j), with boundary values 0 on L and 1 on U. |
+| `gamblers-ruin-b05` | (h_A=h_B/2), (h_B=h_A/2+1/2); solving gives (h_A=1/3). |
+| `new-P10` | The boundary conditions are (h_L=0) and (h_U=1), because the hitting event has failed or succeeded immediately at those states. |
+| `new-N23` | With transient matrix Q and one-step entry vector r, (h=Qh+r), hence ((I-Q)h=r). |
+| `new-F16` | The next-state partition and Markov property justify first-step conditioning; symmetry and stationarity are unnecessary. |
+| `gamblers-ruin-b07` | (h_A=\tfrac34h_B), (h_B=\tfrac12h_A+\tfrac12); solving gives (h_A=3/5=0.6000). |
+| `gamblers-ruin-b09` | Expected times satisfy (t_A=1+t_B/2), (t_B=1+t_A/2), giving (t_A=t_B=2). |
+| `new-F40` | In a finite chain, almost-sure absorption from every transient state requires that no closed communicating class can trap the chain outside the absorbing target sets. |
+
+### Quality observations
+
+- The bank progresses from the first-step harmonic equation and boundary values to the matrix solution, almost-sure absorption condition, and expected absorption time.
+- The two numerical hitting-probability items use the same two-state recurrence with different transition probabilities. The asymmetric (3/5) case is more informative; the symmetric (1/3) case is a candidate for retirement as a parameter-only repetition.
+- No answer-key mismatch was found.
