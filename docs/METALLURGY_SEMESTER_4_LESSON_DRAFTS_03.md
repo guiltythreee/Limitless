@@ -106,8 +106,8 @@ Thus `ΔP/L ≈ 198.8 Pa m⁻¹`. For a uniform bed of length `2.0 m`, the predi
 5. **Why must the Ergun equation use superficial velocity as defined?**  
    Its empirical coefficients are tied to the empty-column area convention. Interstitial velocity is higher by a void-fraction factor and cannot be substituted without reformulating the expression.
 
-6. **At fixed properties and bed structure, which Ergun contribution grows faster with velocity?**  
-   The inertial term grows as `u²`, while the viscous term grows as `u`; therefore the inertial contribution becomes relatively more important as velocity rises.
+6. **A bed has `ρ_p=2500 kg m⁻³`, `ρ_f=1.2 kg m⁻³` and `ε_mf=0.45`. Estimate the minimum-fluidisation pressure gradient.**  
+   `(ΔP/L)_mf≈(2500−1.2)(1−0.45)(9.81)=1.35×10⁴ Pa m⁻¹`. The estimate assumes a uniform bed and neglects wall/support effects.
 
 ### Checkpoint
 
