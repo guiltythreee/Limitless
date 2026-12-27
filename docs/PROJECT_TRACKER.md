@@ -4133,3 +4133,16 @@ Branch `claude/probability-chapter-1`. All 15 sequence 09 lessons gained an open
 - Regenerated `metallurgy-source/public/data/semester-four/mt252.json` from all six authored lesson tranches and added source/bundle/project regression assertions.
 - Backup branch `backup/mt252-before-remediation-20261227` preserves pre-MT252-remediation head `068ef31197f4cb44ac238c9d3449afaa37dcb65c`.
 - Remaining gates: source/version a real Cu–Ni reference or approved open thermodynamic database; independent review of the synthetic ternary exercise and phase-rule examples; exact-head generator/content regression and full PR CI. No merge or deployment.
+
+
+## MT256 Measurements and Control remediation — 27 December 2026
+
+- Completed the six-lesson syllabus/outcome pass against the official 42-hour MT256 outline.
+- Lesson 1 now covers zero/first/second-order models, standard step/ramp/impulse/sinusoidal test inputs, damping/overshoot/settling, tolerance versus uncertainty and a worked least-squares fit with residuals.
+- Lesson 2 now covers positive-displacement/turbine quantity meters and totalisation.
+- Lesson 3 now covers temperature scales, liquid-in-glass/bimetallic/filled-system thermometers, pyrometric cones/crayons/paints/pellets, bonded/unbonded gauges and Constantan/Karma-type alloy selection.
+- Lesson 4 now teaches liquid level, density/specific gravity, viscosity, acceleration and humidity methods. Lesson 5 now covers manual/automatic regulator modes and servomechanisms. Lesson 6 now includes P&ID tag interpretation, fault isolation, a MATLAB second-order script and a LabVIEW VI assignment specification.
+- Added P1 calibration/repeatability/hysteresis readings, P3 quantity-meter totaliser data and P6 second-order response/sensor-selection/P&ID fault data. All are explicitly synthetic.
+- Regenerated `metallurgy-source/public/data/semester-four/mt256.json` from all six source tranches and added source/bundle/project regression assertions.
+- Backup branch `backup/mt256-before-remediation-20261227` preserves pre-MT256-remediation head `5cf1579dcf2e0c58ff534ee4ca3da45f7b9ff1fe`.
+- Remaining gates: institutional MATLAB/LabVIEW access and actual VI execution, independent subject review, exact-head generator/content regression and full PR CI. No merge or deployment.
