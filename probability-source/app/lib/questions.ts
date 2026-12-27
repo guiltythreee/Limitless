@@ -41,6 +41,12 @@ export const retiredQuestionKeys: ReadonlySet<string> = new Set([
   "occupancy-coupon:3", // repeats the standard coupon-collector expectation already represented by the six-face die problem.
   "bayes:2", // repeats the factory-source posterior template retained in Total Probability and Conditional Probability.
   "gamblers-ruin:1", // symmetric two-state hitting-probability plug-in duplicates the retained asymmetric two-state system.
+  "events-operations:6", // direct symmetric-difference substitution duplicates the retained two-step exactly-one calculation in properties:1.
+  "probability-counting:5", // a second two-dice stopping race; retain the distinct 7-versus-11 race.
+  "de-morgan:11", // repeats a divisibility-complement count already represented by de-morgan:1.
+  "de-morgan:4", // identical-component failure probability is a parameter-only repeat of the heterogeneous sensor complement item.
+  "probability-counting:0", // one-step at-least-one-six calculation is subsumed by the comparison and threshold questions.
+  "exhaustive-partitions:5", // direct three-group weighted-average substitution repeats the retained partition example.
   "axioms:8", // repeats the Fréchet lower-bound impossibility calculation at axioms:7 with changed numbers.
   "axioms:11", // repeats the nonempty probability-zero event distinction already demonstrated by the infinite null event at axioms:2.
   "random-permutations:7", // repeats the choose-k-fixed-points times derangement calculation at random-permutations:1 with different n and k.
