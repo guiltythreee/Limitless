@@ -55,7 +55,7 @@
         "problem": "A liquid metal surrogate of density `7000 kg m⁻³` flows steadily through a circular pipe. The inlet diameter is `0.080 m` and the mean inlet velocity is `0.50 m s⁻¹`. The outlet diameter is `0.040 m`. Assume constant density and no leakage. Find the mass flow rate and outlet mean velocity.",
         "steps": [
           "1. Inlet area: `A₁ = πD₁²/4 = π(0.080 m)²/4 = 5.027 × 10⁻³ m²`.\n2. Volumetric flow: `Q = u₁A₁ = (0.50 m s⁻¹)(5.027 × 10⁻³ m²) = 2.513 × 10⁻³ m³ s⁻¹`.\n3. Mass flow: `ṁ = ρQ = (7000 kg m⁻³)(2.513 × 10⁻³ m³ s⁻¹) = 17.6 kg s⁻¹`.\n4. Outlet area is one quarter of inlet area because the diameter is halved. Continuity therefore requires `u₂ = 4u₁ = 2.00 m s⁻¹`.",
-          "Check: The same `Q` passes both sections. The velocity increases when the area decreases; the mass flow remains unchanged."
+          "The same `Q` passes both sections. The velocity increases when the area decreases; the mass flow remains unchanged."
         ]
       },
       {
@@ -65,7 +65,7 @@
           "Fourier's law gives the magnitude `q″ = k(T_h − T_c)/L`.",
           "`q″ = (1.5 W m⁻¹ K⁻¹)(800 K)/(0.20 m) = 6000 W m⁻²`.",
           "Heat flows from the hot face to the cold face. The negative sign in Fourier's law indicates that direction when the positive coordinate points toward increasing temperature.",
-          "Check: Doubling wall thickness would halve the heat flux under the same idealised conditions. Surface convection and temperature-dependent conductivity are not included."
+          "Doubling wall thickness would halve the heat flux under the same idealised conditions. Surface convection and temperature-dependent conductivity are not included."
         ]
       }
     ],
@@ -165,7 +165,7 @@
         "problem": "A liquid with density `1260 kg m⁻³` and viscosity `0.80 Pa s` flows at mean velocity `0.010 m s⁻¹` through a straight tube of diameter `0.010 m` and length `1.0 m`. Check the flow regime and estimate the pressure drop if the flow is fully developed and laminar.",
         "steps": [
           "1. Reynolds number: `Re = ρuD/μ = (1260)(0.010)(0.010)/0.80 = 0.158`. The flow is strongly laminar.\n2. For laminar pipe flow, `ΔP = 32μuL/D²`.\n3. `ΔP = 32(0.80)(0.010)(1.0)/(0.010)² = 2560 Pa = 2.56 kPa`.",
-          "Check: The low Reynolds number is consistent with the laminar assumption. The result excludes entrance losses and fittings."
+          "The low Reynolds number is consistent with the laminar assumption. The result excludes entrance losses and fittings."
         ]
       }
     ],
@@ -261,23 +261,19 @@
         "expr": "Q_th=pS`; conductance: `C=Q_th/(p_1−p_2)"
       },
       {
-        "name": "Tube-bank pressure drop",
+        "name": "Tube-bank pressure-drop estimate (supplied geometry-specific coefficient)",
         "expr": "ΔP=K_bank(ρU_max²/2)"
       },
       {
         "name": "Isentropic critical pressure ratio",
-        "expr": "p*/p_0=[2/(γ+1)]^{γ/(γ−1)}"
+        "expr": "p*/p_0=[2/(γ+1)]^{γ/(γ−1)}`; throat temperature: `T*/T_0=2/(γ+1)"
       },
       {
-        "name": "Choked-throat temperature",
-        "expr": "T*/T_0=2/(γ+1)"
-      },
-      {
-        "name": "Constant-speed chamber evacuation",
+        "name": "Chamber evacuation at constant effective speed and negligible gas load",
         "expr": "S_eff=(V/t)ln(p_0/p_1)"
       },
       {
-        "name": "Pump and line conductance",
+        "name": "Pump speed with finite line conductance",
         "expr": "1/S_eff=1/S_p+1/C"
       }
     ],
@@ -303,16 +299,16 @@
     ],
     "exercises": [
       {
-        "prompt": "Tube-bank pressure drop. A cross-flow tube bank has a supplied bank loss coefficient K_bank=1.25, referenced to maximum gap velocity U_max=4.0 m s⁻¹. The gas density is 1.20 kg m⁻³. Estimate the bank pressure drop.",
-        "solution": "ΔP=K_bank(ρU_max²/2)=1.25(1.20×4.0²/2)=12.0 Pa. The coefficient is valid only for the stated bank geometry and reference velocity."
+        "prompt": "Tube-bank pressure drop.",
+        "solution": "A cross-flow tube bank has a supplied bank loss coefficient `K_bank=1.25`, referenced to maximum gap velocity `U_max=4.0 m s⁻¹`. The gas density is `1.20 kg m⁻³`. Estimate the bank pressure drop.  \n   `ΔP=K_bank(ρU_max²/2)=1.25(1.20×4.0²/2)=12.0 Pa`. The coefficient is valid only for the stated bank geometry and reference velocity."
       },
       {
-        "prompt": "Choked convergent nozzle. Air (γ=1.40) enters a frictionless, adiabatic nozzle at p_0=500 kPa absolute and T_0=500 K; the back pressure is 100 kPa absolute. Determine whether the throat is choked and find its critical pressure and temperature.",
-        "solution": "p*/p_0=[2/(γ+1)]^{γ/(γ−1)}=0.5283; the back-pressure ratio is 0.200, so the throat is choked. p*=0.5283×500=264.2 kPa and T*=T_0[2/(γ+1)]=416.7 K. This identifies the throat state; a mass-flow calculation also requires throat area."
+        "prompt": "Choked convergent nozzle.",
+        "solution": "Air (`γ=1.40`) enters a frictionless, adiabatic nozzle at `p_0=500 kPa` absolute and `T_0=500 K`; the back pressure is `100 kPa` absolute. Determine whether the throat is choked and find its critical pressure and temperature.  \n   `p*/p_0=[2/(γ+1)]^{γ/(γ−1)}=0.5283`; the back-pressure ratio is `0.200`, so the throat is choked. `p*=0.5283×500=264.2 kPa` and `T*=T_0[2/(γ+1)]=416.7 K`. This identifies the throat state; a mass-flow calculation also requires throat area."
       },
       {
-        "prompt": "Vacuum pump and line sizing. A 2.0 m³ chamber must be evacuated from 1000 Pa to 100 Pa in 300 s. Neglect gas load and assume constant speed. The connecting-line conductance is C=0.020 m³ s⁻¹. Find the required effective speed at the chamber and the nominal pump speed.",
-        "solution": "S_eff=(V/t)ln(p_0/p_1)=(2.0/300)ln(10)=0.01535 m³ s⁻¹. Since 1/S_eff=1/S_p+1/C, S_p=S_eff C/(C−S_eff)=0.0660 m³ s⁻¹ (approximately 3.96 m³ min⁻¹). The nominal pump speed must exceed the chamber speed because the line conductance limits throughput."
+        "prompt": "Vacuum pump and line sizing.",
+        "solution": "A `2.0 m³` chamber must be evacuated from `1000 Pa` to `100 Pa` in `300 s`. Neglect gas load and assume constant speed. The connecting-line conductance is `C=0.020 m³ s⁻¹`. Find the required effective speed at the chamber and the nominal pump speed.  \n   `S_eff=(V/t)ln(p_0/p_1)=(2.0/300)ln(10)=0.01535 m³ s⁻¹`. Since `1/S_eff=1/S_p+1/C`, `S_p=S_eff C/(C−S_eff)=0.0660 m³ s⁻¹` (approximately `3.96 m³ min⁻¹`). The nominal pump speed must exceed the chamber speed because the line conductance limits throughput."
       },
       {
         "prompt": "A packed-bed calculation uses `Q=0.012 m³ s⁻¹` and column area `0.060 m²`. Find superficial velocity.",
@@ -412,12 +408,15 @@
     "memorise": [],
     "examples": [
       {
-        "title": "Heat loss through a cylindrical refractory",
+        "title": "Cylindrical refractory heat loss and critical insulation radius",
         "problem": "A cylindrical furnace lining has inner radius `r_i=0.10 m`, outer radius `r_o=0.20 m`, length `L=2.0 m` and constant conductivity `k=1.5 W m⁻¹ K⁻¹`. The inner and outer surface temperatures are `800 °C` and `300 °C`. Estimate steady radial heat loss, neglecting end effects.",
         "steps": [
           "The temperature difference is `ΔT=500 K`. Use the cylindrical expression:\n`Q̇=2π(1.5)(2.0)(500)/ln(0.20/0.10)`.",
           "Since `ln 2=0.6931`,\n`Q̇≈9424.8/0.6931≈13,600 W=13.6 kW`.",
-          "The calculation assumes constant conductivity and fixed surface temperatures. It excludes external convection and radiation beyond the stated outer surface."
+          "The calculation assumes constant conductivity and fixed surface temperatures. It excludes external convection and radiation beyond the stated outer surface.",
+          "Now consider adding a cylindrical insulation layer with conductivity `k_ins=0.080 W m⁻¹ K⁻¹` to a cylinder whose bare outer radius is `0.20 m`. If the external convection coefficient is `h=15 W m⁻² K⁻¹`, the critical radius is",
+          "`r_c=k_ins/h=0.080/15=5.33×10⁻³ m=5.33 mm`.",
+          "The bare radius (`200 mm`) is much greater than the critical radius. Under this convection-only criterion, adding insulation increases the total thermal resistance and reduces heat loss. The critical-radius test predicts the direction of the change; calculating the new heat rate still requires the insulation thickness and the outer boundary conditions."
         ]
       },
       {
@@ -449,8 +448,8 @@
         "solution": "`Q̇=30×0.50×100=1500 W`."
       },
       {
-        "prompt": "Why must absolute temperature be used in the Stefan–Boltzmann equation?",
-        "solution": "The fourth-power radiation law is defined on the absolute thermodynamic temperature scale; Celsius raised to the fourth power has no physical meaning here."
+        "prompt": "An explicit one-dimensional finite-difference model uses `α_t=5.0×10⁻⁶ m² s⁻¹`, grid spacing `Δx=0.010 m` and time step `Δt=5.0 s`. Calculate the Fourier number and the maximum time step allowed by `Fo≤1/2`. Is the chosen step stable?",
+        "solution": "`Fo=α_tΔt/(Δx)²=(5.0×10⁻⁶×5.0)/(0.010)²=0.25`. The maximum stable time step is `Δt_max=0.5(Δx)²/α_t=10.0 s`; the chosen `5.0 s` step satisfies the stability limit."
       },
       {
         "prompt": "A heat exchanger has terminal temperature differences of 100 K and 50 K, with `U=500 W m⁻² K⁻¹` and `A=2.0 m²`. Estimate heat duty using LMTD.",
