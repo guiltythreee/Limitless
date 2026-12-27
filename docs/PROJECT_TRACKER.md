@@ -1,3 +1,10 @@
+## Latest MT251 Jakob tube-bank checkpoint — 27 December 2026
+
+- Backup branch `backup/mt251-vacuum-assertion-before-fix-20261227` preserves the pre-fix head `b09d04ed080b8b480f0ad40324816ebc0b84acbb`.
+- Corrected the stale gas-load formula-label assertion; the authored formula and generated bundle retain the canonical label `Steady chamber pressure under constant gas load`.
+- Added Jakob inline/staggered gas tube-bank pressure-drop correlations, maximum-gap-velocity selection and a five-row worked comparison. Calculated `Re_max=9.56×10³`, `Δp_inline=15.7 Pa`, `Δp_staggered=36.0 Pa` for the stated geometry and properties. The empirical ±25% scatter and omitted header/bypass losses are explicit.
+- Updated lesson source, learner JSON, regression assertions, academic review and cold-solve audit. Exact generator parity and exact-head CI are pending. No merge or production deployment.
+
 ## Latest MT251 vacuum gas-load checkpoint — 27 December 2026\n\n- Backup branch `backup/mt251-vacuum-gas-load-before-20261227` preserves pre-change head `301cdd9897ce0675002ed95632ffb07eabb278af`.\n- Added chamber gas-load sources, rate-of-rise estimation, steady/transient pressure equations, and roughing/high-vacuum pump-selection constraints to MT251 Lesson 3.\n- Replaced the redundant superficial-velocity practice item with gas-load and conductance sizing: `Q_total=5.0×10⁻⁶ Pa m³ s⁻¹`, `S_eff=0.050 m³ s⁻¹`, `S_p=0.0667 m³ s⁻¹`.\n- Source and JSON bundle were updated together; exact generator parity, targeted regression and exact-head CI are pending. No merge or production deployment.\n\n# Current checkpoint — 27 December 2026 (MT251 tube-bank and convergent-divergent nozzle design)
 
 - Backed up the exact pre-change PR head `daccb14da1bab442add2f8e33eb7ee78e766feb6` as `backup/mt251-correlation-cd-nozzle-before-20261227`.
