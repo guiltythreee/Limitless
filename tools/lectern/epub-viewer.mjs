@@ -511,10 +511,10 @@ export async function openEpubViewer(host, {
         if (!toc.length) {
           list.append(el('p', { class: 'lc-epub-empty' }, 'This book does not provide a table of contents.'));
         } else {
+          const activeItem = toc.find(entry => entry.href === requestedTocHref) ||
+            tocItemForLocation(toc, currentLocation(rendition), book.spine, rendition) ||
+            toc.find(entry => entry.href === chapterSelect.value) || null;
           for (const item of toc) {
-            const activeItem = toc.find(entry => entry.href === requestedTocHref) ||
-              toc.find(entry => entry.href === chapterSelect.value) ||
-              tocItemForLocation(toc, currentLocation(rendition), book.spine, rendition);
             const active = activeItem?.href === item.href;
             list.append(el('button', {
               type: 'button',
