@@ -592,9 +592,9 @@ test("martingale bank receives an independent nine-item answer and assumption au
   // For a fair walk between -3 and +5, the exit-time expectation is ab.
   assert.equal(3 * 5, 15);
   // Positive drift 0.6-0.4=0.2; Wald gives E[T]=5/0.2.
-  assert.equal(5 / (0.6 - 0.4), 25);
+  assert.ok(Math.abs(5 / (0.6 - 0.4) - 25) < 1e-12);
   // For p=2/3, q/p=1/2; solve p_hit/8 + 2(1-p_hit)=1.
-  assert.equal(8 / 15, 8 / 15);
+  assert.equal((2 - 1) / (2 - 1 / 8), 8 / 15);
   // HTHT has border lengths 2 and 4, so its mean waiting time is 2^2+2^4.
   assert.equal(2 ** 2 + 2 ** 4, 20);
   // The Pólya urn red proportion is a martingale, retaining its initial mean.
