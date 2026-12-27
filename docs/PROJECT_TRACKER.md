@@ -4024,3 +4024,12 @@ Branch `claude/probability-chapter-1`. All 15 sequence 09 lessons gained an open
 - PR #1394 is superseded and remains Draft only as historical source. Its unique Guesstimation/Game Theory work is in #1436; do not merge the stale branch. The correctness handoff is preserved in `docs/MATHEMATICS_CORRECTNESS_HANDOFF_2026-12-24.md`.
 - Passing CI is not independent academic certification. A separate subject-matter review/cold-solving pass remains outstanding.
 - Remaining Mathematics work: Logical Reasoning and Combinatorics coverage gaps, plus Guesstimation method-evidence gaps. Keep these separate from the completed scoring/Jensen corrections.
+
+
+## Network resilience audit refresh — 27 December 2026
+
+- Current source baseline: `31166845825c4c01e9f5b421d795a6c66a8381c0`. The refreshed route/data-class matrix and implementation handoff are in `docs/RESILIENT_EXPERIENCE_AUDIT_2026-12-27.md`; it supersedes the 19 December source audit for current status.
+- Runtime recovery already on main: homepage Learning Pulse (#863), Probability Books 01/02 (#865), Metallurgy partial-content retry (#860), CSES Worker timeout/2 MB streaming cap (#990), Supabase account-sync retry/backoff, and module-owned storage-health contracts.
+- Open acceptance/fix branches: #1628 (bounded production smoke verifier; exact-head checks passed, awaiting independent review), #1629 (Probability/Metallurgy browser recovery acceptance; latest event's tooling and visual runs still in progress at audit time), and #1630 (CSES-only reconnect retry; exact-head browser/live Worker and all listed validation passed, awaiting independent review).
+- Static export version skew remains separate under #890; CI version overrides do not establish end-user browser version affinity. No Cloudflare account/hostname operation was performed.
+- No runtime, generated export, dependency, cache, service worker, learner data, Supabase row, or production deployment changed. Lectern is explicitly excluded.
