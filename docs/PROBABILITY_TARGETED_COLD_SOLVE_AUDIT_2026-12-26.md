@@ -1266,3 +1266,27 @@ Three complete banks were independently checked.
 - No answer-key mismatch was found in these 26 items.
 
 **Updated cumulative unique cold-solve total: 569 of 638 active questions across 58 complete lesson banks.** There are 69 active questions outside this targeted cold-solve record.
+
+
+## Additional lesson bank: Finite-chain absorption and gambler's ruin (8/8)
+
+All eight active items in `gamblers-ruin` were independently checked using first-step equations and transient-matrix systems.
+
+| Stable source | Independent verification |
+|---|---|
+| `legacy-325` | Hitting probability satisfies (h_i=\sum_jP_{ij}h_j) at transient states, with boundary values 0 on (L) and 1 on (U). |
+| `gamblers-ruin-b05` | (h_A=h_B/2), (h_B=h_A/2+1/2), giving (h_A=1/3). |
+| `new-P10` | For (h_i=P_i(T_U<T_L)), the absorbing boundary values are (h=0) on (L) and (h=1) on (U). |
+| `new-N23` | First-step equations (h=Qh+r) rearrange to ((I-Q)h=r), under the stated row-transition convention. |
+| `new-F16` | The first-step equation follows by partitioning paths according to the next state and applying the Markov property; independence of states is not assumed. |
+| `gamblers-ruin-b07` | (h_A=(3/4)h_B), (h_B=(1/2)h_A+1/2). Solving gives (h_A=3/5=0.6). |
+| `gamblers-ruin-b09` | Expected absorption equations (t_A=1+t_B/2), (t_B=1+t_A/2) give (t_A=2) transitions. |
+| `new-F40` | In a finite chain, absence of a closed communicating class outside the absorbing sets ensures eventual entry into an absorbing set from every transient state. |
+
+### Quality observations
+
+- The bank distinguishes hitting probabilities from expected hitting times, boundary conditions from transient equations, and the vector equation ((I-Q)h=r) from an incoming-transition transpose.
+- It makes the almost-sure absorption condition explicit rather than assuming that the mere existence of an absorbing state is enough.
+- No answer-key mismatch was found in this eight-item bank.
+
+**Updated cumulative unique cold-solve total: 577 of 638 active questions across 59 complete lesson banks.** There are 61 active questions outside this targeted cold-solve record.
