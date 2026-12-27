@@ -1,3 +1,10 @@
+# Current checkpoint — 27 December 2026 (Semester 4 academic audit persisted; MT251 correction started)
+
+- Full consolidated academic audit saved at docs/METALLURGY_SEMESTER_4_ACADEMIC_REVIEW_AND_REMEDIATION.md. It records the MT251–MT255 syllabus/lesson comparisons, detailed numerical and project-data checks, MT256 preliminary gaps, cohort applicability, evidence limitations and ordered remediation backlog.
+- MT251 Lesson 3 Ergun worked-example arithmetic corrected in the authored Markdown and generated learner-facing JSON: viscous contribution 67.5 Pa m⁻¹, total gradient 198.8 Pa m⁻¹ and 2.0 m bed drop 397.5 Pa. The tranche numerical-audit line is corrected as well.
+- The calculation correction has not yet been validated by the documented bundle generator or exact-head CI. Run the Semester Four content generator/check and course regressions before treating it as complete.
+- PR #1597 remains draft; no merge or production deployment. The independent subject review, admission-batch confirmation, visual-asset and remaining syllabus gates remain open.
+
 # Current checkpoint — 27 December 2026 (Semester 4 curriculum-quality evidence)
 
 - PR [#1597](https://github.com/guiltythreee/Limitless/pull/1597) now extends the existing Metallurgy curriculum-quality profile system; no parallel ledger, registry, assessment engine, question bank or learner-progress store was introduced.
