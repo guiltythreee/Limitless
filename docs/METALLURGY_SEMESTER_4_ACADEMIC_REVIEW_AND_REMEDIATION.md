@@ -264,6 +264,7 @@ The departmental outline specifies 52 teaching hours, 4 credits and outcomes cov
 - Thermal analysis: TGA, DTA and DSC are taught; temperature-modulated DSC is present in Lessons 2 and 6. DMTA is included at introductory level.
 - Surface characterisation: XPS, AFM and STM are taught in Lesson 5; the comparison between electron microscopy and scanning-probe microscopy is not fully developed.
 - Spectroanalytical methods: Beer–Lambert, IR, UV–Vis and AAS are covered in Lessons 1, 3 and 4.
+- Lesson 6 now maps method combinations across five material families and clarifies identification versus exact-grade confirmation; a full evidence-based reverse-engineering case remains to be developed.
 
 ### 6.2 Gaps
 
@@ -274,7 +275,7 @@ The departmental outline specifies 52 teaching hours, 4 credits and outcomes cov
 - STM tunnelling-current and instrumentation depth is limited.
 - Selection rules are not systematic; the IR dipole-moment condition appears, but allowed/forbidden transitions need a structured explanation.
 - AAS background correction, spectral interference and detection limits need depth.
-- The reverse-engineering outcome is not demonstrated across the stated material families. P6 is limited to an unknown alloy/coating; add a linked multi-material case spanning metal, polymer, ceramic, composite and biomedical material.
+- The reverse-engineering outcome was initially concentrated on an unknown alloy/coating. Lesson 6 now adds a comparative method-selection route across metal, polymer, ceramic, fibre-reinforced composite and biomedical metallic products. This is introductory coverage, not yet a complete worked reverse-engineering case with supplied multi-method data and independent review.
 
 ### 6.3 Numerical audit
 
@@ -294,6 +295,10 @@ No substantive arithmetic error was found in the checked examples:
 - **P5 XPS/AFM:** survey compositions sum to 100 at.% (cleaned Al 66/O 24/C 10; oxidised Al 48/O 45/C 7). AFM RMS roughness changes from 4 nm to 18 nm. The supplied Fe 2p peak at 710.8 eV conflicts with Fe being absent from the survey table; explain whether it is trace/below quantification, substrate, contamination or a separate high-resolution acquisition.
 
 Synthetic datasets are teaching inputs, not experimental measurements.
+
+### 6.5 Bounded cross-material remediation — 27 December 2026
+
+Lesson 6 now introduces comparative measurement plans for metals, polymers, ceramics, fibre-reinforced composites and biomedical metallic components. It pairs each candidate material question with appropriate bulk, phase, surface, thermal, molecular and microscopy methods, and explicitly warns that a family-level match does not establish an exact commercial grade or processing history. The generated MT255 learner bundle has been updated and source/bundle regression assertions added. A complete worked case with linked multi-method measurements, uncertainty and independent review remains outstanding.
 
 ## 7. MT256 — Measurements and Control
 
