@@ -59,7 +59,16 @@ export async function readPdfOutline(doc) {
         }
         if (!Array.isArray(destination) || !destination[0] || typeof doc.getPageIndex !== 'function') return null;
         const page = await doc.getPageIndex(destination[0]);
-        return Number.isInteger(page) && page >= 0 && page < doc.numPages ? page : null;
+        if (!Number.isInteger(page) || page < 0 || page >= doc.numPages) return null;
+
+        // Keep the explicit destination mode and its nullable numeric operands.
+        // The page reference itself is deliberately omitted: it is a PDF.js
+        // internal object, not stable or serializable reader state.
+        const mode = typeof destination[1] === 'string' ? destination[1] : null;
+        const args = mode ? destination.slice(2).map(value =>
+          value === null ? null : Number.isFinite(value) ? value : null
+        ) : [];
+        return { page, ...(mode ? { destination: { mode, args } } : {}) };
       } catch {
         return null;
       }
@@ -73,15 +82,20 @@ export async function readPdfOutline(doc) {
     async function readLevel(items) {
       const resolved = [];
       for (const item of items || []) {
-        const page = await resolvePage(item);
+        const resolvedPage = await resolvePage(item);
         const title = clean(item?.title || '');
         const children = await readLevel(item.items);
-        if (page === null || !title) {
+        if (!resolvedPage || !title) {
           // A malformed parent destination must not hide valid child bookmarks.
           resolved.push(...children);
           continue;
         }
-        resolved.push({ p: page, title, ...(children.length ? { children } : {}) });
+        resolved.push({
+          p: resolvedPage.page,
+          title,
+          ...(resolvedPage.destination ? { destination: resolvedPage.destination } : {}),
+          ...(children.length ? { children } : {})
+        });
       }
       const seen = new Set();
       return resolved
