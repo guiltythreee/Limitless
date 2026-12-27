@@ -3,6 +3,60 @@
 const { validateDependabotUpdate } = require('./validate-dependabot-pr.cjs');
 
 const VALIDATION_RULES = Object.freeze([
+  // Exact authoring/maintenance paths owned by the consolidated Open-source tooling validator.
+  { prefix: 'tooling/math_verification/', workflow: 'Open-source tooling validation' },
+  { prefix: 'tooling/integrations/', workflow: 'Open-source tooling validation' },
+  // Quant Trading registration and its exact contract test are curriculum metadata, not learner UI.
+  { paths: new Set(['quant-trading/registration.ts', 'quant-trading/curriculum-quality-profile.ts', 'quant-trading/quant-trading.test.mjs']), workflow: 'Content Processing Engine' },
+  // Probability source evidence scripts and curriculum metadata require the Content Engine in addition to the module build.
+  { paths: new Set([
+    'probability-source/app/content/coverage.ts',
+    'probability-source/app/studies/registration.ts',
+    'probability-source/scripts/curriculum-evidence.mjs',
+    'probability-source/scripts/test-curriculum-evidence.mjs',
+    'probability-source/scripts/validate-curriculum.mjs',
+  ]), workflow: 'Content Processing Engine' },
+  // Shared reference-registration tests have two exact owners; other shared paths remain high risk/manual.
+  { paths: new Set(['shared/studies/reference-registrations.test.mjs']), workflow: 'Test shared study engine' },
+  { paths: new Set(['shared/studies/reference-registrations.test.mjs']), workflow: 'Content Processing Engine' },
+  { paths: new Set(['studies-catalog.js']), workflow: 'Content Processing Engine' },
+  { paths: new Set(['studies-catalog.js']), workflow: 'Development dashboard security and contract tests' },
+  { paths: new Set(['docs/PROBABILITY_CURRICULUM_AUDIT_HANDOFF_2026-12-17.md']), workflow: 'Content Processing Engine' },
+  // Logical Reasoning and Linear Algebra metadata also feed the generated curriculum catalogue.
+  { paths: new Set([
+    'logical-reasoning-source/app/content/coverage.ts',
+    'logical-reasoning-source/app/studies/registration.ts',
+    'logical-reasoning-source/app/studies/curriculum-quality-profile.ts',
+    'logical-reasoning-source/scripts/validate-curriculum.mjs',
+    'linear-algebra-source/app/content/coverage.ts',
+    'linear-algebra-source/app/studies/registration.ts',
+    'linear-algebra-source/scripts/validate-curriculum.mjs',
+  ]), workflow: 'Content Processing Engine' },
+  // Combinatorics metadata and its source-list contract are validated by the Content Engine.
+  // index.html remains a UI path and therefore still requires manual/browser review.
+  { paths: new Set([
+    'combinatorics/index.html',
+    'combinatorics/published-topics.mjs',
+    'combinatorics/registration.ts',
+    'scripts/test-learner-facing-curriculum-boundary.mjs',
+  ]), workflow: 'Content Processing Engine' },
+  // All known Studies registrations/profiles and source coverage files must also pass the dashboard contract.
+  { paths: new Set([
+    'combinatorics/registration.ts',
+    'linear-algebra-source/app/content/coverage.ts',
+    'linear-algebra-source/app/studies/registration.ts',
+    'logical-reasoning-source/app/content/coverage.ts',
+    'logical-reasoning-source/app/studies/curriculum-quality-profile.ts',
+    'logical-reasoning-source/app/studies/registration.ts',
+    'metallurgy-source/app/studies/curriculum-quality-profiles.ts',
+    'metallurgy-source/app/studies/registration.ts',
+    'probability-source/app/content/coverage.ts',
+    'probability-source/app/studies/registration.ts',
+    'quant-trading/curriculum-quality-profile.ts',
+    'quant-trading/registration.ts',
+    'statistics-source/app/studies/curriculum-quality-profile.ts',
+    'statistics-source/app/studies/registration.ts',
+  ]), workflow: 'Development dashboard security and contract tests' },
   { prefix: 'probability-source/', workflow: 'Build Probability' },
   { prefix: 'statistics-source/', workflow: 'Build Statistics' },
   { prefix: 'linear-algebra-source/', workflow: 'Build Linear Algebra' },
@@ -18,6 +72,7 @@ const VALIDATION_RULES = Object.freeze([
     'scripts/validate-content-registrations.mjs',
   ]), workflow: 'Content Processing Engine' },
   { paths: new Set(['scripts/test-production-search.mjs']), workflow: 'Site-wide Search Validation' },
+  { paths: new Set(['tooling/web-quality/audit-codeforces-practice.mjs']), workflow: 'Open-source tooling validation' },
   { paths: new Set(['tools/typing-next-source/e2e/math-trainer.spec.ts']), workflow: 'Maths Trainer Regression Tests' },
   // Test-only changes are eligible only when the existing workflow executes the
   // changed test on the exact PR head. Sensitive progress/reward/backup/sync
@@ -126,7 +181,8 @@ function isHighRiskPath(value) {
   const path = normalizePath(value);
   const lower = path.toLowerCase();
   const basename = lower.split('/').at(-1) ?? lower;
-  if (path.startsWith('.github/') || path.startsWith('shared/')) return true;
+  if (path.startsWith('.github/')) return true;
+  if (path.startsWith('shared/') && path !== 'shared/studies/reference-registrations.test.mjs') return true;
   if (PROTECTED_DOCUMENTS.has(path) || MANUAL_REVIEW_FILES.has(path)) return true;
   if (/^(wrangler\.|worker\.js$|package\.json$|package-lock\.json$|npm-shrinkwrap\.json$|pnpm-lock\.yaml$|yarn\.lock$|bun\.lockb$)/i.test(basename)) return true;
   if (/\.(sql|prisma)$/i.test(path)) return true;
@@ -140,11 +196,13 @@ function isTestPath(value) {
   const basename = path.split('/').at(-1) ?? path;
   return /(^|\/)(?:tests?|__tests__)\/[^/]+\.(?:cjs|mjs|js|ts|tsx)$/i.test(path)
     || /^(?:test|spec)-[^/]+\.(?:cjs|mjs|js|ts|tsx)$/i.test(basename)
-    || /\.(?:test|spec)\.(?:cjs|mjs|js|ts|tsx)$/i.test(basename);
+    || /\.(?:test|spec)\.(?:cjs|mjs|js|ts|tsx)$/i.test(basename)
+    || path === 'tooling/web-quality/audit-codeforces-practice.mjs';
 }
 
 function isUiPath(value) {
   const path = normalizePath(value);
+  if (path === 'studies-catalog.js' || path === 'combinatorics/published-topics.mjs') return false;
   const isPublicAssetPath = /(^|\/)(?:public|assets)\//i.test(path);
   if ((!isPublicAssetPath && /(^|\/)scripts\//i.test(path)) || isTestPath(path)) return false;
   return /\.(css|scss|sass|less|html?|js|mjs|tsx|jsx|svg|png|jpe?g|gif|webp|avif|woff2?|ttf|otf)$/i.test(path);
