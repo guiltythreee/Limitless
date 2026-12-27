@@ -4,8 +4,8 @@
 
 ## Current bank status
 
-- Historical catalogue: **658 questions** across 63 published lessons.
-- Current active bank: **615 questions** — 584 multiple-choice and 31 numeric-response.
+- Historical catalogue: **659 questions** across 63 published lessons.
+- Current active bank: **616 questions** — 585 multiple-choice and 31 numeric-response.
 - Archived for historical resolution: **43 questions** — 33 multiple-choice and 10 numeric-response.
 - An earlier 638-question active baseline was independently cold-solved before the first targeted retirement passes. Later additions have separate, scoped verification records: all 9 martingale questions, all 12 generating-functions questions, and the two latest equally-likely additions have been independently re-derived and regression-checked. This is not a claim that every current question, explanation, distractor, or learning flow has received a fresh end-to-end audit.
 - Correct answer keys are necessary but not sufficient for study readiness. This audit does not yet certify every explanation, distractor, lesson exposition, accessibility path, or cognitive-demand classification.
@@ -550,19 +550,18 @@ Two routine questions were archived without replacement: the two-person birthday
 
 The two additions are mathematically substantive rather than cosmetic. The finite-fibre theorem makes precise when equiprobability survives aggregation, while the card-hand application partitions a constrained sample by whether the ace of hearts is selected. The latter was independently counted as 210,420 favourable hands out of 2,598,960, giving 501/6,188.
 
-### Continuity of probability — 7 active items
+### Continuity of probability — revised 8 active items
 
 | Demand category | Count | Evidence/examples |
 |---|---:|---|
 | Conceptual understanding | 2 | Uniform-distribution statements and identifying claims not justified by continuity from above/below alone. |
 | Routine foundations | 4 | Increasing-event limit, decreasing-event limit, an expanding uniform interval, and a shrinking uniform interval. |
 | Multi-step reasoning | 1 | Probability of no head in an infinite sequence, obtained as a limit of finite no-head events. |
-| Unfamiliar applications | 0 | No separate unfamiliar application. |
-| Proofs/counterexamples | 0 | No standalone proof/counterexample item. |
-| Mixed advanced | 0 | No mixed advanced item. |
+| Unfamiliar applications | 0 | No distinct unfamiliar application yet. |
+| Proofs/counterexamples | 1 | A decreasing sequence of infinite-Lebesgue-measure sets with empty intersection shows why finite measure of the first set is required for continuity from above. |
+| Mixed advanced | 0 | No distinct mixed-advanced item. |
 
-The two uniform-interval limits are retained because one approaches the whole support while the other shrinks to a null set; they illustrate opposite continuity behaviours.
-
+The two uniform-interval limits are retained because one approaches the whole support while the other shrinks to a null set; they illustrate opposite continuity behaviours. The new counterexample makes the finite-first-measure assumption explicit: on ℝ, Bₙ=[n,∞) decreases to ∅ while λ(Bₙ)=∞ for every n. This does not contradict continuity of probability, where P(B₁)≤1 makes the hypothesis automatic.
 
 ### Counting principles and arrangements — 12 active items
 
@@ -1014,20 +1013,20 @@ The martingale bank now has **10 active questions**, provisionally classified as
 - Added regression checks for stable-key archival, source IDs, independent arithmetic, random-sum coefficients, and the limit-theorem conclusion. These checks are committed but are not claimed as passing until exact-head CI completes.
 
 
-### Core-bank demand reconciliation after generating-functions and equally-likely revisions — 27 December
-The Generating Functions and Equally Likely Outcomes lessons are part of the Core bank. The generating-functions pass retired seven and added four; the equally-likely pass retired two and added two. The Core total remains **347**.
+### Core-bank demand reconciliation after generating-functions, equally-likely and continuity revisions — 27 December
+The Generating Functions, Equally Likely Outcomes and Continuity of Probability lessons are part of the Core bank. The generating-functions pass retired seven and added four; the equally-likely pass retired two and added two; the continuity pass added one theorem-edge-case counterexample. The Core total is now **348**.
 
-| Demand category | Previous Core count | Generating-functions delta | Equally-likely delta | Current Core count |
-|---|---:|---:|---:|---:|
-| Conceptual understanding | 55 | 0 | 0 | 55 |
-| Routine foundations | 123 | −7 | −2 | 114 |
-| Multi-step reasoning | 138 | +1 | 0 | 139 |
-| Unfamiliar applications | 12 | +1 | +1 | 14 |
-| Proofs/counterexamples | 6 | +1 | +1 | 8 |
-| Mixed advanced | 16 | +1 | 0 | 17 |
-| **Total** | **350** | **−3** | **0** | **347** |
+| Demand category | Previous Core count | Generating-functions delta | Equally-likely delta | Continuity delta | Current Core count |
+|---|---:|---:|---:|---:|---:|
+| Conceptual understanding | 55 | 0 | 0 | 0 | 55 |
+| Routine foundations | 123 | −7 | −2 | 0 | 114 |
+| Multi-step reasoning | 138 | +1 | 0 | 0 | 139 |
+| Unfamiliar applications | 12 | +1 | +1 | 0 | 14 |
+| Proofs/counterexamples | 6 | +1 | +1 | +1 | 9 |
+| Mixed advanced | 16 | +1 | 0 | 0 | 17 |
+| **Total** | **350** | **−3** | **0** | **+1** | **348** |
 
-Current proportions are approximately **15.9% conceptual, 32.9% routine, 40.1% multi-step, 4.0% unfamiliar, 2.3% proof/counterexample, and 4.9% mixed advanced**. The global bank remains far from its requested unfamiliar-application, proof/counterexample and mixed-advanced targets, and still overweights routine foundations. The classification remains a first-pass dominant-demand audit, not a readiness certification.
+Current proportions are approximately **15.8% conceptual, 32.8% routine, 39.9% multi-step, 4.0% unfamiliar, 2.6% proof/counterexample, and 4.9% mixed advanced**. The global bank remains far from its requested unfamiliar-application, proof/counterexample and mixed-advanced targets, and still overweights routine foundations. The classification remains a first-pass dominant-demand audit, not a readiness certification.
 
 
 ### Equally-likely outcomes revision — 27 December
@@ -1038,3 +1037,11 @@ Current proportions are approximately **15.9% conceptual, 32.9% routine, 40.1% m
 - The Core total remains 347. Updated Core profile: 55 conceptual, 114 routine, 139 multi-step, 14 unfamiliar, 8 proof/counterexample, 17 mixed advanced.
 - Catalogue after this pass: **658 historical**, **615 active** (584 MCQ, 31 numeric-response), **43 archived** (33 MCQ, 10 numeric-response).
 - Regression coverage now checks the equal-fibre criterion, card-hand case split and exact combinatorial counts, and archival resolution of both retired keys. Exact-head CI remains the validation gate.
+
+### Continuity-of-probability edge-case addition — 27 December
+- Added a fifth theory paragraph to the Continuity of Probability lesson explaining why the finite-first-measure hypothesis for continuity from above is essential on general measure spaces. The example Bₙ=[n,∞) under Lebesgue measure decreases to the empty set while every λ(Bₙ)=∞.
+- Added continuity:7 (new-CONTINUITY-COUNTEREXAMPLE-01), a proof/counterexample assessment requiring the learner to identify the failed hypothesis rather than incorrectly apply continuity from above.
+- The continuity bank now has 8 active questions: 2 conceptual, 4 routine, 1 multi-step, and 1 proof/counterexample.
+- The Core bank now has **348** questions: 55 conceptual, 114 routine, 139 multi-step, 14 unfamiliar applications, 9 proofs/counterexamples, and 17 mixed advanced.
+- Catalogue after this addition: **659 historical**, **616 active** (585 MCQ, 31 numeric-response), **43 archived** (33 MCQ, 10 numeric-response).
+- Added a regression check for the new source ID, answer key, stated finite-measure hypothesis and stable key. Exact-head CI remains the validation gate.
