@@ -20,6 +20,7 @@ on:
       - "README.md"
       - ".github/workflows/dispatch-cloudflare-deploy.yml"
       - "scripts/test-static-export-production-routes.mjs"
+      - "scripts/verify-static-assets-production.mjs"
 
 permissions:
   actions: write
