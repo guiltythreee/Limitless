@@ -57,6 +57,8 @@ export const retiredQuestionKeys: ReadonlySet<string> = new Set([
   "generating-functions:5", // Poisson superposition repeats the independent-transform product rule without adding a new reasoning demand.
   "generating-functions:6", // scaling an MGF is a single argument substitution, not a distinct application.
   "generating-functions:7", // Poisson buyer thinning duplicates the retained explicit Poisson-thinning identity.
+  "equally-likely:1", // two-person birthday collision is a small-parameter instance of the birthday-collision problem retained in Occupancy and Coupon Collecting.
+  "equally-likely:9", // another two-dice prime-sum count repeats the sum-frequency enumeration already exercised by the retained dice-sum and three-dice counting questions.
   "generating-functions:11", // numeric parity substitution duplicates the retained general parity-extraction identity at generating-functions:8.
 ]);
 
