@@ -316,26 +316,21 @@ The official NITK departmental course page lists MT256 as a fourth-semester, 3-c
 
 | Official module | Hours | Authored coverage | Finding |
 |---|---:|---|---|
-| Measurement/instrument characteristics; standards/units; static/dynamic terms; standard test inputs; zero-, first- and second-order instruments and responses | 10 | L1 covers measurand, measurement chain, traceability, static characteristics, first-order response, uncertainty and linear calibration | Partial; standard test inputs, zero-order model and second-order response are not taught |
-| Errors/statistics; least-squares curve fitting; instrument selection; pressure/flow; variable-head meters, Pitot, variable-area and quantity meters | 10 | L1 uncertainty/linear fit; L2 pressure, manometer, Venturi, Pitot, rotameter and installation/calibration | Partial; no worked least-squares fit/residual analysis, quantity meters absent, statistical test-data treatment limited |
-| Temperature scales and devices; thermocouples, RTDs, thermistors, pyrometers, pyrometric cones/crayons/paints/pellets; strain gauges, alloys/materials, bonded/unbonded gauges | 12 | L3 thermocouple, Pt100, thermistor, pyrometer and resistance strain gauge | Partial; temperature scales, liquid-in-glass, bimetallic and filled-system thermometers, pyrometric indicators, gauge alloys/materials and bonded/unbonded comparison are absent or not developed |
-| Force/torque; density/specific gravity; liquid level; viscosity; control systems, servomechanisms, process control/regulators, manual/automatic control | 10 | L4 force, torque, load cell, level/density/viscosity overview; L5 feedback/PID; L6 instrumentation chain, P&ID, loop dynamics and failure modes | Partial; density/specific gravity and viscosity lack measurement-method depth; servomechanisms and manual/automatic regulator architectures are not developed |
+| Measurement/instrument characteristics; standards/units; static/dynamic terms; standard test inputs; zero-, first- and second-order instruments and responses | 10 | L1 covers measurand, traceability, zero/first/second-order models, step/ramp/impulse/sinusoidal inputs, damping, natural frequency, overshoot, settling, uncertainty, tolerance and least-squares calibration | Core text coverage present; independent validation and additional measurement-data analysis remain |
+| Errors/statistics; least-squares curve fitting; instrument selection; pressure/flow; variable-head meters, Pitot, variable-area and quantity meters | 10 | L1 has numerical least-squares fitting/residuals; L2 covers manometer, Venturi, Pitot, rotameter, positive-displacement/turbine quantity meters and totalisation | Core text and numerical examples present; instrument-specific standards and broader uncertainty/statistics practice remain |
+| Temperature scales and devices; thermocouples, RTDs, thermistors, pyrometers, pyrometric cones/crayons/paints/pellets; strain gauges, alloys/materials, bonded/unbonded gauges | 12 | L3 covers Celsius/Kelvin/Fahrenheit, liquid-in-glass/bimetallic/filled-system thermometers, thermocouples, RTDs, thermistors, pyrometers, pyrometric indicators, bonded/unbonded gauges and Constantan/Karma-type alloys | Core text coverage present; manufacturer data and high-temperature calibration practice remain |
+| Force/torque; density/specific gravity; liquid level; viscosity; control systems, servomechanisms, process control/regulators, manual/automatic control | 10 | L4 force/torque, density/specific gravity, level, viscosity, acceleration and humidity; L5 PID, manual/automatic transfer, regulators and servomechanisms; L6 P&ID reading, signal tracing and fault isolation | Core text coverage present; independent practical/software assessment remains |
 
 ### 7.2 Outcome-level gaps
 
-- **CO1 — measurement systems/calibration/uncertainty/tolerance:** measurement chain, traceability, calibration, uncertainty propagation and basic static/dynamic characteristics are taught. Tolerance is not clearly distinguished from measurement uncertainty; standard test-input response and full instrument-order classification need teaching.
-- **CO2 — malfunctions and instrumentation drawings:** Lesson 6 names open-circuit thermocouples, drifted RTDs, blocked impulse lines, plugged probes, failed transmitters, stuck valves and loss of actuator power. It introduces P&IDs and loop checks. However, there is no worked fault-isolation sequence, instrument-symbol interpretation exercise or drawing-reading assessment.
-- **CO3 — strain, acceleration, temperature, pressure, flow velocity, torque and humidity:** strain, temperature, pressure, flow velocity and torque are covered at introductory level. Acceleration and humidity are not substantively taught. The strain-gauge alloy/material and bonded/unbonded details also need coverage.
-- **CO4 — MATLAB and LABVIEW:** the P6 brief explicitly permits GNU Octave or another approved local tool. That is useful for local numerical simulation, but it does not demonstrate the named MATLAB and LABVIEW software outcomes. Do not silently claim equivalence. Provide a MATLAB task and a LabVIEW virtual-instrument/DAQ task if these tools are available under the course's intended delivery, or obtain explicit academic approval for a documented alternative. No paid hosted service should be introduced without approval.
+- **CO1 — measurement systems/calibration/uncertainty/tolerance:** lessons distinguish tolerance from measurement uncertainty and cover traceability, calibration, uncertainty propagation, zero/first/second-order response and standard test inputs. Least-squares fitting now includes residuals. Further conformity-decision/guard-band examples would strengthen assessment.
+- **CO2 — malfunctions and instrumentation drawings:** Lesson 6 now teaches a structured fault-isolation sequence, P&ID tag/function-letter interpretation (TT, TIC, TAH), signal-line tracing and a transmitter-to-control-room scaling fault case. Safety trips remain distinct from normal control.
+- **CO3 — strain, acceleration, temperature, pressure, flow velocity, torque and humidity:** all named measurands now have explicit instructional coverage. The lessons distinguish piezoelectric vibration accelerometers from capacitive MEMS devices and process humidity sensors from reference psychrometer/chilled-mirror methods.
+- **CO4 — MATLAB and LABVIEW:** Lesson 6 now includes a base-MATLAB second-order response script and a LabVIEW virtual-instrument assignment specification for calibrated acquisition, display, logging and out-of-range indication. The P6 brief requires both deliverables. This does not prove local licensed access or a completed working VI. GNU Octave is not automatically equivalent to MATLAB, and a text script is not equivalent to a LabVIEW VI; any alternative requires explicit academic approval.
 
 ### 7.3 Specific content additions
 
-1. L1: standard test inputs (step, ramp, impulse and sinusoidal input); zero-, first- and second-order instrument models; damping ratio, natural frequency, overshoot, rise time and settling time; tolerance versus uncertainty.
-2. L2: statistical treatment of repeated data, least-squares calibration with residuals and uncertainty, variable-head meter distinctions and positive-displacement/quantity meters.
-3. L3: temperature scales; liquid-in-glass, bimetallic and filled-system thermometers; pyrometric cones/crayons/paints/pellets; strain-gauge selection requirements, alloy/material properties and bonded/unbonded gauges.
-4. L4: density/specific-gravity and viscosity measurement principles; acceleration and humidity transducers; more complete force/torque measurement methods.
-5. L5–L6: servomechanism and regulator architecture; manual versus automatic control; practical fault diagnosis using a P&ID and signal tracing; keep safety interlocks distinct from normal control.
-6. Projects: add a second-order sensor response dataset, acceleration/humidity sensor selection, a quantity-meter exercise, a P&ID fault-isolation case and a documented MATLAB/LabVIEW (or formally approved equivalent) virtual measurement exercise.
+These content additions are now implemented in Lessons 1–6. P1 includes repeated increasing/decreasing calibration readings; P3 includes quantity-meter totalisation; P6 includes a second-order response dataset, acceleration/humidity selection cases, a P&ID fault-isolation scenario and MATLAB/LabVIEW deliverables. The original six-lesson/section/example/exercise structure is unchanged.
 
 ### 7.4 Numerical and project-data checks
 
@@ -348,6 +343,11 @@ The checked authored lesson examples are arithmetically consistent:
 - L4 load cell: 2 mV V⁻¹ at 10 V gives 20 mV full-scale; 12 mV after zero correction gives 3.0 kN on a 5.0 kN cell. Lever-arm example: 20 N m.
 - L5 first-order sensor: 63.2% of a 100 °C step after one 20 s time constant; proportional output change: 10 percentage points.
 - L6 process gain: 4.0 °C per percentage point; 4τ settling estimate for τ = 30 s: 120 s.
+- L1 second-order response: ζ=0.50, ω_n=10 rad s⁻¹ gives 16.3% theoretical overshoot and approximately 0.80 s 2% settling time; supplied synthetic response peaks near 1.163 at 0.363 s.
+- L1 least-squares exercise: m=0.101, b=0.090; residuals +0.010, −0.020, +0.010.
+- P1 calibration dataset: increasing-run means 50.733, 100.833, 151.133 and 201.433 °C; least-squares fit T_indicated≈1.0048T_reference+0.4333 °C; residuals +0.06, −0.08, −0.02, +0.04 °C; hysteresis differences 0.2, 0.2, 0.3 and 0.3 °C; within-run sample standard deviation approximately 0.058 °C.
+- P3 quantity meter: 125,000 pulses at 100 pulses L⁻¹ = 1,250 L in 60 s; average flow 20.8 L s⁻¹ (2.08×10⁻² m³ s⁻¹).
+- P6 P&ID scaling case: 18.96 mA on a 4–20 mA, 0–800 °C range corresponds to 748 °C; the control-room display reads 704 °C, directing initial fault isolation to downstream scaling.
 
 Project-data recalculations:
 
@@ -361,12 +361,11 @@ Project-data recalculations:
 
 ### 7.5 Technical/presentation defects
 
-- Lesson 3's strain-unit definition has a stray closing parenthesis in the inline expression for microstrain.
-- Lesson 4 contains malformed torque notation: “F)” and “r_perp)” should be corrected to the force symbol and perpendicular lever arm notation.
-- The lesson 4 load-cell and torque calculations themselves are consistent.
-- The first-order response examples are not substitutes for the second-order response module.
+- The previously identified microstrain and torque notation defects have been corrected in the authored source.
+- The P6 MATLAB script is base-MATLAB syntax; its execution has not been tested in a licensed MATLAB runtime. The LabVIEW task is a specification, not a supplied compiled VI.
+- First-order response examples are supplemented by second-order instrument theory and a synthetic response dataset.
 
-**Decision:** MT256 is not ready for academic release. The six lessons offer useful first-order measurement and feedback foundations, but the named course outcomes and a meaningful portion of the published module scope are not demonstrated. The software-outcome gap is especially explicit in the P6 wording and must be resolved rather than hidden behind the phrase “approved local tool.”
+**Decision:** the major text-level MT256 syllabus and outcome omissions have now been addressed in the authored curriculum. MT256 remains not ready for academic release until local MATLAB/LabVIEW access and execution evidence, independent subject review, cohort applicability and exact-head CI are confirmed.
 
 ## 8. Cross-course release gates and remediation order
 
