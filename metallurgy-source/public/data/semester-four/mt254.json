@@ -328,7 +328,7 @@
       },
       {
         "name": "Particle-size median",
-        "expr": "D50` is the size below which 50% of the stated distribution basis lies"
+        "expr": "the D50 value is the size below which 50% of the stated distribution basis lies"
       },
       {
         "name": "Small lattice strain",
