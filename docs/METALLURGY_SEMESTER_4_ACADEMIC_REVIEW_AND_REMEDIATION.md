@@ -458,3 +458,12 @@ A post-remediation comparison of the authored MT251 exercise prompts against `do
 - Replaced the diffusion-distance scaling worked example with a stage-count design example. For extraction factor `E=2.0` and a target raffinate ratio of 0.10, two ideal stages leave 14.29% and fail; three leave 6.67% and meet the target.
 - Replaced one qualitative practice item with a minimum-stage calculation, added regression guards, and updated the cold-solve audit.
 - The result is an ideal equilibrium-stage count, not a direct physical vessel count. Stage efficiency, non-linear equilibrium, changing flow rates and real-feed effects require additional design work.
+
+
+### MT251 choked-nozzle mass-flow extension — 27 December 2026
+
+- Extended the existing Lesson 3 convergent-nozzle practice beyond the critical throat state to a quantitative ideal choked mass-flow calculation. The exercise now supplies throat area and air specific gas constant, and uses the one-dimensional isentropic mass-flux relation.
+- For air with γ=1.40, R=287 J kg⁻¹ K⁻¹, p₀=500 kPa, T₀=500 K, and throat area 2.00 cm², the calculated critical state remains p*=264.2 kPa, T*=416.7 K; ideal choked mass flow is 0.1808 kg s⁻¹.
+- The result explicitly excludes discharge coefficient, boundary-layer loss and real-gas effects. It is a first design calculation, not a validated nozzle performance map.
+- Updated the authored Lesson 3 source, generated MT251 bundle and content regression to assert both the relation and numerical result. The existing lesson/example/exercise counts are preserved.
+- Backup branch backup/mt251-kremser-assertion-before-fix-20261227 preserves the pre-fix head. Exact-head CI for the test correction and nozzle extension is pending.
