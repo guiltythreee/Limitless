@@ -107,8 +107,8 @@ This is a scaling length, not a sharp diffusion front. A concentration profile r
 5. **Why can stronger stirring fail to eliminate a solid-state diffusion limitation?**  
    Stirring reduces fluid-side boundary-layer resistance, but it does not remove the slow diffusion resistance inside the solid.
 
-6. **What information is essential when selecting a diffusion coefficient for an alloy?**  
-   The diffusing species, host phase, temperature, composition range and units must match the process.
+6. **Estimate Knudsen diffusivity for a gas of molar mass `0.028 kg mol⁻¹` in a pore of radius `1.0 μm` at `1000 K`. Use `R=8.314 J mol⁻¹ K⁻¹`.**  
+   `D_K=(2/3)(1.0×10⁻⁶)√[8(8.314)(1000)/(π×0.028)]≈5.8×10⁻⁴ m² s⁻¹`. This is a pore-scale estimate; tortuosity and porosity affect effective diffusivity.
 
 ### Checkpoint
 
