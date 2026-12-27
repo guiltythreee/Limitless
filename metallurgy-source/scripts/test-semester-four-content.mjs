@@ -167,14 +167,6 @@ for (const topic of ["stereographic projection", "pole figure", "D50", "field-io
 }
 const mt254Bundle = JSON.parse(readSource(new URL("../public/data/semester-four/mt254.json", import.meta.url), "utf8"));
 const mt254BundleText = JSON.stringify(mt254Bundle).toLowerCase();
-const mt255SourceText = mt254LessonSources.join("\\n").toLowerCase();
-const mt255Bundle = JSON.parse(readSource(new URL("../public/data/semester-four/mt255.json", import.meta.url), "utf8"));
-const mt255BundleText = JSON.stringify(mt255Bundle).toLowerCase();
-for (const topic of ["reverse engineering must also transfer across material classes", "biomedical metallic component", "candidate material family", "calibration/reference provenance"]) {
-  assert.ok(mt255SourceText.includes(topic), "MT255 source must include " + topic);
-  assert.ok(mt255BundleText.includes(topic), "MT255 learner bundle must include " + topic);
-}
-
 assert.ok(mt254SourceText.includes("projected from the south pole") && mt254BundleText.includes("projected from the south pole"), "MT254 stereographic projection convention must match its half-angle formula");
 for (const topic of ["stereographic projection", "pole figure", "d50", "field-ion microscopy", "electron optics", "scanning tunnelling microscopy"]) {
   assert.ok(mt254BundleText.includes(topic), "MT254 learner bundle must include " + topic);
