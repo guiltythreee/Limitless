@@ -453,14 +453,14 @@ export const QUANT_CURRICULUM_FACTOR_MODELS = {
           {
             "id": "factor-3-exercise-7",
             "level": "hard",
-            "q": "A signal is tested on 400 assets, but average pairwise return correlation is 0.65 and the strategy holds overlapping positions across adjacent dates. Explain why √400 is not a defensible breadth adjustment, identify the two dependence channels, and describe what a more defensible uncertainty analysis must respect.",
-            "a": "The 400 names are not 400 independent opportunities: cross-sectional correlation reduces effective breadth, while overlapping positions induce serial dependence across dates. An IC×√N heuristic assumes much stronger independence and stability than this setting provides. Estimate uncertainty with methods that preserve relevant cross-sectional and temporal dependence, such as appropriately designed clustered or block procedures, and report sensitivity to effective breadth assumptions. The exact method depends on the sampling design.",
+            "q": "A signal is evaluated on 400 assets with equal marginal variances and average pairwise return correlation 0.65. For a first-order effective-breadth calculation, assume equicorrelation. Compute the effective number of independent assets using N_eff=N/[1+(N−1)ρ]. The strategy also holds overlapping positions across adjacent dates. Explain why the cross-sectional calculation is not a complete uncertainty estimate and identify the additional dependence that must be handled.",
+            "a": "Under the equicorrelation approximation, N_eff=400/[1+399(0.65)]=400/260.35≈1.54. Thus 400 names provide only about 1.54 independent-asset equivalents for the variance of an equally weighted mean under this deliberately strong common-correlation assumption. This is an illustrative breadth calculation, not a universal measure of information or a substitute for the actual covariance matrix. Overlapping positions create serial dependence across dates in addition to cross-sectional dependence. A defensible uncertainty analysis must respect both dimensions—for example, with a resampling or covariance estimator matched to the panel and holding-period design—and report sensitivity to assumptions about correlation and temporal dependence.",
             "hints": [
-              "Identify cross-sectional dependence among assets.",
-              "Identify serial dependence from overlapping positions.",
-              "Choose inference that preserves both dimensions of dependence."
+              "Use the equicorrelation variance identity: Var(mean)=σ²[1+(N−1)ρ]/N.",
+              "Set that variance equal to σ²/N_eff and solve for N_eff.",
+              "State explicitly that the formula addresses cross-sectional dependence only; overlapping positions add a time-series dependence dimension."
             ],
-            "commonWrong": "Raw asset count is not effective breadth when observations share common shocks and overlapping positions."
+            "commonWrong": "The value 1.54 is an equicorrelation-based effective breadth, not the exact number of independent observations in a panel with heterogeneous correlations and serial overlap."
           },
           {
             "id": "factor-3-exercise-8",
@@ -595,14 +595,14 @@ export const QUANT_CURRICULUM_FACTOR_MODELS = {
           {
             "id": "factor-4-exercise-6",
             "level": "hard",
-            "q": "Two regressors have correlation 0.98. Their estimated coefficients change from (0.7,0.2) to (0.1,0.8) after a small sample revision, while their joint fitted values barely change. Explain this pattern using collinearity and identify what should be reported instead of over-interpreting either coefficient.",
-            "a": "Near-collinearity makes the design matrix poorly conditioned: many coefficient combinations produce similar fitted values, so individual coefficients can be imprecise and sensitive while their joint contribution is more stable. Report the design/condition diagnostics, coefficient uncertainty and covariance, joint tests or combined fitted contribution, and sensitivity to specification/sample. Do not assign a distinct economic interpretation to each loading without additional identification.",
+            "q": "Two standardised regressors have sample correlation 0.98. Their estimated coefficients change from (0.7,0.2) to (0.1,0.8) after a small sample revision, while fitted values barely change. For a two-regressor model, calculate the variance-inflation factor for either coefficient and the corresponding standard-error inflation relative to orthogonal regressors, assuming the residual variance and sample size are unchanged. Explain the coefficient instability.",
+            "a": "For either regressor, VIF=1/(1−r²)=1/(1−0.98²)=1/0.0396≈25.25. Under the stated comparison, the standard-error inflation factor is √VIF≈5.03 relative to an orthogonal design with the same residual variance and sample size. Near-collinearity means the design matrix has a weakly identified direction: many coefficient pairs produce similar fitted values, so small sample changes can move the individual estimates substantially while their combined fitted contribution remains similar. Report coefficient covariance and intervals, the condition diagnostics, joint tests and stability of the combined fitted contribution; do not assign separate economic interpretations without additional identification.",
             "hints": [
-              "Connect high regressor correlation to the design matrix condition.",
-              "Compare coefficient instability with fitted-value stability.",
-              "Use joint uncertainty and sensitivity rather than isolated point estimates."
+              "For two regressors, each regressor's R² when projected on the other is r².",
+              "Use VIF=1/(1−R²), then take its square root to obtain the standard-error multiplier.",
+              "Connect the large variance inflation to a weakly identified coefficient direction, not necessarily unstable fitted values."
             ],
-            "commonWrong": "Stable fitted values do not imply separately identified coefficients under severe collinearity."
+            "commonWrong": "VIF≈25.25 is a variance multiplier; the standard-error multiplier is its square root, approximately 5.03."
           },
           {
             "id": "factor-4-exercise-7",
