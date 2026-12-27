@@ -413,3 +413,5 @@
 .semester-elective-grid small{color:var(--dim);font-size:.75rem}
 .semester-catalogue-only{cursor:default}
 @media(max-width:620px){.semester-elective-grid{grid-template-columns:1fr}}
+
+.semester-four-scope-note{max-width:76ch;margin:1rem 0 0;padding:.7rem .85rem;border-left:3px solid var(--gold);border-radius:0 8px 8px 0;background:color-mix(in srgb,var(--gold) 7%,var(--panel));color:var(--body);font-size:.82rem;line-height:1.6}
