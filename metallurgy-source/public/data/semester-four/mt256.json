@@ -14,17 +14,25 @@
       },
       {
         "heading": "1.3 Error, uncertainty and repeated measurements",
-        "body": "An error is the difference between a measured value and a reference value. In routine work, the true value is not known exactly, so measurement results are reported with an uncertainty that characterises the dispersion of values reasonably attributable to the measurand. Systematic effects include calibration bias and thermal drift; random effects cause scatter between repeated observations.\n\nFor independent standard uncertainties, a simple propagation rule for a result `y=f(x₁,…,xₙ)` is `u_y² ≈ Σ[(∂f/∂xᵢ)uᵢ]²`. This first-order expression assumes small uncertainties and negligible correlations. If inputs are correlated, covariance terms are required. State whether a reported uncertainty is standard uncertainty or an expanded interval with a coverage factor."
+        "body": "An error is the difference between a measured value and a reference value. In routine work, the true value is not known exactly, so measurement results are reported with an uncertainty that characterises the dispersion of values reasonably attributable to the measurand. Systematic effects include calibration bias and thermal drift; random effects cause scatter between repeated observations. Tolerance is different: it is the permitted range for a product or process characteristic. Measurement uncertainty describes the confidence/dispersion of the reported measurement, while tolerance defines the acceptance limits. A conformity decision should state its decision rule and whether a guard band is used when the uncertainty interval approaches a tolerance limit.\n\nFor independent standard uncertainties, a simple propagation rule for a result `y=f(x₁,…,xₙ)` is `u_y² ≈ Σ[(∂f/∂xᵢ)uᵢ]²`. This first-order expression assumes small uncertainties and negligible correlations. If inputs are correlated, covariance terms are required. State whether a reported uncertainty is standard uncertainty or an expanded interval with a coverage factor."
       },
       {
         "heading": "1.4 Calibration line and least squares",
-        "body": "For a linear instrument, calibration data may be modelled as `y = mx + b`. The slope gives sensitivity and the intercept represents offset. Least-squares fitting selects the line that minimises the sum of squared residuals in the dependent variable under the ordinary least-squares assumptions. Inspect residuals rather than relying only on the fitted line or correlation coefficient.\n\nA useful calibration report includes the reference values, instrument indications, fitted model, residuals, range, environmental conditions and uncertainty. Do not extrapolate beyond the calibrated range without additional evidence. Recalibration intervals should consider drift, usage, environment and consequences of an incorrect measurement."
+        "body": "For a linear instrument, calibration data may be modelled as `y = mx + b`. The slope gives sensitivity and the intercept represents offset. Least-squares fitting selects the line that minimises the sum of squared residuals in the dependent variable under the ordinary least-squares assumptions. Inspect residuals rather than relying only on the fitted line or correlation coefficient.\n\nA useful calibration report includes the reference values, instrument indications, fitted model, residuals, range, environmental conditions and uncertainty. For ordinary least squares with one independent variable, `m=Σ[(x_i−x̄)(y_i−ȳ)]/Σ[(x_i−x̄)²]` and `b=ȳ−mx̄`; residuals are `e_i=y_i−(mx_i+b)`. Plot residuals against the reference value and inspect curvature, changing variance and outliers before accepting a straight-line model. Ordinary least squares assumes the reference `x` values are effectively exact relative to the response uncertainty; if both axes have material uncertainty, use an appropriate errors-in-variables method. Do not extrapolate beyond the calibrated range without additional evidence. Recalibration intervals should consider drift, usage, environment and consequences of an incorrect measurement."
       }
     ],
     "formulas": [
       {
         "name": "Linear calibration",
         "expr": "y = mx + b"
+      },
+      {
+        "name": "Least-squares slope",
+        "expr": "m=Σ[(x_i−x̄)(y_i−ȳ)]/Σ[(x_i−x̄)²]"
+      },
+      {
+        "name": "Least-squares intercept",
+        "expr": "b=ȳ−mx̄`; residual: `e_i=y_i−(mx_i+b)"
       },
       {
         "name": "Sensitivity",
@@ -89,8 +97,8 @@
         "solution": "`u=√(0.2²+0.3²)=0.361 mm`."
       },
       {
-        "prompt": "A calibration is `V=0.015T+0.20`, with V in volts and T in °C. Find T for 1.10 V.",
-        "solution": "`T=(1.10−0.20)/0.015=60.0 °C`."
+        "prompt": "Three calibration pairs are `(0,0.10)`, `(10,1.08)` and `(20,2.12)`. Find the ordinary least-squares slope and intercept.",
+        "solution": "`x̄=10`, `ȳ=1.10`, `m=[(−10)(−1.00)+(10)(1.02)]/[100+100]=0.101`, and `b=1.10−0.101×10=0.090`. The fitted line is `y=0.101x+0.090`; residuals are `+0.010, −0.020, +0.010`."
       },
       {
         "prompt": "A second-order instrument has `ζ=0.50` and `ω_n=10 rad s⁻¹`. Estimate percent overshoot and 2% settling time.",
@@ -114,7 +122,7 @@
       },
       {
         "heading": "2.3 Pitot tubes and rotameters",
-        "body": "A Pitot-static tube compares stagnation pressure and static pressure. For incompressible flow, the difference is dynamic pressure: `ΔP=½ρu²`. Therefore `u=√(2ΔP/ρ)`. Alignment with the flow is essential; yaw and turbulence can bias the result.\n\nA rotameter is a variable-area flow meter. Fluid flows upward through a tapered tube and lifts a float until drag, buoyancy and weight balance. The float height indicates flow, but the scale depends on fluid density and viscosity. A rotameter calibrated for one gas or liquid cannot be transferred blindly to another fluid."
+        "body": "A Pitot-static tube compares stagnation pressure and static pressure. For incompressible flow, the difference is dynamic pressure: `ΔP=½ρu²`. Therefore `u=√(2ΔP/ρ)`. Alignment with the flow is essential; yaw and turbulence can bias the result.\n\nA rotameter is a variable-area flow meter. Fluid flows upward through a tapered tube and lifts a float until drag, buoyancy and weight balance. The float height indicates flow, but the scale depends on fluid density and viscosity. A rotameter calibrated for one gas or liquid cannot be transferred blindly to another fluid.\n\nQuantity/totalising meters measure the accumulated amount passed over time, not just an instantaneous rate. Positive-displacement meters (for example oval-gear, piston or rotary types) trap and count known fluid volumes; they can handle some viscous liquids but introduce moving parts, pressure loss and pulsation, and require compatible seals. Turbine meters infer flow from rotor speed and can provide pulse outputs for a totaliser; they are sensitive to flow profile, viscosity, bearing condition and installation. A totaliser integrates a rate signal, `V=∫Q(t)dt`, so signal scaling and sampling must be checked as well as the primary meter."
       },
       {
         "heading": "2.4 Installation, calibration and uncertainty",
@@ -137,6 +145,10 @@
       {
         "name": "Diameter ratio",
         "expr": "β=D₂/D₁"
+      },
+      {
+        "name": "Totalised volume",
+        "expr": "V=∫Q(t)dt` (or the discrete sum of calibrated flow increments)"
       }
     ],
     "memorise": [],
@@ -193,7 +205,7 @@
     "sections": [
       {
         "heading": "3.1 Temperature is inferred from a calibrated physical response",
-        "body": "A sensor does not measure temperature in the abstract; it produces a physical response that is related to temperature through a calibration model. Thermocouples use the Seebeck effect: a voltage develops around a circuit made from dissimilar conductors when their junctions are at different temperatures. The measured voltage depends on both the measuring and reference junction temperatures, so cold-junction compensation is essential.\n\nFor a limited temperature interval, a thermocouple may be approximated by `E≈S(T_h-T_c)`, where `S` is an average Seebeck coefficient. Real thermocouple response is nonlinear and type-specific; practical instruments use standard reference tables or calibrated polynomial functions. The simple linear approximation is useful for understanding, not for replacing the appropriate calibration."
+        "body": "Temperature scales must be stated with the measurement. Kelvin and Celsius have equal interval sizes with `T(K)=t(°C)+273.15`; Fahrenheit uses `t(°F)=1.8t(°C)+32`. Temperature differences in kelvin and degrees Celsius have the same numerical magnitude, but absolute-temperature equations require kelvin.\n\nA sensor does not measure temperature in the abstract; it produces a physical response that is related to temperature through a calibration model. Liquid-in-glass thermometers infer temperature from liquid expansion; bimetallic thermometers use differential expansion of bonded metals; filled-system thermometers transmit bulb-fluid expansion through a capillary to a pressure-responsive indicator. Their range, response, installation, mechanical shock, ambient compensation and calibration differ. Thermocouples use the Seebeck effect: a voltage develops around a circuit made from dissimilar conductors when their junctions are at different temperatures. The measured voltage depends on both the measuring and reference junction temperatures, so cold-junction compensation is essential.\n\nFor a limited temperature interval, a thermocouple may be approximated by `E≈S(T_h-T_c)`, where `S` is an average Seebeck coefficient. Real thermocouple response is nonlinear and type-specific; practical instruments use standard reference tables or calibrated polynomial functions. The simple linear approximation is useful for understanding, not for replacing the appropriate calibration."
       },
       {
         "heading": "3.2 Resistance thermometers and thermistors",
@@ -209,6 +221,14 @@
       }
     ],
     "formulas": [
+      {
+        "name": "Celsius/Kelvin",
+        "expr": "T(K)=t(°C)+273.15"
+      },
+      {
+        "name": "Celsius/Fahrenheit",
+        "expr": "t(°F)=1.8t(°C)+32"
+      },
       {
         "name": "Linear thermocouple approximation",
         "expr": "E≈S(T_h-T_c)` (local approximation only)"
@@ -299,7 +319,7 @@
       },
       {
         "heading": "4.3 Other process measurements",
-        "body": "Metallurgical processes may require measurement of level, density, specific gravity, viscosity, humidity, acceleration, speed and displacement. Density can be measured from calibrated mass and volume, hydrostatic pressure or a vibrating-tube instrument; specific gravity is a density ratio and must state the reference temperature. Viscosity may be measured with capillary, rotational or falling-ball methods. A viscosity result is incomplete without temperature, geometry and (for non-Newtonian materials) shear rate or shear history.\n\nAcceleration is measured with accelerometers. A piezoelectric accelerometer converts dynamic inertial force into charge and is well suited to vibration but does not measure static acceleration reliably; a capacitive MEMS accelerometer can measure static gravity and low-frequency acceleration. Mounting orientation, cross-axis sensitivity, frequency response, cable/conditioning and calibration on a vibration reference affect the result.\n\nHumidity may be measured using capacitive or resistive sensors, a psychrometer or a chilled-mirror dew-point instrument. Relative humidity is the ratio of actual water-vapour partial pressure to saturation vapour pressure at the same temperature, expressed as a percentage. Capacitive sensors infer moisture-dependent dielectric change; resistive sensors infer electrical-property change. Temperature compensation, condensation, contamination, response time and calibration are important limitations.\n\nThe method must match the material and operating environment. Slurries can foul probes; molten metals impose extreme temperature and chemical compatibility requirements; vibrating equipment can bias force measurements; and non-Newtonian fluids require a defined shear rate for viscosity. The instrument's range, response time, installation, calibration and uncertainty should be selected together."
+        "body": "Metallurgical processes may require measurement of level, density, specific gravity, viscosity, humidity, acceleration, speed and displacement. Liquid level may be inferred from hydrostatic head (with density compensation), a float/displacer, ultrasonic time-of-flight or radar reflection. Foam, vapour, dust, slag build-up, vessel geometry and changing liquid density can bias a level measurement; select the method for the vessel and process conditions. Density can be measured from calibrated mass and volume, hydrostatic pressure or a vibrating-tube instrument; specific gravity is a density ratio and must state the reference temperature. Viscosity may be measured with capillary, rotational or falling-ball methods. A viscosity result is incomplete without temperature, geometry and (for non-Newtonian materials) shear rate or shear history.\n\nAcceleration is measured with accelerometers. A piezoelectric accelerometer converts dynamic inertial force into charge and is well suited to vibration but does not measure static acceleration reliably; a capacitive MEMS accelerometer can measure static gravity and low-frequency acceleration. Mounting orientation, cross-axis sensitivity, frequency response, cable/conditioning and calibration on a vibration reference affect the result.\n\nHumidity may be measured using capacitive or resistive sensors, a psychrometer or a chilled-mirror dew-point instrument. Relative humidity is the ratio of actual water-vapour partial pressure to saturation vapour pressure at the same temperature, expressed as a percentage. Capacitive sensors infer moisture-dependent dielectric change; resistive sensors infer electrical-property change. Temperature compensation, condensation, contamination, response time and calibration are important limitations.\n\nThe method must match the material and operating environment. Slurries can foul probes; molten metals impose extreme temperature and chemical compatibility requirements; vibrating equipment can bias force measurements; and non-Newtonian fluids require a defined shear rate for viscosity. The instrument's range, response time, installation, calibration and uncertainty should be selected together."
       },
       {
         "heading": "4.4 Calibration chain, traceability and uncertainty",
@@ -501,7 +521,7 @@
     "sections": [
       {
         "heading": "6.1 The measurement-to-actuation chain",
-        "body": "A process-control loop links the physical process to a sensor, transmitter, controller and final control element. The sensor responds to the measurand; the transmitter conditions and scales the signal; the controller compares the measured variable with the setpoint; and the actuator changes the manipulated variable. The process responds, and the sensor closes the loop.\n\nA process instrumentation diagram (P&ID) records equipment, instruments, signal connections, control valves and process lines using standardised symbols. The diagram should distinguish measured variables, control functions, alarms, interlocks and shutdown devices. A controller is not a substitute for independent safety protection. Alarm and interlock setpoints require process hazard and engineering review."
+        "body": "A process-control loop links the physical process to a sensor, transmitter, controller and final control element. The sensor responds to the measurand; the transmitter conditions and scales the signal; the controller compares the measured variable with the setpoint; and the actuator changes the manipulated variable. The process responds, and the sensor closes the loop.\n\nA process instrumentation diagram (P&ID) records equipment, instruments, signal connections, control valves and process lines using standardised symbols. Read the instrument tag by identifying the measured variable and function letters (for example, `TT` for a temperature transmitter, `TIC` for a temperature-indicating controller and `TAH` for a temperature alarm-high), then trace the process connection, instrument bubble, signal line, controller and final element. Distinguish process piping from pneumatic/electrical signal lines and identify whether a signal is measured, transmitted, controlled or alarmed. The diagram should distinguish measured variables, control functions, alarms, interlocks and shutdown devices. A controller is not a substitute for independent safety protection. Alarm and interlock setpoints require process hazard and engineering review."
       },
       {
         "heading": "6.2 Loop dynamics and tuning evidence",
