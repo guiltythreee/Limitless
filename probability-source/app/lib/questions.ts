@@ -39,8 +39,6 @@ export const retiredQuestionKeys: ReadonlySet<string> = new Set([
   "occupancy-coupon:11", // same 5-balls/3-bins no-empty-bin event is counted in advanced-counting:4; retain the exact counting foundation.
   "occupancy-coupon:14", // repeats the coupon-collector P(T>n) inclusion-exclusion template; retain the four-type version.
   "occupancy-coupon:3", // repeats the standard coupon-collector expectation already represented by the six-face die problem.
-  "total-probability:7", // a third-supplier defect posterior duplicating the retained three-supplier source-attribution example.
-  "conditional-independence:10", // another three-machine defect posterior; the conditional-independence bank retains distinct latent-dependence and Bayes items.
   "bayes:2", // repeats the factory-source posterior template retained in Total Probability and Conditional Probability.
 ]);
 
