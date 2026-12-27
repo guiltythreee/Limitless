@@ -221,10 +221,10 @@ export const QUANT_CURRICULUM_MARKET_MAKING = {
           {
             id: "market-making-options-ex-03",
             level: "warm-up",
-            q: "Your portfolio is long 750 shares of delta. What underlying position makes it locally delta-neutral, assuming a one-for-one hedge and no basis adjustment?",
-            a: "Sell 750 shares, giving a hedge delta of −750 and a net delta of zero.",
-            hints: ["The hedge must have the opposite delta.", "A long-share exposure is offset by a short-share position.", "Choose the same absolute number of shares."],
-            commonWrong: "Buying more shares because the options portfolio is long delta."
+            q: "A book is long 120 call contracts with delta +0.55 and short 80 put contracts with delta −0.40. Each contract represents 100 shares. Compute the book's net underlying delta and the number of shares to trade for a one-for-one delta hedge, ignoring basis and discrete-lot constraints.",
+            a: "The long calls contribute 120×100×0.55=+6,600 shares of delta. The short puts contribute −80×100×(−0.40)=+3,200 shares. Net delta is +9,800 shares, so sell 9,800 shares to make the first-order net delta zero. The short-put position contributes positive delta because the position sign and the put's negative option delta both matter.",
+            hints: ["Multiply each contract count by the contract multiplier and the option delta.", "Apply the short-position sign separately from the put's negative delta.", "Trade the opposite of the resulting net share delta."],
+            commonWrong: "Ignoring the contract multiplier or treating a short put as having the same delta sign as a long put."
           },
           {
             id: "market-making-options-ex-04",
@@ -269,10 +269,10 @@ export const QUANT_CURRICULUM_MARKET_MAKING = {
           {
             id: "market-making-options-ex-09",
             level: "interview",
-            q: "A short-gamma position has gamma −24 shares per dollar. Estimate its gamma P&L for a $1.50 underlying move using the local approximation.",
-            a: "½ × (−24) × 1.50² = −$27. The loss is quadratic in the move under the local approximation.",
-            hints: ["Use one half times gamma times the squared move.", "Square 1.50 before multiplying.", "Keep the negative sign of gamma."],
-            commonWrong: "Using ΓΔS instead of the second-order term ½Γ(ΔS)²."
+            q: "A delta-hedged options book has gamma −24 shares per dollar. The underlying rises by $1.50. Using the local approximation, compute (i) the change in the option book's delta, (ii) the underlying trade required to restore delta neutrality, and (iii) the option book's gamma P&L. Explain why the hedge trade and gamma P&L are different quantities.",
+            a: "The option book's delta changes by gamma×spot move = −24×1.50=−36 shares. To restore neutrality, buy 36 shares. The option book's gamma P&L is ½×(−24)×1.50²=−$27. The delta change determines the new hedge quantity; gamma P&L is the second-order change in option value. They are related through gamma but are not interchangeable. The execution cost and subsequent P&L of the new hedge depend on the actual trade price and are not included in the option-only gamma approximation.",
+            hints: ["Use gamma times the spot move for the first-order change in delta.", "The hedge trade must offset that delta change.", "Use one-half gamma times the squared spot move for option gamma P&L."],
+            commonWrong: "Using gamma×spot move as the option P&L, or confusing the hedge quantity with the second-order value change."
           },
           {
             id: "market-making-options-ex-10",
