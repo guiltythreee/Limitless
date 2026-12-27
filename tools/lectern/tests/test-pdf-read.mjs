@@ -66,8 +66,35 @@ const bytes = new Uint8Array([1, 2, 3, 4, 5]).buffer;
     getPageIndex: async ref => ref.num
   }));
   assert.deepEqual(result.outline, [
-    { p: 1, title: 'Chapter One', children: [{ p: 1, title: 'Section 1.1' }] },
-    { p: 3, title: 'Chapter Two' }
+    { p: 0, title: 'My Book', children: [
+      { p: 1, title: 'Chapter One', children: [{ p: 1, title: 'Section 1.1' }] },
+      { p: 3, title: 'Chapter Two' }
+    ] }
+  ]);
+}
+
+// A genuine single chapter with multiple subsections must not be mistaken for
+// a document wrapper and silently removed from the parsed contents.
+{
+  const result = await readPdfPages(bytes, fakePdfjs({
+    numPages: 4,
+    getOutline: async () => [{
+      title: 'Chapter One',
+      dest: [{ num: 0, gen: 0 }],
+      items: [
+        { title: 'Section 1.1', dest: [{ num: 1, gen: 0 }], items: [] },
+        { title: 'Section 1.2', dest: [{ num: 2, gen: 0 }], items: [] },
+        { title: 'Section 1.3', dest: [{ num: 3, gen: 0 }], items: [] }
+      ]
+    }],
+    getPageIndex: async ref => ref.num
+  }));
+  assert.deepEqual(result.outline, [
+    { p: 0, title: 'Chapter One', children: [
+      { p: 1, title: 'Section 1.1' },
+      { p: 2, title: 'Section 1.2' },
+      { p: 3, title: 'Section 1.3' }
+    ] }
   ]);
 }
 
