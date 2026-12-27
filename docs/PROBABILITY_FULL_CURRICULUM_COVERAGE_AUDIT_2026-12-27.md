@@ -96,7 +96,7 @@ The ledger currently marks **34 areas expanded** and **one area planned**. “Ex
 - Whether every stated coverage acceptance criterion is substantively met by the actual lesson text and examples.
 - Mastery, accessibility, or learner outcomes.
 
-The existing Chapter 2 cold-solve and guided-proof audits are narrower evidence and must not be generalized to the full bank. The new Chapter 2 depth-additions regression test verifies that the four lesson additions survive lesson assembly; it is not a mathematical proof-checker.
+The existing Chapter 2 cold-solve and guided-proof audits are narrower evidence and must not be generalized to the full bank. The curriculum depth-additions regression test now checks that the Chapter 2, Markov, Poisson-process, martingale, Bayesian-inference, and expectation/variance lesson additions survive lesson assembly with their key formulas and worked examples; it is not a mathematical proof-checker.
 
 ## Review disposition
 
