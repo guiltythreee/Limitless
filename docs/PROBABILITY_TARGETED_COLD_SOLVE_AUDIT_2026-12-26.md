@@ -1676,4 +1676,15 @@ No answer-key mismatch was found. The bank progresses from Monte Carlo standard 
 
 ## Source-index reconciliation
 
-The source-indexed ledger now contains a matching record for **all 649 historical catalogue entries** across the 63 lesson banks. This includes the 638 questions that were active immediately before the redundancy passes and the 11 items already archived at that point. Thirteen further questions were retired after their keys had been checked, leaving **625 active questions**, all independently verified. The 24 archived entries remain resolvable at their original keys and indices.
+The source-indexed ledger now contains a matching record for **all 649 historical catalogue entries** across the 63 lesson banks. This includes the 638 questions that were active immediately before the redundancy passes and the 11 items already archived at that point. Sixteen further questions were retired after their keys had been checked, leaving **622 active questions**, all independently verified. The 27 archived entries remain resolvable at their original keys and indices.
+
+
+## Latest active-bank reconciliation after the third quality pass
+
+Three additional formula repetitions were archived after the full pre-retirement answer-key cold-solve:
+
+- `axioms:8` (`priority-axioms-01`): duplicate Fréchet lower-bound impossibility calculation.
+- `axioms:11` (`priority-axioms-04`): duplicate nonempty probability-zero event concept; the retained infinite-null-set example is stronger.
+- `random-permutations:7` (`random-permutations-b09`): duplicate ({n\choose k}D_{n-k}) fixed-point count with only (n,k) changed.
+
+The original keys and indices remain resolvable. No replacement items were added. Current totals are **622 active** (591 MCQ, 31 numeric-response), **27 archived** (17 MCQ, 10 numeric-response), and **649 historical**. All 638 items active before the redundancy passes were cold-solved, including all 16 later-retired items; the remaining 622 active keys are therefore independently checked.
