@@ -434,3 +434,11 @@ A post-remediation comparison of the authored MT251 exercise prompts against `do
 - Regenerated the MT253 learner bundle from all six canonical lesson tranches using the existing generator parsing rules. The course retains six lessons, four sections per lesson, two worked examples and six exercises per lesson.
 - Synchronized the MT253 L6 cold-solve answer row and extended the existing content regression to guard the calculation workflow, formulas, worked-example results and practice.
 - This closes a specific absence of a multi-component stoichiometric worked example; it does not by itself establish that the full nine-hour syllabus allocation is academically complete. Independent subject review remains required.
+
+
+### Six-course bundle parity check — 27 December 2026
+
+- Reproduced the existing `build-semester-four-content.mjs` parsing and serialization rules against all six authored source tranches and compared the exact serialized output with each learner JSON bundle.
+- All six course bundles match their authored sources byte-for-byte: 36 lessons, 144 theory sections, 72 worked examples and 216 solved exercises.
+- Across the six bundles, all 257 formula entries have balanced inline-code delimiters.
+- This is a deterministic source/bundle integrity check. It does not establish that the equations, explanations or solutions have been independently certified by a subject specialist.
