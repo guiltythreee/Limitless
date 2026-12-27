@@ -1672,3 +1672,8 @@ No answer-key mismatch was found. These items test distinct normal functionals a
 | `new-R30` | (\operatorname{Cov}(e^U,U)=1-(e-1)/2\approx0.1409), (\operatorname{Var}(U)=1/12), so the optimal control-variate coefficient is about 1.69. |
 
 No answer-key mismatch was found. The bank progresses from Monte Carlo standard errors to antithetic variates, rare-event precision, importance sampling, and control variates.
+
+
+## Source-index reconciliation
+
+The source-indexed ledger now contains a matching record for **all 649 historical catalogue entries** across the 63 lesson banks. This includes the 638 questions that were active immediately before the redundancy passes and the 11 items already archived at that point. Thirteen further questions were retired after their keys had been checked, leaving **625 active questions**, all independently verified. The 24 archived entries remain resolvable at their original keys and indices.
