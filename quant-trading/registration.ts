@@ -2,7 +2,7 @@ import { QUANT_TRADING_TOPICS } from "./topics.mjs";
 import { QUANT_CURRICULUM } from "./curriculum.mjs";
 
 // Only expose modules whose existing lesson content is a Quant Trading application or workflow.
- // General mathematical foundations remain canonical in their academic discipline and are linked by references.
+// General mathematical foundations remain canonical in their academic discipline and are linked by references.
 const QUANT_TRADING_LESSON_MODULE_IDS = new Set([
   "python",
   "market-microstructure",
@@ -14,6 +14,7 @@ const QUANT_TRADING_LESSON_MODULE_IDS = new Set([
   "monte-carlo-methods",
   "portfolio-optimization",
   "econometrics",
+  "execution-transaction-costs",
 ]);
 
 function lessonContentId(topicId: string, title: string): string {
