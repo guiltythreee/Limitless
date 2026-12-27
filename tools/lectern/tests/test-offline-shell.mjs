@@ -40,6 +40,7 @@ assert.ok(included.has("/site-theme.js"), "shared site theme runtime must remain
 assert.ok(included.has("/tools/lectern/vendor/pdf.worker.min.mjs"));
 assert.ok(included.has("/tools/lectern/vendor/pdf-lib.min.js"));
 for (const asset of [
+  "/tools/lectern/contents-active.mjs",
   "/tools/lectern/vendor/jszip.min.js",
   "/tools/lectern/vendor/epub.min.js",
   "/tools/lectern/epub-reader.mjs",
