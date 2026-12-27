@@ -86,6 +86,65 @@ export async function runNetworkRecoveryChecks({ browser, baseUrl }) {
       }
     });
 
+    await runCheck("probability-book-02-offline-reconnect", viewport, async (page, context) => {
+      let chapterAttempts = 0;
+      await page.route("**/probability-books/book-02/chapters/chapter-01.md", async (route) => {
+        chapterAttempts += 1;
+        if (chapterAttempts === 1) {
+          await route.fulfill({
+            status: 503,
+            contentType: "text/plain",
+            body: "Synthetic temporary network failure",
+          });
+          return;
+        }
+        await route.continue();
+      });
+
+      const seededProgress = {
+        chapter: 1,
+        completed: [1],
+        section: "textbook",
+        solutions: false,
+      };
+      await page.addInitScript((progress) => {
+        localStorage.setItem("limitless.probability.book-02.reader.v1", JSON.stringify(progress));
+      }, seededProgress);
+
+      const response = await page.goto(new URL("/probability/book-02/", baseUrl).toString(), {
+        waitUntil: "domcontentloaded",
+        timeout: 60000,
+      });
+      if (!response?.ok()) throw new Error("Book 02 route failed to load: HTTP " + (response?.status() ?? "no response"));
+
+      const alert = page.getByRole("alert").filter({ hasText: /Chapter content could not be loaded/ });
+      await alert.waitFor({ state: "visible", timeout: 20000 });
+      await page.getByRole("button", { name: "Retry chapter content", exact: true }).waitFor({ state: "visible" });
+
+      await context.setOffline(true);
+      await context.setOffline(false);
+      await page.waitForFunction(() => {
+        const warning = [...document.querySelectorAll('[role="alert"]')].some((element) =>
+          /Chapter content could not be loaded|chapter request timed out/i.test(element.textContent || ""),
+        );
+        const article = document.querySelector("article");
+        return !warning && article instanceof HTMLElement && article.innerText.trim().length > 100;
+      }, null, { timeout: 25000 });
+
+      if (chapterAttempts < 2) {
+        throw new Error("Reconnect did not retry the failed Book 02 chapter request.");
+      }
+      const progress = await page.evaluate(() => JSON.parse(
+        localStorage.getItem("limitless.probability.book-02.reader.v1") || "{}",
+      ));
+      if (progress.chapter !== seededProgress.chapter ||
+          JSON.stringify(progress.completed) !== JSON.stringify(seededProgress.completed) ||
+          progress.section !== seededProgress.section ||
+          progress.solutions !== seededProgress.solutions) {
+        throw new Error("Book 02 reading progress changed during reconnect recovery: " + JSON.stringify(progress));
+      }
+    });
+
     await runCheck("metallurgy-mt201-theory-offline-reconnect", viewport, async (page, context) => {
       let firstLessonAttempts = 0;
       await page.route("**/data/mt201/lessons/ch01.json", async (route) => {
