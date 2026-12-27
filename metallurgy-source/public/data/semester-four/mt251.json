@@ -541,6 +541,10 @@
       {
         "name": "Kremser relation for ideal counter-current extraction stages with linear equilibrium",
         "expr": "`x_N/x₀=(E−1)/(E^{N+1}−1)=1/(1+E+⋯+E^N)`, where E=mV/L"
+      },
+      {
+        "name": "Counter-current extraction operating line",
+        "expr": "y_{n+1}=(L/V)(x_n−x_N)"
       }
     ],
     "memorise": [],
@@ -563,7 +567,8 @@
           "The target ratio is `x_N/x₀≤1.0/10.0=0.10`.",
           "For two stages,\n`x₂/x₀=1/(1+2+2²)=1/7=0.1429`, so `x₂=1.429 kg m⁻³`. Two stages do not meet the target.",
           "For three stages,\n`x₃/x₀=1/(1+2+2²+2³)=1/15=0.0667`, so `x₃=0.667 kg m⁻³`. Three stages meet the target.",
-          "The minimum is therefore **three ideal equilibrium stages**. A real plant may require more physical stages because stage efficiency is below 100%; the Kremser result is not a direct vessel count without an efficiency/design allowance."
+          "The minimum is therefore **three ideal equilibrium stages**. A real plant may require more physical stages because stage efficiency is below 100%; the Kremser result is not a direct vessel count without an efficiency/design allowance.",
+          "For a graphical McCabe–Thiele construction, take `m=0.50`, so `L/V=m/E=0.25`. For the three-stage result `x₃=0.667 kg m⁻³`, the operating line is `y_{n+1}=0.25(x_n−0.667)` and the equilibrium line is `y_n=0.50x_n`. Starting at the feed point `x₀=10.0`, alternate horizontal moves to the equilibrium line and vertical moves to the operating line:\n\n| Stage | Entering raffinate xₙ₋₁ (kg m⁻³) | Equilibrium extract yₙ (kg m⁻³) | Leaving raffinate xₙ (kg m⁻³) | Next extract yₙ₊₁ (kg m⁻³) |\n|---:|---:|---:|---:|---:|\n| 1 | 10.000 | 2.333 | 4.667 | 1.000 |\n| 2 | 4.667 | 1.000 | 2.000 | 0.333 |\n| 3 | 2.000 | 0.333 | 0.667 | 0.000 |\n\nThese are three ideal stages. Plot `y=0.50x` and `y=0.25(x−0.667)` on the same axes; the table gives the staircase coordinates. The graphical construction agrees with the Kremser result."
         ]
       }
     ],
