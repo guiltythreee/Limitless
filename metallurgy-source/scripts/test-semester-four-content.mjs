@@ -308,3 +308,16 @@ assert.ok(mt251Bundle.l3.sections.some((section) => section.body.includes("minim
 assert.ok(mt251Bundle.l4.sections.some((section) => section.body.includes("critical radius") && section.body.includes("erfc") && section.body.includes("Chvorinov's rule")), "MT251 must teach transient conduction, insulation and casting heat transfer");
 assert.ok(mt251Bundle.l5.sections.some((section) => section.body.includes("Knudsen diffusion") && section.body.includes("counter-current")), "MT251 must teach Knudsen diffusion and staged operations");
 assert.ok(mt251Bundle.l3.examples[1].steps.some((step) => step.includes("67.5 Pa m⁻¹")) && mt251Bundle.l3.examples[1].steps.some((step) => step.includes("397.5 Pa")), "MT251 Ergun example must retain the corrected pressure-gradient and bed-drop values");
+
+
+// Formula-sheet markdown must retain balanced inline-code spans. The generator
+// may remove a pair only when the entire expression is wrapped by that pair.
+for (const courseCode of ["mt251", "mt252", "mt253", "mt254", "mt255", "mt256"]) {
+  const courseBundle = JSON.parse(readSource(new URL(`../public/data/semester-four/${courseCode}.json`, import.meta.url), "utf8"));
+  for (const [lessonId, lesson] of Object.entries(courseBundle)) {
+    for (const formula of lesson.formulas ?? []) {
+      const delimiterCount = (formula.expr.match(/`/g) ?? []).length;
+      assert.equal(delimiterCount % 2, 0, `${courseCode.toUpperCase()} ${lessonId} formula ${formula.name} must have balanced inline-code delimiters`);
+    }
+  }
+}
