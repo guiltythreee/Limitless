@@ -94,8 +94,9 @@ export function useRetryableTextFiles(
     }
     let cancelled = false;
     const controller = new AbortController();
+    const [requestUrls, requestLabels] = JSON.parse(key) as [string[], string[]];
     setState({ key, texts: [], loading: true, error: "" });
-    fetchPublicTextFiles(urls, labels, { signal: controller.signal })
+    fetchPublicTextFiles(requestUrls, requestLabels, { signal: controller.signal })
       .then((texts) => {
         if (!cancelled) setState({ key, texts, loading: false, error: "" });
       })
