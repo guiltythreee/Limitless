@@ -528,8 +528,8 @@ A steel sample is digested and analysed by flame AAS. Describe the calibration, 
 A force transducer converts applied force into a measurable response, commonly strain in an elastic element. A load cell combines a mechanical structure, strain gauges and a bridge circuit. The elastic element deforms within its calibrated range; the bridge converts resistance changes into an electrical output. The output is related to force through a calibration curve, not by treating strain as force directly.
 
 Torque is a turning moment:
-`T=Fr_perp`,
-where `F) is force and `r_perp) is the perpendicular lever arm. In a shaft, torque produces shear stress and angular twist. A torque transducer may use strain gauges oriented to detect the relevant shear strain. Alignment, mounting, cross-axis sensitivity and temperature affect the result.
+`T=Fr_⊥`,
+where `F` is force and `r_⊥` is the perpendicular lever arm. In a shaft, torque produces shear stress and angular twist. A torque transducer may use strain gauges oriented to detect the relevant shear strain. Alignment, mounting, cross-axis sensitivity and temperature affect the result.
 
 ### 4.2 Load-cell calibration and bridge output
 
