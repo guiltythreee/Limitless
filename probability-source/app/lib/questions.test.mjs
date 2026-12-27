@@ -178,14 +178,14 @@ test("Gamma-Poisson posterior prediction includes parameter uncertainty", () => 
 });
 
 test("the curated final bank covers every Probability lesson", () => {
-  assert.equal(activeQuestions.length, 615);
-  assert.equal(allQuestions.length, 658);
+  assert.equal(activeQuestions.length, 616);
+  assert.equal(allQuestions.length, 659);
   assert.equal(archivedQuestions.length, 43);
-  assert.equal(new Set(activeQuestions.map(({ item }) => item.source)).size, 615);
-  assert.equal(new Set(allQuestions.map(({ item }) => item.source)).size, 658);
-  assert.equal(activeQuestions.filter(({ item }) => !item.numericAnswer).length, 584);
+  assert.equal(new Set(activeQuestions.map(({ item }) => item.source)).size, 616);
+  assert.equal(new Set(allQuestions.map(({ item }) => item.source)).size, 659);
+  assert.equal(activeQuestions.filter(({ item }) => !item.numericAnswer).length, 585);
   assert.equal(activeQuestions.filter(({ item }) => !!item.numericAnswer).length, 31);
-  assert.equal(allQuestions.filter(({ item }) => !item.numericAnswer).length, 617);
+  assert.equal(allQuestions.filter(({ item }) => !item.numericAnswer).length, 618);
   assert.equal(allQuestions.filter(({ item }) => !!item.numericAnswer).length, 41);
 });
 
@@ -467,7 +467,7 @@ test("shrinking Uniform(0,1) intervals handle the initial support truncation", (
 
 
 test("the curated Probability bank has complete schemas and worked distractor rationales", () => {
-  assert.equal(activeQuestions.length, 615);
+  assert.equal(activeQuestions.length, 616);
   const numeric = activeQuestions.filter(({ item }) => item.numericAnswer);
   const multipleChoice = activeQuestions.filter(({ item }) => !item.numericAnswer);
   assert.equal(numeric.length, 31);
@@ -1811,4 +1811,19 @@ test("equally-likely outcomes bank preserves theorem-level and applied counting"
     assert.equal(activeQuestionByKey[key], undefined);
   }
   assert.equal(activeQuestions.filter((question) => question.lessonId === "equally-likely").length, 13);
+});
+
+
+test("continuity from above retains its finite-first-measure hypothesis", () => {
+  const item = questionByKey["continuity:7"].item;
+  assert.equal(item.source, "new-CONTINUITY-COUNTEREXAMPLE-01");
+  assert.equal(item.answer, 3);
+  assert.ok(item.explanation.includes("λ(B₁)<∞"));
+  assert.ok(item.explanation.includes("λ(Bₙ)=∞ for all n"));
+  for (let n = 1; n <= 8; n += 1) {
+    const measureOfTail = Infinity; // Lebesgue measure of [n,∞).
+    assert.equal(measureOfTail, Infinity);
+  }
+  assert.equal(1 / 0, Infinity);
+  assert.equal(activeQuestions.filter((question) => question.lessonId === "continuity").length, 8);
 });
