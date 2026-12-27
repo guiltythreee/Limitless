@@ -1,3 +1,13 @@
+# Current checkpoint — 27 December 2026 (MT251 vacuum gas-load and pump-selection design)
+
+- Continued from exact PR #1597 head `38d809163ad357f6d80ca4cc52926d37968158e2` on isolated branch `work/mt251-vacuum-gas-load-20261227`; backup branch `backup/mt251-vacuum-before-20261227` preserves the untouched base.
+- Expanded MT251 Lesson 3 from zero-gas-load evacuation sizing to gas-load accounting (surface outgassing, process load, leaks, permeation, virtual leaks and pump backstreaming), steady-state pressure, rate-of-rise measurement and the constant-load pressure transient.
+- Added pump-selection boundaries: mechanical roughing, diffusion pump with throughput-matched backing/forepressure protection and baffles/traps, and sputter-ion pumping after pre-evacuation with gas-species dependence.
+- Replaced the superficial-velocity arithmetic drill with a quantitative chamber gas-load exercise while retaining the Ergun velocity convention as a separate conceptual item. Supplied teaching data give Q_wall = 1.0×10⁻⁶ Pa m³ s⁻¹, Q_total = 5.0×10⁻⁶ Pa m³ s⁻¹, S_eff = 0.050 m³ s⁻¹, and S_p = 0.0667 m³ s⁻¹ for C = 0.20 m³ s⁻¹.
+- Rebuilt the MT251 JSON using the canonical generator parser rules and verified six lessons, four sections, two examples and six exercises per lesson. Lesson 3 now has 22 formulas; its new gas-load exercise parses into the intended prompt and solution.
+- Added regression assertions for gas-load mechanisms, formula entries and the solved finite-conductance pump-speed result. Exact generator --check and exact-head CI remain required on the integration head.
+- No merge or deployment. This isolated branch avoids cancelling the existing PR head's queued workflows.
+
 # Current checkpoint — 27 December 2026 (MT251 tube-bank and convergent-divergent nozzle design)
 
 - Backed up the exact pre-change PR head `daccb14da1bab442add2f8e33eb7ee78e766feb6` as `backup/mt251-correlation-cd-nozzle-before-20261227`.
