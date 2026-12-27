@@ -523,7 +523,7 @@ Temperature scales must be stated with the measurement. Kelvin and Celsius have 
 
 A sensor does not measure temperature in the abstract; it produces a physical response that is related to temperature through a calibration model. Liquid-in-glass thermometers infer temperature from liquid expansion; bimetallic thermometers use differential expansion of bonded metals; filled-system thermometers transmit bulb-fluid expansion through a capillary to a pressure-responsive indicator. Their range, response, installation, mechanical shock, ambient compensation and calibration differ. Thermocouples use the Seebeck effect: a voltage develops around a circuit made from dissimilar conductors when their junctions are at different temperatures. The measured voltage depends on both the measuring and reference junction temperatures, so cold-junction compensation is essential.
 
-For a limited temperature interval, a thermocouple may be approximated by `E≈S(T_h-T_c)`, where `S` is an average Seebeck coefficient. Real thermocouple response is nonlinear and type-specific; practical instruments use standard reference tables or calibrated polynomial functions. The simple linear approximation is useful for understanding, not for replacing the appropriate calibration.
+For a limited temperature interval, a thermocouple may be approximated by `E≈S(T_h-T_c)`, where `S` is an average Seebeck coefficient. Real thermocouple response is nonlinear and type-specific; practical instruments use standard reference tables or calibrated polynomial functions. The simple linear approximation is useful for understanding, not for replacing the appropriate calibration. For a local high-temperature check, use the reference function and local Seebeck coefficient rather than extending one average sensitivity across the range. NIST Monograph 175, Table 7.3.3, gives a Type K reference emf of `41.2756 mV` and local Seebeck coefficient `38.981 μV °C⁻¹` at `1000 °C` with a `0 °C` reference junction. A small deviation may be estimated by `ΔT≈ΔE/S(T)`; final calibration should use the NIST ITS-90 reference table/inverse function and the probe's own calibration certificate.
 
 ### 3.2 Resistance thermometers and thermistors
 
@@ -556,6 +556,7 @@ A strain gauge measures local strain, not force directly. Force or stress requir
 - Celsius/Kelvin: `T(K)=t(°C)+273.15`.
 - Celsius/Fahrenheit: `t(°F)=1.8t(°C)+32`.
 - Linear thermocouple approximation: `E≈S(T_h-T_c)` (local approximation only).
+- Local thermocouple temperature error: `ΔT≈ΔE/S(T)` for a small emf deviation near a reference point.
 - First-order RTD model: `R_T=R_0[1+α(T-T_0)]`.
 - Monochromatic pyrometer, Wien approximation: 1/T_b=1/T−(λ/c_2)ln ε_λ.
 - Gauge factor: `GF=(ΔR/R)/ε_s`.
@@ -607,8 +608,8 @@ The sign (tension or compression) requires the direction of resistance change an
 5. **A narrow-band pyrometer at `λ=1.00 μm` reports brightness temperature `T_b=1400 K` for a grey surface with spectral emissivity `ε_λ=0.80`. Estimate the actual surface temperature using the Wien approximation and `c_2=1.4388×10⁻² m K`.**  
    `1/T=1/T_b+(λ/c_2)ln ε_λ`, so `T=1/[1/1400+(1.00×10⁻⁶/1.4388×10⁻²)ln(0.80)]≈1431 K`. Assuming blackbody emissivity would under-read the surface by about `31 K` in this idealised case; reflected radiation and wavelength-dependent emissivity remain additional uncertainties.
 
-6. **Why does a strain gauge not directly provide force?**  
-   It measures local strain. Force requires a calibrated load-cell relationship or a mechanical model linking strain to stress and geometry.
+6. **At `1000 °C`, a Type K thermocouple has NIST reference emf `41.2756 mV` and local Seebeck coefficient `38.981 μV °C⁻¹` (reference junction `0 °C`). A measured emf is `41.2000 mV`. Estimate the local temperature error and indicated temperature. State what is still needed before accepting the probe.**  
+   `ΔE=41.2000−41.2756=−0.0756 mV=−75.6 μV`. Thus `ΔT≈ΔE/S(T)=−75.6/38.981=−1.94 °C`, so the local estimate is `998.1 °C`. This is a local linearisation; use the NIST inverse reference function for the exact conversion and compare with the probe's calibration certificate and the applicable ASTM E230/E230M tolerance/temperature-limit requirements before accepting it.
 
 ### Checkpoint
 
@@ -624,5 +625,7 @@ Choose between a thermocouple, Pt100 RTD and optical pyrometer for (a) a protect
 - MT253 roasting: 900 kg pure ZnS yields `751.7 kg ZnO` theoretically and consumes `443.3 kg O₂`; 100 kg carbon needs `266.7 kg O₂` and approximately `1150 kg` stoichiometric dry air.
 - MT254 Cu Kα at `2θ=44.70°`: `d≈2.026 Å`; BCC (110) gives `a≈2.865 Å`. At `2θ=30.00°`, `d≈2.976 Å`.
 - MT255 Beer–Lambert: `c=0.00400 mol L⁻¹`; calibration example gives `20.0 mg L⁻¹` diluted and `100 mg L⁻¹` original.
-- MT256 Pt100: `R(150 °C)=157.75 Ω`; strain-gauge example: `400 με`.
+- MT256 Pt100: `R(150 °C)=157.75 Ω`; strain-gauge example: `400 με`; Type K at 1000 °C: `41.2756 mV`, `S=38.981 μV °C⁻¹`; a `41.2000 mV` reading gives a local estimate of `998.1 °C`.
 
+
+- MT256 Type K high-temperature reference: NIST Monograph 175, Table 7.3.3 (ITS-90, 0 °C reference junction): https://nvlpubs.nist.gov/nistpubs/Legacy/MONO/nistmonograph175.pdf. Use the current ASTM E230/E230M edition for applicable initial tolerances and recommended temperature limits: https://doi.org/10.1520/E0230_E0230M-23A.
