@@ -4245,3 +4245,11 @@ Branch `claude/probability-chapter-1`. All 15 sequence 09 lessons gained an open
 - Regenerated the MT251 learner bundle from the six canonical lesson tranches; retained six lessons, four teaching sections per lesson, two worked examples and six exercises per lesson.
 - Added regression guards and updated the cold-solve answer row. Backup branch `backup/mt251-heat-numerics-before-20261227` preserves the pre-extension branch state.
 - Full transient temperature-field and heat-exchanger design problems remain open. Exact-head CI is pending.
+
+## MT251 counter-current extraction stage-count extension — 27 December 2026
+
+- Lesson 5 now includes the Kremser relation for ideal counter-current extraction with linear equilibrium and explicit constant-flow/dilute-solute assumptions.
+- The second worked example calculates minimum ideal stages for `E=2.0` and a 10% raffinate target: two stages leave 14.29%; three leave 6.67%, so three ideal stages are required.
+- Replaced one qualitative practice prompt with a quantitative stage-count check and updated regression/cold-solve evidence.
+- Physical stage count still depends on stage efficiency; graphical McCabe–Thiele construction and plant-specific design remain open.
+- The source preserves the six-lesson/four-section/two-example/six-exercise structure.
