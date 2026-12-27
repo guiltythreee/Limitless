@@ -606,7 +606,7 @@ The item is retained at its original historical key and excluded from new practi
 ### Current counts after Phase 19
 
 - Historical Probability catalogue: **649 entries** across 63 lessons.
-- Active Probability bank: **622 questions** — 591 MCQ and 31 numeric-response.
+- Active Probability bank: **616 questions** — 585 MCQ and 31 numeric-response.
 - Archived Probability questions: **11** — 9 MCQ and 2 numeric-response.
 - Active Chapter 2: **67 questions** — 21 Conditional, 25 Conditional Independence, 10 Total Probability, 11 Bayes.
 - Historical Chapter 2: **78 entries**, including 10 archived questions.
@@ -622,7 +622,7 @@ A distractor audit found that two incorrect options in `conditional:20` (`ch2-co
 
 Option D now gives the ordinary probability (P(igcup_i A_i)) without the conditional normalisation, while option A still tests the separate error of replacing each intersection (A_i\cap B) with (A_i). The explanation distinguishes those errors. The correct answer, proof, key, and learner history are unchanged. A regression assertion pins the corrected option and rationale.
 
-This is a distractor-quality correction, not a new question or archive. It does not change the 622 active / 649 historical Probability counts or the 67 active Chapter 2 count.
+This is a distractor-quality correction, not a new question or archive. It does not change the 616 active / 649 historical Probability counts or the 67 active Chapter 2 count.
 
 
 ## Phase 21: make independence quantifiers and nondegeneracy conditions explicit
@@ -740,6 +740,6 @@ It was replaced by `distributions:12` (`priority-dist-05`), a two-regime mixture
 
 This distinguishes a geometric waiting time conditional on a known success probability from a mixture over an unobserved persistent probability, which is generally not memoryless after marginalising over the regime. A regression assertion independently checks the posterior and predictive arithmetic.
 
-The replacement preserves stable indices: the old `distributions:9` remains in the historical catalogue and the new question is appended at `distributions:12`. The historical catalogue now has 649 entries (608 MCQ, 41 numeric-response), with 27 archived (17 MCQ, 10 numeric-response); the active bank now has 622 (591 MCQ, 31 numeric-response). Chapter 2 now has 67 active questions after retiring one redundant factory-source posterior item from Bayes.
+The replacement preserves stable indices: the old `distributions:9` remains in the historical catalogue and the new question is appended at `distributions:12`. The historical catalogue now has 649 entries (608 MCQ, 41 numeric-response), with 33 archived (23 MCQ, 10 numeric-response); the active bank now has 616 (585 MCQ, 31 numeric-response). Chapter 2 now has 67 active questions after retiring one redundant factory-source posterior item from Bayes.
 
 This is a targeted redundancy correction, not a full audit of the 30 questions in the random-variable/distribution lesson cluster or of the complete Probability bank.
