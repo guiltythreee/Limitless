@@ -176,5 +176,8 @@ for (const topic of ["Laue method", "rotating-crystal method", "tetragonal latti
   assert.ok(mt254BundleText.includes(topic.toLowerCase()), "MT254 learner bundle must include " + topic);
 }
 assert.ok(mt254Bundle.l2.sections.some((section) => section.body.includes("polychromatic beam") && section.body.includes("monochromatic beam")), "MT254 must distinguish Laue and rotating-crystal methods");
+assert.ok(!mt254SourceText.includes("calculate `d) using") && !mt254SourceText.includes("hkl) sequences"), "MT254 indexing notation must use correctly delimited d and (hkl)");
+assert.ok(mt254SourceText.includes("back focal plane") && mt254BundleText.includes("back focal plane"), "MT254 must teach TEM image-plane and back-focal-plane formation");
+assert.ok(mt254Bundle.l6.formulas.some((formula) => formula.name === "TEM image plane") && mt254Bundle.l6.formulas.some((formula) => formula.name === "TEM back focal plane"), "MT254 formula sheet must identify the TEM image and diffraction planes");
 assert.ok(mt254Bundle.l3.formulas.some((formula) => formula.name === "Tetragonal spacing") && mt254Bundle.l3.formulas.some((formula) => formula.name === "Hexagonal spacing"), "MT254 must expose non-cubic spacing relations in the learner formula sheet");
 assert.ok(mt254Bundle.l4.sections.some((section) => section.body.includes("equilibrium boundary") && section.body.includes("superlattice reflections")), "MT254 must teach solvus and order-disorder evidence");
