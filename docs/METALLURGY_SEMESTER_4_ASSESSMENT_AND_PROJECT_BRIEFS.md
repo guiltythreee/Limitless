@@ -451,8 +451,8 @@ A high-temperature alarm and a high-high temperature trip are both present. Expl
 
 - **Aim:** Calibrate a temperature sensor against a reference over a defined range.
 - **Synthetic dataset:** Reference temperatures `50, 100, 150, 200 °C`; sensor indications with a stated repeatability spread and one hysteresis cycle.
-- **Tasks:** Fit calibration relation; calculate residuals, bias and repeatability; assess hysteresis; estimate uncertainty; state range limitations.
-- **Deliverables:** Calibration curve, residual table, uncertainty statement and maintenance recommendation.
+- **Tasks:** Fit calibration relation; calculate residuals, bias and repeatability; assess hysteresis; estimate uncertainty; state range limitations; complete the high-temperature Type K reference check using the NIST/ASTM extension data and explain why initial-wire tolerances do not certify a used probe.
+- **Deliverables:** Calibration curve, residual table, uncertainty statement, Type K high-temperature comparison and limitations note, and maintenance recommendation.
 - **Assessment:** Calibration method (25%), calculations (25%), uncertainty (20%), interpretation (20%), documentation (10%).
 
 ### MT256-P2 — Pressure measurement arrangement
