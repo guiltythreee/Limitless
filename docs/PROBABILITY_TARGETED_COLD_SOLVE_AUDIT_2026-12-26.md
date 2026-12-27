@@ -514,3 +514,48 @@ A provisional classification is 2 routine foundations, 6 multi-step calculations
 The optimal-stopping item is well-posed because the decision is made after observing each roll and the horizon is fixed at three. The record-count result depends on iid observations from a continuous common distribution; the prompt states these assumptions. The threshold recurrence uses the exact integer stopping boundary (total at least 7), and its terminal condition is explicit.
 
 **Updated targeted audit total: 289 questions across twenty-five complete lesson banks.** This remains targeted coverage: 349 of the 638 active Probability questions are not yet in this cold-solve audit.
+
+
+## 27 December extension: random variables and discrete distributions
+
+**Scope:** the three published lesson banks `random-variables`, `distributions`, and `discrete-distributions`. The current active set contains 30 questions: 9, 12, and 9 respectively. The former `distributions:9` item remains in the historical catalogue but is archived; its replacement is appended as `distributions:12`. Each active prompt was solved independently from its stated assumptions, without using the keyed answer as the derivation.
+
+| Stable key | Independent result |
+|---|---|
+| `random-variables:0` | Weighted support gives \(E[X]=\sum_{k=1}^5 k^2/15=55/15=11/3\). |
+| `random-variables:1` | Write defaults as a sum of indicators: \(E[N]=20(0.02)=0.4\); independence is not needed for this expectation. |
+| `random-variables:2` | Each uncapped value \(k=0,\ldots,9\) contributes \(1/2\), totaling 5; the cap event has probability \(2^{-10}\) and pays 1024, adding 1. Total 6. |
+| `random-variables:3` | \(E[X]=0(0.2)+1(0.5)+2(0.3)=1.1\). This is a routine expectation item and overlaps conceptually with key :0. |
+| `random-variables:4` | Sum 10 pair indicators, each with probability \(1/6\): expected matching pairs \(10/6=5/3\). |
+| `random-variables:5` | Backward induction: two-roll value is 4.25; with three rolls stop only on 5 or 6, giving \((5+6)/6+(4/6)(4.25)=14/3\). |
+| `random-variables:6` | \(E[X]=0.4\), \(E[X^2]=1.4\); variance is \(1.4-0.4^2=1.24\). |
+| `random-variables:7` | The probability that position \(k\) is a record is \(1/k\) by exchangeability; expectation is \(H_{100}\approx5.187\). |
+| `random-variables:8` | The recurrence is \(f(s)=1+\frac16\sum_{j=1}^6f(s+j)\), with \(f(s)=0\) for \(s\ge7\). Backward induction yields \(f(0)=(7/6)^6\approx2.522\). |
+| `distributions:0` | Geometric memorylessness gives \(P(T>7\mid T>4)=0.8^3=0.512\). |
+| `distributions:1` | Binomial complement: \(1-0.7^{10}-10(0.3)0.7^9\approx0.851\). |
+| `distributions:2` | Poisson approximation has \(\lambda=2\); \(P(N=3)=e^{-2}2^3/3!\approx0.180\). |
+| `distributions:3` | Ten independent failures have probability \(0.9^{10}\approx0.349\). |
+| `distributions:4` | Hypergeometric variance is \(10(1/4)(3/4)(42/51)\approx1.544\); the finite-population correction applies to variance. |
+| `distributions:5` | Mixture zero mass is \((e^{-2}+e^{-6})/2\approx0.0689\); replacing the mixture by a Poisson with mean 4 is invalid. |
+| `distributions:6` | \(P(X=Y)=\sum_{k\ge1}(1/2)^{2k}=1/3\). |
+| `distributions:7` | \(P(\min(X,Y)>k)=4^{-k}\), so the minimum is geometric with success probability \(3/4\) and mean \(4/3\). |
+| `distributions:8` | Total variance is within-component variance 4 plus between-component variance 4, giving 8. |
+| `distributions:10` | Sampling eight cards without replacement gives the exact hypergeometric model with population 52, four successes and sample size eight. |
+| `distributions:11` | Chebyshev gives \(P(|X-4|\ge6)\le9/36=1/4\); no exact tail or distributional form follows from two moments. |
+| `distributions:12` | After two non-occurrences, posterior regime-A weight is \((3/4)^2/[(3/4)^2+(1/4)^2]=9/10\); predictive non-occurrence probability is \((9/10)(3/4)+(1/10)(1/4)=7/10\). |
+| `discrete-distributions:0` | The many-to-one map has preimage \(X\in\{1,3\}\), so probability is \(0.2+0.3=0.5\). |
+| `discrete-distributions:1` | By symmetry, strict-majority probability is \([1-P(H=50)]/2\approx0.460\). |
+| `discrete-distributions:2` | Discrete hazard at time 2 is \([S(1)-S(2)]/S(1)=(0.9-0.72)/0.9=0.2\). |
+| `discrete-distributions:3` | Since \(F(0)=0.90<0.95\) and \(F(1)=0.96\), the stated left quantile is 1. |
+| `discrete-distributions:4` | At every threshold the CDF of the uniform variable on \(\{2,3,4\}\) is no greater than that on \(\{1,2,3\}\); the former first-order stochastically dominates the latter. |
+| `discrete-distributions:5` | Conditional on any integer value of \(Y\), adding it modulo 5 permutes the five equally likely residues of \(X\); probability is \(1/5\). |
+| `discrete-distributions:6` | The record-count distribution for a uniform permutation of four elements has unsigned Stirling counts \((6,11,6,1)\); exactly two records has probability \(11/24\). |
+| `discrete-distributions:7` | Choose repeated face, singleton face and singleton position: \(6\cdot5\cdot3/6^3=5/12\). |
+| `discrete-distributions:8` | Let \(A,B\) be the first ten head counts. Symmetry gives \(P(A>B)=P(A<B)\); the eleventh coin turns a tie into a win with probability 1/2, so \(P(A+H>B)=P(A>B)+P(A=B)/2=1/2\). |
+
+### Quality observations from this batch
+
+- The active bank contains a few routine expectation calculations: `random-variables:0` and `:3` both ask for a finite-support expectation. They are mathematically valid, but the latter is a low-demand repetition and should be considered for replacement in a later quality pass rather than defended by the target question count.
+- `distributions:0` and the archived `distributions:9` both tested geometric memorylessness. The applied conditional-tail item is retained; the bare symbolic restatement was archived and replaced by `distributions:12`, which tests posterior selection in a persistent latent-regime mixture.
+- The rest of the reviewed set spans indicator linearity, optimal stopping by backward induction, record indicators, renewal-style hitting-time recurrences, finite-population correction, mixture variance, stochastic order, modular invariance, and discrete hazard/quantile interpretation.
+- This is an answer-key cold-solve for this 30-item active slice, not a full distractor audit or a certification of the complete Probability bank. The duplicate expectation pair is an explicit remaining quality issue.
