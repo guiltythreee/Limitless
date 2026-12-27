@@ -86,3 +86,13 @@ The next content audit should therefore inspect the seven-section fixed-income n
 
 
 - **Fixed Income now has a full authored course module.** Added `quant-trading/curriculum-fixed-income.mjs` and registered it through `curriculum.mjs`. The six lessons cover cash-flow pricing/conventions; discount factors, zero curves and bootstrapping; forward rates and par swaps; duration and convexity; key-rate/curve risk and cash-flow matching; and Vasicek/CIR model assumptions and limitations. It includes worked examples, five exercises per lesson, a reproducible curve-construction project and a ten-question checkpoint. The existing study note and lab remain available and are not discarded. This is a foundations course; it does not claim comprehensive coverage of every rate derivative, credit product or live market convention.
+
+
+## 8. Numerical computational finance courses added
+
+The branch now contains two original six-lesson learner-facing courses in `quant-trading/curriculum-computational-finance.mjs`, registered in the Quant Trading curriculum and Studies lesson catalogue:
+
+- **Numerical Methods for Financial Computation:** root finding and calibration; quadrature for valuation integrals; binomial-tree discretisation; finite-difference pricing equations; numerical sensitivities, conditioning and error budgets; independent validation and a computational audit project.
+- **Monte Carlo Methods for Financial Models:** expectation estimators; standard errors and convergence; antithetic variables, control variates and conditioning; importance sampling and stratification; quasi-Monte Carlo; Markov-chain simulation and diagnostics.
+
+Each course has six lessons, worked examples, six exercises per lesson, an integrated project and a ten-question checkpoint. These are finance-specific applications. General numerical analysis, probability and statistical inference remain owned by their canonical Mathematics sections and are linked rather than duplicated. The courses use synthetic examples and do not provide live market data or trading recommendations. The existing numerical-methods and Monte Carlo labs/solutions remain in place as supplementary practical material.
