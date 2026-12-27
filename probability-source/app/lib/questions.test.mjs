@@ -1760,14 +1760,14 @@ test("cold-solve audit verifies every retained and newly added generating-functi
   assert.equal(6, 2 * 3); // M''(0) for M(t)=(1-t)^(-2).
   assert.equal(4 / 9, 3 * (2 / 3) ** 2 * (1 / 3));
   assert.equal((1 + 0) / 2, 1 / 2); // G(-1)=0 for the symmetric Binomial(4,1/2) parity example.
-  assert.ok(Math.abs(Math.exp(3 * (0.2 - 1)) - Math.exp(-2.4)) < 1e-14);
+  assert.ok(Math.abs(Math.exp(3 * (0.8 - 1)) - Math.exp(-0.6)) < 1e-14);
 
   // The compound-Poisson and random-sum calculations are independently checked.
   const lambda = 2, EY = (1 + 2) / 2, EY2 = (1 + 4) / 2;
   assert.equal(lambda * EY, 3);
   assert.equal(lambda * EY2, 5);
   assert.ok(Math.abs(Math.exp(-lambda) - Math.exp(-2)) < 1e-14);
-  assert.equal(3 / (4 - 1), 1); // G'_S(1), the random-sum mean.
+  assert.equal(3 / (4 - 1) ** 2, 1 / 3); // G'_S(1), the random-sum mean.
   assert.equal(3 / 4 ** 3, 3 / 64); // coefficient of s^2 in 3/(4-s).
 
   // Identical Bernoulli marginals admit couplings with different sum laws.
@@ -1778,5 +1778,5 @@ test("cold-solve audit verifies every retained and newly added generating-functi
   const t0 = 0.7, n = 1e8;
   const exponent = n * (Math.cos(t0 / Math.sqrt(n)) - 1);
   assert.ok(Math.abs(exponent + t0 ** 2 / 2) < 1e-8);
-  assert.equal(Math.abs(Math.exp(1i * t0)), 1);
+  assert.ok(Math.abs(Math.hypot(Math.cos(t0), Math.sin(t0)) - 1) < 1e-14);
 });
