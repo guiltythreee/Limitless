@@ -28,7 +28,7 @@
       },
       {
         "name": "Component balance",
-        "expr": "m_{valuable,feed} = Σm_{valuable,products}` (for a closed steady balance)"
+        "expr": "`m_{valuable,feed} = Σm_{valuable,products}` (for a closed steady balance)"
       },
       {
         "name": "Grade",
@@ -123,7 +123,7 @@
       },
       {
         "name": "Overall mass balance",
-        "expr": "m_feed = m_concentrate + m_tailings` (two-product, no-loss model)"
+        "expr": "`m_feed = m_concentrate + m_tailings` (two-product, no-loss model)"
       }
     ],
     "memorise": [],
@@ -302,7 +302,7 @@
       },
       {
         "name": "Aluminium metal from alumina",
-        "expr": "Al₂O₃→2Al + 3/2 O₂` (formal stoichiometric relation)"
+        "expr": "`Al₂O₃→2Al + 3/2 O₂` (formal stoichiometric relation)"
       },
       {
         "name": "Faraday's law",
@@ -424,7 +424,7 @@
       },
       {
         "name": "Overall sequential recovery",
-        "expr": "R_{overall}=R_1R_2…R_n` when stage boundaries are consistent"
+        "expr": "`R_{overall}=R_1R_2…R_n` when stage boundaries are consistent"
       },
       {
         "name": "Cathode reaction",
@@ -525,7 +525,7 @@
       },
       {
         "name": "Overall recovery",
-        "expr": "R_{overall}=Π_i R_i` when stages are sequential and consistently defined"
+        "expr": "`R_{overall}=Π_i R_i` when stages are sequential and consistently defined"
       },
       {
         "name": "Energy intensity",
