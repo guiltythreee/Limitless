@@ -1,0 +1,129 @@
+export async function runNetworkRecoveryChecks({ browser, baseUrl }) {
+  const checks = [];
+  const viewports = [
+    { id: "desktop", width: 1365, height: 900 },
+    { id: "mobile", width: 390, height: 844 },
+  ];
+
+  async function runCheck(id, viewport, exercise) {
+    const result = { id, viewport: viewport.id, status: "passed", failures: [] };
+    const context = await browser.newContext({
+      viewport: { width: viewport.width, height: viewport.height },
+      colorScheme: "dark",
+      reducedMotion: "reduce",
+    });
+    const page = await context.newPage();
+    try {
+      await exercise(page, context);
+    } catch (error) {
+      result.status = "failed";
+      result.failures.push(error instanceof Error ? error.message : String(error));
+    } finally {
+      await context.close();
+    }
+    checks.push(result);
+    console.log(result.status.toUpperCase() + " " + id + " | " + viewport.id +
+      " | failures: " + result.failures.length);
+  }
+
+  for (const viewport of viewports) {
+    await runCheck("probability-book-01-offline-reconnect", viewport, async (page, context) => {
+      const attempts = new Map();
+      await page.route("**/probability-books/chapter-1-*.txt", async (route) => {
+        const pathname = new URL(route.request().url()).pathname;
+        const count = (attempts.get(pathname) ?? 0) + 1;
+        attempts.set(pathname, count);
+        if (count === 1) {
+          await route.fulfill({
+            status: 503,
+            contentType: "text/plain",
+            body: "Synthetic temporary network failure",
+          });
+          return;
+        }
+        await route.continue();
+      });
+      await page.addInitScript(() => {
+        localStorage.setItem(
+          "limitless.probability.book-01.interactive.v2",
+          JSON.stringify({ completed: [], revealed: {} }),
+        );
+      });
+
+      const response = await page.goto(new URL("/probability/book-01/", baseUrl).toString(), {
+        waitUntil: "domcontentloaded",
+        timeout: 60000,
+      });
+      if (!response?.ok()) throw new Error("Book 01 route failed to load: HTTP " + (response?.status() ?? "no response"));
+
+      const alert = page.getByRole("alert");
+      await alert.waitFor({ state: "visible", timeout: 15000 });
+      if (!(await alert.textContent())?.includes("could not be loaded")) {
+        throw new Error("The failed chapter sources did not produce an actionable reader warning.");
+      }
+
+      await context.setOffline(true);
+      await context.setOffline(false);
+      await page.waitForFunction(() => {
+        const warning = document.querySelector('[role="alert"]');
+        const reveal = [...document.querySelectorAll("button")].find((button) => button.textContent?.trim() === "Reveal solution");
+        return !warning && reveal instanceof HTMLButtonElement && !reveal.disabled;
+      }, null, { timeout: 20000 });
+
+      for (const suffix of ["chapter-1-questions.txt", "chapter-1-solutions.txt"]) {
+        const entry = [...attempts.entries()].find(([url]) => url.endsWith(suffix));
+        if (!entry || entry[1] < 2) throw new Error("Reconnect did not retry " + suffix);
+      }
+      const progress = await page.evaluate(() => JSON.parse(
+        localStorage.getItem("limitless.probability.book-01.interactive.v2") || "null",
+      ));
+      if (!progress || !Array.isArray(progress.completed) || typeof progress.revealed !== "object") {
+        throw new Error("The existing Book 01 progress record was not preserved through recovery.");
+      }
+    });
+
+    await runCheck("metallurgy-mt201-theory-offline-reconnect", viewport, async (page, context) => {
+      let firstLessonAttempts = 0;
+      await page.route("**/data/mt201/lessons/ch01.json", async (route) => {
+        firstLessonAttempts += 1;
+        if (firstLessonAttempts === 1) {
+          await route.fulfill({
+            status: 503,
+            contentType: "application/json",
+            body: JSON.stringify({ error: "Synthetic temporary network failure" }),
+          });
+          return;
+        }
+        await route.continue();
+      });
+
+      const response = await page.goto(new URL("/metallurgy/mt201/", baseUrl).toString(), {
+        waitUntil: "domcontentloaded",
+        timeout: 60000,
+      });
+      if (!response?.ok()) throw new Error("MT201 route failed to load: HTTP " + (response?.status() ?? "no response"));
+
+      const theory = page.getByRole("button", { name: "Theory notes", exact: true });
+      await theory.waitFor({ state: "visible", timeout: 15000 });
+      await theory.click();
+
+      const alert = page.getByRole("alert");
+      await alert.waitFor({ state: "visible", timeout: 20000 });
+      const partialTopics = page.locator(".study-utility-toolbar button");
+      await partialTopics.first().waitFor({ state: "visible", timeout: 10000 });
+      if (await partialTopics.count() < 1) {
+        throw new Error("A failed lesson request hid all successfully loaded theory topics.");
+      }
+
+      await context.setOffline(true);
+      await context.setOffline(false);
+      await page.waitForFunction(() => !document.querySelector('[role="alert"]'), null, { timeout: 20000 });
+      if (firstLessonAttempts < 2) {
+        throw new Error("Reconnect did not retry the failed MT201 lesson request.");
+      }
+      await partialTopics.first().waitFor({ state: "visible", timeout: 10000 });
+    });
+  }
+
+  return checks;
+}
