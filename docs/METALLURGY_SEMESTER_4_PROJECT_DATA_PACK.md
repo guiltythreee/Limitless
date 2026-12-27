@@ -97,13 +97,50 @@ Do not substitute the hypothetical eutectic table above for Cu–Ni. These proje
 
 ### MT253-P3 — Copper matte smelting and converting balance
 
-For a simplified first-pass teaching balance, add the following explicit partition assumptions to the feed stated in the brief:
+Use the following fully specified, deliberately idealised teaching balance. It is a synthetic elemental balance, not a plant operating model or a claim about a particular smelter.
 
-- 95% of feed Cu reports to matte.
-- 90% of feed Fe is oxidised and reports to slag as FeO.
-- 95% of feed S is oxidised and leaves as SO₂.
-- The unconverted remainder of Fe and S is retained in the matte/residual stream for this simplified balance.
-- Use atomic/molar masses from the course reference sheet; include oxygen supplied by air. Do not claim the simplified partition is a plant operating model.
+**Feed inventory** (1000 kg total):
+
+| Feed component | Mass (kg) |
+| --- | ---: |
+| Cu | 250.0 |
+| Fe | 250.0 |
+| S | 300.0 |
+| Inert gangue | 200.0 |
+| **Total** | **1000.0** |
+
+**Partition and reaction assumptions**
+
+- 95% of feed Cu reports to matte; the remaining 5% is carried to slag as a Cu-equivalent entrained loss. No Cu is oxidised in this first-pass balance.
+- 90% of feed Fe is oxidised to FeO; the remaining Fe reports to matte.
+- 95% of feed S is oxidised to SO₂; the remaining S reports to matte.
+- All generated FeO reacts with added silica according to `2FeO + SiO₂ → Fe₂SiO₄`. Add only the stoichiometric silica required by this reaction.
+- All inert gangue reports to slag. No other flux, moisture, volatile, recycle or dust stream is included.
+- Supply oxygen in dry air. For the simplified gas balance, use `N₂/O₂ = 3.76` on a molar basis; nitrogen leaves with the SO₂ as an inert off-gas carrier.
+- Use `M(Fe)=55.845`, `M(S)=32.065`, `M(O)=15.999`, `M(Si)=28.085` and `M(N)=14.007 kg kmol⁻¹`. Retain unrounded values during calculation.
+
+**Worked balance (rounded for reporting)**
+
+| Quantity | Result |
+| --- | ---: |
+| Cu to matte | 237.50 kg |
+| Cu-equivalent loss to slag | 12.50 kg |
+| Fe oxidised | 225.00 kg |
+| Fe remaining in matte | 25.00 kg |
+| FeO formed | 289.46 kg |
+| S oxidised | 285.00 kg |
+| S remaining in matte | 15.00 kg |
+| SO₂ formed | 569.40 kg |
+| Stoichiometric SiO₂ flux | 121.04 kg |
+| O₂ required for Fe and S oxidation | 348.86 kg |
+| N₂ entering with dry air (`3.76 mol N₂/mol O₂`) | 1148.41 kg |
+| Matte stream (Cu + unoxidised Fe + unoxidised S) | 277.50 kg |
+| Slag stream (Fe₂SiO₄ + gangue + Cu-equivalent loss) | 623.00 kg |
+| Off-gas stream (SO₂ + N₂) | 1717.81 kg |
+
+**Closure check:** inputs = 1000.00 kg feed + 121.04 kg SiO₂ + 348.86 kg O₂ + 1148.41 kg N₂ = **2618.31 kg**. Outputs = 277.50 kg matte + 623.00 kg slag + 569.40 kg SO₂ + 1148.41 kg N₂ = **2618.31 kg** (rounding difference below 0.01 kg). The element balances close under the stated assumptions.
+
+The Cu-equivalent slag loss is 12.50 kg, or 5.00% of feed Cu. It is an imposed partition, not a mineralogical prediction. The model deliberately omits Cu-bearing mineral speciation, Fe/S mineral associations, dust/recycle, minor elements, slag non-ideality and furnace kinetics. Do not use it for plant design or emissions permitting.
 
 ### MT253-P4 — Copper hydrometallurgical route
 
