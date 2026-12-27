@@ -404,3 +404,13 @@ test("production smoke routes every request through the bounded helper and cance
   assert.match(verifier, /fetchWithTimeout\(new URL\("\/api\/internal\/dev-dashboard\/summary", origin\)/,
     "the final dashboard method probe must also be bounded");
 });
+
+
+test("production smoke timeout helper rejects invalid dependencies and deadlines", () => {
+  assert.throws(() => createFetchWithTimeout(null), TypeError,
+    "the helper must reject a missing fetch implementation");
+  assert.throws(() => createFetchWithTimeout(fetch, 0), RangeError,
+    "the helper must reject a zero timeout rather than creating an unbounded request");
+  assert.throws(() => createFetchWithTimeout(fetch, 1.5), RangeError,
+    "the helper must require an integer millisecond deadline");
+});
