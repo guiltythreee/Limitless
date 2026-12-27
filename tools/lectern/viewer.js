@@ -9,6 +9,7 @@ import { COLORS, newId } from './annotations.mjs';
 import { mountOverlay, highlightSelection, swatch } from './overlay.js';
 import { loadAnnotationsForViewer } from './viewer-storage.mjs';
 import { workspaceItems, workspaceItemLabel, workspaceMessage } from './workspace.mjs';
+import { findActiveContentsEntry } from './contents-active.mjs';
 
 const ZOOM_STEP = 1.25;
 const PAGE_PADDING = 24;     // space left and right of a page, in px
@@ -212,20 +213,16 @@ export async function openViewer(host, { bookId, store, pdfjs, getProblems, getR
 
   function updateContentsActive(page) {
     if (!contentsEntryControls.length || !contentsCurrentLabel) return;
-    const currentPage = Math.max(1, Number(page) || 1);
-    let active = null;
-    for (const candidate of contentsEntryControls) {
-      if (candidate.item.p + 1 > currentPage) continue;
-      if (!active || candidate.item.p > active.item.p ||
-          (candidate.item.p === active.item.p && candidate.depth > active.depth)) active = candidate;
-    }
+    const { active, ambiguous } = findActiveContentsEntry(contentsEntryControls, page);
     for (const candidate of contentsEntryControls) {
       if (candidate === active) candidate.entry.setAttribute('aria-current', 'location');
       else candidate.entry.removeAttribute('aria-current');
     }
-    contentsCurrentLabel.textContent = active
-      ? `Current section: ${active.item.title} · Page ${active.item.p + 1}`
-      : 'Current section: Before the first bookmark';
+    contentsCurrentLabel.textContent = ambiguous
+      ? 'Current section: Multiple sibling bookmarks begin on this page'
+      : active
+        ? `Current section: ${active.item.title} · Page ${active.item.p + 1}`
+        : 'Current section: Before the first bookmark';
   }
 
   function renderWorkspace() {
