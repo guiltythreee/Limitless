@@ -101,3 +101,30 @@ The kidney-stone and batting examples are not duplicates: each has different sub
 | Mixed advanced | 2 | Matching across two shuffled decks and non-uniform coupon collection. |
 
 The fixed-bin-empty, no-empty-bin, and exactly-one-empty-bin events are distinct. The no-empty-bin probability was retired only because the same five-balls/three-bins event already appears as an exact counting problem in Advanced Counting. The two-deck matching and non-uniform coupon tasks are retained because they require materially different reasoning from the standard (nH_n) expectation.
+
+
+### Gamma/Beta distributions — 8 active items
+
+| Demand category | Count | Evidence/examples |
+|---|---:|---|
+| Conceptual understanding | 0 | No standalone conceptual item in this bank. |
+| Routine foundations | 2 | Gamma variance and one retained Beta variance calculation. |
+| Multi-step reasoning | 4 | Exponential maximum via the minimum identity, uniform median variance via order statistics, and Gamma tails via Poisson counts. |
+| Unfamiliar applications | 1 | Beta tail probability using the Beta–Binomial connection. |
+| Proofs/counterexamples | 0 | No standalone proof/counterexample item. |
+| Mixed advanced | 1 | Ratio of independent Gamma variables, the induced Beta law, and a tail probability. |
+
+The retired Beta(3,3) variance item was a parameter-only repeat of the retained Beta(2,8) variance formula. The remaining Beta–Binomial and Gamma-ratio questions are kept because they test distributional connections, not merely the same variance formula.
+
+### Negative-binomial distributions — 10 active items
+
+| Demand category | Count | Evidence/examples |
+|---|---:|---|
+| Conceptual understanding | 2 | Interpret a sum of independent geometric waiting times and translate (T_4\le8) into a binomial-tail event. |
+| Routine foundations | 4 | One fixed-trial third-success probability, expected failures, a geometric-sum probability, and a negative-binomial variance. |
+| Multi-step reasoning | 4 | Waiting-time variance for repeated die successes, a cumulative success probability, sequential stages with different success rates, and conditional expected waiting after an initial run of failures. |
+| Unfamiliar applications | 0 | No distinct unfamiliar application in this bank. |
+| Proofs/counterexamples | 0 | No standalone proof/counterexample item. |
+| Mixed advanced | 0 | No item combines multiple advanced frameworks. |
+
+The two retired second-success point-mass questions were parameter-only variants. The remaining fixed-trial example uses a third success and is retained as the representative point-mass calculation; the other questions test different moments, CDFs, waiting-time decompositions, and interpretations.
