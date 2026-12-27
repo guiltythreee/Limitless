@@ -535,7 +535,7 @@ Thermistors use semiconducting materials and can have a much larger, nonlinear r
 
 ### 3.3 Non-contact temperature and measurement installation
 
-Optical and radiation pyrometers infer temperature from emitted thermal radiation. Their accuracy depends on emissivity, wavelength, optical path, target size, reflected background radiation and calibration. A shiny or changing surface can produce a large error if emissivity is assumed incorrectly. A two-colour pyrometer can reduce some emissivity sensitivity under particular assumptions, but it does not eliminate all optical and surface effects.
+Optical and radiation pyrometers infer temperature from emitted thermal radiation. Their accuracy depends on emissivity, wavelength, optical path, target size, reflected background radiation and calibration. A shiny or changing surface can produce a large error if emissivity is assumed incorrectly. A two-colour pyrometer can reduce some emissivity sensitivity under particular assumptions, but it does not eliminate all optical and surface effects. For a narrow-band monochromatic pyrometer operating in the Wien region, equating the measured radiance of a grey surface to blackbody radiance at brightness temperature `T_b` gives `1/T_b=1/T−(λ/c_2)ln ε_λ`, where `λ` is wavelength, `ε_λ` is spectral emissivity and `c_2=1.4388×10⁻² m K`. For `ε_λ<1`, the brightness temperature is below the actual surface temperature. This correction requires a defensible wavelength-specific emissivity and control of reflected background radiation; it is not a substitute for manufacturer calibration or a full Planck-law calculation outside the Wien approximation.
 
 Pyrometric cones, crayons, paints and pellets provide threshold or heatwork indications rather than continuous temperature readings. A pyrometric cone bends or deforms when its calibrated heatwork is reached; heatwork depends on both temperature and time, so cone number is not a unique instantaneous temperature. Temperature-indicating crayons/paints change state or mark at a specified nominal threshold under stated conditions, while pellets may soften or melt. Use the manufacturer's calibration range, atmosphere and heating-rate instructions; surface contact, thermal lag and local gradients limit interpretation.
 
@@ -557,6 +557,7 @@ A strain gauge measures local strain, not force directly. Force or stress requir
 - Celsius/Fahrenheit: `t(°F)=1.8t(°C)+32`.
 - Linear thermocouple approximation: `E≈S(T_h-T_c)` (local approximation only).
 - First-order RTD model: `R_T=R_0[1+α(T-T_0)]`.
+- Monochromatic pyrometer, Wien approximation: `1/T_b=1/T−(λ/c_2)ln ε_λ`, with `c_2=1.4388×10⁻² m K`.
 - Gauge factor: `GF=(ΔR/R)/ε_s`.
 - Strain: `ε_s=ΔL/L`.
 - Microstrain: `1 με=10⁻⁶`.
@@ -603,8 +604,8 @@ The sign (tension or compression) requires the direction of resistance change an
 4. **A gauge with `GF=2` has `ΔR/R=0.0002`. Find strain.**  
    `ε_s=0.0002/2=0.0001=100 με`.
 
-5. **Why can a pyrometer read a shiny metal surface incorrectly when emissivity is set too high or too low?**  
-   The instrument infers temperature from radiation intensity; incorrect emissivity changes the inferred temperature, and reflected surroundings can add radiance.
+5. **A narrow-band pyrometer at `λ=1.00 μm` reports brightness temperature `T_b=1400 K` for a grey surface with spectral emissivity `ε_λ=0.80`. Estimate the actual surface temperature using the Wien approximation and `c_2=1.4388×10⁻² m K`.**  
+   `1/T=1/T_b+(λ/c_2)ln ε_λ`, so `T=1/[1/1400+(1.00×10⁻⁶/1.4388×10⁻²)ln(0.80)]≈1431 K`. Assuming blackbody emissivity would under-read the surface by about `31 K` in this idealised case; reflected radiation and wavelength-dependent emissivity remain additional uncertainties.
 
 6. **Why does a strain gauge not directly provide force?**  
    It measures local strain. Force requires a calibrated load-cell relationship or a mechanical model linking strain to stress and geometry.
