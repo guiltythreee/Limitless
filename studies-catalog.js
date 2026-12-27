@@ -3525,6 +3525,60 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
         ]
       },
       {
+        "id": "numerical-methods:lesson:lesson-1-numerical-problems-in-valuation-and-calibration",
+        "kind": "lesson",
+        "title": "Lesson 1. Numerical problems in valuation and calibration",
+        "parentId": "numerical-methods",
+        "capabilities": [
+          "theory"
+        ]
+      },
+      {
+        "id": "numerical-methods:lesson:lesson-2-quadrature-and-valuation-integrals",
+        "kind": "lesson",
+        "title": "Lesson 2. Quadrature and valuation integrals",
+        "parentId": "numerical-methods",
+        "capabilities": [
+          "theory"
+        ]
+      },
+      {
+        "id": "numerical-methods:lesson:lesson-3-tree-discretisation-and-convergence",
+        "kind": "lesson",
+        "title": "Lesson 3. Tree discretisation and convergence",
+        "parentId": "numerical-methods",
+        "capabilities": [
+          "theory"
+        ]
+      },
+      {
+        "id": "numerical-methods:lesson:lesson-4-finite-differences-and-pricing-equations",
+        "kind": "lesson",
+        "title": "Lesson 4. Finite differences and pricing equations",
+        "parentId": "numerical-methods",
+        "capabilities": [
+          "theory"
+        ]
+      },
+      {
+        "id": "numerical-methods:lesson:lesson-5-numerical-sensitivities-conditioning-and-error-budgets",
+        "kind": "lesson",
+        "title": "Lesson 5. Numerical sensitivities, conditioning and error budgets",
+        "parentId": "numerical-methods",
+        "capabilities": [
+          "theory"
+        ]
+      },
+      {
+        "id": "numerical-methods:lesson:lesson-6-independent-validation-and-computational-project",
+        "kind": "lesson",
+        "title": "Lesson 6. Independent validation and computational project",
+        "parentId": "numerical-methods",
+        "capabilities": [
+          "theory"
+        ]
+      },
+      {
         "id": "stochastic-processes",
         "kind": "topic",
         "title": "Stochastic Processes",
@@ -3590,6 +3644,60 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
         "title": "Monte Carlo Methods & Simulation",
         "description": "Use controlled random simulation to estimate quantities that are difficult to calculate analytically.",
         "parentId": "quant-trading-course",
+        "capabilities": [
+          "theory"
+        ]
+      },
+      {
+        "id": "monte-carlo-methods:lesson:lesson-1-expectations-as-simulation-estimators",
+        "kind": "lesson",
+        "title": "Lesson 1. Expectations as simulation estimators",
+        "parentId": "monte-carlo-methods",
+        "capabilities": [
+          "theory"
+        ]
+      },
+      {
+        "id": "monte-carlo-methods:lesson:lesson-2-monte-carlo-uncertainty-and-convergence",
+        "kind": "lesson",
+        "title": "Lesson 2. Monte Carlo uncertainty and convergence",
+        "parentId": "monte-carlo-methods",
+        "capabilities": [
+          "theory"
+        ]
+      },
+      {
+        "id": "monte-carlo-methods:lesson:lesson-3-antithetic-variables-control-variates-and-conditioning",
+        "kind": "lesson",
+        "title": "Lesson 3. Antithetic variables, control variates and conditioning",
+        "parentId": "monte-carlo-methods",
+        "capabilities": [
+          "theory"
+        ]
+      },
+      {
+        "id": "monte-carlo-methods:lesson:lesson-4-importance-sampling-and-stratification",
+        "kind": "lesson",
+        "title": "Lesson 4. Importance sampling and stratification",
+        "parentId": "monte-carlo-methods",
+        "capabilities": [
+          "theory"
+        ]
+      },
+      {
+        "id": "monte-carlo-methods:lesson:lesson-5-quasi-monte-carlo-and-low-discrepancy-designs",
+        "kind": "lesson",
+        "title": "Lesson 5. Quasi-Monte Carlo and low-discrepancy designs",
+        "parentId": "monte-carlo-methods",
+        "capabilities": [
+          "theory"
+        ]
+      },
+      {
+        "id": "monte-carlo-methods:lesson:lesson-6-markov-chain-simulation-and-diagnostics",
+        "kind": "lesson",
+        "title": "Lesson 6. Markov-chain simulation and diagnostics",
+        "parentId": "monte-carlo-methods",
         "capabilities": [
           "theory"
         ]
