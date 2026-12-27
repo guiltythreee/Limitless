@@ -128,3 +128,35 @@ The retired Beta(3,3) variance item was a parameter-only repeat of the retained 
 | Mixed advanced | 0 | No item combines multiple advanced frameworks. |
 
 The two retired second-success point-mass questions were parameter-only variants. The remaining fixed-trial example uses a third success and is retained as the representative point-mass calculation; the other questions test different moments, CDFs, waiting-time decompositions, and interpretations.
+
+
+## Chapter 2 first-pass distractor review — 67 active items
+
+The active questions in Conditional Probability, Conditional Independence, Total Probability, and Bayes were reviewed together rather than as isolated lesson banks.
+
+### Distractor patterns that are doing useful work
+
+- **Reverse conditional / base-rate errors:** confusing (P(E\mid H)) with (P(H\mid E)), using sensitivity as a posterior, or leaving the prior unchanged.
+- **Missing normalisation:** selecting a joint probability where a conditional probability is requested, without dividing by the conditioning event.
+- **Wrong conditioning event:** replacing “at least one” with “the first one”, or confusing “exactly one” with “at least one”.
+- **Protocol dependence:** treating an informed host's forced reveal as equivalent to an uninformed host's random reveal.
+- **Conditional versus marginal independence:** multiplying marginal likelihoods when signals are dependent under one hypothesis, or assuming conditional independence survives mixing over a latent state.
+- **Pairwise versus mutual independence:** using pairwise factorisation as though it established the full joint product rule.
+- **Partition errors:** averaging conditional probabilities equally instead of weighting by the partition probabilities, or omitting a branch.
+
+These distractors generally correspond to identifiable reasoning errors rather than arbitrary numerical alternatives. The conditional-probability and Bayes banks contain several short standard posterior calculations; the retained examples are useful foundations, but their total volume must be assessed against the whole-bank routine-question target.
+
+### Correction found while reviewing the audit record
+
+The source-indexed cold-solve ledger initially recorded the posterior for `bayes-foundations-b04` as 0.4082. Recalculation gives
+
+[
+P(D\mid +)=\frac{0.02}{0.02+0.98(0.05)}
+=\frac{0.02}{0.069}\approx0.2899.
+]
+
+The question's numeric key and worked explanation already contained the correct value (0.289855); the error was in the audit note, not in the active question. The ledger has been corrected.
+
+### Boundary
+
+This is a focused first-pass review of Chapter 2's active distractors and answer explanations. It does not certify distractor quality across the remaining 559 active questions, nor does it complete the global cognitive-demand classification or lesson-exposition review.
