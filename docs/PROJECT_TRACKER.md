@@ -1,3 +1,9 @@
+# Current checkpoint — 27 December 2026 (MT254 stereographic practice and assessment)
+
+- Added a solved learner exercise that calculates the [101] and [111] stereographic pole coordinates using the convention established in the worked example. Kept the six-exercise contract intact by replacing the less computational texture prompt; texture remains taught and calculated in the worked example.
+- Updated the canonical MT254 source, generated JSON and regression assertion. Backup branch `backup/mt254-stereographic-practice-before-update-20261227` preserves the pre-practice head.
+- Full exact-head CI must validate the latest code-bearing commit; no merge or deployment.
+
 # Current checkpoint — 27 December 2026 (MT253 numerical-audit precision)
 
 - Rechecked the apparent MT253 Lesson 4 Hall–Héroult discrepancy against the authored inputs: 3,017 g = 3.017 kg, which rounds correctly to 3.02 kg at three significant figures. The earlier audit called this a small discrepancy; that was a false positive. Corrected the consolidated audit and left the valid lesson calculation unchanged.
