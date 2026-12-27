@@ -487,3 +487,30 @@ A provisional primary-demand classification for this nine-item bank is: 2 routin
 The four options in each item are numerically distinct. The distractors generally correspond to identifiable errors (wrong moment, omitted Jacobian, wrong tail, wrong rate, confusing density height with probability, plug-in expectation, or confusing second moment with variance). Several items nevertheless remain routine calculation checks rather than deep reasoning problems; correct keys and plausible distractors do not make them advanced. The bank still needs the course-wide demand audit and a decision about whether each routine item earns its place as a necessary scaffold.
 
 **Updated targeted audit total: 280 questions across twenty-four complete lesson banks.** This count is a targeted cold-solve record, not a full-bank verification: Probability still has 638 active questions across 63 lessons, and 358 active questions remain outside this audit.
+
+
+## 24. Random variables and expectation — 9/9
+
+The nine active `random-variables` items were independently solved from their probability models. The checks include finite-support expectations, indicator linearity, a capped geometric payoff, optimal stopping, record indicators and a renewal-style threshold recurrence.
+
+| Source | Independent derivation / result |
+|---|---|
+| `new-R39` | \(E[X]=\sum_{k=1}^5 k(k/15)=55/15=11/3\approx3.667\). The probabilities sum to one because \(\sum_{k=1}^5k=15\). |
+| `ch5-indicator-portfolio` | Write the default count as \(D=\sum_{i=1}^{20}I_i\). Linearity gives \(E[D]=\sum_iE[I_i]=20(0.02)=0.4\); independence is not needed for this expectation. |
+| `new-N36` | For \(k=0,\ldots,9\), each uncapped contribution is \(2^k2^{-(k+1)}=1/2\), totalling 5. The tail \(k\ge10\) pays 1024 with probability \(2^{-10}\), adding 1. Total expected payoff: 6. |
+| `new-N37` | \(E[X]=0(0.2)+1(0.5)+2(0.3)=1.1\). |
+| `new-G18` | There are ten unordered pairs; each pair matches with probability \(1/6\). Linearity gives expected matching-pair count \(10/6=5/3\), without requiring pair-match indicators to be independent. |
+| `new-N38` | Backward induction: with one roll left the value is \(3.5\); with two it is \((4+5+6)/6+(3/6)(3.5)=4.25\). With three, stop on 5 or 6, giving \((5+6)/6+(4/6)(4.25)=14/3\approx4.667\). |
+| `new-F14` | \(E[X]=-0.2+0.6=0.4\), \(E[X^2]=0.2+1.2=1.4\), so \(\operatorname{Var}(X)=1.4-0.4^2=1.24\). |
+| `new-R40` | For iid continuous observations, each of the first \(k\) observations is equally likely to be their maximum, so \(P(I_k=1)=1/k\). Thus \(E[R_{100}]=\sum_{k=1}^{100}1/k=H_{100}\approx5.1874\). Continuity removes tie ambiguity. |
+| `new-N39` | Let \(f(s)\) be the expected additional rolls from total \(s\), with \(f(s)=0\) for \(s\ge7\). The recurrence \(f(s)=1+\frac16\sum_{j=1}^6f(s+j)\) gives successively \(f(6)=1\), \(f(5)=7/6\), …, \(f(0)=(7/6)^6\approx2.5216\). |
+
+**Result:** 9/9 keyed answers agree with independent calculations.
+
+### Demand and wording observations
+
+A provisional classification is 2 routine foundations, 6 multi-step calculations/reasoning items, and 1 unfamiliar application (the record-count expectation). The bank uses several distinct ideas—indicator linearity, a capped heavy-tail payoff, optimal stopping, record indicators and a finite-state recurrence—but it contains no proof or counterexample item. Those reasoning modes must be supplied elsewhere in the course rather than inferred from difficulty labels.
+
+The optimal-stopping item is well-posed because the decision is made after observing each roll and the horizon is fixed at three. The record-count result depends on iid observations from a continuous common distribution; the prompt states these assumptions. The threshold recurrence uses the exact integer stopping boundary (total at least 7), and its terminal condition is explicit.
+
+**Updated targeted audit total: 289 questions across twenty-five complete lesson banks.** This remains targeted coverage: 349 of the 638 active Probability questions are not yet in this cold-solve audit.
