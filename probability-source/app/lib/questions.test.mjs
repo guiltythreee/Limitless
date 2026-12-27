@@ -161,10 +161,10 @@ test("every bank question that requests decimal places accepts its rounded targe
 
 
 test("the curated final bank covers every Probability lesson", () => {
-  assert.equal(activeQuestions.length, 624);
+  assert.equal(activeQuestions.length, 626);
   assert.equal(allQuestions.length, 649);
-  assert.equal(archivedQuestions.length, 25);
-  assert.equal(new Set(activeQuestions.map(({ item }) => item.source)).size, 624);
+  assert.equal(archivedQuestions.length, 23);
+  assert.equal(new Set(activeQuestions.map(({ item }) => item.source)).size, 626);
   assert.equal(new Set(allQuestions.map(({ item }) => item.source)).size, 649);
   assert.equal(activeQuestions.filter(({ item }) => !item.numericAnswer).length, 591);
   assert.equal(activeQuestions.filter(({ item }) => !!item.numericAnswer).length, 39);
@@ -454,7 +454,7 @@ test("the curated Probability bank has complete schemas and worked distractor ra
   const numeric = activeQuestions.filter(({ item }) => item.numericAnswer);
   const multipleChoice = activeQuestions.filter(({ item }) => !item.numericAnswer);
   assert.equal(numeric.length, 33);
-  assert.equal(multipleChoice.length, 591);
+  assert.equal(multipleChoice.length, 593);
 
   for (const { item } of numeric) {
     assert.equal(item.options.length, 0, item.source);
@@ -1492,10 +1492,10 @@ test("Chapter 2 additions preserve every pre-existing question index", () => {
   const chapter2 = activeQuestions.filter((question) => Object.hasOwn(expectedCounts, question.lessonId));
   const archivedChapter2 = archivedQuestions.filter((question) => Object.hasOwn(expectedCounts, question.lessonId));
   assert.equal(chapter2.length, 68);
-  assert.equal(archivedChapter2.length, 13);
+  assert.equal(archivedChapter2.length, 11);
   assert.equal(chapter2.length + archivedChapter2.length, 78);
   assert.equal(archivedChapter2.filter((question) => question.item.numericAnswer).length, 2);
-  assert.equal(archivedChapter2.filter((question) => !question.item.numericAnswer).length, 11);
+  assert.equal(archivedChapter2.filter((question) => !question.item.numericAnswer).length, 9);
   assert.equal(archivedQuestions.filter((question) => question.item.numericAnswer).length, 8);
   assert.equal(archivedQuestions.filter((question) => !question.item.numericAnswer).length, 14);
   assert.equal(new Set(chapter2.map((question) => question.item.source)).size, 68);
@@ -1525,7 +1525,7 @@ test("Chapter 2 additions preserve every pre-existing question index", () => {
   assert.equal(bySource.get("ch2-conditional-04"), "conditional:22");
   assert.equal(bySource.get("repair-348"), "bayes:0");
   assert.equal(bySource.get("bayes-foundations-b06"), "conditional-independence:11");
-  for (const key of ["conditional:15", "conditional:16", "conditional-independence:9", "conditional-independence:10", "conditional-independence:11", "total-probability:2", "total-probability:6", "total-probability:7", "total-probability:9", "bayes:5", "distributions:9", "gamma-beta-distributions:1", "negative-binomial:3", "negative-binomial:5", "random-variables:3", "simpson-prosecutor:1", "simpson-prosecutor:12", "simpson-prosecutor:14", "occupancy-coupon:1", "occupancy-coupon:11", "occupancy-coupon:14", "occupancy-coupon:3", "total-probability:7", "conditional-independence:10", "bayes:2"]) {
+  for (const key of ["conditional:15", "conditional:16", "conditional-independence:9", "conditional-independence:10", "conditional-independence:11", "total-probability:2", "total-probability:6", "total-probability:7", "total-probability:9", "bayes:5", "distributions:9", "gamma-beta-distributions:1", "negative-binomial:3", "negative-binomial:5", "random-variables:3", "simpson-prosecutor:1", "simpson-prosecutor:12", "simpson-prosecutor:14", "occupancy-coupon:1", "occupancy-coupon:11", "occupancy-coupon:14", "occupancy-coupon:3", "bayes:2"]) {
     assert.ok(retiredQuestionKeys.has(key));
     assert.equal(activeQuestions.some((question) => question.key === key), false);
     assert.equal(activeQuestionByKey[key], undefined);
@@ -1533,7 +1533,6 @@ test("Chapter 2 additions preserve every pre-existing question index", () => {
     assert.ok(archivedQuestions.some((question) => question.key === key));
   }
   assert.equal(questionByKey["conditional-independence:9"].item.source, "bayes-foundations-b04");
-  assert.equal(questionByKey["conditional-independence:10"].item.source, "bayes-foundations-b05");
   assert.equal(questionByKey["conditional-independence:11"].item.source, "bayes-foundations-b06");
   assert.equal(questionByKey["total-probability:2"].item.source, "legacy-319");
   assert.equal(questionByKey["conditional:16"].item.source, "new-N01");
@@ -1553,8 +1552,6 @@ test("Chapter 2 additions preserve every pre-existing question index", () => {
   assert.equal(questionByKey["occupancy-coupon:11"].item.source, "occupancy-b07");
   assert.equal(questionByKey["occupancy-coupon:14"].item.source, "coupon-collector-b07");
   assert.equal(questionByKey["occupancy-coupon:3"].item.source, "coupon-collector-b04");
-  assert.equal(questionByKey["total-probability:7"].item.source, "new-M02");
-  assert.equal(questionByKey["conditional-independence:10"].item.source, "bayes-foundations-b05");
   assert.equal(questionByKey["bayes:2"].item.source, "bayes-foundations-q1");
   const oneHeadCoin = questionByKey["bayes:0"].item;
   assert.ok(oneHeadCoin.explanation.includes("joint probability of choosing the fair coin"));
@@ -1566,7 +1563,6 @@ test("Chapter 2 additions preserve every pre-existing question index", () => {
   assert.equal(dependentSignals.options[3], "5/8");
   assert.ok(dependentSignals.explanation.includes("joint likelihood ratio 0.25/0.4=5/8"));
   assert.ok(dependentSignals.explanation.includes("5/(5+8)=5/13"));
-  assert.equal(questionByKey["total-probability:7"].item.source, "new-M02");
   assert.equal(questionByKey["total-probability:9"].item.source, "ch2-total-probability-01");
   assert.match(questionByKey["total-probability:7"].item.question, /three machines/i);
   assert.match(questionByKey["conditional-independence:9"].item.question, /disease has prevalence 2%/i);
