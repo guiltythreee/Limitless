@@ -334,6 +334,11 @@ assert.match(QUANT_CURRICULUM["monte-carlo-methods"].lessons[3].teach.join(" "),
 assert.match(QUANT_CURRICULUM["monte-carlo-methods"].lessons[4].teach.join(" "), /low-discrepancy/);
 assert.match(QUANT_CURRICULUM["numerical-methods"].lessons[3].teach.join(" "), /stability/);
 
+const monteCarloLabText = QUANT_TOPIC_LABS["monte-carlo-methods"][0].tasks.join(" ");
+assert.match(monteCarloLabText, /Z = 2\.2 \+ ε/);
+assert.match(monteCarloLabText, /φ\(Z\)\/φ\(Z−2\.2\).*2\.2²/);
+assert.match(QUANT_TOPIC_LABS["monte-carlo-methods"][0].check, /0\.02864/);
+assert.match(QUANT_TOPIC_LABS["monte-carlo-methods"][0].check, /not against the at-the-money price/);
 assert.match(QUANT_LAB_SOLUTIONS["monte-carlo-methods"].code, /weights = np\.exp\(-m \* z_shift \+ m\*\*2 \/ 2\)/,
   "Monte Carlo lab solution must include the importance-sampling likelihood ratio");
 assert.match(QUANT_LAB_SOLUTIONS["monte-carlo-methods"].code, /deep OTM importance/,
