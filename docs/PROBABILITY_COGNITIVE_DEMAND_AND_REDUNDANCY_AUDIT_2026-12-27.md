@@ -560,3 +560,41 @@ The several dice questions use different events and counting structures; shared 
 | Mixed advanced | 0 | No mixed advanced item. |
 
 The two uniform-interval limits are retained because one approaches the whole support while the other shrinks to a null set; they illustrate opposite continuity behaviours.
+
+
+### Counting principles and arrangements — 12 active items
+
+| Demand category | Count | Evidence/examples |
+|---|---:|---|
+| Conceptual understanding | 0 | No standalone conceptual item. |
+| Routine foundations | 6 | Ordered strings, no-repetition PINs, adjacency in a row, relative order by symmetry, and basic circular adjacency. |
+| Multi-step reasoning | 6 | Adjacent-person block counting, derangements, circular non-adjacency, parity-constrained codes, committee inclusion, and conditional repeated-letter arrangements. |
+| Unfamiliar applications | 0 | No separate unfamiliar application. |
+| Proofs/counterexamples | 0 | No standalone proof/counterexample item. |
+| Mixed advanced | 0 | No mixed advanced item. |
+
+### Combinations and sampling without replacement — 9 active items
+
+| Demand category | Count | Evidence/examples |
+|---|---:|---|
+| Conceptual understanding | 0 | No standalone conceptual item. |
+| Routine foundations | 2 | Same-suit card probability and one-red/one-blue urn selection. |
+| Multi-step reasoning | 7 | Restricted committees, exact-ace and exact-heart hands, distinct ranks, lottery matches, and ordered dice inequalities. |
+| Unfamiliar applications | 0 | No separate unfamiliar application. |
+| Proofs/counterexamples | 0 | No standalone proof/counterexample item. |
+| Mixed advanced | 0 | No mixed advanced item. |
+
+The card-hand problems are not interchangeable: they test exact category counts, rank constraints, and suit constraints under sampling without replacement.
+
+### Multinomial coefficients and category counts — 7 active items
+
+| Demand category | Count | Evidence/examples |
+|---|---:|---|
+| Conceptual understanding | 0 | No standalone conceptual item. |
+| Routine foundations | 3 | Labelled team allocation and repeated-letter string counts. |
+| Multi-step reasoning | 4 | Conditional first-letter probability, all-faces occupancy, covariance of category counts, and a three-category multinomial probability. |
+| Unfamiliar applications | 0 | No separate unfamiliar application. |
+| Proofs/counterexamples | 0 | No standalone proof/counterexample item. |
+| Mixed advanced | 0 | No mixed advanced item. |
+
+The covariance item is especially valuable: it checks the negative dependence between category counts under a fixed number of multinomial trials rather than only asking for a coefficient.
