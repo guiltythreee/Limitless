@@ -620,7 +620,7 @@ export const QUANT_TOPIC_RESOURCES = {
   },
   "econometrics": {
     "status": "partial",
-    "gap": "Verified free labs for cointegration and financial time series were not found; OpenEconometrics and the Mixtape cover identification and panel methods. See Labs for the financial casebook.",
+    "gap": "A six-lesson authored course now covers regression specification, HAC inference, unit roots/cointegration, GARCH, panel/factor regressions and identification/forecast evaluation. The existing spurious-regression lab remains; additional fully verified hands-on datasets and deeper structural econometrics remain follow-up work.",
     "items": [
       {
         "title": "Introduction to Econometrics with R",
