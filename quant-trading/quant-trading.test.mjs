@@ -20,7 +20,7 @@ assert.equal(QUANT_TRADING_STUDIES_REGISTRATION.content.filter((item)=>item.kind
 const registeredQuantLessons = QUANT_TRADING_STUDIES_REGISTRATION.content.filter((item) => item.kind === "lesson");
 const quantLessonModuleIds = new Set([
   "python", "market-microstructure", "market-making", "options-derivatives",
-  "position-sizing-kelly", "quant-interview-prep", "numerical-methods", "monte-carlo-methods", "portfolio-optimization", "econometrics", "execution-transaction-costs",
+  "position-sizing-kelly", "quant-interview-prep", "numerical-methods", "monte-carlo-methods", "portfolio-optimization", "econometrics", "execution-transaction-costs", "factor-models-alpha",
 ]);
 const expectedQuantLessons = QUANT_TRADING_TOPICS.reduce((sum, topic) =>
   sum + (quantLessonModuleIds.has(topic.id) ? (QUANT_CURRICULUM[topic.id]?.lessons?.length ?? 0) : 0), 0);
@@ -390,3 +390,18 @@ assert.match(executionCourse.lessons[3].teach.join(" "), /inventory remains expo
 assert.match(executionCourse.lessons[5].teach.join(" "), /chronologically/);
 assert.equal(executionCourse.project.tasks.length, 6);
 assert.equal(executionCourse.checkpoint.questions.length, 10);
+
+
+const factorCourse = QUANT_CURRICULUM["factor-models-alpha"];
+assert.ok(factorCourse, "Factor Models and Systematic Research must be registered");
+assert.equal(factorCourse.lessons.length, 6);
+assert.ok(factorCourse.lessons.every((lesson) => lesson.worked.length === 3 && lesson.exercises.length === 8));
+const factorProblems = factorCourse.lessons.flatMap((lesson) => lesson.exercises);
+assert.equal(new Set(factorProblems.map((problem) => problem.id)).size, 48);
+assert.ok(factorProblems.every((problem) => problem.id && problem.q && problem.a && problem.hints?.length === 3 && problem.commonWrong));
+assert.equal(factorCourse.project.tasks.length, 6);
+assert.equal(factorCourse.checkpoint.questions.length, 10);
+assert.equal(registeredQuantLessons.filter((item) => item.parentId === "factor-models-alpha").length, 6);
+assert.match(factorCourse.lessons[1].teach.join(" "), /publication time/);
+assert.match(factorCourse.lessons[3].teach.join(" "), /Fama–MacBeth/);
+assert.match(factorCourse.lessons[4].teach.join(" "), /multiple testing/);
