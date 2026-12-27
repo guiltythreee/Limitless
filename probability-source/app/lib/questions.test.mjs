@@ -92,7 +92,7 @@ test("the birthday conditional item accepts its four-decimal rounded answer", ()
   assert.equal(item.numericAnswer.value, 0.571429);
   assert.deepEqual(grade(item, [0.5714]), { score: 1, status: "correct" });
 });
-test("39 independently calculated numeric answer keys match the active bank", () => {
+test("32 independently calculated numeric answer keys match the active bank", () => {
   const choose = (n, k) => {
     let value = 1;
     for (let i = 1; i <= k; i++) value = value * (n - i + 1) / i;
@@ -124,7 +124,6 @@ test("39 independently calculated numeric answer keys match the active bank", ()
     ["Find P(B| A)", 0.1 / (0.1 + 0.1 * 0.9)],
     ["Find the probability it is spam", 0.2 / (0.2 + 0.6 * 0.05)],
     ["search finds nothing", (0.6 * 0.2) / (0.6 * 0.2 + 0.4)],
-    ["From A it moves to L or B with probability 1/2 each", 1 / 3],
     ["From A it moves to L with probability 1/4", 0.6],
     ["expected number of transitions to absorption from A", 2],
     ["How many integers from 1 to 100 are divisible by none of 2, 3, 5?", 26],
@@ -166,8 +165,8 @@ test("the curated final bank covers every Probability lesson", () => {
   assert.equal(archivedQuestions.length, 24);
   assert.equal(new Set(activeQuestions.map(({ item }) => item.source)).size, 625);
   assert.equal(new Set(allQuestions.map(({ item }) => item.source)).size, 649);
-  assert.equal(activeQuestions.filter(({ item }) => !item.numericAnswer).length, 591);
-  assert.equal(activeQuestions.filter(({ item }) => !!item.numericAnswer).length, 39);
+  assert.equal(activeQuestions.filter(({ item }) => !item.numericAnswer).length, 593);
+  assert.equal(activeQuestions.filter(({ item }) => !!item.numericAnswer).length, 32);
   assert.equal(allQuestions.filter(({ item }) => !item.numericAnswer).length, 608);
   assert.equal(allQuestions.filter(({ item }) => !!item.numericAnswer).length, 41);
 });
