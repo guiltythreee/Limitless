@@ -4305,3 +4305,11 @@ Branch `claude/probability-chapter-1`. All 15 sequence 09 lessons gained an open
 - Exact-head validation on code checkpoint 38d809163ad357f6d80ca4cc52926d37968158e2 completed with 38 successful checks, 14 skipped, zero failures. Metallurgy Regression Tests, Metallurgy Content Regression Tests, Metallurgy question-quality, all five export builds, deterministic Metallurgy rebuild, staged asset-tree/Wrangler dry-run, site-wide route/theme/responsive/axe audit and open-source tooling validation passed.
 - The duplicate transient-field assertion was removed; the joined whole-example assertions passed. Source/bundle parity was independently reproduced for MT251 L3/L4/L5 and MT256 L1/L3. No production deployment or merge.
 - Backup branch backup/semester4-all-checks-pass-before-handoff-refresh-20261227 preserves this validated code checkpoint. The documentation refresh itself creates a new PR head; recheck exact-head CI before release decisions.
+
+
+## Final Semester 4 validation checkpoint — 27 December 2026
+
+- Validated code checkpoint: 38d809163ad357f6d80ca4cc52926d37968158e2. The atomic documentation refresh is commit c6b59b96067c0d5e3073ccdabadaebb4606a47ad; this follow-up tracker commit records the final state.
+- Exact-head validation at the code checkpoint: 38 successful checks, 14 skipped, zero failures. Metallurgy Regression Tests and the Semester 4 source/bundle checks passed; all five exact-source exports, clean Metallurgy rebuild, staged Cloudflare asset-tree/Wrangler dry-run, site-wide route/theme/responsive/axe audit and open-source tooling validation passed.
+- No merge, production Worker deployment or export publication. PR #1597 remains draft and must be rechecked against current main and current head before any release decision.
+- Remaining academic/practical gates: confirm the admission cohort and approved curriculum; obtain independent Metallurgical Engineering review; validate MATLAB in a licensed runtime and a real LabVIEW VI; obtain probe-specific high-temperature calibration evidence. MT251 still needs general tube-bank pressure-drop correlation, vacuum gas-load/pump selection, participating-gas radiation and heat-exchanger design.
