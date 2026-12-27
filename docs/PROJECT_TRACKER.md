@@ -1,3 +1,10 @@
+# Current checkpoint — 27 December 2026 (MT255-P5 XPS consistency correction)
+
+- Backed up the pre-change branch head `ba5414b7cbbb402c86ad01a5f6a318324f585293` as `backup/mt255-p5-xps-consistency-before-fix-20261227`.
+- Corrected the synthetic MT255-P5 high-resolution XPS cue: replaced Fe 2p at 710.8 eV, which contradicted the survey composition, with C 1s at 284.8 eV, consistent with the listed adventitious carbon. The data pack now states that survey and high-resolution cues refer to the same analysed surface regions and retains charge-referencing/background/fitting caveats.
+- Updated the consolidated academic audit and release backlog. No learner lesson, generated bundle, course ID, project count or learner record changed.
+- This is a synthetic teaching-data consistency correction, not a measured spectrum or reference-standard assignment. Exact-head documentation/content validation is required; PR #1597 remains draft and undeployed.
+
 # Current checkpoint — 27 December 2026 (MT254 stereographic practice and assessment)
 
 - Added a solved learner exercise that calculates the [101] and [111] stereographic pole coordinates using the convention established in the worked example. Kept the six-exercise contract intact by replacing the less computational texture prompt; texture remains taught and calculated in the worked example.
