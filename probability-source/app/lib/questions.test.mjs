@@ -157,15 +157,24 @@ test("every bank question that requests decimal places accepts its rounded targe
 });
 
 
+
+test("Gamma-Poisson posterior prediction includes parameter uncertainty", () => {
+  const item = questionByKey["bayesian-inference:9"].item;
+  assert.equal(item.source, "new-BAYES-10");
+  assert.equal(item.options[item.answer], "100/9");
+  assert.ok(item.explanation.includes("law of total variance"));
+  assert.ok(item.explanation.includes("omits uncertainty about λ"));
+});
+
 test("the curated final bank covers every Probability lesson", () => {
-  assert.equal(activeQuestions.length, 616);
-  assert.equal(allQuestions.length, 649);
+  assert.equal(activeQuestions.length, 617);
+  assert.equal(allQuestions.length, 650);
   assert.equal(archivedQuestions.length, 33);
-  assert.equal(new Set(activeQuestions.map(({ item }) => item.source)).size, 616);
-  assert.equal(new Set(allQuestions.map(({ item }) => item.source)).size, 649);
-  assert.equal(activeQuestions.filter(({ item }) => !item.numericAnswer).length, 585);
+  assert.equal(new Set(activeQuestions.map(({ item }) => item.source)).size, 617);
+  assert.equal(new Set(allQuestions.map(({ item }) => item.source)).size, 650);
+  assert.equal(activeQuestions.filter(({ item }) => !item.numericAnswer).length, 586);
   assert.equal(activeQuestions.filter(({ item }) => !!item.numericAnswer).length, 31);
-  assert.equal(allQuestions.filter(({ item }) => !item.numericAnswer).length, 608);
+  assert.equal(allQuestions.filter(({ item }) => !item.numericAnswer).length, 609);
   assert.equal(allQuestions.filter(({ item }) => !!item.numericAnswer).length, 41);
 });
 
@@ -451,7 +460,7 @@ test("the curated Probability bank has complete schemas and worked distractor ra
   const numeric = activeQuestions.filter(({ item }) => item.numericAnswer);
   const multipleChoice = activeQuestions.filter(({ item }) => !item.numericAnswer);
   assert.equal(numeric.length, 31);
-  assert.equal(multipleChoice.length, 585);
+  assert.equal(multipleChoice.length, 586);
 
   for (const { item } of numeric) {
     assert.equal(item.options.length, 0, item.source);
