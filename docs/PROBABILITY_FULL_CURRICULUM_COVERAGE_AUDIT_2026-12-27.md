@@ -65,13 +65,12 @@ The ledger currently marks **34 areas expanded** and **one area planned**. “Ex
 - Bayesian computation and posterior diagnostics.
 - Likelihood and statistical estimation.
 - Confidence intervals and hypothesis testing.
-- The elective extensions represented in the ledger's 17-area classification.
+- Multivariate normal distributions and Gaussian vectors.
 
 ### Enrichment
 
 - Martingales and stopping times.
 - Advanced measure-theoretic probability.
-- Multivariate normal and Gaussian vectors.
 - Copulas and dependence beyond correlation.
 - Heavy tails and extreme values.
 - Brownian motion and geometric Brownian motion.
