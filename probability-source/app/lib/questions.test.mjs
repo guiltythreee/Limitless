@@ -159,9 +159,9 @@ test("every bank question that requests decimal places accepts its rounded targe
 
 
 test("the curated final bank covers every Probability lesson", () => {
-  assert.equal(activeQuestions.length, 622);
+  assert.equal(activeQuestions.length, 616);
   assert.equal(allQuestions.length, 649);
-  assert.equal(archivedQuestions.length, 27);
+  assert.equal(archivedQuestions.length, 33);
   assert.equal(new Set(activeQuestions.map(({ item }) => item.source)).size, 622);
   assert.equal(new Set(allQuestions.map(({ item }) => item.source)).size, 649);
   assert.equal(activeQuestions.filter(({ item }) => !item.numericAnswer).length, 591);
@@ -452,7 +452,7 @@ test("the curated Probability bank has complete schemas and worked distractor ra
   const numeric = activeQuestions.filter(({ item }) => item.numericAnswer);
   const multipleChoice = activeQuestions.filter(({ item }) => !item.numericAnswer);
   assert.equal(numeric.length, 31);
-  assert.equal(multipleChoice.length, 591);
+  assert.equal(multipleChoice.length, 585);
 
   for (const { item } of numeric) {
     assert.equal(item.options.length, 0, item.source);
@@ -1494,8 +1494,8 @@ test("Chapter 2 additions preserve every pre-existing question index", () => {
   assert.equal(chapter2.length + archivedChapter2.length, 78);
   assert.equal(archivedChapter2.filter((question) => question.item.numericAnswer).length, 2);
   assert.equal(archivedChapter2.filter((question) => !question.item.numericAnswer).length, 9);
-  assert.equal(archivedQuestions.filter((question) => question.item.numericAnswer).length, 9);
-  assert.equal(archivedQuestions.filter((question) => !question.item.numericAnswer).length, 15);
+  assert.equal(archivedQuestions.filter((question) => question.item.numericAnswer).length, 10);
+  assert.equal(archivedQuestions.filter((question) => !question.item.numericAnswer).length, 23);
   assert.equal(new Set(chapter2.map((question) => question.item.source)).size, 67);
   const expectedKeys = {
     "ch2-conditional-01": "conditional:19",
