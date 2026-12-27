@@ -220,8 +220,8 @@ test("stochastic-process additions preserve theorem assumptions and boundary cas
   assert.ok(martingales.body.some((p) => p.includes("{τ≤n}∈Fₙ")));
   assert.ok(martingales.body.some((p) => p.includes("E[M_T|F_S]=M_S")));
   assert.ok(martingales.body.some((p) => p.includes("upgrades this almost-sure convergence to L¹ convergence")));
-  assert.ok(martingales.body.some((p) => p.includes("uniform integrability is on the stopped sequence")));
-  assert.ok(martingales.body.some((p) => p.includes("constant means do not imply")));
+  assert.ok(martingales.body.some((p) => p.includes("uniform-integrability condition is on the stopped sequence")));
+  assert.ok(martingales.body.some((p) => p.includes("equality of unconditional expectations does not imply the conditional identity")));
   assert.ok(martingales.formulas.some((f) => f.label === "Stopping time"));
   assert.ok(martingales.formulas.some((f) => f.label === "Bounded optional sampling"));
   assert.ok(martingales.formulas.some((f) => f.label === "UI criterion for unbounded stopping"));
