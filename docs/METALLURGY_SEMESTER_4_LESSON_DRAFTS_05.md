@@ -215,6 +215,8 @@ A leach recovery is the fraction of metal in the feed that enters the leach solu
 
 The pregnant leach solution (PLS) may contain target metal plus dissolved impurities. Purification can use precipitation, cementation, solvent extraction or ion exchange. Cementation uses a more reactive metal to displace a less reactive metal from solution; solvent extraction transfers a selected species between aqueous and organic phases; ion exchange uses selective binding sites in a resin.
 
+Zinc hydrometallurgy provides an important by-product example. Cadmium can dissolve alongside zinc during leaching and become enriched in purification residues or controlled bleed streams. Zinc-dust cementation can recover cadmium from a suitable solution; the idealised displacement is `Cd²⁺+Zn→Cd+Zn²⁺`. The recovered cadmium-bearing material still requires separation and refining. Recovery depends on solution composition, acidity, oxidation state, zinc-dust dosage, residence time and competing ions; do not infer a quantitative cadmium yield from the displacement equation alone. The residue/bleed stream and recovered cadmium must both appear in the metal balance.
+
 The separation factor and selectivity matter because an impurity that follows the target can contaminate the final product or interfere with electrolysis. Reagent recycle and aqueous/organic phase separation are important process operations. A flowsheet should identify the aqueous stream, organic stream, loaded/stripped phases, residues and recycle loops rather than treating purification as a black box.
 
 ### 5.3 Electrowinning and electrorefining
@@ -239,6 +241,7 @@ Water balance, reagent recycle, impurity build-up, residue stability and effluen
 - Cathode reaction: `M^{z+}+ze⁻→M`.
 - Faraday's law: `m=ηMIt/(zF)`.
 - Charge: `Q=It`.
+- Cadmium cementation by zinc: `Cd²⁺+Zn→Cd+Zn²⁺`.
 
 ### Worked example 1 — Copper leach and pregnant-solution concentration
 
