@@ -5,9 +5,9 @@
 ## Current bank status
 
 - Historical catalogue: **649 questions** across 63 published lessons.
-- Current active bank: **631 questions** — 594 multiple-choice and 37 numeric-response.
-- Archived for historical resolution: **18 questions** — 14 multiple-choice and 4 numeric-response.
-- All 638 questions that were active immediately before the redundancy retirements were independently cold-solved. All seven subsequently retired questions were included in that verification; all remaining 631 active questions therefore have independently checked answer keys.
+- Current active bank: **628 questions** — 594 multiple-choice and 34 numeric-response.
+- Archived for historical resolution: **21 questions** — 14 multiple-choice and 7 numeric-response.
+- All 638 questions that were active immediately before the redundancy retirements were independently cold-solved. All ten subsequently retired questions were included in that verification; all remaining 631 active questions therefore have independently checked answer keys.
 - Correct answer keys are necessary but not sufficient for study readiness. This audit does not yet certify every explanation, distractor, lesson exposition, accessibility path, or cognitive-demand classification.
 
 ## Redundancy decisions
@@ -23,6 +23,9 @@ Three multiple-choice questions were retired without replacement. Their original
 | `simpson-prosecutor:1` (`new-V04`) | Retired | A 100-candidate forensic-test posterior is another direct base-rate calculation. The larger-database DNA case (`new-SP1`) remains as the representative rare-event application. |
 | `simpson-prosecutor:12` (`simpson-prosecutor-b05`) | Retired | A one-guilty-in-100,000 false-positive calculation repeats the same prior-times-likelihood-ratio calculation without a new inference structure. |
 | `simpson-prosecutor:14` (`simpson-prosecutor-b07`) | Retired | A one-guilty-in-one-million false-positive calculation is a parameter-only variant of the same base-rate template; the retained DNA example already teaches the required reasoning. |
+| `occupancy-coupon:1` (`occupancy-b05`) | Retired | A four-person birthday-collision calculation is a small-parameter substitution of the same birthday formula used by the retained 23-person canonical example. |
+| `occupancy-coupon:11` (`occupancy-b07`) | Retired | The five-balls/three-bins no-empty-bin event duplicates the exact counting question in `advanced-counting:4`; the counting foundation is retained. |
+| `occupancy-coupon:14` (`coupon-collector-b07`) | Retired | It repeats the coupon-collector (P(T>n)) inclusion–exclusion template with three types; the four-type version at `occupancy-coupon:15` is retained. |
 
 No replacement questions were added to preserve a quota. The target distribution is a quality guide, not a reason to keep or create weak items.
 
@@ -66,4 +69,4 @@ Potentially repetitive items require mathematical comparison of the solution pat
 
 ## Readiness statement
 
-Probability is **answer-key verified across the full current active bank**, but it is not yet certified study-ready. The seven documented repetitive items have been retired. A full cognitive-demand, distractor, solution, exposition, and accessibility review is still required before calling the curriculum complete.
+Probability is **answer-key verified across the full current active bank**, but it is not yet certified study-ready. The ten documented repetitive items have been retired. A full cognitive-demand, distractor, solution, exposition, and accessibility review is still required before calling the curriculum complete.
