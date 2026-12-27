@@ -160,3 +160,30 @@ The question's numeric key and worked explanation already contained the correct 
 ### Boundary
 
 This is a focused first-pass review of Chapter 2's active distractors and answer explanations. It does not certify distractor quality across the remaining 559 active questions, nor does it complete the global cognitive-demand classification or lesson-exposition review.
+
+
+### Advanced counting and inclusion–exclusion — 9 active items
+
+| Demand category | Count | Evidence/examples |
+|---|---:|---|
+| Conceptual understanding | 0 | No standalone conceptual item. |
+| Routine foundations | 3 | Two divisibility-union calculations and one stars-and-bars allocation. |
+| Multi-step reasoning | 4 | Birthday collision complement, bin occupancy, coprime counting, and multiset ordering. |
+| Unfamiliar applications | 1 | Three overlapping database fields and the count of records with none. |
+| Proofs/counterexamples | 0 | No standalone proof/counterexample item. |
+| Mixed advanced | 1 | Ten die rolls with all six faces present, using inclusion–exclusion or Stirling numbers. |
+
+The no-empty-bin counting item is retained as the exact combinatorial foundation; its duplicate probability-only version was retired from Occupancy. The two divisibility examples have the same method but different complement/union objectives, so they are not automatically classified as duplicates.
+
+### Finite-chain absorption and gambler's ruin — 7 active items
+
+| Demand category | Count | Evidence/examples |
+|---|---:|---|
+| Conceptual understanding | 5 | First-step harmonic equation, boundary conditions, transient matrix equation, Markov-property justification, and closed-class condition for almost-sure absorption. |
+| Routine foundations | 0 | No direct formula-recall item remains. |
+| Multi-step reasoning | 2 | Asymmetric two-state hitting probability and expected time to absorption. |
+| Unfamiliar applications | 0 | No distinct unfamiliar context. |
+| Proofs/counterexamples | 0 | No standalone proof/counterexample item. |
+| Mixed advanced | 0 | No item integrates a second advanced framework. |
+
+The symmetric two-state hitting-probability substitution was retired; the asymmetric system remains as the numerical application. The expected-absorption-time problem is retained because it solves a different Poisson equation and targets a different quantity.
