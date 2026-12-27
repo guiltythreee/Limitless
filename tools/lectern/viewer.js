@@ -488,6 +488,7 @@ export async function openViewer(host, { bookId, store, pdfjs, getProblems, getR
 
       let x = pageView[0];
       let y = pageView[3];
+      let fitRectangle = null;
       let targetZoom = null;
       if (mode === 'XYZ') {
         if (Number.isFinite(a)) x = a;
@@ -503,7 +504,11 @@ export async function openViewer(host, { bookId, store, pdfjs, getProblems, getR
         targetZoom = (scroller.clientHeight || base.height) / base.height /
           (availableWidth() / base.width);
       } else if (mode === 'Fit' || mode === 'FitB') {
-        targetZoom = 1;
+        targetZoom = Math.min(
+          1,
+          (scroller.clientHeight || base.height) / base.height /
+            (availableWidth() / base.width)
+        );
       } else if (mode === 'FitR') {
         const left = a, bottom = b, right = c, top = d;
         if (![left, bottom, right, top].every(Number.isFinite) || right <= left || top <= bottom) {
@@ -518,6 +523,7 @@ export async function openViewer(host, { bookId, store, pdfjs, getProblems, getR
         }
         const first = base.convertToViewportPoint(left, top);
         const second = base.convertToViewportPoint(right, bottom);
+        fitRectangle = { left, bottom, right, top };
         const rectWidth = Math.abs(second[0] - first[0]);
         const rectHeight = Math.abs(second[1] - first[1]);
         if (!(rectWidth > 0) || !(rectHeight > 0)) {
@@ -526,8 +532,6 @@ export async function openViewer(host, { bookId, store, pdfjs, getProblems, getR
         }
         const fit = Math.min(availableWidth() / rectWidth, (scroller.clientHeight || rectHeight) / rectHeight);
         targetZoom = fit / (availableWidth() / base.width);
-        x = left;
-        y = top;
       }
 
       if (Number.isFinite(targetZoom)) setZoom(targetZoom);
@@ -537,7 +541,14 @@ export async function openViewer(host, { bookId, store, pdfjs, getProblems, getR
         showHint('This PDF bookmark has coordinates that cannot be positioned by this viewer.');
         return;
       }
-      const point = viewport.convertToViewportPoint(x, y);
+      let point;
+      if (fitRectangle) {
+        const first = viewport.convertToViewportPoint(fitRectangle.left, fitRectangle.top);
+        const second = viewport.convertToViewportPoint(fitRectangle.right, fitRectangle.bottom);
+        point = [Math.min(first[0], second[0]), Math.min(first[1], second[1])];
+      } else {
+        point = viewport.convertToViewportPoint(x, y);
+      }
       goTo(pageNumber);
       scroller.scrollTop = Math.max(0, pageEls[pageNumber - 1].offsetTop + point[1]);
       scroller.scrollLeft = Math.max(0, pageEls[pageNumber - 1].offsetLeft + point[0] - PAGE_PADDING);
