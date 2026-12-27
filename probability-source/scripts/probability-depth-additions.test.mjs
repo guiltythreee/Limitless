@@ -236,3 +236,16 @@ test("Bayesian inference teaches the derivation and dependence in posterior pred
   assert.ok(lesson.formulas.some((f) => f.label === "Gamma–Poisson predictive variance"));
   assert.ok(lesson.examples.some((e) => e.title === "Gamma–Poisson posterior prediction"));
 });
+
+
+test("expectation and variance teaches covariance geometry and dependence boundaries", () => {
+  const lesson = byId.get("expectation-variance");
+  assert.ok(lesson, "missing expectation-variance lesson");
+  assert.ok(lesson.body.some((p) => p.includes("positive semidefinite")));
+  assert.ok(lesson.body.some((p) => p.includes("zero covariance does not generally imply independence")));
+  assert.ok(lesson.body.some((p) => p.includes("Var(ΣᵢIᵢ)")));
+  assert.ok(lesson.formulas.some((f) => f.label === "Linear-form variance"));
+  assert.ok(lesson.formulas.some((f) => f.label === "Indicator-count variance"));
+  assert.ok(lesson.examples.some((e) => e.title === "Variance from a covariance matrix"));
+  assert.ok(lesson.examples.some((e) => e.title === "Uncorrelated does not mean independent"));
+});
