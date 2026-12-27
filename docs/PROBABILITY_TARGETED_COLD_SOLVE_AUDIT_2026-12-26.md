@@ -1388,3 +1388,29 @@ All seventeen active items in `simpson-prosecutor` were independently checked, i
 - No answer-key mismatch was found in this seventeen-item bank.
 
 **Updated cumulative unique cold-solve total: 620 of 638 active questions across the 63 lesson banks.** There are 18 active questions outside this targeted cold-solve record. Although every bank has been represented, the 18-item difference is not yet reconciled at source-key level. The separate Chapter 2 audit records independent answer-key checks for all 68 active Chapter 2 items; overlap between that record and this cumulative count must be reconciled before describing the 18 as unchecked.
+
+
+## 46th lesson bank: Reliability and hazard functions (9/9)
+
+All nine active items in `reliability-hazards` were independently checked.
+
+| Stable source | Independent verification |
+|---|---|
+| `new-R41` | Exponential memorylessness gives (E[T-5\mid T>5]=10) years. |
+| `new-R42` | A three-component series system requires all components: (0.9^3=0.729). |
+| `new-K11` | (h(t)=2t) gives cumulative hazard (H(1)=\int_0^1 2s\,ds=1), so (S(1)=e^{-1}\approx0.368). |
+| `new-J12` | The minimum of independent exponentials with rates 1 and 2 has rate 3 and mean (1/3) year. |
+| `new-V36` | Parallel reliability at time 1 is (1-(1-e^{-1})^2\approx0.600). |
+| `new-R43` | For two parallel Exp(0.5) lifetimes, (E[\max(X,Y)]=E[X]+E[Y]-E[\min(X,Y)]=2+2-1=3) years. |
+| `new-K12` | Survival updates the equal prior odds: (P(\text{long}\mid T>5)=e^{-0.5}/(e^{-0.5}+e^{-5})\approx0.989). |
+| `new-J13` | A 2-out-of-3 system fails at the second component failure. The successive rates are 3 and 2, so its mean lifetime is (1/3+1/2=5/6\approx0.833) years. |
+| `new-V35` | The median solves (e^{-t^2}=1/2), giving (t=\sqrt{\ln2}\approx0.833) years. |
+
+### Quality observations
+
+- The bank distinguishes series and parallel structures, k-out-of-n systems, time-varying hazard, exponential memorylessness, and Bayesian updating from survival.
+- The parallel-system expectation is correctly computed through the maximum identity; the 2-out-of-3 expectation uses order statistics of exponential failure times.
+- The two hazard-function questions test cumulative hazard-to-survival conversion and inversion of a survival function for a quantile.
+- No answer-key mismatch was found.
+
+**Updated cumulative unique cold-solve total: 483 of 638 active questions across 46 complete lesson banks.** There are 155 active questions outside this targeted cold-solve record.
