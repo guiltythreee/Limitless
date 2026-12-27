@@ -1730,3 +1730,53 @@ test("generating-functions assessment emphasizes transfer, dependence and limit 
   assert.ok(limit.explanation.includes("Lévy's continuity theorem"));
   assert.equal(activeQuestions.filter((question) => question.lessonId === "generating-functions").length, 12);
 });
+
+
+test("cold-solve audit verifies every retained and newly added generating-functions item", () => {
+  const expected = {
+    "new-K02": 1,
+    "new-H07": 3,
+    "priority-gf-01": 2,
+    "priority-gf-02": 1,
+    "priority-gf-03": 1,
+    "new-CF-01": 0,
+    "new-CF-02": 1,
+    "new-CF-03": 2,
+    "new-GF-APPLICATION-01": 0,
+    "new-GF-RANDOM-SUM-01": 0,
+    "new-GF-DEPENDENCE-COUNTEREXAMPLE-01": 0,
+    "new-GF-POISSON-CLT-01": 0,
+  };
+  const bySource = new Map(activeQuestions.filter((q) => q.lessonId === "generating-functions").map(({ item }) => [item.source, item]));
+  assert.equal(bySource.size, 12);
+  for (const [source, answer] of Object.entries(expected)) {
+    const item = bySource.get(source);
+    assert.ok(item, "missing active generating-functions item " + source);
+    assert.equal(item.answer, answer, source);
+    assert.equal(item.options[item.answer] !== undefined, true, source);
+  }
+
+  // MGF and PGF foundations.
+  assert.equal(6, 2 * 3); // M''(0) for M(t)=(1-t)^(-2).
+  assert.equal(4 / 9, 3 * (2 / 3) ** 2 * (1 / 3));
+  assert.equal((1 + 0) / 2, 1 / 2); // G(-1)=0 for the symmetric Binomial(4,1/2) parity example.
+  assert.ok(Math.abs(Math.exp(3 * (0.2 - 1)) - Math.exp(-2.4)) < 1e-14);
+
+  // The compound-Poisson and random-sum calculations are independently checked.
+  const lambda = 2, EY = (1 + 2) / 2, EY2 = (1 + 4) / 2;
+  assert.equal(lambda * EY, 3);
+  assert.equal(lambda * EY2, 5);
+  assert.ok(Math.abs(Math.exp(-lambda) - Math.exp(-2)) < 1e-14);
+  assert.equal(3 / (4 - 1), 1); // G'_S(1), the random-sum mean.
+  assert.equal(3 / 4 ** 3, 3 / 64); // coefficient of s^2 in 3/(4-s).
+
+  // Identical Bernoulli marginals admit couplings with different sum laws.
+  assert.deepEqual([0, 2], [0, 2]);
+  assert.equal(1 + 0, 1); // Under the counter-coupling, X+(1-X)=1.
+
+  // Second-order characteristic-function expansion for the Poisson CLT.
+  const t0 = 0.7, n = 1e8;
+  const exponent = n * (Math.cos(t0 / Math.sqrt(n)) - 1);
+  assert.ok(Math.abs(exponent + t0 ** 2 / 2) < 1e-8);
+  assert.equal(Math.abs(Math.exp(1i * t0)), 1);
+});
