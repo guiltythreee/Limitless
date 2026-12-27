@@ -1035,3 +1035,28 @@ All seven active items in `renewal-queueing` were independently checked.
 - No answer-key mismatch was found.
 
 **Updated cumulative unique cold-solve total: 474 of 638 active questions across 45 complete lesson banks.** There are 164 active questions outside this targeted cold-solve record.
+
+
+## 46th lesson bank: Reliability and hazard functions (9/9)
+
+All nine active items in `reliability-hazards` were independently checked.
+
+| Stable source | Independent verification |
+|---|---|
+| `new-R41` | Exponential memorylessness gives residual lifetime mean 10 years after surviving 5 years. |
+| `new-R42` | A series system requiring all three independent components has reliability (0.9^3=0.729). |
+| `new-K11` | Hazard (h(t)=2t) gives cumulative hazard (H(t)=t^2), so (S(1)=e^{-1}\approx0.368). |
+| `new-J12` | The first failure among independent Exp(1) and Exp(2) lifetimes has rate 3 and mean (1/3) year. |
+| `new-V36` | A two-component parallel system survives to time 1 unless both fail. Reliability is (1-(1-e^{-1})^2\approx0.600). |
+| `new-R43` | For two parallel Exp(0.5) components, the first failure has mean 1 year and the remaining component has expected residual life 2 years. Expected system lifetime is 3 years. |
+| `new-K12` | With equal prior type probabilities, survival likelihoods after five years are (e^{-1/2}) (long type) and (e^{-5}) (short type). Posterior long-type probability is (e^{-1/2}/(e^{-1/2}+e^{-5})\approx0.989). |
+| `new-J13` | A 2-of-3 system fails at the second component failure. Exponential order-statistic spacings have rates 3 then 2, so expected lifetime is (1/3+1/2=5/6\approx0.833). |
+| `new-V35` | From (S(t)=e^{-t^2}), the median solves (e^{-t^2}=1/2), giving (t=\sqrt{\ln2}\approx0.833). |
+
+### Quality observations
+
+- The bank covers constant and time-varying hazards, survival functions, series/parallel systems, competing risks, order statistics of lifetimes, and Bayesian updating of latent component type.
+- The two parallel-system questions ask different quantities: reliability at a fixed time and expected lifetime. The 2-of-3 system is an order-statistic calculation rather than a simple series/parallel product.
+- No answer-key mismatch was found.
+
+**Updated cumulative unique cold-solve total: 483 of 638 active questions across 46 complete lesson banks.** There are 155 active questions outside this targeted cold-solve record.
