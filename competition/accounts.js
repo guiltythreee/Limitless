@@ -3,6 +3,10 @@
   const STORAGE_KEY = "limitless.competition.linked-accounts.v1";
   const $ = id => document.getElementById(id);
   const defaults = { codeforcesHandle: "Unwonted_contriver", csesUserId: "386335" };
+  let csesCurrentUserId = "";
+  let csesNeedsRetry = false;
+  let csesLoadGeneration = 0;
+  let csesAbortController = null;
 
   function readSaved() {
     try { return Object.assign({}, defaults, JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}")); }
@@ -98,16 +102,31 @@
     }
   }
   async function loadCses(userId) {
+    csesCurrentUserId = userId;
+    csesNeedsRetry = true;
+    const generation = ++csesLoadGeneration;
+    if (csesAbortController) csesAbortController.abort();
+    const controller = new AbortController();
+    csesAbortController = controller;
+    const timeout = setTimeout(() => {
+      controller.abort(new DOMException("CSES profile request timed out", "TimeoutError"));
+    }, 12000);
     const state = $("cses-link-state"), target = $("cses-account-stats");
     state.textContent = "Checking…";
     try {
-      const response = await fetch("/api/cses-profile/" + encodeURIComponent(userId), { credentials: "same-origin", headers: { "Accept": "text/html" } });
+      const response = await fetch("/api/cses-profile/" + encodeURIComponent(userId), {
+        credentials: "same-origin",
+        headers: { "Accept": "text/html" },
+        signal: controller.signal
+      });
+      if (generation !== csesLoadGeneration) return;
       if (!response.ok) {
         let detail = "HTTP " + response.status;
         try { const problem = await response.clone().json(); if (problem.error) detail = problem.error; } catch (_) {}
         throw new Error(detail);
       }
       const html = await response.text();
+      if (generation !== csesLoadGeneration) return;
       const doc = new DOMParser().parseFromString(html, "text/html");
       const title = (doc.querySelector("h1") || {}).textContent || "";
       if (!/user/i.test(title) && !doc.querySelector("table")) throw new Error("Could not verify this public CSES profile.");
@@ -124,10 +143,15 @@
       target.replaceChildren(stats);
       state.textContent = "Profile verified";
       state.classList.add("is-connected");
+      csesNeedsRetry = false;
     } catch (error) {
+      if (generation !== csesLoadGeneration) return;
       state.textContent = "Profile saved · fetch unavailable";
       state.classList.remove("is-connected");
       message(target, "CSES profile ID " + userId + " is saved, but the server could not read the public profile (" + error.message + "). The public profile link still works; retry later.");
+    } finally {
+      clearTimeout(timeout);
+      if (csesAbortController === controller) csesAbortController = null;
     }
   }
   async function refresh(data) {
@@ -142,6 +166,9 @@
     $("save-linked-accounts").addEventListener("click", () => {
       const data = save();
       if (data) refresh(data);
+    });
+    window.addEventListener("online", () => {
+      if (csesNeedsRetry && csesCurrentUserId) loadCses(csesCurrentUserId);
     });
     refresh(saved);
   });
