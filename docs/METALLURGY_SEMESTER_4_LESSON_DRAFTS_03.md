@@ -106,7 +106,7 @@ Thus `ΔP/L ≈ 198.8 Pa m⁻¹`. For a uniform bed of length `2.0 m`, the predi
    `p*/p_0=[2/(γ+1)]^{γ/(γ−1)}=0.5283`; the back-pressure ratio is `0.200`, so the throat is choked. `p*=0.5283×500=264.2 kPa` and `T*=T_0[2/(γ+1)]=416.7 K`. This identifies the throat state; a mass-flow calculation also requires throat area.
 
 3. **Vacuum pump and line sizing.** A `2.0 m³` chamber must be evacuated from `1000 Pa` to `100 Pa` in `300 s`. Neglect gas load and assume constant speed. The connecting-line conductance is `C=0.020 m³ s⁻¹`. Find the required effective speed at the chamber and the nominal pump speed.  
-   `S_eff=(V/t)ln(p_0/p_1)=(2.0/300)ln(10)=0.01535 m³ s⁻¹`. Since `1/S_eff=1/S_p+1/C`, `S_p=S_eff C/(C−S_eff)=0.0465 m³ s⁻¹` (approximately `2.79 m³ min⁻¹`). The nominal pump speed must exceed the chamber speed because the line conductance limits throughput.
+   `S_eff=(V/t)ln(p_0/p_1)=(2.0/300)ln(10)=0.01535 m³ s⁻¹`. Since `1/S_eff=1/S_p+1/C`, `S_p=S_eff C/(C−S_eff)=0.0660 m³ s⁻¹` (approximately `3.96 m³ min⁻¹`). The nominal pump speed must exceed the chamber speed because the line conductance limits throughput.
 
 4. **A packed-bed calculation uses `Q=0.012 m³ s⁻¹` and column area `0.060 m²`. Find superficial velocity.**  
    `u=Q/A=0.012/0.060=0.20 m s⁻¹`.
