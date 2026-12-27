@@ -1771,8 +1771,10 @@ test("cold-solve audit verifies every retained and newly added generating-functi
   assert.equal(3 / 4 ** 3, 3 / 64); // coefficient of s^2 in 3/(4-s).
 
   // Identical Bernoulli marginals admit couplings with different sum laws.
-  assert.deepEqual([0, 2], [0, 2]);
-  assert.equal(1 + 0, 1); // Under the counter-coupling, X+(1-X)=1.
+  const sameCouplingSums = [0, 1].map((x) => x + x);
+  const oppositeCouplingSums = [0, 1].map((x) => x + (1 - x));
+  assert.deepEqual(sameCouplingSums, [0, 2]);
+  assert.deepEqual(oppositeCouplingSums, [1, 1]);
 
   // Second-order characteristic-function expansion for the Poisson CLT.
   const t0 = 0.7, n = 1e8;
