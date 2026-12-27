@@ -124,7 +124,9 @@ For a condensed ternary system at fixed pressure, the Gibbs phase rule is
 `F=C-P+1=4-P`.
 A single phase has three degrees of freedom; two phases have two; three phases have one. Four phases coexist invariantly at fixed pressure and therefore have zero degrees of freedom. This is the ternary analogue of the binary phase-rule reasoning, with one additional component.
 
-A ternary isothermal section fixes temperature and displays phase fields and tie lines/triangles at that temperature. A vertical section fixes a composition path and varies temperature. A liquidus projection maps the temperature at which liquid first begins to solidify across the composition triangle. Do not treat a liquidus projection as a complete set of phase fractions: it indicates primary crystallisation fields and invariant features, while detailed phase fractions require suitable sections and tie relationships.
+A ternary isothermal section fixes temperature and displays phase fields and tie lines/triangles at that temperature. A vertical section fixes a composition path and varies temperature. An isopleth is a vertical section along a specified composition path, commonly a fixed ratio of two components while the third component and temperature vary. A liquidus projection maps the temperature at which liquid first begins to solidify across the composition triangle. Do not treat a liquidus projection as a complete set of phase fractions: it indicates primary crystallisation fields and invariant features, while detailed phase fractions require suitable sections and tie relationships.
+
+Ternary invariant reactions involve four coexisting phases at fixed pressure because `F=4-P`; when `P=4`, `F=0`. A ternary eutectic can be written `L → α+β+γ`, while a ternary peritectic may involve liquid and two solids forming a different solid assemblage. The exact reaction and invariant temperature/compositions must be read from the assessed diagram; do not infer them from a liquidus projection alone. A reaction path through a ternary system can cross binary boundary reactions as well as genuinely ternary invariant reactions.
 
 ### 5.3 Tie triangles and phase-fraction calculation
 
@@ -148,6 +150,8 @@ Commercial alloys often contain more than three elements. A ternary diagram is t
 - Phase-fraction closure: `Σ_j f_j=1`.
 - Tie-triangle geometry: each phase fraction is the opposite subtriangle area divided by the tie-triangle area (on a consistent composition plot).
 - Liquidus projection: identifies primary solidification fields; it is not by itself a complete phase-fraction map.
+- Isopleth: vertical section along a specified composition path, often with a fixed ratio of two components.
+- Ternary invariant: four phases coexist at fixed pressure (`F=4-P=0`); e.g. `L→α+β+γ` for a ternary eutectic.
 
 ### Worked example 1 — Solve phase fractions in a ternary tie triangle
 
