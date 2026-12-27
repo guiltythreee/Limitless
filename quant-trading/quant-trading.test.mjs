@@ -79,6 +79,13 @@ assert.ok(optionsMarketMakingLesson.openingProblem?.solution && optionsMarketMak
 assert.ok(optionSurfaceLesson.openingProblem?.solution && optionSurfaceLesson.workflow?.length >= 5 && optionSurfaceLesson.failureCase?.text,
   "surface lesson must expose its opening problem, workflow and failure case");
 
+assert.equal(QUANT_CURRICULUM["options-derivatives"].checkpoint.questions.length, 12,
+  "the Options checkpoint must assess the added volatility-surface lesson");
+assert.ok(QUANT_CURRICULUM["options-derivatives"].checkpoint.questions.some((question) => /butterfly-density/.test(question.a)),
+  "the Options checkpoint must assess the static-arbitrage density condition");
+assert.ok(QUANT_CURRICULUM["options-derivatives"].checkpoint.questions.some((question) => /total variance/.test(question.a)),
+  "the Options checkpoint must assess calendar consistency and total-variance interpolation");
+
 
 const calculusReferences = referencesForQuantTopic("calculus");
 assert.deepEqual(calculusReferences.map((reference) => reference.canonicalContentId), [
