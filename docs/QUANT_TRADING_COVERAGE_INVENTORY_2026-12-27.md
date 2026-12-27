@@ -169,3 +169,12 @@ This section is the running record for PR #1621. New curriculum edits should app
 - In Site Visual Quality Acceptance, all five exact-source module exports and the isolated asset-staging/registry checks passed; the final route/theme/responsive/accessibility baseline was still running.
 - The Options theory update and its new regression assertions created later commits. The snapshot above does not certify those commits. The repository inventory update itself also creates a new head and requires a fresh exact-head CI run.
 - PR #1621 remains draft, open and unmerged. No production export or deployment has been performed.
+
+
+## 13. Options assessment alignment — 2026-12-27
+
+- The follow-up audit found that the Options course checkpoint still contained only the pre-surface questions. The new Lesson 7 was taught and practised but not explicitly assessed in the closing checkpoint.
+- Extended the Options checkpoint from 10 to 12 questions, adjusted its time/pass threshold, and added questions requiring a Durrleman-factor calculation and a fixed-forward-moneyness calendar/total-variance interpolation assessment.
+- Added regression checks that the checkpoint retains 12 questions and includes both butterfly-density and total-variance assessment.
+- This preserves the existing lesson and exercise IDs; checkpoint questions are appended rather than replacing earlier course coverage.
+- The new checkpoint and test commits require exact-head CI. No merge or deployment has been performed.
