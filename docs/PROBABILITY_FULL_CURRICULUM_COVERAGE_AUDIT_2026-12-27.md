@@ -14,7 +14,7 @@ The following checks were performed directly against the branch source files:
 - The coverage ledger contains **35 topic areas**.
 - The union of the ledger's `lessonIds` contains **63 unique lesson IDs**.
 - Every final-bank lesson key appears in exactly one coverage area; there are no duplicate coverage mappings, unmapped bank lessons, or coverage lesson IDs missing from the final bank.
-- The final bank contains **649 historical entries**, of which **33 are archived** and **616 are active**.
+- The final bank contains **650 historical entries**, of which **34 are archived** and **616 are active**.
 - The active bank contains **585 multiple-choice** and **31 numeric-response** questions; the historical catalogue contains **608 multiple-choice** and **41 numeric-response** entries, as recorded in the canonical source header and README.
 - The 11 archived Chapter 2 questions remain in the historical catalogue; they are not part of active practice.
 
