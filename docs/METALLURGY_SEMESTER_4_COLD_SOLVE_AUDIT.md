@@ -1,3 +1,9 @@
+### MT251 L3 Jakob tube-bank pressure-drop cold-solve — 27 December 2026
+
+- Data: `D=0.025 m`, `S_n=S_p=0.050 m`, `U_∞=3.0 m s⁻¹`, `ρ=1.177 kg m⁻³`, `μ=1.846×10⁻⁵ Pa s`, `N=5`, `μ_w/μ_b=1.00`.
+- The transverse gap (25.0 mm) is smaller than the staggered diagonal gap (30.9 mm), so `U_max=6.00 m s⁻¹`; `Re_max=9.56×10³`, `G_max=7.062 kg m⁻² s⁻¹`.
+- Jakob factors: inline `f′=0.03698`, staggered `f′=0.08491`; pressure drops: inline `15.7 Pa`, staggered `36.0 Pa`. The empirical estimate carries about ±25% scatter and excludes headers, bypass, leakage and entrance/exit losses.
+
 # Metallurgy Semester 4 — internal cold-solve and content-readiness audit
 
 **Status:** Author self-audit, not independent subject-matter certification.  
