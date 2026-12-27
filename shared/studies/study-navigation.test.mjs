@@ -32,6 +32,9 @@ for (const app of ["probability-source", "linear-algebra-source", "logical-reaso
   const reader = readFileSync(resolve(root, app, "app/page.tsx"), "utf8");
   assert.ok(reader.includes("Chapter {10 - activeLesson.rank}"), `${app} reader identifies the active chapter with ordinary numbering`);
   assert.ok(!/Sequence\s+\d+/i.test(reader), `${app} reader has no learner-facing sequence labels`);
+  const landing = readFileSync(resolve(root, app, "app/studies/page.tsx"), "utf8");
+  assert.ok(landing.includes("Chapter {10 - nextLesson.rank}"), `${app} studies landing identifies the next chapter with ordinary numbering`);
+  assert.ok(!/Sequence\\s*\{/i.test(landing), `${app} studies landing has no learner-facing sequence labels`);
 }
 const sharedTree = readFileSync(resolve(root, "shared/studies/ChapterNavigation.ts"), "utf8");
 assert.ok(sharedTree.includes('"data-study-topic-tree": "true"'), "shared chapter renderer exposes the stable topic-tree styling boundary");
