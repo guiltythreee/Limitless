@@ -962,3 +962,27 @@ All eight active items in `poisson-processes` were independently checked.
 - No answer-key mismatch was found in this eight-item bank.
 
 **Updated cumulative unique cold-solve total: 451 of 638 active questions across 42 complete lesson banks.** There are 187 active questions outside this targeted cold-solve record.
+
+
+## 43rd lesson bank: Random walks and ballot/reflection principles (8/8)
+
+All eight active items in `random-walks` were independently checked.
+
+| Stable source | Independent verification |
+|---|---|
+| `legacy-454` | For a fair walk between 0 and 8 started at 2, expected absorption time is (i(N-i)=2(8-2)=12). |
+| `new-J10` | For a fair walk between -1 and +2, the upper-barrier probability from 0 is distance to the lower barrier divided by total width: (1/(1+2)=1/3). |
+| `new-P05` | Reflection/Catalan counting gives ({10\choose5}=252) paths whose partial sums never become negative, out of (2^{10}=1024); probability (63/256). |
+| `new-N24` | The ballot theorem gives strict lead probability ((7-3)/(7+3)=2/5). |
+| `new-N26` | For a fair walk, the probability of no return to zero in the first (2n) steps is ({2n\choose n}/4^n). At (n=3), no-return probability is (20/64=5/16), so return probability is (11/16). |
+| `new-N27` | For upward probability (p=0.4) and downward probability (q=0.6), the probability of ever reaching +1 is (p/q=2/3). Reaching +2 requires two successive level-hitting stages, giving ((p/q)^2=4/9). |
+| `new-F02` | Balanced strings with four opening and four closing brackets are counted by Catalan number (C_4=14). Out of ({8\choose4}=70) strings, probability is (1/5). |
+| `new-N25` | Reflection principle gives (P(\max_{k\le10}S_k\ge4)=P(S_{10}\ge4)+P(S_{10}>4)=(176+56)/1024=29/128). |
+
+### Quality observations
+
+- The bank combines gambler's-ruin probabilities and durations with ballot, Catalan, and reflection-principle arguments.
+- The reflection-principle questions distinguish a path constraint from an endpoint-only event; the endpoint correction is essential in the level-crossing calculation.
+- No answer-key mismatch was found in this eight-item bank.
+
+**Updated cumulative unique cold-solve total: 459 of 638 active questions across 43 complete lesson banks.** There are 179 active questions outside this targeted cold-solve record.
