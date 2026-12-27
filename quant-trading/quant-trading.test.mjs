@@ -404,4 +404,4 @@ assert.equal(factorCourse.checkpoint.questions.length, 10);
 assert.equal(registeredQuantLessons.filter((item) => item.parentId === "factor-models-alpha").length, 6);
 assert.match(factorCourse.lessons[1].teach.join(" "), /publication time/);
 assert.match(factorCourse.lessons[3].teach.join(" "), /Fama–MacBeth/);
-assert.match(factorCourse.lessons[4].teach.join(" "), /multiple testing/);
+assert.match(factorCourse.lessons[4].teach.join(" "), /multiple testing/i);
