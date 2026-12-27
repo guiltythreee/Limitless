@@ -10,6 +10,8 @@ const QUANT_TRADING_LESSON_MODULE_IDS = new Set([
   "options-derivatives",
   "position-sizing-kelly",
   "quant-interview-prep",
+  "numerical-methods",
+  "monte-carlo-methods",
 ]);
 
 function lessonContentId(topicId: string, title: string): string {
