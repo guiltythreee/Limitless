@@ -85,14 +85,14 @@ export const QUANT_CURRICULUM_FACTOR_MODELS = {
           {
             "id": "factor-1-exercise-2",
             "level": "interview",
-            "q": "If f is multiplied by 10 and β divided by 10, what happens to βf?",
-            "a": "Nothing; the fitted contribution is unchanged, illustrating scale indeterminacy for latent factors.",
+            "q": "A one-asset two-factor model has β=(1,2)′, Σf=[[1,0.3],[0.3,4]], Cov(f,ε)=(0.2,0.15)′ and Var(ε)=0.5. Compute the full return variance, compare it with the result obtained by imposing factor-residual orthogonality, and explain why the covariance assumptions must be stated rather than inferred from the factor-model notation.",
+            "a": "The factor component is β′Σfβ=1+4(4)+2(1)(2)(0.3)=18.2. The cross term is 2β′Cov(f,ε)=2(0.2+2(0.15))=1.0, so Var(r)=18.2+1.0+0.5=19.7. Imposing orthogonality would give 18.7 and understate variance by 1.0. The notation r=β′f+ε alone does not imply Cov(f,ε)=0.",
             "hints": [
-              "Write the product.",
-              "Apply the two transformations.",
-              "The scale cancels."
+              "Start from Var(β′f+ε), retaining the two cross-covariance terms.",
+              "Use Var(β′f)=β′Σfβ and Cov(β′f,ε)=β′Cov(f,ε).",
+              "Calculate the orthogonal-residual special case separately and identify the difference."
             ],
-            "commonWrong": "A latent factor's numerical scale is not intrinsically identified."
+            "commonWrong": "Dropping the factor-residual cross term silently imposes an additional orthogonality assumption."
           },
           {
             "id": "factor-1-exercise-3",
@@ -109,14 +109,14 @@ export const QUANT_CURRICULUM_FACTOR_MODELS = {
           {
             "id": "factor-1-exercise-4",
             "level": "interview",
-            "q": "A two-factor model has B=(1,0.5) and factor covariance [[4,1],[1,9]]. Compute factor variance for one asset.",
-            "a": "β'Σfβ = 4 + 1 + 2.25 = 7.25.",
+            "q": "Two assets have loading matrix B=[[1,0.5],[-0.5,1]], portfolio weights w=(0.6,0.4)′, factor covariance Σf=[[4,1],[1,9]], and residual covariance Σε=[[0.25,0.10],[0.10,0.36]]. Assuming factor-residual orthogonality, compute the portfolio's factor exposure, factor variance, residual variance and total variance. Quantify the error from treating the factors as uncorrelated.",
+            "a": "The portfolio factor exposure is βp=B′w=(0.4,0.7)′. Its factor variance is βp′Σfβp=4(0.4²)+9(0.7²)+2(0.4)(0.7)(1)=0.64+4.41+0.56=5.61. Residual variance is w′Σεw=0.6²(0.25)+0.4²(0.36)+2(0.6)(0.4)(0.10)=0.1956. Total variance is 5.8056. The diagonal-factor approximation gives 5.05+0.1956=5.2456, understating variance by 0.56.",
             "hints": [
-              "Compute Σfβ first.",
-              "Multiply by β'.",
-              "Include both off-diagonal covariance terms."
+              "Aggregate asset loadings using βp=B′w before calculating portfolio factor risk.",
+              "Use the full quadratic form for factor variance and the residual covariance matrix for residual risk.",
+              "Repeat only the factor calculation with the off-diagonal factor covariance set to zero, then compare totals."
             ],
-            "commonWrong": "A covariance matrix is not generally diagonal."
+            "commonWrong": "Portfolio factor exposure is B′w, not Bw; also, residual covariance contributes to portfolio variance even when factor-residual covariance is zero."
           },
           {
             "id": "factor-1-exercise-5",
