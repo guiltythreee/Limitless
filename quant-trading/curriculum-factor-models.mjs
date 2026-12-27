@@ -441,14 +441,14 @@ export const QUANT_CURRICULUM_FACTOR_MODELS = {
           {
             "id": "factor-3-exercise-6",
             "level": "hard",
-            "q": "A signal has rank IC=0.12, but five quantile portfolio returns are (−0.1%, 0.2%, 0.1%, 0.5%, 0.0%). Identify the contradiction between the rank statistic and portfolio profile, give two mechanisms that could produce it, and specify the next diagnostics.",
-            "a": "The rank statistic indicates a positive average ordering association, but portfolio returns are non-monotonic and the top bucket underperforms the fourth. Possible mechanisms include tail concentration, outliers/ties, changing portfolio weights, nonlinear payoffs or sampling noise. Inspect date-by-date quantile profiles, constituent counts, weights, winsorisation/rank definitions, uncertainty and whether the profile survives prespecified subperiods. Neither statistic alone settles the economic shape.",
+            "q": "Across a pooled sample, a signal has asset-level rank IC=0.12. Its five equal-weight quantile portfolios have mean forward returns (−0.1%, 0.2%, 0.1%, 0.5%, 0.0%) from Q1 to Q5. Compute the Q5−Q1 spread and the Spearman rank correlation between the five bucket labels (1–5) and their five mean returns. Explain why the positive IC does not imply a monotone or economically useful top-minus-bottom profile, and specify the diagnostics needed.",
+            "a": "The Q5−Q1 spread is 0.0%−(−0.1%)=0.1 percentage point (10 bps). Ranking the five bucket returns from lowest to highest gives ranks (1,4,3,5,2); their Spearman correlation with bucket labels (1,2,3,4,5) is 0.30. Thus the asset-level rank IC of 0.12 and bucket-level rank association of 0.30 are both positive, but the bucket profile is not monotone: Q5 is below Q4 and Q3 is below Q2. They measure different aggregations and need not agree. A positive cross-sectional rank association does not establish a stable monotone payoff or a robust top-minus-bottom portfolio. Inspect date-level bucket profiles, constituent counts, weights, ties/outliers, uncertainty for each bucket and the spread, turnover/costs, and prespecified subperiod stability.",
             "hints": [
-              "Read the entire quantile sequence and compare the top with the fourth bucket.",
-              "Separate rank association from bucketed portfolio outcomes.",
-              "Check construction, concentration and uncertainty."
+              "Compute the endpoint spread in percentage points, keeping the sign convention Q5−Q1.",
+              "Rank the five returns from smallest to largest, then calculate the Spearman correlation of those ranks with bucket labels.",
+              "Distinguish the asset-level rank IC from a correlation across only five aggregated bucket means; inspect uncertainty and portfolio construction."
             ],
-            "commonWrong": "A positive rank IC does not imply monotonic realised returns across quantile portfolios."
+            "commonWrong": "A positive rank IC does not force bucket means to increase at every quantile; the statistic, aggregation, weighting and sampling uncertainty differ."
           },
           {
             "id": "factor-3-exercise-7",
@@ -583,14 +583,14 @@ export const QUANT_CURRICULUM_FACTOR_MODELS = {
           {
             "id": "factor-4-exercise-5",
             "level": "hard",
-            "q": "A factor regression uses an estimated factor constructed from the same sample of asset returns. Explain why treating that factor as observed without error can understate uncertainty or alter coefficient properties, and name two robustness checks.",
-            "a": "The factor is a generated regressor, so its estimation error and dependence on the asset sample can affect the second-stage coefficient distribution. Conventional inference conditional on the estimated factor may omit this uncertainty. Possible checks include joint/bootstrapped re-estimation of the factor and regression in each resample, sample splitting where justified, alternative factor constructions and sensitivity to the estimation universe.",
+            "q": "A factor is first estimated from the same return panel used in a second-stage asset regression. A conventional second-stage calculation treats the estimated factor as fixed and reports coefficient SE=0.040. In a 500-replication bootstrap that re-estimates the factor and then refits the regression in every replication, the coefficient's bootstrap SE is 0.070. Compute the variance ratio and percentage increase in estimated variance. Explain what the comparison indicates and name two limitations or further checks.",
+            "a": "The variance ratio is 0.070²/0.040²=0.0049/0.0016=3.0625. The bootstrap variance is therefore 3.0625 times the conditional variance, an increase of (3.0625−1)×100%=206.25%. In this synthetic comparison, treating the generated factor as fixed omits substantial factor-estimation uncertainty and materially understates the reported uncertainty. The bootstrap is informative only if its resampling scheme respects the time-series and cross-sectional dependence and the factor-estimation procedure is repeated correctly in every replication. Also report the bootstrap distribution/interval and sensitivity to alternative factor constructions or estimation universes; 500 replications may leave Monte Carlo error in tail quantiles.",
             "hints": [
-              "Identify that the factor is estimated rather than directly observed.",
-              "Trace how first-stage estimation uncertainty enters the second stage.",
-              "Choose checks that repeat or vary the factor-construction step."
+              "Compare squared standard errors, not the standard errors themselves, to obtain a variance ratio.",
+              "Calculate (0.070/0.040)² and convert the excess over one into a percentage.",
+              "Explain that the bootstrap must repeat the first-stage factor estimation and preserve the dependence structure relevant to the data."
             ],
-            "commonWrong": "Treating a generated factor as fixed can ignore first-stage estimation uncertainty."
+            "commonWrong": "The standard-error ratio is 1.75, but the variance ratio is 1.75²=3.0625; generated-regressor uncertainty is not captured by conditioning on the estimated factor."
           },
           {
             "id": "factor-4-exercise-6",
@@ -773,14 +773,14 @@ export const QUANT_CURRICULUM_FACTOR_MODELS = {
           {
             "id": "factor-5-exercise-8",
             "level": "hard",
-            "q": "A signal is neutralised against market and sector exposures using an unweighted cross-sectional projection, but the final portfolio is value-weighted and has strong liquidity exposure. Explain why the neutrality claim may fail under the portfolio's relevant weighting scheme and identify the remaining exposure.",
-            "a": "Unweighted residual orthogonality is defined under the ordinary cross-sectional inner product. A value-weighted portfolio uses a different weighting geometry, so the residual need not have zero weighted market or sector exposure. Liquidity was not included in the projection and remains an exposure. Recompute/check neutrality under the portfolio's actual weights and report the full residual exposure vector; neutrality is always relative to the chosen factor set and metric.",
+            "q": "Four assets have an unweighted-residualised signal e=(1,−1,−1,1), market exposures m=(1,1,−1,−1), sector exposures s=(1,−1,1,−1), liquidity exposures l=(1,2,3,4), and final capital weights w=(0.4,0.3,0.2,0.1). Verify that e is unweighted-orthogonal to the intercept, market and sector. Then compute the final portfolio's weighted signal exposures ∑wᵢeᵢxᵢ to market, sector and liquidity. What does this show about neutrality claims?",
+            "a": "The unweighted inner products are ∑eᵢ=0, e′m=1−1+1−1=0, and e′s=1+1−1−1=0. Thus the residual is orthogonal to the included columns under the ordinary unweighted inner product. The weighted market exposure is ∑wᵢeᵢmᵢ=0.4−0.3+0.2−0.1=0.20. The weighted sector exposure is ∑wᵢeᵢsᵢ=0.4+0.3−0.2−0.1=0.40. The weighted liquidity exposure is ∑wᵢeᵢlᵢ=0.4−0.6−0.6+0.4=−0.40. Therefore unweighted residualisation does not guarantee neutrality under the final capital-weighted portfolio metric, and liquidity remains nonzero because it was omitted from the projection. Neutrality must be checked using the actual final signed weights and the complete exposure set relevant to the claim.",
             "hints": [
-              "Write the unweighted and weighted orthogonality conditions.",
-              "Check whether the projection metric matches portfolio weights.",
-              "Include liquidity when describing remaining exposures."
+              "Check the three unweighted dot products separately: intercept, market and sector.",
+              "For each final exposure, calculate the elementwise product wᵢeᵢxᵢ and sum it; retain the sign of eᵢ.",
+              "Compare the unweighted normal-equation conditions with the portfolio's weighted exposure metric, and note that liquidity was not included."
             ],
-            "commonWrong": "Orthogonality under one inner product does not guarantee neutrality under another."
+            "commonWrong": "Orthogonality under one inner product does not imply orthogonality under another; omitting liquidity also makes any claim of full exposure neutrality incomplete."
           }
         ]
       },
