@@ -1024,3 +1024,87 @@ for (const [lessonId, addition] of Object.entries(probabilityTailBoundDepthAddit
   existing.examples = [...(existing.examples ?? []), ...(addition.examples ?? [])];
   probabilityDepthAdditions[lessonId] = existing;
 }
+
+
+const probabilityJointLawDepthAdditions: Record<string, Partial<Lesson>> = {
+  "joint-transformations": {
+    body: [
+      "For a continuously differentiable bijection g:D→E with a continuously differentiable inverse and nonzero Jacobian determinant almost everywhere, the change-of-variables theorem gives f_(U,V)(u,v)=f_(X,Y)(g⁻¹(u,v))|det Dg⁻¹(u,v)| on E. Equivalently, the inverse-Jacobian magnitude is the reciprocal of |det Dg| evaluated at the inverse point. The transformed density is zero outside the image E.",
+      "The support is part of the transformation. First map the original region D through g, or express the inverse constraints in terms of (u,v); only then write the transformed density. A formula with the right Jacobian but the wrong support generally fails to integrate to one and describes a different random vector.",
+      "A many-to-one transformation requires summing contributions from every inverse branch. In one dimension, when g is differentiable and its domain can be partitioned into monotone branches, f_U(u)=Σ_{x:g(x)=u} f_X(x)/|g'(x)| over regular preimages. Omitting a branch loses probability mass. Critical points where the derivative vanishes require separate care, although isolated critical points often have probability zero under an absolutely continuous input law.",
+      "For a scalar monotone differentiable transformation U=g(X), the CDF method is often safer: compute F_U(u)=P(g(X)≤u), taking care to reverse the inequality when g is decreasing, then differentiate where a density exists. The Jacobian formula is the density version of the same probability-preserving argument.",
+      "Independence of transformed coordinates is not automatic. It follows when the transformed joint density factors as a product of marginal densities on a product support. A factorised expression on a non-product support is not sufficient. Conversely, the sum and ratio of two IID exponential variables are independent because the transformed density factors on u>0, 0<v<1.",
+      "Polar coordinates illustrate the geometry: for independent standard normal X,Y, the transformation X=R cosΘ, Y=R sinΘ has inverse-Jacobian magnitude r. The joint density becomes (r/(2π))e^(−r²/2), which factors into a Rayleigh radial density and a Uniform(0,2π) angular density. Thus R and Θ are independent."
+    ],
+    formulas: [
+      { label: "Two-dimensional change of variables", text: "f_(U,V)(u,v)=f_(X,Y)(g⁻¹(u,v))|det Dg⁻¹(u,v)|" },
+      { label: "Many-to-one scalar transform", text: "f_U(u)=Σ_{x:g(x)=u} f_X(x)/|g'(x)|" },
+      { label: "Monotone scalar transform", text: "f_U(u)=f_X(g⁻¹(u))/|g'(g⁻¹(u))|" },
+      { label: "Polar Jacobian", text: "dx dy = r dr dθ" }
+    ],
+    examples: [
+      {
+        title: "A many-to-one square transformation",
+        problem: "Let X be Uniform(−1,1) and U=X². Derive the density of U.",
+        steps: [
+          "For 0<u<1 there are two inverse branches, x=√u and x=−√u. The original density is 1/2 on (−1,1).",
+          "Each branch contributes (1/2)/|2x|=1/(4√u). Both branches must be included.",
+          "Therefore f_U(u)=1/(2√u) for 0<u<1 and zero otherwise. Its integral is one; keeping only one branch would incorrectly give total mass 1/2."
+        ]
+      },
+      {
+        title: "The radial and angular parts of a Gaussian vector",
+        problem: "Let X,Y be independent standard normal variables. Transform to R=√(X²+Y²) and Θ=atan2(Y,X). Find the joint density and determine whether R and Θ are independent.",
+        steps: [
+          "The inverse map is x=r cosθ, y=r sinθ, with r>0 and 0≤θ<2π. The absolute Jacobian is r.",
+          "The original joint density is (1/(2π))exp(−(x²+y²)/2), so the transformed density is (r/(2π))exp(−r²/2).",
+          "This factors as [r exp(−r²/2)]·[1/(2π)] on the product support. Hence R is Rayleigh, Θ is Uniform(0,2π), and they are independent."
+        ]
+      }
+    ]
+  },
+  "sums-convolution": {
+    body: [
+      "Convolution is a consequence of independence, not a generic rule for adding random variables. For independent discrete X,Y, sum over all valid decompositions x+y=s. For independent continuous variables, integrate f_X(x)f_Y(s−x) over the intersection of the two supports. If X and Y are dependent, their joint law is needed; multiplying marginal probabilities or densities is invalid.",
+      "For dependent continuous variables with joint density f_(X,Y), the CDF of S=X+Y is F_S(s)=∫∫_{x+y≤s}f_(X,Y)(x,y)dxdy. Differentiating this expression where justified gives the density. This formulation makes the dependence and support constraints explicit.",
+      "For independent variables, moment-generating functions multiply wherever the relevant expectations are finite: M_(X+Y)(t)=M_X(t)M_Y(t). Characteristic functions always exist and multiply under independence, so they can be used when an MGF does not exist. These transform identities are alternatives to direct convolution, not replacements for checking independence.",
+      "The difference X−Y has density f_(X−Y)(s)=∫f_X(x)f_Y(x−s)dx for independent continuous variables. The sign in the second density matters; it is the density of −Y evaluated at s−x, equivalently f_Y(x−s).",
+      "Several families are closed under independent addition. Poisson parameters add; normal means and variances add; Gamma shape parameters add when the rate is common; and sums of independent Bernoulli variables with the same success probability are binomial. If the parameters do not satisfy the closure conditions, the family need not be preserved."
+    ],
+    formulas: [
+      { label: "Discrete convolution", text: "P(X+Y=s)=ΣₓP(X=x)P(Y=s−x), independent X,Y" },
+      { label: "Continuous convolution", text: "f_(X+Y)(s)=∫f_X(x)f_Y(s−x)dx, independent X,Y" },
+      { label: "Dependent-sum CDF", text: "F_(X+Y)(s)=∫∫_{x+y≤s}f_(X,Y)(x,y)dxdy" },
+      { label: "Independent MGF product", text: "M_(X+Y)(t)=M_X(t)M_Y(t), where finite" },
+      { label: "Independent difference density", text: "f_(X−Y)(s)=∫f_X(x)f_Y(x−s)dx" }
+    ],
+    examples: [
+      {
+        title: "Why dependence changes the sum law",
+        problem: "Let X be Bernoulli(1/2) and set Y=X, so X and Y are perfectly dependent. Find the distribution of S=X+Y and compare it with the convolution that would result if the two Bernoulli variables were independent.",
+        steps: [
+          "Because Y=X, S=2X. Thus P(S=0)=1/2, P(S=2)=1/2, and P(S=1)=0.",
+          "If X and Y were independent Bernoulli(1/2), convolution would instead give probabilities 1/4, 1/2, 1/4 at 0, 1, 2.",
+          "The marginal distributions alone do not determine the sum distribution. The dependence structure is essential."
+        ]
+      },
+      {
+        title: "A difference of two independent uniforms",
+        problem: "Let X,Y be independent Uniform(0,1). Find the density of D=X−Y.",
+        steps: [
+          "Use f_D(d)=∫f_X(x)f_Y(x−d)dx. Both densities equal one only when 0<x<1 and 0<x−d<1.",
+          "For 0<d<1, the valid interval is d<x<1, of length 1−d. For −1<d<0, it is 0<x<1+d, of length 1+d.",
+          "Therefore f_D(d)=1−|d| for −1<d<1 and zero elsewhere. The density is triangular and integrates to one."
+        ]
+      }
+    ]
+  }
+};
+
+for (const [lessonId, addition] of Object.entries(probabilityJointLawDepthAdditions)) {
+  const existing = probabilityDepthAdditions[lessonId] ?? {};
+  existing.body = [...(existing.body ?? []), ...(addition.body ?? [])];
+  existing.formulas = [...(existing.formulas ?? []), ...(addition.formulas ?? [])];
+  existing.examples = [...(existing.examples ?? []), ...(addition.examples ?? [])];
+  probabilityDepthAdditions[lessonId] = existing;
+}
