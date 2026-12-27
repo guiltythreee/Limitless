@@ -709,3 +709,30 @@ All fifteen active items in `generating-functions` were independently checked.
 - No answer-key mismatch was found in this 15-item bank.
 
 **Updated cumulative unique cold-solve total: 366 of 638 active questions across 32 complete lesson banks.** There are 272 active questions outside this targeted cold-solve record.
+
+
+## 33rd lesson bank: Expectation and variance applications (11/11)
+
+All eleven active items in `expectation-variance` were independently re-solved.
+
+| Stable source | Independent verification |
+|---|---|
+| `new-P06` | Each adjacent pair in a uniform random permutation is in descending order with probability (1/2). Linearity gives (9/2=4.5) descents; independence is unnecessary. |
+| `new-P12` | Counting the 36 ordered die pairs by absolute gap gives (E|X-Y|=(10+16+18+16+10)/36=70/36=35/18). |
+| `new-N08` | Number of runs is one plus the number of changes across ten adjacent toss pairs. Each changes with probability (1/2), so expectation is 6. |
+| `new-N10` | For each of six faces, the probability it appears at least once in six rolls is (1-(5/6)^6). Expected distinct faces: (6[1-(5/6)^6]\approx3.991). |
+| `legacy-398` | (operatorname{Cov}(X,Y)=(-1/2)(2)(3)=-3), hence (operatorname{Var}(X+Y)=4+9-6=7). |
+| `new-P03` | Four aces divide the 48 non-aces into five exchangeable gaps. The expected first gap is (48/5=9.6), so the first ace is at position (10.6). |
+| `new-P09` | The expected number of non-six rolls before the first six is 5; each has conditional mean 3. Add the terminal 6: expected total (5(3)+6=21). |
+| `new-P18` | With one reroll available, reroll if the first result is below 3. Expected payoff is ((4+5+6)/6+(3/6)(3.5)=4.25). |
+| `new-N07` | Each of the eight interior positions is the largest of its three-position neighbourhood with probability (1/3). Expected local maxima: (8/3). |
+| `new-N09` | For each of 26 red cards, among that card and 26 black cards it is equally likely to be first. Expected reds before the first black: (26/27\approx0.963). |
+| `new-F51` | A pair is accepted by the von Neumann procedure with probability (2(0.3)(0.7)=0.42). Expected pairs (1/0.42); two tosses per pair gives (2/0.42\approx4.762) tosses. |
+
+### Quality observations
+
+- The bank uses indicator linearity, covariance, run decompositions, exchangeability, conditional expectations, and a finite-horizon optimal stopping rule.
+- Several items are short expectation calculations. They are not all redundant: the random-permutation descent count, local maxima, and red-before-black count use different indicator/exchangeability structures; the reroll problem is a decision problem rather than a static expectation.
+- No answer-key mismatch was found in this 11-item bank.
+
+**Updated cumulative unique cold-solve total: 377 of 638 active questions across 33 complete lesson banks.** There are 261 active questions outside this targeted cold-solve record.
