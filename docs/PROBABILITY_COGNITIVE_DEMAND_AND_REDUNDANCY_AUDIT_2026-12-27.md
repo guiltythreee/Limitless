@@ -903,3 +903,8 @@ The classification is provisional and records the dominant reasoning demand, not
 - The Poisson bank has a good progression from counts to conditional arrival locations, thinning/superposition, merged-stream labels and inspection-time bias. The inspection-gap problem is its strongest transfer item.
 - The martingale bank covers conditional-expectation martingales, optional-stopping failure, bounded stopping, quadratic and exponential martingales, Wald's identity, and a Pólya urn. However, the bank contains **no standalone proof/counterexample item**; the lesson exposition must carry the theorem hypotheses and proof logic rather than expecting the bank alone to teach them.
 - All 36 answer keys matched the independent derivations. This verifies keyed answers, not every distractor's diagnostic quality or the sufficiency of the associated lesson exposition.
+
+
+### Distractor-quality correction in the stochastic-process extension
+
+The first distractor pass found one non-diagnostic rationale in `markov:4`: option C was described merely as “a guess with no calculation behind it.” It has been replaced with the actual misconception it is intended to diagnose—adding the two symmetric conditional expected durations instead of averaging over the first-step alternatives. The keyed answer and options are unchanged.
