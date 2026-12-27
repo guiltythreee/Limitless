@@ -70,7 +70,8 @@ export function renderDocument(source, doc, { marked, katex }) {
       // the book's own contents links use other spellings, so accept those too.
       const extra = [plain, plain.replace(/(\d)\.(?=\d)/g, "$1-")]
         .flatMap((value) => [slugify(value), slugify(value).replace(/^-+/, "")])
-        .flatMap((value) => [value, value.slice(0, 50)])
+        .flatMap((value) => [value, value.replace(/-{2,}/g, "-")])
+        .flatMap((value) => [value, value.slice(0, 50), value.slice(0, 60)])
         .filter((alias) => alias && alias !== id && !seen.has(alias))
         .map((alias) => { seen.set(alias, 1); return `<a id="${escapeHtml(alias)}"></a>`; })
         .join("");
