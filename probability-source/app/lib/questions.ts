@@ -32,6 +32,7 @@ export const retiredQuestionKeys: ReadonlySet<string> = new Set([
   "negative-binomial:3", // repeats the negative-binomial point-mass calculation at negative-binomial:0 with different numbers only.
   "negative-binomial:5", // repeats the same negative-binomial point-mass calculation; retain the general third-success example.
   "random-variables:3", // a second direct finite-support expectation plug-in; retain the more general weighted five-point expectation.
+  "bayesian-inference:1", // repeats the routine Beta posterior-mean update; retain the zero-success boundary case and replace this slot with Gamma–Poisson predictive uncertainty.
   "simpson-prosecutor:1", // repeats the rare-positive Bayes calculation represented by the larger-database DNA example.
   "simpson-prosecutor:12", // another parameter-only false-positive/base-rate calculation; retain one canonical rare-event application.
   "simpson-prosecutor:14", // repeats the same prior-times-likelihood-ratio calculation at a different scale.
