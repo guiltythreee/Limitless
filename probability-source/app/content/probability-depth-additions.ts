@@ -115,12 +115,19 @@ export const probabilityDepthAdditions: Record<string, Partial<Lesson>> = {
       "A useful construction runs backward from a terminal quantity H. If H is integrable and Fₙ is an increasing information sequence, then Mₙ=E[H|Fₙ] is a martingale: the tower property gives E[Mₙ₊₁|Fₙ]=E[E[H|Fₙ₊₁]|Fₙ]=E[H|Fₙ]=Mₙ. This is the canonical way to turn a future payoff or target into a sequence of progressively refined forecasts.",
       "The bounded optional-stopping result can be proved directly. If τ≤N is a stopping time, then M_τ−M₀=Σₖ₌₀ᴺ⁻¹ 1_{τ>k}(Mₖ₊₁−Mₖ). The event {τ>k} is known at time k, so it is Fₖ-measurable. Taking expectations, each summand has expectation zero by the martingale property, and therefore E[M_τ]=E[M₀].",
       "For bounded stopping times S≤T, the same reasoning applied to the martingale after time S gives E[M_T|F_S]=M_S under the usual discrete-time integrability setup. This is optional sampling: it compares two information-respecting random times, not arbitrary times chosen after seeing the future.",
-      "Unbounded stopping requires additional hypotheses. Almost-sure finiteness of τ and integrability of M_τ do not by themselves justify E[M_τ]=E[M₀]. Uniform integrability of the stopped family is one sufficient route; other optional-stopping theorems impose conditions on increments, duration or bounds. Always identify the exact theorem before substituting a random time."
+      "A stopping time is a random time whose occurrence can be determined from information available by that time: {τ≤n}∈Fₙ for every n. Equivalently, at date n one can decide whether stopping has already occurred without looking at future observations. This is why {τ>n}∈Fₙ appears in the bounded-stopping proof. A time chosen using a future value is generally not a stopping time for the given filtration, even if its numerical value is finite.",
+      "The bounded optional-sampling statement can be made conditional. If S≤T≤N are stopping times and M is an integrable martingale, then E[M_T|F_S]=M_S almost surely. Here F_S is the information available at S, defined by A∈F_S when A∩{S≤n}∈Fₙ for every n. Taking expectations recovers E[M_T]=E[M_S]. The conditional form is stronger: it says that after observing the process up to S, the conditional forecast of its value at T is its value at S.",
+      "For an unbounded stopping time τ, a precise sufficient route is to prove that the stopped sequence {M_{τ∧n}: n≥0} is uniformly integrable and that τ<∞ almost surely. Each τ∧n is bounded, so E[M_{τ∧n}]=E[M₀]. Also M_{τ∧n}→M_τ almost surely. Uniform integrability upgrades this almost-sure convergence to L¹ convergence, hence E[M_{τ∧n}]→E[M_τ] and E[M_τ]=E[M₀]. The uniform-integrability condition is on the stopped sequence, not merely on each individual M_{τ∧n}.",
+      "A useful sufficient condition for uniform integrability is a deterministic integrable bound |M_{τ∧n}|≤Y for every n, where E[Y]<∞; dominated convergence then applies directly. This is the logic in bounded-exit examples: if the stopped process remains in a fixed bounded interval, its terminal values are dominated. Other optional-stopping theorems use different hypotheses, such as bounded increments together with an integrable stopping time. These criteria are not interchangeable; state and verify the one actually used.",
+      "The converse warning is important. For an integrable martingale, E[Mₙ]=E[M₀] at every deterministic n follows by taking expectations of the conditional-mean identity. But equality of unconditional expectations does not imply the conditional identity and therefore does not characterize martingales. A process can be adapted and integrable, have constant means, and still fail E[Mₙ₊₁|Fₙ]=Mₙ."
     ],
     formulas: [
-      { label: "Martingale definition", text: "Mₙ is adapted, integrable, and E[Mₙ₊₁|Fₙ]=Mₙ" },
+      { label: "Martingale definition", text: "Mₙ is adapted, E[|Mₙ|]<∞, and E[Mₙ₊₁|Fₙ]=Mₙ" },
       { label: "Doob martingale", text: "Mₙ=E[H|Fₙ] ⇒ E[Mₙ₊₁|Fₙ]=Mₙ" },
-      { label: "Bounded optional stopping", text: "τ≤N and M martingale ⇒ E[Mτ]=E[M₀]" }
+      { label: "Stopping time", text: "{τ≤n}∈Fₙ for every n" },
+      { label: "Bounded optional stopping", text: "τ≤N and M martingale ⇒ E[Mτ]=E[M₀]" },
+      { label: "Bounded optional sampling", text: "S≤T≤N ⇒ E[M_T|F_S]=M_S" },
+      { label: "UI criterion for unbounded stopping", text: "τ<∞ a.s. and {M_{τ∧n}} uniformly integrable ⇒ E[Mτ]=E[M₀]" }
     ],
     examples: [
       {
@@ -139,6 +146,15 @@ export const probabilityDepthAdditions: Record<string, Partial<Lesson>> = {
           "Write Mτ−M₀ as the finite sum Σₖ₌₀ᴺ⁻¹1_{τ>k}(Mₖ₊₁−Mₖ).",
           "Because τ is a stopping time, {τ>k}∈Fₖ. Therefore E[1_{τ>k}(Mₖ₊₁−Mₖ)]=E[1_{τ>k}E[Mₖ₊₁−Mₖ|Fₖ]]=0.",
           "Every term has zero expectation, so E[Mτ−M₀]=0 and E[Mτ]=E[M₀]. The measurability of the indicator is the crucial step."
+        ]
+      },
+      {
+        title: "Constant means do not imply the martingale property",
+        problem: "Let ε be equally likely to be −1 or +1, let F₀ be trivial and F₁=F₂=σ(ε), and define M₀=0, M₁=ε, M₂=0. Check adaptedness, integrability, unconditional means and the martingale identity.",
+        steps: [
+          "Each Mₙ is integrable and Fₙ-measurable. Also E[M₀]=E[M₁]=E[M₂]=0, so the unconditional means are constant.",
+          "At n=1, however, F₁ already reveals ε and M₂ is identically zero. Thus E[M₂|F₁]=0 almost surely.",
+          "Since M₁=ε∈{−1,+1}, E[M₂|F₁]≠M₁ on every outcome. The process is not a martingale. Constant unconditional means are necessary but not sufficient."
         ]
       }
     ]
