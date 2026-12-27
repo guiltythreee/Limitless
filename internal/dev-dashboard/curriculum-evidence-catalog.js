@@ -408,7 +408,7 @@ globalThis.LIMITLESS_CURRICULUM_EVIDENCE =
           "topicEvidenceRecordCount": 6,
           "topicsWithConceptsCount": 6,
           "conceptCount": 6,
-          "canonicalElementCount": 24,
+          "canonicalElementCount": 18,
           "illustrationAssetCount": 0,
           "workedExampleCount": 0,
           "practiceFamilyCount": 6,
@@ -446,7 +446,7 @@ globalThis.LIMITLESS_CURRICULUM_EVIDENCE =
           "topicEvidenceRecordCount": 6,
           "topicsWithConceptsCount": 6,
           "conceptCount": 6,
-          "canonicalElementCount": 24,
+          "canonicalElementCount": 18,
           "illustrationAssetCount": 0,
           "workedExampleCount": 0,
           "practiceFamilyCount": 6,
@@ -484,7 +484,7 @@ globalThis.LIMITLESS_CURRICULUM_EVIDENCE =
           "topicEvidenceRecordCount": 6,
           "topicsWithConceptsCount": 6,
           "conceptCount": 6,
-          "canonicalElementCount": 24,
+          "canonicalElementCount": 18,
           "illustrationAssetCount": 0,
           "workedExampleCount": 0,
           "practiceFamilyCount": 6,
@@ -522,7 +522,7 @@ globalThis.LIMITLESS_CURRICULUM_EVIDENCE =
           "topicEvidenceRecordCount": 6,
           "topicsWithConceptsCount": 6,
           "conceptCount": 6,
-          "canonicalElementCount": 24,
+          "canonicalElementCount": 18,
           "illustrationAssetCount": 0,
           "workedExampleCount": 0,
           "practiceFamilyCount": 6,
@@ -560,7 +560,7 @@ globalThis.LIMITLESS_CURRICULUM_EVIDENCE =
           "topicEvidenceRecordCount": 6,
           "topicsWithConceptsCount": 6,
           "conceptCount": 6,
-          "canonicalElementCount": 24,
+          "canonicalElementCount": 18,
           "illustrationAssetCount": 0,
           "workedExampleCount": 0,
           "practiceFamilyCount": 6,
@@ -598,7 +598,7 @@ globalThis.LIMITLESS_CURRICULUM_EVIDENCE =
           "topicEvidenceRecordCount": 6,
           "topicsWithConceptsCount": 6,
           "conceptCount": 6,
-          "canonicalElementCount": 24,
+          "canonicalElementCount": 18,
           "illustrationAssetCount": 0,
           "workedExampleCount": 0,
           "practiceFamilyCount": 6,
@@ -611,7 +611,7 @@ globalThis.LIMITLESS_CURRICULUM_EVIDENCE =
           "profileId": "metallurgy.mt251",
           "mapped": true,
           "conceptCount": 1,
-          "canonicalElementCount": 4,
+          "canonicalElementCount": 3,
           "illustrationAssetCount": 0,
           "workedExampleCount": 0,
           "practiceFamilyCount": 1
@@ -620,7 +620,7 @@ globalThis.LIMITLESS_CURRICULUM_EVIDENCE =
           "profileId": "metallurgy.mt251",
           "mapped": true,
           "conceptCount": 1,
-          "canonicalElementCount": 4,
+          "canonicalElementCount": 3,
           "illustrationAssetCount": 0,
           "workedExampleCount": 0,
           "practiceFamilyCount": 1
@@ -629,7 +629,7 @@ globalThis.LIMITLESS_CURRICULUM_EVIDENCE =
           "profileId": "metallurgy.mt251",
           "mapped": true,
           "conceptCount": 1,
-          "canonicalElementCount": 4,
+          "canonicalElementCount": 3,
           "illustrationAssetCount": 0,
           "workedExampleCount": 0,
           "practiceFamilyCount": 1
@@ -638,7 +638,7 @@ globalThis.LIMITLESS_CURRICULUM_EVIDENCE =
           "profileId": "metallurgy.mt251",
           "mapped": true,
           "conceptCount": 1,
-          "canonicalElementCount": 4,
+          "canonicalElementCount": 3,
           "illustrationAssetCount": 0,
           "workedExampleCount": 0,
           "practiceFamilyCount": 1
@@ -647,7 +647,7 @@ globalThis.LIMITLESS_CURRICULUM_EVIDENCE =
           "profileId": "metallurgy.mt251",
           "mapped": true,
           "conceptCount": 1,
-          "canonicalElementCount": 4,
+          "canonicalElementCount": 3,
           "illustrationAssetCount": 0,
           "workedExampleCount": 0,
           "practiceFamilyCount": 1
@@ -656,7 +656,7 @@ globalThis.LIMITLESS_CURRICULUM_EVIDENCE =
           "profileId": "metallurgy.mt251",
           "mapped": true,
           "conceptCount": 1,
-          "canonicalElementCount": 4,
+          "canonicalElementCount": 3,
           "illustrationAssetCount": 0,
           "workedExampleCount": 0,
           "practiceFamilyCount": 1
@@ -665,7 +665,7 @@ globalThis.LIMITLESS_CURRICULUM_EVIDENCE =
           "profileId": "metallurgy.mt252",
           "mapped": true,
           "conceptCount": 1,
-          "canonicalElementCount": 4,
+          "canonicalElementCount": 3,
           "illustrationAssetCount": 0,
           "workedExampleCount": 0,
           "practiceFamilyCount": 1
@@ -674,7 +674,7 @@ globalThis.LIMITLESS_CURRICULUM_EVIDENCE =
           "profileId": "metallurgy.mt252",
           "mapped": true,
           "conceptCount": 1,
-          "canonicalElementCount": 4,
+          "canonicalElementCount": 3,
           "illustrationAssetCount": 0,
           "workedExampleCount": 0,
           "practiceFamilyCount": 1
@@ -683,7 +683,7 @@ globalThis.LIMITLESS_CURRICULUM_EVIDENCE =
           "profileId": "metallurgy.mt252",
           "mapped": true,
           "conceptCount": 1,
-          "canonicalElementCount": 4,
+          "canonicalElementCount": 3,
           "illustrationAssetCount": 0,
           "workedExampleCount": 0,
           "practiceFamilyCount": 1
@@ -692,7 +692,7 @@ globalThis.LIMITLESS_CURRICULUM_EVIDENCE =
           "profileId": "metallurgy.mt252",
           "mapped": true,
           "conceptCount": 1,
-          "canonicalElementCount": 4,
+          "canonicalElementCount": 3,
           "illustrationAssetCount": 0,
           "workedExampleCount": 0,
           "practiceFamilyCount": 1
@@ -701,7 +701,7 @@ globalThis.LIMITLESS_CURRICULUM_EVIDENCE =
           "profileId": "metallurgy.mt252",
           "mapped": true,
           "conceptCount": 1,
-          "canonicalElementCount": 4,
+          "canonicalElementCount": 3,
           "illustrationAssetCount": 0,
           "workedExampleCount": 0,
           "practiceFamilyCount": 1
@@ -710,7 +710,7 @@ globalThis.LIMITLESS_CURRICULUM_EVIDENCE =
           "profileId": "metallurgy.mt252",
           "mapped": true,
           "conceptCount": 1,
-          "canonicalElementCount": 4,
+          "canonicalElementCount": 3,
           "illustrationAssetCount": 0,
           "workedExampleCount": 0,
           "practiceFamilyCount": 1
@@ -719,7 +719,7 @@ globalThis.LIMITLESS_CURRICULUM_EVIDENCE =
           "profileId": "metallurgy.mt253",
           "mapped": true,
           "conceptCount": 1,
-          "canonicalElementCount": 4,
+          "canonicalElementCount": 3,
           "illustrationAssetCount": 0,
           "workedExampleCount": 0,
           "practiceFamilyCount": 1
@@ -728,7 +728,7 @@ globalThis.LIMITLESS_CURRICULUM_EVIDENCE =
           "profileId": "metallurgy.mt253",
           "mapped": true,
           "conceptCount": 1,
-          "canonicalElementCount": 4,
+          "canonicalElementCount": 3,
           "illustrationAssetCount": 0,
           "workedExampleCount": 0,
           "practiceFamilyCount": 1
@@ -737,7 +737,7 @@ globalThis.LIMITLESS_CURRICULUM_EVIDENCE =
           "profileId": "metallurgy.mt253",
           "mapped": true,
           "conceptCount": 1,
-          "canonicalElementCount": 4,
+          "canonicalElementCount": 3,
           "illustrationAssetCount": 0,
           "workedExampleCount": 0,
           "practiceFamilyCount": 1
@@ -746,7 +746,7 @@ globalThis.LIMITLESS_CURRICULUM_EVIDENCE =
           "profileId": "metallurgy.mt253",
           "mapped": true,
           "conceptCount": 1,
-          "canonicalElementCount": 4,
+          "canonicalElementCount": 3,
           "illustrationAssetCount": 0,
           "workedExampleCount": 0,
           "practiceFamilyCount": 1
@@ -755,7 +755,7 @@ globalThis.LIMITLESS_CURRICULUM_EVIDENCE =
           "profileId": "metallurgy.mt253",
           "mapped": true,
           "conceptCount": 1,
-          "canonicalElementCount": 4,
+          "canonicalElementCount": 3,
           "illustrationAssetCount": 0,
           "workedExampleCount": 0,
           "practiceFamilyCount": 1
@@ -764,7 +764,7 @@ globalThis.LIMITLESS_CURRICULUM_EVIDENCE =
           "profileId": "metallurgy.mt253",
           "mapped": true,
           "conceptCount": 1,
-          "canonicalElementCount": 4,
+          "canonicalElementCount": 3,
           "illustrationAssetCount": 0,
           "workedExampleCount": 0,
           "practiceFamilyCount": 1
@@ -773,7 +773,7 @@ globalThis.LIMITLESS_CURRICULUM_EVIDENCE =
           "profileId": "metallurgy.mt254",
           "mapped": true,
           "conceptCount": 1,
-          "canonicalElementCount": 4,
+          "canonicalElementCount": 3,
           "illustrationAssetCount": 0,
           "workedExampleCount": 0,
           "practiceFamilyCount": 1
@@ -782,7 +782,7 @@ globalThis.LIMITLESS_CURRICULUM_EVIDENCE =
           "profileId": "metallurgy.mt254",
           "mapped": true,
           "conceptCount": 1,
-          "canonicalElementCount": 4,
+          "canonicalElementCount": 3,
           "illustrationAssetCount": 0,
           "workedExampleCount": 0,
           "practiceFamilyCount": 1
@@ -791,7 +791,7 @@ globalThis.LIMITLESS_CURRICULUM_EVIDENCE =
           "profileId": "metallurgy.mt254",
           "mapped": true,
           "conceptCount": 1,
-          "canonicalElementCount": 4,
+          "canonicalElementCount": 3,
           "illustrationAssetCount": 0,
           "workedExampleCount": 0,
           "practiceFamilyCount": 1
@@ -800,7 +800,7 @@ globalThis.LIMITLESS_CURRICULUM_EVIDENCE =
           "profileId": "metallurgy.mt254",
           "mapped": true,
           "conceptCount": 1,
-          "canonicalElementCount": 4,
+          "canonicalElementCount": 3,
           "illustrationAssetCount": 0,
           "workedExampleCount": 0,
           "practiceFamilyCount": 1
@@ -809,7 +809,7 @@ globalThis.LIMITLESS_CURRICULUM_EVIDENCE =
           "profileId": "metallurgy.mt254",
           "mapped": true,
           "conceptCount": 1,
-          "canonicalElementCount": 4,
+          "canonicalElementCount": 3,
           "illustrationAssetCount": 0,
           "workedExampleCount": 0,
           "practiceFamilyCount": 1
@@ -818,7 +818,7 @@ globalThis.LIMITLESS_CURRICULUM_EVIDENCE =
           "profileId": "metallurgy.mt254",
           "mapped": true,
           "conceptCount": 1,
-          "canonicalElementCount": 4,
+          "canonicalElementCount": 3,
           "illustrationAssetCount": 0,
           "workedExampleCount": 0,
           "practiceFamilyCount": 1
@@ -827,7 +827,7 @@ globalThis.LIMITLESS_CURRICULUM_EVIDENCE =
           "profileId": "metallurgy.mt255",
           "mapped": true,
           "conceptCount": 1,
-          "canonicalElementCount": 4,
+          "canonicalElementCount": 3,
           "illustrationAssetCount": 0,
           "workedExampleCount": 0,
           "practiceFamilyCount": 1
@@ -836,7 +836,7 @@ globalThis.LIMITLESS_CURRICULUM_EVIDENCE =
           "profileId": "metallurgy.mt255",
           "mapped": true,
           "conceptCount": 1,
-          "canonicalElementCount": 4,
+          "canonicalElementCount": 3,
           "illustrationAssetCount": 0,
           "workedExampleCount": 0,
           "practiceFamilyCount": 1
@@ -845,7 +845,7 @@ globalThis.LIMITLESS_CURRICULUM_EVIDENCE =
           "profileId": "metallurgy.mt255",
           "mapped": true,
           "conceptCount": 1,
-          "canonicalElementCount": 4,
+          "canonicalElementCount": 3,
           "illustrationAssetCount": 0,
           "workedExampleCount": 0,
           "practiceFamilyCount": 1
@@ -854,7 +854,7 @@ globalThis.LIMITLESS_CURRICULUM_EVIDENCE =
           "profileId": "metallurgy.mt255",
           "mapped": true,
           "conceptCount": 1,
-          "canonicalElementCount": 4,
+          "canonicalElementCount": 3,
           "illustrationAssetCount": 0,
           "workedExampleCount": 0,
           "practiceFamilyCount": 1
@@ -863,7 +863,7 @@ globalThis.LIMITLESS_CURRICULUM_EVIDENCE =
           "profileId": "metallurgy.mt255",
           "mapped": true,
           "conceptCount": 1,
-          "canonicalElementCount": 4,
+          "canonicalElementCount": 3,
           "illustrationAssetCount": 0,
           "workedExampleCount": 0,
           "practiceFamilyCount": 1
@@ -872,7 +872,7 @@ globalThis.LIMITLESS_CURRICULUM_EVIDENCE =
           "profileId": "metallurgy.mt255",
           "mapped": true,
           "conceptCount": 1,
-          "canonicalElementCount": 4,
+          "canonicalElementCount": 3,
           "illustrationAssetCount": 0,
           "workedExampleCount": 0,
           "practiceFamilyCount": 1
@@ -881,7 +881,7 @@ globalThis.LIMITLESS_CURRICULUM_EVIDENCE =
           "profileId": "metallurgy.mt256",
           "mapped": true,
           "conceptCount": 1,
-          "canonicalElementCount": 4,
+          "canonicalElementCount": 3,
           "illustrationAssetCount": 0,
           "workedExampleCount": 0,
           "practiceFamilyCount": 1
@@ -890,7 +890,7 @@ globalThis.LIMITLESS_CURRICULUM_EVIDENCE =
           "profileId": "metallurgy.mt256",
           "mapped": true,
           "conceptCount": 1,
-          "canonicalElementCount": 4,
+          "canonicalElementCount": 3,
           "illustrationAssetCount": 0,
           "workedExampleCount": 0,
           "practiceFamilyCount": 1
@@ -899,7 +899,7 @@ globalThis.LIMITLESS_CURRICULUM_EVIDENCE =
           "profileId": "metallurgy.mt256",
           "mapped": true,
           "conceptCount": 1,
-          "canonicalElementCount": 4,
+          "canonicalElementCount": 3,
           "illustrationAssetCount": 0,
           "workedExampleCount": 0,
           "practiceFamilyCount": 1
@@ -908,7 +908,7 @@ globalThis.LIMITLESS_CURRICULUM_EVIDENCE =
           "profileId": "metallurgy.mt256",
           "mapped": true,
           "conceptCount": 1,
-          "canonicalElementCount": 4,
+          "canonicalElementCount": 3,
           "illustrationAssetCount": 0,
           "workedExampleCount": 0,
           "practiceFamilyCount": 1
@@ -917,7 +917,7 @@ globalThis.LIMITLESS_CURRICULUM_EVIDENCE =
           "profileId": "metallurgy.mt256",
           "mapped": true,
           "conceptCount": 1,
-          "canonicalElementCount": 4,
+          "canonicalElementCount": 3,
           "illustrationAssetCount": 0,
           "workedExampleCount": 0,
           "practiceFamilyCount": 1
@@ -926,7 +926,7 @@ globalThis.LIMITLESS_CURRICULUM_EVIDENCE =
           "profileId": "metallurgy.mt256",
           "mapped": true,
           "conceptCount": 1,
-          "canonicalElementCount": 4,
+          "canonicalElementCount": 3,
           "illustrationAssetCount": 0,
           "workedExampleCount": 0,
           "practiceFamilyCount": 1
