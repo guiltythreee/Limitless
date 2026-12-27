@@ -261,6 +261,26 @@
         "expr": "Q_th=pS`; conductance: `C=Q_th/(p_1−p_2)"
       },
       {
+        "name": "Tube-bank maximum velocity",
+        "expr": "U_max=U_∞S_n/(S_n−D); U_max,diag=U_∞(S_n/2)/[√((S_n/2)²+S_p²)−D]"
+      },
+      {
+        "name": "Jakob staggered-bank friction factor",
+        "expr": "f'_s=[0.25+0.118/((S_n−D)/D)^1.08]Re_max^−0.16"
+      },
+      {
+        "name": "Jakob inline-bank friction factor",
+        "expr": "f'_i=[0.044+0.08(S_p/D)/(((S_n−D)/D)^0.43+1.13D/S_p)]Re_max^−0.15"
+      },
+      {
+        "name": "Jakob gas tube-bank pressure drop",
+        "expr": "G_max=ρU_max; Δp=2f'G_max²N/ρ(μ_w/μ_b)^0.14"
+      },
+      {
+        "name": "Preliminary tube-bank pressure-drop estimate (supplied geometry-specific coefficient only)",
+        "expr": "ΔP=K_bank(ρU_max²/2)"
+      },
+      {
         "name": "Zukauskas inline tube-bank heat transfer",
         "expr": "Nu_D=F(0.27)Re_D^0.63Pr^0.36(Pr/Pr_s)^0.25"
       },
@@ -303,26 +323,6 @@
       {
         "name": "Constant-load chamber transient",
         "expr": "V(dp/dt)=Q−S_eff p; p(t)=Q/S_eff+[p(0)−Q/S_eff]e^{−S_eff t/V}"
-      },
-      {
-        "name": "Tube-bank maximum velocity",
-        "expr": "U_max=U_∞S_n/(S_n−D); U_max,diag=U_∞(S_n/2)/[√((S_n/2)²+S_p²)−D]"
-      },
-      {
-        "name": "Jakob staggered-bank friction factor",
-        "expr": "f'_s=[0.25+0.118/((S_n−D)/D)^1.08]Re_max^−0.16"
-      },
-      {
-        "name": "Jakob inline-bank friction factor",
-        "expr": "f'_i=[0.044+0.08(S_p/D)/(((S_n−D)/D)^0.43+1.13D/S_p)]Re_max^−0.15"
-      },
-      {
-        "name": "Jakob gas tube-bank pressure drop",
-        "expr": "G_max=ρU_max; Δp=2f'G_max²N/ρ(μ_w/μ_b)^0.14"
-      },
-      {
-        "name": "Preliminary tube-bank pressure-drop estimate (supplied geometry-specific coefficient only)",
-        "expr": "ΔP=K_bank(ρU_max²/2)"
       }
     ],
     "memorise": [],
