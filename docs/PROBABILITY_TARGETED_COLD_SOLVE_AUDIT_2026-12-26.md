@@ -1771,3 +1771,56 @@ All 14 active items in `total-probability` were independently checked.
 - No answer-key mismatch was found in this 14-item bank.
 
 **Updated cumulative unique cold-solve total: 609 of 638 active questions.** There are 29 active questions outside this targeted cold-solve record.
+
+
+## 61st lesson bank: Joint distributions, covariance, and dependence (9/9)
+
+All nine active items in `joint-distributions` were independently re-solved and added to the source-indexed ledger.
+
+| Stable source | Independent verification |
+|---|---|
+| `new-R16` | Independence gives (\operatorname{Cov}(X,X+Y)=\operatorname{Var}(X)+\operatorname{Cov}(X,Y)=2). |
+| `new-N46` | (Y=X^2) is determined by X, so the variables are dependent; symmetry gives (E[X]=E[XY]=0), hence covariance zero. |
+| `new-H14` | The row (X=1) has mass (0.05+0.20+0.10=0.35); therefore (P(Y=2\mid X=1)=0.10/0.35=2/7). |
+| `new-R17` | Marginalising (f(x,y)=x+y) gives (f_X(x)=x+1/2); (E[X]=\int_0^1x(x+1/2)dx=7/12). |
+| `legacy-410` | On (0<x<y<1) with density 2, (E[X]=1/3), (E[Y]=2/3), (E[XY]=1/4); covariance is (1/4-2/9=1/36). |
+| `new-H12` | On (x+y<1) with density 2, (E[X]=E[Y]=1/3), (E[XY]=1/12); covariance is (1/12-1/9=-1/36). |
+| `new-R18` | For independent Poisson(1) variables, (P(X=Y)=e^{-2}\sum_{k\ge0}1/(k!)^2=e^{-2}I_0(2)\approx0.3085), rounding to 0.309. |
+| `new-K16` | For two IID Uniform(0,1) variables, the order-statistic covariance and variances give (\operatorname{Corr}(\max(X,Y),\min(X,Y))=1/2). |
+| `new-H11` | The bivariate-normal quadrant probability is (1/4+\arcsin(1/2)/(2\pi)=1/3); dividing by (P(Y>0)=1/2) gives (2/3). |
+
+### Quality observations
+
+- The bank distinguishes zero covariance from independence, discrete conditioning from marginalisation, and covariance signs arising from different triangular/simplex supports.
+- The Poisson equality item requires an infinite series; the modified Bessel representation makes the numerical evaluation reproducible.
+- The order-statistic and Gaussian-quadrant items test dependence structures that cannot be reduced to multiplying marginal probabilities.
+- No answer-key mismatch was found.
+
+
+## 62nd lesson bank: Conditional expectation and total variance (12/12)
+
+All twelve active items in `conditional-expectation` were independently re-solved and added to the source-indexed ledger.
+
+| Stable source | Independent verification |
+|---|---|
+| `new-N13` | Given (N), the expected total of N fair dice is (3.5N). Since (E[N]=3.5), the unconditional expectation is (12.25). |
+| `new-N40` | Given the minimum is 3, the seven ordered outcomes have larger values (3,4,5,6,4,5,6); their mean is (33/7\approx4.714). |
+| `new-F03` | With fixed envelope amounts (X) and (2X), switching changes the amount by (+X) or (-X) with equal probability; expected change is zero. |
+| `new-H02` | Given the maximum is 6, there are 11 ordered outcomes; the sum of the first-die values is 51, giving conditional mean (51/11\approx4.636). |
+| `new-H04` | Total variance gives (\operatorname{Var}(Y)=\operatorname{Var}(E[Y\mid X])+E[\operatorname{Var}(Y\mid X)]=4+1=5). |
+| `legacy-413` | Within-group variance is 4; between-group variance for equally likely means 10 and 14 is 4; total variance is 8. |
+| `new-K20` | (P(X>Y^2)=\int_0^1(1-y^2)dy=2/3), and (E[X1_{X>Y^2}]=\frac12\int_0^1(1-y^4)dy=2/5); ratio is (3/5). |
+| `new-H01` | For Poisson(2), (E[N\mid N\ge1]=E[N]/P(N\ge1)=2/(1-e^{-2})\approx2.313). |
+| `new-H05` | Compound-Poisson variance is (\lambda E[X^2]); for rate 3 and (X\sim U(0,20)), it is (3(400/3)=400). |
+| `new-N43` | (E[\operatorname{Var}(S\mid N)]=35(3.5)/12), (\operatorname{Var}(E[S\mid N])=12.25(35/12)); total is (45.9375\approx45.94). |
+| `new-K33` | Conditional on all rolls being even, each preterminal roll is 2 or 4, with probability 1/3 per roll; the number of rolls has geometric mean (1/(1-1/3)=3/2). |
+| `new-L2-01` | Orthogonality of (X-Z) to square-integrable (\mathcal G)-measurable variables gives (E[(X-U)^2]=E[(X-Z)^2]+E[(Z-U)^2]). |
+
+### Quality observations
+
+- The bank covers iterated expectation, conditioning on order statistics, total variance, truncated distributions, compound-Poisson sums, and the (L^2) projection property of conditional expectation.
+- The two random-sum questions are complementary: one checks the mean, while the other requires both terms in the law of total variance.
+- The two-envelope question is correctly framed with fixed amounts; it does not smuggle in an arbitrary prior distribution for the unknown amount.
+- No answer-key mismatch was found.
+
+**Updated cumulative unique cold-solve total: 630 of 638 active questions.** There are 8 active questions outside this targeted cold-solve record.
