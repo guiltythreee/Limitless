@@ -7,12 +7,12 @@
 - Historical catalogue: **649 questions** across 63 published lessons.
 - Current active bank: **627 questions** — 594 multiple-choice and 33 numeric-response.
 - Archived for historical resolution: **22 questions** — 14 multiple-choice and 8 numeric-response.
-- All 638 questions that were active immediately before the redundancy retirements were independently cold-solved. All eleven subsequently retired questions were included in that verification; all remaining 631 active questions therefore have independently checked answer keys.
+- All 638 questions that were active immediately before the redundancy retirements were independently cold-solved. All eleven subsequently retired questions were included in that verification; all remaining 627 active questions therefore have independently checked answer keys.
 - Correct answer keys are necessary but not sufficient for study readiness. This audit does not yet certify every explanation, distractor, lesson exposition, accessibility path, or cognitive-demand classification.
 
 ## Redundancy decisions
 
-Three multiple-choice questions were retired without replacement. Their original array positions and stable keys remain in the historical catalogue so old attempts, bookmarks, drafts, and test records continue to resolve.
+Eleven repetitive questions (three initial formula drills, one finite-support expectation, three base-rate posterior variants, three occupancy variants, and one coupon-collector expectation) were retired without replacement. Their original array positions and stable keys remain in the historical catalogue so old attempts, bookmarks, drafts, and test records continue to resolve.
 
 | Stable key | Decision | Reason |
 |---|---|---|
@@ -70,3 +70,34 @@ Potentially repetitive items require mathematical comparison of the solution pat
 ## Readiness statement
 
 Probability is **answer-key verified across the full current active bank**, but it is not yet certified study-ready. The eleven documented repetitive items have been retired. A full cognitive-demand, distractor, solution, exposition, and accessibility review is still required before calling the curriculum complete.
+
+
+## First-pass bank classifications
+
+These classifications are limited to two banks that received explicit redundancy review. They are not a proxy for the full-bank distribution.
+
+### Simpson's paradox and evidential reasoning — 14 active items
+
+| Demand category | Count | Evidence/examples |
+|---|---:|---|
+| Conceptual understanding | 5 | Interpret Simpson reversal, likelihood ratios, subgroup weights, and probabilistic fallacies. |
+| Routine foundations | 2 | Weighted-mean calculation and prior-odds update with a supplied likelihood ratio. |
+| Multi-step reasoning | 1 | False-discovery posterior from true- and false-flag counts. |
+| Unfamiliar applications | 5 | Kidney-stone outcomes, admissions standardisation, forensic base rates, and batting averages. |
+| Proofs/counterexamples | 0 | No standalone proof or counterexample task in this bank. |
+| Mixed advanced | 1 | Two conditionally independent positive tests and posterior-odds updating. |
+
+The kidney-stone and batting examples are not duplicates: each has different subgroup weights and observed rates. The three retired false-positive calculations were parameter-only repetitions of the same Bayes update; the retained database example, likelihood-ratio interpretation, and false-discovery task cover distinct learning outcomes.
+
+### Occupancy and coupon collection — 15 active items
+
+| Demand category | Count | Evidence/examples |
+|---|---:|---|
+| Conceptual understanding | 2 | Birthday-problem and coupon-collector statement checks. |
+| Routine foundations | 5 | Birthday collision probability, empty-bin probability, a coupon-collector tail bound, expected six-face collection time, and an exact small coupon-collector tail. |
+| Multi-step reasoning | 5 | Partial collection expectation, expected matching pairs, expected empty bins, all-categories occupancy, and exactly-one-empty-bin counting. |
+| Unfamiliar applications | 1 | Expected room size at the first birthday collision. |
+| Proofs/counterexamples | 0 | No standalone proof or counterexample task in this bank. |
+| Mixed advanced | 2 | Matching across two shuffled decks and non-uniform coupon collection. |
+
+The fixed-bin-empty, no-empty-bin, and exactly-one-empty-bin events are distinct. The no-empty-bin probability was retired only because the same five-balls/three-bins event already appears as an exact counting problem in Advanced Counting. The two-deck matching and non-uniform coupon tasks are retained because they require materially different reasoning from the standard (nH_n) expectation.
