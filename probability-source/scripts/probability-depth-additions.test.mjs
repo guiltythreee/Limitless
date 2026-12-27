@@ -218,3 +218,16 @@ test("stochastic-process additions preserve theorem assumptions and boundary cas
   assert.ok(martingales.body.some((p) => p.includes("Uniform integrability")));
   assert.ok(martingales.body.some((p) => p.toLowerCase().includes("almost-sure finiteness")));
 });
+
+
+test("Bayesian inference teaches the derivation and dependence in posterior prediction", () => {
+  const lesson = byId.get("bayesian-inference");
+  assert.ok(lesson, "missing Bayesian inference lesson");
+  assert.ok(lesson.body.some((p) => p.includes("multiplying p^(α−1)(1−p)^(β−1)")));
+  assert.ok(lesson.body.some((p) => p.includes("Cov(Y₁,Y₂|D)=Var(p|D)")));
+  assert.ok(lesson.body.some((p) => p.includes("Var(K|D)=E[Var(K|p,D)|D]")));
+  assert.ok(lesson.body.some((p) => p.includes("Drift, changing populations")));
+  assert.ok(lesson.formulas.some((f) => f.label === "Posterior predictive covariance"));
+  assert.ok(lesson.formulas.some((f) => f.label === "Total-variance decomposition"));
+  assert.ok(lesson.examples.some((e) => e.title === "Two future successes: integration versus plug-in"));
+});
