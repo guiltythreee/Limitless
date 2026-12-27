@@ -2,11 +2,10 @@
 
 import { useState, type ComponentType, type ReactNode } from "react";
 
-export interface StudyAnalysisScope {
-  kind: "all" | "rank" | "lesson";
-  rank?: number;
-  id?: string;
-}
+export type StudyAnalysisScope =
+  | { kind: "all" }
+  | { kind: "rank"; rank: number }
+  | { kind: "lesson"; id: string };
 
 interface LessonOption {
   id: string;
