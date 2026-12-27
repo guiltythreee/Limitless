@@ -387,6 +387,7 @@ The official 2025 institute PDF and department course pages also differ on MT255
 - Updated learner bundle: metallurgy-source/public/data/semester-four/mt251.json.
 - Updated the numerical audit in tranche 3.
 - MT253-P3 is now fully specified across the project brief and synthetic data pack. The data pack includes a clearly separated instructor-only reference balance, Cu/Fe/S partition assumptions, stoichiometric fayalite flux, dry-air nitrogen and an overall mass-closure check.
+- Aligned MT253 Lesson 4.3 and its formula sheet with the same fayalite reaction (`2FeO+SiO₂→Fe₂SiO₄`), replacing the inconsistent FeSiO₃ illustration. Regenerated the MT253 learner JSON bundle and independently compared the generated Lesson 4 section/formula fields with the authored Markdown; both matched exactly.
 - Independent calculation reproduced the rounded results and closed the total mass balance to less than 0.01 kg rounding difference. The project remains a synthetic teaching model; mineral speciation, dust/recycle, minor elements and furnace kinetics are excluded.
 - A backup branch preserves the pre-remediation PR head: `backup/mt253-p3-before-balance-20261227` at `9da958f56843ceda7f75634a28124a25354ae344`.
 - Commits are on the existing draft PR branch. Exact-head documentation and content validation are pending.
