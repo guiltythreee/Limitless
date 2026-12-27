@@ -51,6 +51,38 @@ const mt202Profile: CurriculumQualityProfile = {
  evidenceGranularity:"One registered lesson node per teaching chapter; chapter question banks and detailed solutions are separate JSON payloads validated by metallurgy-source/scripts/validate-courses.mjs. Existing chapter topic IDs resolve the corresponding practice/assessment pool; no new question or assessment IDs are introduced."
 };
 
+const semesterFourOutcomeMap: Record<string, readonly {id:string;statement:string;topicIds:readonly string[]}[]> = {
+ mt251:[
+  {id:"mt251-co1",statement:"Formulate conservation/transport models.",topicIds:["l1","l6"]},
+  {id:"mt251-co2",statement:"Calculate flow, heat and mass transfer.",topicIds:["l2","l3","l4","l5"]},
+  {id:"mt251-co3",statement:"Critique coupled models.",topicIds:["l6"]}
+ ],
+ mt252:[
+  {id:"mt252-co1",statement:"Apply phase rule/lever rule.",topicIds:["l1","l2","l3"]},
+  {id:"mt252-co2",statement:"Interpret binary/ternary equilibria.",topicIds:["l2","l3","l5","l6"]},
+  {id:"mt252-co3",statement:"Predict microstructures and validate diagrams.",topicIds:["l3","l4","l6"]}
+ ],
+ mt253:[
+  {id:"mt253-co1",statement:"Balance extraction routes.",topicIds:["l1","l2","l3","l4","l5","l6"]},
+  {id:"mt253-co2",statement:"Compare pyro-/hydro-/electrometallurgy.",topicIds:["l3","l4","l5"]},
+  {id:"mt253-co3",statement:"Assess recovery and sustainability.",topicIds:["l1","l4","l5","l6"]}
+ ],
+ mt254:[
+  {id:"mt254-co1",statement:"Identify phases/structures.",topicIds:["l1","l2","l3","l4"]},
+  {id:"mt254-co2",statement:"Interpret XRD, SEM, EPMA and TEM evidence.",topicIds:["l2","l3","l4","l5","l6"]}
+ ],
+ mt255:[
+  {id:"mt255-co1",statement:"Select analytical methods.",topicIds:["l1","l6"]},
+  {id:"mt255-co2",statement:"Interpret thermal, spectroscopic, elemental and surface measurements.",topicIds:["l2","l3","l4","l5"]},
+  {id:"mt255-co3",statement:"Quantify uncertainty.",topicIds:["l1","l6"]}
+ ],
+ mt256:[
+  {id:"mt256-co1",statement:"Specify sensors.",topicIds:["l1","l2","l3","l4"]},
+  {id:"mt256-co2",statement:"Quantify measurement uncertainty.",topicIds:["l1","l2","l3","l4"]},
+  {id:"mt256-co3",statement:"Analyse and validate feedback loops.",topicIds:["l5","l6"]}
+ ]
+};
+
 const lessonEvidence = (courseId:string, topicId:string, title:string): CurriculumQualityTopicEvidence => {
  const contentId=courseId+":"+topicId+":lesson";
  return {
@@ -83,16 +115,21 @@ const lessonEvidence = (courseId:string, topicId:string, title:string): Curricul
 
 const semesterFourProfiles: CurriculumQualityProfile[] = SEMESTER_FOUR_COURSES.map(course=>{
  const courseId=course.code.toLowerCase();
- const outcomes=course.topics.map(topic=>({
-  id:courseId+"-"+topic.id,
-  statement:"Provisional lesson outcome: explain and apply "+topic.title+"; validate the wording and scope against the admission-batch syllabus.",
-  evidence:{
-   teaching:[courseId+":"+topic.id+":lesson"],
-   demonstration:[courseId+":"+topic.id+":lesson"],
-   practice:[courseId+":"+topic.id+":lesson"],
-   assessment:[courseId+":"+topic.id+":lesson"]
-  }
- }));
+ const outcomeSpecs=semesterFourOutcomeMap[courseId];
+ if(!outcomeSpecs) throw new Error("Missing provisional outcome map for "+courseId);
+ const outcomes=outcomeSpecs.map(outcome=>{
+  const lessonIds=outcome.topicIds.map(topicId=>courseId+":"+topicId+":lesson");
+  return {
+   id:outcome.id,
+   statement:outcome.statement,
+   evidence:{
+    teaching:lessonIds,
+    demonstration:lessonIds,
+    practice:lessonIds,
+    assessment:lessonIds
+   }
+  };
+ });
  return {
   contractVersion:1,profileId:"metallurgy."+courseId,profileRevision:1,
   unitId:courseId,unitKind:"course",title:course.code+" — "+course.title,
@@ -128,9 +165,9 @@ const semesterFourProfiles: CurriculumQualityProfile[] = SEMESTER_FOUR_COURSES.m
    {id:"cold-solvability-and-practice-progression",description:"A reviewer solves a representative sample using only the taught lessons and declared prerequisites; confirm independent practice is fair and solutions are complete.",applicability:"required",validationMode:"human-approval",evidenceContentIds:course.topics.map(topic=>courseId+":"+topic.id+":lesson")}
   ],
   accessibilityReview:{status:"pending"},
-  sourceEvidence:{sourcePaths:["metallurgy-source/app/semester-four-courses.ts","metallurgy-source/public/data/semester-four/"+courseId+".json","metallurgy-source/scripts/test-semester-four-content.mjs"]},
+  sourceEvidence:{sourcePaths:["docs/METALLURGY_SEMESTER_4_CURRICULUM_DRAFT.md","metallurgy-source/app/semester-four-courses.ts","metallurgy-source/public/data/semester-four/"+courseId+".json","metallurgy-source/scripts/test-semester-four-content.mjs"]},
   review:{profileStatus:"draft",independentSampleStatus:"pending"},
-  evidenceGranularity:"Topic evidence classifies the currently authored lesson topics as proposed core scope while scopeReviewStatus remains pending; this is not an approved syllabus classification. Outcome statements are provisional and require subject-owner confirmation. Outcome teaching, demonstration, practice and formative-assessment evidence resolves to the existing registered lesson node; its checkpoint locator is `checkpoint`. Topic evidence maps the two source-owned worked examples and six solved exercises by their actual JSON array locators; nested items have no separately authored stable IDs, so no synthetic IDs are invented. Source locators are verified, but structured worked-example quality records remain intentionally empty until a subject reviewer has checked and authored their method/setup/reasoning/interpretation/result-check metadata; the quality audit must retain this finding. Lesson checkpoints are formative assessment evidence, not a separate formal assessment system. No formal assessment IDs, reference claims or learner progress records are invented."
+  evidenceGranularity:"Course outcome statements are taken verbatim from the outcome-family table in docs/METALLURGY_SEMESTER_4_CURRICULUM_DRAFT.md and split into individual profile outcomes; they remain draft outcomes pending confirmation against the admission-batch syllabus. Topic evidence classifies the currently authored lesson topics as proposed core scope while scopeReviewStatus remains pending; this is not an approved syllabus classification. Outcome teaching, demonstration, practice and formative-assessment evidence resolves to the existing registered lesson node; its checkpoint locator is `checkpoint`. Topic evidence maps the two source-owned worked examples and six solved exercises by their actual JSON array locators; nested items have no separately authored stable IDs, so no synthetic IDs are invented. Source locators are verified, but structured worked-example quality records remain intentionally empty until a subject reviewer has checked and authored their method/setup/reasoning/interpretation/result-check metadata; the quality audit must retain this finding. Lesson checkpoints are formative assessment evidence, not a separate formal assessment system. No formal assessment IDs, reference claims or learner progress records are invented."
  } satisfies CurriculumQualityProfile;
 });
 
