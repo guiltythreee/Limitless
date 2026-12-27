@@ -373,7 +373,7 @@ The official 2025 institute PDF and department course pages also differ on MT255
 ### 8.3 Ordered remediation backlog
 
 1. **MT251 correctness:** Ergun calculation corrected in source and generated bundle; regenerate and run exact-head content validation. Then fill high-priority momentum, heat and mass-transfer gaps.
-2. **MT253 process completeness:** repair P3 copper matte balance and add omitted extraction/refining processes and stoichiometry depth.
+2. **MT253 process completeness:** P3 now has an explicit Cu partition, Fe/S oxidation, stoichiometric silica flux, dry-air carrier-gas balance and a closed synthetic mass balance; exact-head document/content validation is pending. Remaining MT253 gaps are the omitted halide, magnesium, lead, ISP, cadmium and nickel refining processes plus deeper multi-component stoichiometry.
 3. **MT254 characterization completeness:** stereographic projections, non-powder diffraction, electron optics/FIM, particle-size methods and actual visual evidence.
 4. **MT255 outcome completeness:** hyphenated methods, metrology limitations, selection rules, AAS interferences, cross-method comparison and multi-material reverse-engineering case.
 5. **MT252 verification/deepening:** validate phase-diagram references and add missing standard phase-equilibrium methods.
