@@ -135,7 +135,7 @@ export const QUANT_TOPIC_LABS = {
       "Price a European call with S = 100, K = 100, r = 5%, σ = 20%, T = 1 by plain Monte Carlo with 200,000 draws. The exact Black–Scholes price is 10.4506.",
       "Repeat with antithetic variates (use Z and −Z).",
       "Add a control variate using S_T, whose expectation S·e^{rT} is known.",
-      "For K = 180 compare plain sampling with importance sampling that shifts the mean of Z.",
+      "For K = 180 compare plain sampling with a proposal Z = 2.8 + ε, ε ~ N(0,1). Weight each payoff by φ(Z)/φ(Z−2.8) = exp(−2.8Z + 2.8²/2); report the weighted estimate, standard error and weight diagnostics.",
       "Report mean, standard error and RMSE for each method in one table."
     ],
     check: "All estimates should be within about three standard errors of 10.4506. Antithetic sampling should roughly halve the standard error here (about 0.033 down to about 0.016 at this sample size); the control variate should do better still; importance sampling helps most for deep out-of-the-money strikes."
