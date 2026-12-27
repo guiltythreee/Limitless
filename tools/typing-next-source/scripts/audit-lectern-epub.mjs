@@ -93,7 +93,7 @@ async function makeEpub() {
   zip.file("OEBPS/chapter-one.xhtml", `<?xml version="1.0" encoding="UTF-8"?>
 <html xmlns="http://www.w3.org/1999/xhtml" xml:lang="en">
   <head><title>Chapter One</title><link rel="stylesheet" href="styles/book.css"/></head>
-  <body><h1 id="section-one">Chapter One</h1><p id="epub-one">The first chapter contains a distinctive passage for highlighting and note anchoring.</p><h2 id="section-two">Section Two</h2><p>Second section content for subsection navigation.</p><h2 id="section-three">Section Three</h2><p>Third section content for active subsection tracking.</p><p>More reading text.</p><p><a href="notes.xhtml#footnote">Read the linked footnote.</a></p><img src="images/one.svg" alt="Chapter one diagram"/></body>
+  <body><h1 id="section-one">Chapter One</h1><p id="epub-one">The first chapter contains a distinctive passage for highlighting and note anchoring.</p><h2 id="section-two">Section Two</h2><p style="min-height: 900px">Second section content for subsection navigation. This deliberately long section makes the next heading require a real reading-viewport scroll, allowing the acceptance test to verify active subsection tracking after relocation.</p><h2 id="section-three">Section Three</h2><p>Third section content for active subsection tracking.</p><p>More reading text.</p><p><a href="notes.xhtml#footnote">Read the linked footnote.</a></p><img src="images/one.svg" alt="Chapter one diagram"/></body>
 </html>`);
   zip.file("OEBPS/chapter-two.xhtml", `<?xml version="1.0" encoding="UTF-8"?>
 <html xmlns="http://www.w3.org/1999/xhtml" xml:lang="en">
