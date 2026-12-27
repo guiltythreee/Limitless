@@ -33,6 +33,10 @@ function normalizeAdapter(adapter) {
   if (adapter.ignoreError != null && typeof adapter.ignoreError !== "function") {
     throw new TypeError("downloads adapter ignoreError must be a function when provided");
   }
+  const timeoutMs = adapter.timeoutMs ?? DEFAULT_LIST_TIMEOUT_MS;
+  if (!Number.isInteger(timeoutMs) || timeoutMs < 1 || timeoutMs > 120000) {
+    throw new TypeError("downloads adapter timeoutMs must be an integer from 1 to 120000");
+  }
   return Object.freeze({
     id: adapter.id,
     section: adapter.section.trim(),
