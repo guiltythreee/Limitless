@@ -649,3 +649,43 @@ The retained latent-mode examples explicitly distinguish conditional independenc
 | Mixed advanced | 2 | Dependent joint-signal likelihoods and Beta–Bernoulli posterior prediction. |
 
 The Bayes bank still contains several routine one-step updates. They provide a small foundation set; the stronger assessment items must carry most of the reasoning demand, and the global distribution audit remains open.
+
+
+### Expectation and variance applications — 11 active items
+
+| Demand category | Count | Evidence/examples |
+|---|---:|---|
+| Conceptual understanding | 0 | No standalone conceptual item. |
+| Routine foundations | 2 | Absolute difference of two dice and a covariance-to-sum-variance calculation. |
+| Multi-step reasoning | 8 | Descents in a random permutation, runs, distinct faces, first-ace position, sum until first six, local maxima, red cards before the first black, and expected cost of von Neumann debiasing. |
+| Unfamiliar applications | 0 | No separate unfamiliar application. |
+| Proofs/counterexamples | 0 | No standalone proof/counterexample item. |
+| Mixed advanced | 1 | One-reroll optimal stopping by comparing the continuation value with the current payoff. |
+
+Most items use indicator variables, exchangeability, or a stopping-time decomposition; the common use of linearity does not make their underlying structures identical.
+
+### Conditional expectation and random sums — 12 active items
+
+| Demand category | Count | Evidence/examples |
+|---|---:|---|
+| Conceptual understanding | 1 | The two-envelope conditional-expectation calculation and why conditioning on observed information matters. |
+| Routine foundations | 4 | Random-sum mean, conditional minimum/maximum calculation, zero-truncated Poisson mean, and a basic total-variance decomposition. |
+| Multi-step reasoning | 6 | Conditional order-statistic expectation, mixture variance, a uniform conditional-density integral, compound-Poisson variance, random-sum total variance, and parity-conditioned geometric waiting time. |
+| Unfamiliar applications | 0 | No separate unfamiliar application. |
+| Proofs/counterexamples | 1 | The (L^2)-projection/orthogonality identity for conditional expectation. |
+| Mixed advanced | 0 | No mixed advanced item. |
+
+The random-sum mean and variance problems are retained together because they require different conditioning identities; the variance problem cannot be obtained by simply multiplying the mean by a count.
+
+### Joint distributions — 9 active items
+
+| Demand category | Count | Evidence/examples |
+|---|---:|---|
+| Conceptual understanding | 1 | Zero covariance does not imply independence, demonstrated by an explicit discrete counterexample. |
+| Routine foundations | 2 | Covariance of a linear combination and a conditional discrete probability. |
+| Multi-step reasoning | 5 | Marginalisation of a joint density, covariance on triangular and simplex supports, order-statistic correlation, and a bivariate-normal quadrant conditional probability. |
+| Unfamiliar applications | 1 | Equality probability for independent Poisson variables, requiring a controlled infinite sum/Bessel-function representation. |
+| Proofs/counterexamples | 0 | No standalone proof/counterexample item beyond the dependence counterexample. |
+| Mixed advanced | 0 | No mixed advanced item. |
+
+The positive- and negative-covariance continuous examples use different support geometries; they are not parameter-only variants.
