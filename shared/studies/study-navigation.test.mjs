@@ -29,6 +29,9 @@ for (const app of ["probability-source", "linear-algebra-source", "logical-reaso
     const source = readFileSync(resolve(root, app, "app/components", component), "utf8");
     assert.ok(!/Sequence\s+\d+/i.test(source), `${app}/${component} has no learner-facing sequence labels`);
   }
+  const reader = readFileSync(resolve(root, app, "app/page.tsx"), "utf8");
+  assert.ok(reader.includes("Chapter {10 - activeLesson.rank}"), `${app} reader identifies the active chapter with ordinary numbering`);
+  assert.ok(!/Sequence\\s+\\d+/i.test(reader), `${app} reader has no learner-facing sequence labels`);
 }
 const sharedTree = readFileSync(resolve(root, "shared/studies/ChapterNavigation.ts"), "utf8");
 assert.ok(sharedTree.includes('"data-study-topic-tree": "true"'), "shared chapter renderer exposes the stable topic-tree styling boundary");
@@ -49,6 +52,12 @@ for (const app of ["probability-source", "linear-algebra-source", "logical-reaso
   const analysis = readFileSync(resolve(root, app, "app/components/Analysis.tsx"), "utf8");
   assert.ok(analysis.includes('shared/studies/StudyAnalysis'), `${app} delegates analysis presentation to the shared component`);
   assert.ok(analysis.includes("StatsPanel={StatsPanel}"), `${app} retains its discipline-owned statistics panel`);
+}
+
+
+for (const registrationPath of ["calculus/registration.ts","combinatorics/registration.ts","computer-science/registration.ts","game-theory/registration.ts","guesstimation/registration.ts","humanities/registration.ts","linear-algebra-source/app/studies/registration.ts","logical-reasoning-source/app/studies/registration.ts","metallurgy/registration.ts","probability-source/app/studies/registration.ts","quant-trading/registration.ts","statistics/registration.ts"]) {
+  const registration = readFileSync(resolve(root, registrationPath), "utf8");
+  assert.ok(!registration.includes("sequenceLabel"), `${registrationPath} no longer exposes sequence-specific pathway metadata`);
 }
 
 console.log("Shared study navigation and analysis contracts passed");
