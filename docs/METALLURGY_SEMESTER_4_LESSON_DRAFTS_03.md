@@ -514,13 +514,17 @@ Thermistors use semiconducting materials and can have a much larger, nonlinear r
 
 Optical and radiation pyrometers infer temperature from emitted thermal radiation. Their accuracy depends on emissivity, wavelength, optical path, target size, reflected background radiation and calibration. A shiny or changing surface can produce a large error if emissivity is assumed incorrectly. A two-colour pyrometer can reduce some emissivity sensitivity under particular assumptions, but it does not eliminate all optical and surface effects.
 
+Pyrometric cones, crayons, paints and pellets provide threshold or heatwork indications rather than continuous temperature readings. A pyrometric cone bends or deforms when its calibrated heatwork is reached; heatwork depends on both temperature and time, so cone number is not a unique instantaneous temperature. Temperature-indicating crayons/paints change state or mark at a specified nominal threshold under stated conditions, while pellets may soften or melt. Use the manufacturer's calibration range, atmosphere and heating-rate instructions; surface contact, thermal lag and local gradients limit interpretation.
+
 Installation can matter as much as sensor choice. A thermocouple inserted too shallowly may measure a stem-conduction-biased temperature; poor contact creates lag; an RTD with unsuitable lead wiring can include lead resistance; and a pyrometer aimed at a reflected hot surface may not measure the target itself. A complete measurement specification states the sensor, range, calibration, mounting, response time, reference junction or wiring arrangement, uncertainty and maintenance interval.
 
 ### 3.4 Strain gauges and mechanical measurement
 
-A bonded resistance strain gauge changes electrical resistance when stretched or compressed. Its gauge factor is
+A resistance strain gauge changes electrical resistance when stretched or compressed. Its gauge factor is
 `GF=(ΔR/R)/ε_s`,
-where `ε_s` is mechanical strain. Strain is dimensionless and is often reported in microstrain (`με`), where `1 με=10⁻⁶`). The bridge circuit converts the small resistance change into a measurable voltage. Temperature compensation, gauge alignment, bonding quality and lead-wire effects must be controlled.
+where `ε_s` is mechanical strain. Strain is dimensionless and is often reported in microstrain (`με`), where `1 με=10⁻⁶`). Bonded foil gauges are attached directly to the test surface and measure local surface strain; unbonded wire gauges are tensioned between supports inside a transducer and are commonly used in load-cell/force-sensor assemblies. The bridge circuit converts the small resistance change into a measurable voltage. Temperature compensation, gauge alignment, bonding quality, lead-wire effects and mechanical creep must be controlled.
+
+Gauge alloys are selected for gauge factor, temperature coefficient, fatigue life, stability, self-heating and service environment. Constantan and Ni–Cr-based Karma-type alloys are common foil-gauge materials; the exact grade and compensation range must be taken from the manufacturer's data. Do not assume one alloy is suitable for high-temperature service merely because it has a high gauge factor.
 
 A strain gauge measures local strain, not force directly. Force or stress requires a mechanical model and suitable geometry/material properties. A load cell combines an elastic element and strain gauges with a calibration linking bridge output to force. In a hot metallurgical process, sensor placement and thermal protection are critical; a room-temperature calibration may not remain valid under severe thermal gradients.
 
