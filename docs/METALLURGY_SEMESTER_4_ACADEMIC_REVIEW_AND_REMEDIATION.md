@@ -1,0 +1,351 @@
+# Semester 4 Metallurgy — consolidated academic audit and remediation record
+
+**Status:** working audit; not academic approval.  
+**Scope:** MT251–MT256, six authored lessons per course, project briefs and synthetic project data.  
+**PR:** [#1597](https://github.com/guiltythreee/Limitless/pull/1597).  
+**Review date:** 27 December 2026.
+
+## 1. Executive decision
+
+The six-course set is a substantial authored draft, not a syllabus-complete or independently approved Semester 4 curriculum. The authored material comprises 36 lessons, 144 teaching sections, 72 worked examples, 216 solved practice items, 36 lesson checkpoints, 24 cumulative checkpoint questions and 36 project/laboratory briefs. Counts describe the draft; they do not establish technical correctness, complete outcome coverage or independent review.
+
+| Course | Review decision | Principal release blockers |
+|---|---|---|
+| MT251 — Transport Phenomena | Not ready | Major momentum/heat/mass-transfer syllabus gaps; corrected Ergun numerical defect; missing worked coverage of key unit operations |
+| MT252 — Phase Diagrams | Needs further verification | Hume–Rothery rules, ternary isopleths/reactions, intermediate compounds and phase-diagram provenance/depth |
+| MT253 — Principles of Extractive Metallurgy | Not ready | Halide metallurgy, magnesium, lead, ISP, cadmium recovery, nickel refining, deeper stoichiometry; incomplete copper matte balance |
+| MT254 — X-ray Diffraction & Electron Microscopy | Not ready | Stereographic projections, non-powder diffraction, solvus/order–disorder, FIM, electron optics, particle-size methods and actual microscopy imagery |
+| MT255 — Instrumental Methods of Analysis | Not ready | Hyphenated techniques, microscopy comparison, selection rules, AFM/STM metrology, AAS interference and cross-material reverse engineering |
+| MT256 — Measurements and Control | Preliminary review only | Second-order response, standard test inputs, acceleration/humidity, software outcome evidence and fuller fault/P&ID work need explicit verification |
+
+**Evidence limitation:** the 216 practice items were cold-solved by the author. This is an author self-audit, not independent subject review or independent cold-solvability certification. These findings do not claim external Metallurgical Engineering approval.
+
+## 2. MT251 — Transport Phenomena
+
+The departmental outline allocates 56 teaching hours: 26 momentum transfer, 20 heat transfer and 10 mass transfer. The six lessons establish a useful introductory sequence but do not cover a substantial part of that scope.
+
+### 2.1 Momentum transfer — Lessons 1–3
+
+| Syllabus item | Authored coverage | Finding |
+|---|---|---|
+| Fluid properties; Newtonian/non-Newtonian fluids | Lesson 2 | Covered |
+| Flow along inclined planes; parallel-plate flow | None | Missing |
+| Circular-pipe flow; continuity | Lessons 1–2 | Covered |
+| Navier–Stokes equation | Momentum balance discussed; equation not explicitly developed | Missing explicit treatment |
+| Creeping flow around a sphere; Stokes' law | None | Missing |
+| Turbulent/complex flow; friction factor | Lesson 3, Darcy–Weisbach and friction factors | Partial |
+| Flow over flat plates and submerged bodies | None | Missing |
+| Packed beds; Ergun equation | Lesson 3 | Covered; worked example had an arithmetic error, corrected in this branch |
+| Darcy's law for porous media; Tube Bundle Theory | Not explicitly developed | Missing |
+| Fluidised beds | Conceptual mention; no minimum-fluidisation calculation | Partial |
+| Bernoulli equation and friction losses | Friction losses taught; Bernoulli not developed | Missing |
+| Ladle flow, Pitot tubes and head meters | None | Missing |
+| Pumps and compressible flow | Pump selection mentioned generally; compressible flow not developed | Missing |
+| Isentropic flow; convergent-divergent nozzles | None | Missing |
+| Vacuum pumps, conductance, throughput, diffusion and ion pumps | None | Missing |
+
+Darcy–Weisbach pipe pressure loss is not Darcy's law for porous-media flow. A generic pump mention is not a pump-system calculation.
+
+### 2.2 Heat transfer — Lesson 4
+
+The lesson provides an introduction to Fourier conduction, plane/cylindrical walls, thermal resistance, Biot number, convection and grey-surface radiation. The following syllabus topics are not developed sufficiently:
+
+- Critical thickness of insulation.
+- Transient conduction in finite and semi-infinite systems.
+- Error-function solutions and chart methods.
+- Finite-difference heat-conduction methods.
+- Natural- and forced-convection correlations with selection and calculations.
+- Heat exchangers and logarithmic mean temperature difference (LMTD).
+- Derivation and application of Chvorinov's rule.
+- Black-body radiation, radiation resistance, shields and radiation in gases.
+
+Naming dimensionless groups is not equivalent to teaching correlation selection and calculation.
+
+### 2.3 Mass transfer — Lesson 5
+
+| Syllabus item | Authored coverage | Finding |
+|---|---|---|
+| Steady diffusion; Fick's first law | Explicit | Covered |
+| Molar diffusivity and concentration basis | Explained | Partial |
+| Bulk flow | Not developed | Missing |
+| Logarithmic mean concentration difference | None | Missing |
+| Ordinary diffusion | Fickian diffusion and applications | Covered |
+| Knudsen diffusion | None | Missing |
+| Unsteady diffusion; Fick's second law | Included with diffusion length | Covered |
+| Homogenisation heat treatment | Application discussion | Partial |
+| Mass-transfer coefficients; Sherwood/Schmidt numbers | Included | Covered |
+| Staged operations and counter-current cascade | None | Missing |
+| Determining number of stages | None | Missing |
+
+The staged-operation gap is material: the outline expects learners to determine stage count, not only calculate a mass-transfer coefficient.
+
+### 2.4 Confirmed numerical defect and correction
+
+Lesson 3's Ergun example uses gas density 1.0 kg m⁻³, dynamic viscosity 1.0×10⁻⁵ Pa s, void fraction 0.40, particle diameter 0.005 m and superficial velocity 0.20 m s⁻¹.
+
+| Quantity | Previously authored | Recalculated |
+|---|---:|---:|
+| Viscous contribution | 16.9 Pa m⁻¹ | **67.5 Pa m⁻¹** |
+| Inertial contribution | 131.3 Pa m⁻¹ | 131.3 Pa m⁻¹ |
+| Total pressure gradient | 148.2 Pa m⁻¹ | **198.8 Pa m⁻¹** |
+| Pressure drop over 2.0 m | 296 Pa | **397.5 Pa** |
+
+The viscous contribution was understated by a factor of four; the inertial term was correct. The source lesson and generated MT251 learner bundle have now both been corrected. The tranche's numerical-audit summary has also been corrected. Exact-head regeneration and tests remain to be run.
+
+### 2.5 Recommended integration
+
+Retain the six-lesson progression and extend it rather than inserting disconnected paragraphs:
+
+1. Transport foundations — retain conservation/constitutive foundations; add governing differential balances.
+2. Laminar momentum transport — inclined-plane and parallel-plate flow, Navier–Stokes applications, creeping flow and Stokes' law.
+3. Engineering flow systems — corrected Ergun example; Darcy porous-media flow, tube bundles, fluidisation, Bernoulli, meters, pumps, compressible flow and vacuum systems.
+4. Heat transport — transient methods, finite differences, convection correlations, heat exchangers/LMTD, Chvorinov and radiation networks.
+5. Mass transport — bulk-flow effects, logarithmic mean concentration difference, Knudsen diffusion and staged counter-current calculations.
+6. Coupled transport — retain solidification/model validation and use it to integrate the expanded transport methods.
+
+Respect the published 26/20/10-hour split; six lessons must not be assumed to represent six equal units.
+
+## 3. MT252 — Phase Diagrams
+
+The lessons cover the phase rule, binary diagrams, invariant reactions, ternary tie triangles, Fe–Fe₃C and alloy examples. Review gaps or verification needs:
+
+- Hume–Rothery rules are not explicitly taught.
+- Ternary isopleths and ternary reactions are not developed.
+- Intermediate compounds require greater depth.
+- The hypothetical Cu–Ni eutectic project dataset must remain clearly illustrative; it must not replace a cited phase diagram or a versioned thermodynamic database.
+- Phase-diagram provenance and the boundary between equilibrium predictions and kinetic/microstructural outcomes need to remain explicit.
+
+**Status:** needs further verification, rather than a definitive claim that every flagged item is a mandatory omission. Verify the applicable course outline and deepen the named topics where required.
+
+## 4. MT253 — Principles of Extractive Metallurgy
+
+The official departmental outline specifies 52 teaching hours, 4 credits and nine modules:
+
+| Official module | Hours | Authored coverage | Finding |
+|---|---:|---|---|
+| Sources of metals; unit processes; pyro-, hydro- and electrometallurgy | 6 | Broad extraction routes and process selection | Partial |
+| Role of carbon and halides | 2 | Carbon combustion/reducing gas; halides absent | Incomplete |
+| Refining; electrowinning; recovery from leach solutions | 5 | Electrowinning, electrorefining distinction, solution purification | Partial |
+| Aluminium and magnesium extraction | 10 | Bayer and Hall–Héroult; magnesium only mentioned | Major gap |
+| Copper sources, sulfide extraction, refining, newer processes, hydrometallurgy | 7 | Matte/converting and hydrometallurgical route introduced | Partial |
+| Zinc pyro/hydro, cadmium recovery and Imperial Smelting Process | 5 | Roast–leach–electrowin and roast–reduction comparison | Major gap |
+| Lead sources, extraction, blast furnace, refining and modern smelting | 5 | Brief route comparison | Major gap |
+| Nickel sulfide/oxide ores and refining | 3 | Introductory sulfide/laterite route selection | Partial |
+| Stoichiometric calculations | 9 | Basic balances, reaction stoichiometry and Faraday calculations | Insufficient depth |
+
+### 4.1 Specific omissions and depth gaps
+
+- Halide metallurgy is not actually taught, despite being explicit in the course module.
+- Magnesium extraction lacks feed preparation, reaction chemistry, process stages, balances and energy considerations for thermal/electrolytic routes.
+- Zinc lacks cadmium by-product recovery and the Imperial Smelting Process.
+- Lead extraction, blast-furnace operation, bullion refining and modern smelting are not meaningfully developed.
+- Nickel carbonyl refining is named but its chemistry and process are not taught; electrolytic refining is also underdeveloped.
+- Sources/distribution of metals and country-wise resource coverage need greater depth.
+- Copper refining and newer copper extraction processes need greater depth.
+- Leaching, solution purification, metal recovery and refining need to be distinguished through quantitative process examples.
+- Stoichiometry needs a progression through multi-component feeds, excess reactants, conversion, yield, gas balances, slag/flux balances, recycle and process losses.
+
+### 4.2 Numerical audit
+
+| Check | Recalculated result | Finding |
+|---|---:|---|
+| L1: 500 t ore at 2 wt% Cu | 10.0 t Cu | Correct |
+| L1 concentrate recovery | 90.0% | Correct |
+| L1 tailings grade | 0.208 wt% Cu | Correct |
+| L2: 100 t feed at 1.5 wt% Cu; 3 t concentrate at 30 wt% Cu | 60.0% recovery; 0.619 wt% tailings Cu | Correct |
+| L3: 900 kg pure ZnS, complete roast | 751.7 kg ZnO; 443.3 kg O₂ | Correct |
+| L3: 100 kg carbon, stoichiometric air | 39.68 kmol dry air; approximately 1,150 kg | Correct |
+| L4: 450 kg recovered alumina | 238.15 kg theoretical Al content | Correct |
+| L4 Hall–Héroult example | Approximately 3.020 kg Al | Small discrepancy: authored result 3,017 g |
+| L5 copper leaching | 17.0 kg Cu; 1.70 g L⁻¹ | Correct |
+| L5 copper electrowinning | Approximately 2.25 kg Cu | Correct |
+| L6 sequential nickel recoveries 90%, 92%, 98% | 81.144% overall | Correct |
+
+### 4.3 Project-data audit
+
+- **P1 Beneficiation:** 20 kg Cu enters in the feed; 15 kg reports to concentrate. Tailings grade is 0.556 wt% Cu and recovery is 75%. The supplied data close.
+- **P2 Aluminium:** Bayer and electrolysis inputs are consistent with lesson calculations. Distinguish alumina recovery from subsequent electrolysis yield. A more complete cell balance should include anode consumption and energy.
+- **P3 Copper matte:** incomplete and not yet a closed material-balance exercise. The 1,000 kg feed assumptions state 95% Cu to matte, 90% Fe oxidised to FeO and 95% S leaving as SO₂, but do not specify the destination of the remaining 5% Cu or a silica-flux assumption for slag closure. Stated assumptions imply 225 kg Fe oxidised, approximately 289.5 kg FeO, 285 kg S oxidised, approximately 569.4 kg SO₂ and approximately 348.9 kg oxygen supplied to those oxidation reactions. The copper partition, flux input and other stream destinations must be specified before learners can close the balance or calculate slag loss.
+- **P4 Copper hydrometallurgy:** 17 kg Cu enters solution; 95% downstream recovery gives 16.15 kg cathode Cu. Consistent. Quantitative purification and impurity-rejection balances are still needed.
+- **P5 Zinc:** 95% roasting conversion of 900 kg ZnS gives approximately 714.1 kg ZnO and 562.2 kg SO₂ before downstream losses. These are conversion-based theoretical products, not final recovered metal. Add cadmium recovery and ISP treatment.
+- **P6 Nickel:** route screening is useful, but it needs actual carbonyl/electrolytic refining chemistry and more defensible process data.
+
+Synthetic datasets are labelled illustrative and must not be presented as NITK laboratory or plant measurements.
+
+### 4.4 Recommended integration
+
+1. L1: resource distribution, sources, unit processes and carbon/halide route context.
+2. L2: quantitative liberation/separation and connection to downstream extraction balances.
+3. L3: carbon chemistry, halide metallurgy, lead blast-furnace route, ISP and zinc pyrometallurgy.
+4. L4: magnesium thermal/electrolytic routes, copper refining, newer copper processes and by-product streams.
+5. L5: cadmium recovery, solution purification, electrorefining and leach-residue balances.
+6. L6: nickel sulfide/oxide routes, carbonyl/electrolytic refining, integrated stoichiometry and process selection.
+
+The nine-hour stoichiometry allocation needs a staged problem sequence, not only a formula sheet.
+
+## 5. MT254 — X-ray Diffraction & Electron Microscopy
+
+The published outline contains 13 modules and 50 teaching hours. The lessons provide an introduction to powder XRD, indexing, SEM, TEM and basic microanalysis, but coverage is incomplete.
+
+### 5.1 Syllabus-to-lesson mapping
+
+| Official module | Authored coverage | Finding |
+|---|---|---|
+| Introduction | Lesson 1 | Covered |
+| Basics of crystallography | Lattice, basis, Miller indices, reciprocal lattice | Partial |
+| X-ray generation, absorption and filtering | Lesson 2 | Covered |
+| Diffraction, non-ideal conditions and methods | Bragg diffraction and powder geometry | Partial |
+| Intensity of diffracted beams | Structure factor and intensity factors in Lesson 3 | Partial |
+| Powder method and specimen preparation | Lesson 2 | Covered |
+| Crystal structure and solvus lines | Cubic BCC/FCC indexing; no solvus-line treatment | Partial |
+| Order–disorder, chemical analysis, particle-size analysis | Scherrer domain-size estimate and SEM/EDS | Partial |
+| Stereographic projections and texture | Texture coefficient; pole figures mentioned but no projection instruction | Partial |
+| Electron microscopy principles and electron optics | SEM/TEM interaction and imaging | Partial |
+| TEM image formation, reciprocal lattice and preparation | Lesson 6 plus reciprocal-space foundations | Partial |
+| SEM signals, operating modes, preparation and EDAX | Lesson 5 | Covered |
+| EPMA, FIM and STM | EPMA explained; FIM absent; STM appears in MT255 | Partial |
+
+### 5.2 Major gaps
+
+**Crystallography/X-ray methods**
+- Stereographic projection construction and interpretation.
+- Crystal orientation, zone axes and relationships between directions and planes.
+- Laue, rotating-crystal and other non-powder diffraction methods.
+- Non-cubic indexing and lattice-parameter determination.
+- Solvus-line interpretation and phase stability.
+- Order–disorder transformations and diffraction signatures.
+- More systematic radiation selection and background correction.
+
+**Microscopy**
+- Electron optics: lenses, apertures, image formation and resolution limits.
+- Detailed TEM image-formation schemes and diffraction-contrast interpretation.
+- Field-ion microscopy (FIM), operating principle and information obtained.
+- Explicit STM cross-reference from MT254 to the MT255 lesson and inclusion in method-selection comparisons. Do not duplicate the MT255 STM teaching unnecessarily.
+
+**Particle size**
+- Scherrer estimates coherent diffraction-domain size, not necessarily particle or grain size.
+- Teach distinct particle-size measurement methods and limitations, including microscopy-based measurement and particle-size distribution analysis.
+
+### 5.3 Numerical/technical checks
+
+All checked MT254 numerical examples were consistent:
+
+- Five synthetic FCC Al-like peaks give lattice parameter 4.050 Å across (111), (200), (220), (311) and (222).
+- Lesson 4 Scherrer example: 42.3 nm.
+- Project P4 Scherrer sizes: 48.578, 39.372 and 34.275 nm, reported as 48.6, 39.4 and 34.3 nm.
+- TEM camera-constant example: d = 2.0 Å.
+- Gaussian instrumental-breadth subtraction in P4 is explicitly stated as an assumption. Teach that correction depends on line-profile shape.
+- Lesson 3 contains malformed inline notation, d) and hkl) rather than d and (hkl); this is a presentation defect, not a calculation error.
+
+### 5.4 Project/visual evidence
+
+- **P1–P4 XRD:** synthetic powder patterns, multiphase peak lists, lattice-parameter data and peak-broadening data support numerical exercises. The pack correctly warns against inferring phase purity from one pattern.
+- **P5 SEM/EDS:** text descriptions of SE/BSE images and synthetic EDS compositions are supplied, but actual licensed or created micrographs must be attached before image-based assignments. Text descriptions are not a substitute for image interpretation.
+- **P6 TEM/SAED:** calibrated diffraction values are internally consistent, but actual bright-field/dark-field micrographs and a diffraction pattern are absent. The described image is not sufficient for image interpretation.
+
+### 5.5 Recommended integration
+
+1. Crystal geometry: orientation, zone axes and stereographic projection foundations.
+2. X-ray production/diffraction: radiation selection, background treatment, Laue and rotating-crystal methods.
+3. Powder diffraction/indexing: non-cubic indexing, precise lattice parameters, solvus and order–disorder examples.
+4. Phase identification/texture: stereographic projections, pole figures, particle-size methods and ordering signatures.
+5. SEM/microanalysis: electron optics, detailed EPMA operation, FIM principles and actual image interpretation.
+6. TEM/electron diffraction: image-formation scheme, diffraction contrast, orientation relationships and a linked STM method-selection exercise.
+
+## 6. MT255 — Instrumental Methods of Analysis
+
+The departmental outline specifies 52 teaching hours, 4 credits and outcomes covering instrumentation principles, sample preparation/calibration, interpretation and reverse engineering across metals, polymers, ceramics, composites and biomedical materials. Its modules allocate 17 h to thermal analysis, 18 h to surface characterisation and 17 h to spectroanalytical methods.
+
+### 6.1 Coverage
+
+- Thermal analysis: TGA, DTA and DSC are taught; temperature-modulated DSC is present in Lessons 2 and 6. DMTA is included at introductory level.
+- Surface characterisation: XPS, AFM and STM are taught in Lesson 5; the comparison between electron microscopy and scanning-probe microscopy is not fully developed.
+- Spectroanalytical methods: Beer–Lambert, IR, UV–Vis and AAS are covered in Lessons 1, 3 and 4.
+
+### 6.2 Gaps
+
+- Hyphenated techniques such as TGA–MS and GC–MS are named but not taught at the level of coupling, instrumentation, signal interpretation, calibration and transfer-line limitations.
+- Thermal interpretation needs more treatment of overlapping events, heating-rate effects, thermal lag and kinetics.
+- Electron microscopy versus scanning-probe microscopy comparison needs an explicit method-selection treatment.
+- AFM metrology needs tip-convolution, calibration, scan-size, feedback and roughness-statistics limitations.
+- STM tunnelling-current and instrumentation depth is limited.
+- Selection rules are not systematic; the IR dipole-moment condition appears, but allowed/forbidden transitions need a structured explanation.
+- AAS background correction, spectral interference and detection limits need depth.
+- The reverse-engineering outcome is not demonstrated across the stated material families. P6 is limited to an unknown alloy/coating; add a linked multi-material case spanning metal, polymer, ceramic, composite and biomedical material.
+
+### 6.3 Numerical audit
+
+No substantive arithmetic error was found in the checked examples:
+
+- L1 calibration concentration: 0.500 mg L⁻¹; Beer–Lambert concentration: 2.00×10⁻⁵ mol L⁻¹.
+- L2 TGA mass loss: 12%; DSC enthalpy: 120 J g⁻¹.
+- L3 Beer–Lambert: 4.00×10⁻³ mol L⁻¹; UV–Vis dilution original concentration: 100 mg L⁻¹.
+- L4 AAS calibration: 25.0 mg L⁻¹; alloy digest/dilution: 4,000 mg kg⁻¹.
+- L5 XPS binding energy: 282.1 eV; sensitivity-corrected composition: 42.9 at.% A and 57.1 at.% B.
+- L6 replicate mean: 10.0 mg L⁻¹; sample standard deviation: 0.158 mg L⁻¹; combined uncertainty: 0.164 mg L⁻¹.
+
+### 6.4 Project checks
+
+- **P1 TGA/DSC:** 0.60 J / 10 mg = 60 J g⁻¹; main mass-loss interval approximately 250–350 °C; final mass 89.3%.
+- **P3 FTIR:** supplied data support a nylon-family candidate, not unique identification of nylon 6,6. The caveat is scientifically appropriate; full reference spectra are needed.
+- **P5 XPS/AFM:** survey compositions sum to 100 at.% (cleaned Al 66/O 24/C 10; oxidised Al 48/O 45/C 7). AFM RMS roughness changes from 4 nm to 18 nm. The supplied Fe 2p peak at 710.8 eV conflicts with Fe being absent from the survey table; explain whether it is trace/below quantification, substrate, contamination or a separate high-resolution acquisition.
+
+Synthetic datasets are teaching inputs, not experimental measurements.
+
+## 7. MT256 — Measurements and Control (preliminary; detailed audit still required)
+
+The public NITK departmental outline specifies four modules totalling 42 hours:
+
+1. **Module 1 — 10 h:** measurement/instrument characteristics, standards and units, static/dynamic terms, standard test inputs, zero/first/second-order instruments, first- and second-order responses.
+2. **Module 2 — 10 h:** errors/statistics, least-squares curve fitting, instrument selection, pressure/flow, variable-head meters, Pitot tubes, variable-area meters and quantity meters.
+3. **Module 3 — 12 h:** temperature, thermocouples, RTDs, thermistors, pyrometers, pyrometric cones/crayons/paints/pellets, strain gauges, gauge alloys/materials, bonded/unbonded gauges.
+4. **Module 4 — 10 h:** force/torque, density, liquid level, viscosity, control systems, servomechanisms, process control/regulators and manual/automatic control.
+
+The stated outcomes additionally require calibration/uncertainty/tolerance and measurement systems; fault identification and instrumentation drawing interpretation; measurement of strain, acceleration, temperature, pressure, flow velocity, torque and humidity; and use of MATLAB and LABVIEW for measurement and process/system design/performance.
+
+The six authored lessons include measurement foundations, calibration/uncertainty, pressure/flow, temperature/strain, force/torque/level/viscosity and feedback control. Preliminary review flags requiring a full lesson-by-lesson verification:
+
+- Standard test inputs and second-order instrument response are absent or underdeveloped.
+- Acceleration and humidity measurement are named but lack substantive teaching/evidence.
+- GNU Octave simulation is used in Lesson 6; this does not by itself demonstrate the named MATLAB and LABVIEW outcomes. Add actual MATLAB/LabVIEW tasks or record an approved equivalence rather than silently claiming equivalence.
+- Verify least-squares curve fitting, pyrometric cones/crayons/paints/pellets, gauge alloys, bonded/unbonded strain gauges, servomechanisms, instrumentation drawing interpretation and fault-identification depth against the full lesson text and project data.
+- Existing first-order loop examples (process gain 4.0 °C per percentage point; τ = 30 s giving approximately 120 s to 98%) are arithmetically consistent but do not replace second-order instrument dynamics.
+
+Do not treat this preliminary list as the final MT256 verdict until the detailed review and numerical/project audit are complete.
+
+## 8. Cross-course release gates and remediation order
+
+### 8.1 Cohort applicability
+
+The six-course MT251–MT256 set is the 2025 curriculum structure (23 credits). NITK's 2026 UG curriculum states that the revised curriculum applies to students admitted from Academic Year 2026–27. Its Semester IV uses MT250N–MT254N (15 credits) with a different course set. This old course set must not be presented as the current Semester IV for students admitted from AY 2026–27 onward. Confirm admission-batch regulations before declaring the applicable cohort.
+
+The official 2025 institute PDF and department course pages also differ on MT255's contact-hour split: the institute PDF lists (3-0-1), while the departmental page lists (3-1-0), both 4 credits. Resolve this against the applicable batch document.
+
+### 8.2 Technical, evidence and visual gates
+
+- Independently verify equations, worked examples, solution keys, units, significant figures, assumptions and boundary conditions.
+- Keep synthetic project data visibly labelled; do not imply they are NITK laboratory/plant data.
+- Complete missing syllabus coverage or explicitly classify it as out of scope with academic approval.
+- Map every essential outcome to actual instruction, examples, practice and assessment evidence in the existing curriculum-quality system. Empty structured worked-example quality records remain a real gap until a subject reviewer verifies method, setup, reasoning, interpretation and result checks.
+- Attach licensed/original SEM/TEM/SAED and other required visual assets with accessible alternatives.
+- Obtain independent Metallurgical Engineering review. CI and author self-checks are not substitutes.
+- Preserve existing course IDs, lesson IDs, practice records and learner data. Edit authored sources, then regenerate generated bundles using the documented build workflow.
+
+### 8.3 Ordered remediation backlog
+
+1. **MT251 correctness:** Ergun calculation corrected in source and generated bundle; regenerate and run exact-head content validation. Then fill high-priority momentum, heat and mass-transfer gaps.
+2. **MT253 process completeness:** repair P3 copper matte balance and add omitted extraction/refining processes and stoichiometry depth.
+3. **MT254 characterization completeness:** stereographic projections, non-powder diffraction, electron optics/FIM, particle-size methods and actual visual evidence.
+4. **MT255 outcome completeness:** hyphenated methods, metrology limitations, selection rules, AAS interferences, cross-method comparison and multi-material reverse-engineering case.
+5. **MT252 verification/deepening:** validate phase-diagram references and add missing standard phase-equilibrium methods.
+6. **MT256 full audit and remediation:** finish module-by-module coverage, calculations, project data and software outcome verification.
+7. **Independent academic review and cohort confirmation:** keep profiles in draft/needs-review until human gates are satisfied.
+
+## 9. Implementation record
+
+- First bounded correction started: MT251 Lesson 3 Ergun viscous term corrected from 16.9 to 67.5 Pa m⁻¹; total gradient corrected from approximately 148 to 198.8 Pa m⁻¹; 2.0 m pressure drop corrected from 296 to 397.5 Pa.
+- Updated authored source: docs/METALLURGY_SEMESTER_4_LESSON_DRAFTS_03.md.
+- Updated learner bundle: metallurgy-source/public/data/semester-four/mt251.json.
+- Updated the numerical audit in tranche 3.
+- Commits are on the existing draft PR branch. The documented generator and exact-head CI still need to validate source/bundle consistency.
+- No merge or production deployment is implied by this audit record.
