@@ -297,16 +297,16 @@
         "expr": "Q_total=q_sA_s+Q_process+Q_leak+Q_permeation"
       },
       {
-        "name": "Steady chamber pressure under gas load",
+        "name": "Steady chamber pressure under constant gas load",
         "expr": "p=Q_total/S_eff"
       },
       {
-        "name": "Rate-of-rise gas-load estimate",
+        "name": "Rate-of-rise gas-load estimate after isolation",
         "expr": "Q≈V(Δp/Δt)"
       },
       {
-        "name": "Constant-load chamber pressure transient",
-        "expr": "V(dp/dt)=Q−S_eff p; p(t)=Q/S_eff+[p(0)−Q/S_eff]e^(−S_eff t/V)"
+        "name": "Constant-load chamber transient",
+        "expr": "V(dp/dt)=Q−S_eff p; p(t)=Q/S_eff+[p(0)−Q/S_eff]e^{−S_eff t/V}"
       }
     ],
     "memorise": [],
