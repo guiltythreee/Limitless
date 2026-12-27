@@ -8,6 +8,7 @@ on:
       - Agent PR evidence gate
       - Add issues and pull requests to Engineering Backlog
       - Content Processing Engine
+      - Development dashboard security and contract tests
       - Site-wide Search Validation
       - Verify Linear Algebra proofs (Lean)
       - Build Probability
