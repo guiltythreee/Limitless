@@ -14,7 +14,7 @@ Run `node scripts/generate-parity-matrix.mjs` after registrations change; CI fai
 | theory (content) | ✅ | ✅ | ✅ | ✅ | — | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | 20/21 |
 | formulas (content) | ✅ | — | ✅ | ✅ | — | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | — | — | — | — | — | — | 13/21 |
 | examples (content) | ✅ | — | ✅ | ✅ | — | — | ✅ | — | — | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | — | — | — | — | — | — | 10/21 |
-| practice | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | — | — | — | — | — | — | — | — | — | — | — | — | 9/21 |
+| practice | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | — | — | — | — | — | — | 15/21 |
 | assessment | ✅ | — | ✅ | ✅ | ✅ | — | ✅ | ✅ | ✅ | — | — | — | — | — | — | — | — | — | — | — | — | 7/21 |
 | answer-review | ✅ | — | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | — | — | — | — | — | — | — | — | — | — | — | — | 8/21 |
 | revision | ✅ | — | ✅ | ✅ | ✅ | — | ✅ | ✅ | ✅ | — | — | — | — | — | — | — | — | — | — | — | — | 7/21 |
@@ -26,7 +26,7 @@ Run `node scripts/generate-parity-matrix.mjs` after registrations change; CI fai
 | analytics | ✅ | — | ✅ | ✅ | ✅ | — | ✅ | ✅ | ✅ | — | — | — | — | — | — | — | — | — | — | — | — | 7/21 |
 | goals | ✅ | — | ✅ | ✅ | ✅ | — | ✅ | ✅ | ✅ | — | — | — | — | — | — | — | — | — | — | — | — | 7/21 |
 | mastery | ✅ | — | ✅ | ✅ | ✅ | — | ✅ | ✅ | ✅ | — | — | — | — | — | — | — | — | — | — | — | — | 7/21 |
-| **All declared capabilities** | **14/15** | **2/15** | **14/15** | **14/15** | **11/15** | **5/15** | **14/15** | **14/15** | **13/15** | **3/15** | **3/15** | **3/15** | **3/15** | **3/15** | **3/15** | **1/15** | **1/15** | **1/15** | **1/15** | **1/15** | **1/15** | |
+| **All declared capabilities** | **14/15** | **2/15** | **14/15** | **14/15** | **11/15** | **5/15** | **14/15** | **14/15** | **13/15** | **4/15** | **4/15** | **4/15** | **4/15** | **4/15** | **4/15** | **1/15** | **1/15** | **1/15** | **1/15** | **1/15** | **1/15** | |
 
 ## Undeclared capabilities requiring assessment
 
@@ -62,27 +62,27 @@ The lists below identify capabilities declared by at least one other course but 
 - **Content capabilities not declared (2; check authored content and route):** examples, subject-tools
 
 ### mt251 (Metallurgy · MT251 — Transport Phenomena)
-- **Common workflow capabilities not declared (11; runtime assessment required):** practice, assessment, answer-review, revision, bookmarks, drafts, timers, attempt-history, analytics, goals, mastery
+- **Common workflow capabilities not declared (10; runtime assessment required):** assessment, answer-review, revision, bookmarks, drafts, timers, attempt-history, analytics, goals, mastery
 - **Content capabilities not declared (1; check authored content and route):** subject-tools
 
 ### mt252 (Metallurgy · MT252 — Phase Diagrams)
-- **Common workflow capabilities not declared (11; runtime assessment required):** practice, assessment, answer-review, revision, bookmarks, drafts, timers, attempt-history, analytics, goals, mastery
+- **Common workflow capabilities not declared (10; runtime assessment required):** assessment, answer-review, revision, bookmarks, drafts, timers, attempt-history, analytics, goals, mastery
 - **Content capabilities not declared (1; check authored content and route):** subject-tools
 
 ### mt253 (Metallurgy · MT253 — Principles of Extractive Metallurgy)
-- **Common workflow capabilities not declared (11; runtime assessment required):** practice, assessment, answer-review, revision, bookmarks, drafts, timers, attempt-history, analytics, goals, mastery
+- **Common workflow capabilities not declared (10; runtime assessment required):** assessment, answer-review, revision, bookmarks, drafts, timers, attempt-history, analytics, goals, mastery
 - **Content capabilities not declared (1; check authored content and route):** subject-tools
 
 ### mt254 (Metallurgy · MT254 — X-ray Diffraction & Electron Microscopy)
-- **Common workflow capabilities not declared (11; runtime assessment required):** practice, assessment, answer-review, revision, bookmarks, drafts, timers, attempt-history, analytics, goals, mastery
+- **Common workflow capabilities not declared (10; runtime assessment required):** assessment, answer-review, revision, bookmarks, drafts, timers, attempt-history, analytics, goals, mastery
 - **Content capabilities not declared (1; check authored content and route):** subject-tools
 
 ### mt255 (Metallurgy · MT255 — Instrumental Methods of Analysis)
-- **Common workflow capabilities not declared (11; runtime assessment required):** practice, assessment, answer-review, revision, bookmarks, drafts, timers, attempt-history, analytics, goals, mastery
+- **Common workflow capabilities not declared (10; runtime assessment required):** assessment, answer-review, revision, bookmarks, drafts, timers, attempt-history, analytics, goals, mastery
 - **Content capabilities not declared (1; check authored content and route):** subject-tools
 
 ### mt256 (Metallurgy · MT256 — Measurements and Control)
-- **Common workflow capabilities not declared (11; runtime assessment required):** practice, assessment, answer-review, revision, bookmarks, drafts, timers, attempt-history, analytics, goals, mastery
+- **Common workflow capabilities not declared (10; runtime assessment required):** assessment, answer-review, revision, bookmarks, drafts, timers, attempt-history, analytics, goals, mastery
 - **Content capabilities not declared (1; check authored content and route):** subject-tools
 
 ### quant-trading-course (Quant Trading · Quant Trading Curriculum)
