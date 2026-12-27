@@ -11,7 +11,7 @@ The six-course set is a substantial authored draft, not a syllabus-complete or i
 
 | Course | Review decision | Principal release blockers |
 |---|---|---|
-| MT251 — Transport Phenomena | Core text coverage expanded; selected engineering-design calculations added | Ergun correction, tube-bank loss using a supplied geometry-specific coefficient, choked-nozzle critical state and vacuum pump/line sizing added; full tube-bank correlation selection, nozzle mass-flow/divergent expansion, specialist vacuum-pump selection, finite-difference, radiation-gas and staged-stage-count exercises remain |
+| MT251 — Transport Phenomena | Core text coverage expanded; selected engineering-design calculations added | Ergun correction, tube-bank loss using a supplied geometry-specific coefficient, choked-nozzle critical state and vacuum pump/line sizing added; full tube-bank correlation selection, nozzle mass-flow/divergent expansion, specialist vacuum-pump selection, full transient finite-difference field, radiation-gas and graphical McCabe–Thiele/real-stage-efficiency exercises remain |
 | MT252 — Phase Diagrams | Needs external reference and independent review | Hume–Rothery/intermediate-phase and ternary isopleth/reaction content added; real Cu–Ni reference/database, quantitative validation and independent review remain |
 | MT253 — Principles of Extractive Metallurgy | Not ready | Halide metallurgy, magnesium, lead, ISP, cadmium recovery, nickel refining and deeper stoichiometry; P3's synthetic copper matte balance is now specified and closed, pending exact-head validation |
 | MT254 — X-ray Diffraction & Electron Microscopy | Not ready | Core text coverage expanded; licensed/original SEM/TEM/SAED imagery, deeper quantitative practice, exact-head validation and independent review remain |
@@ -86,7 +86,7 @@ The viscous contribution was understated by a factor of four; the inertial term 
 - Lesson 2 now includes the simplified Navier–Stokes form, Couette/plane-Poiseuille/inclined-film flow, Stokes drag and laminar flat-plate boundary-layer relations.
 - Lesson 3 now includes minimum-fluidisation force balance, Darcy porous-media flow, tube-bank correlation limits, Bernoulli/pump head and power, Venturi/orifice/Pitot principles, compressible/nozzle behaviour and vacuum throughput/conductance.
 - Lesson 4 now includes critical insulation radius, semi-infinite transient conduction/error-function solutions, finite-difference stability, convection-correlation selection, LMTD, Chvorinov and radiation shields.
-- Lesson 5 now includes bulk-flow contribution, logarithmic mean concentration difference, Knudsen/Bosanquet diffusion and staged counter-current operation with theoretical-stage stepping.
+- Lesson 5 now includes bulk-flow contribution, logarithmic mean concentration difference, Knudsen/Bosanquet diffusion and a quantitative Kremser minimum-ideal-stage calculation for counter-current extraction; graphical McCabe–Thiele construction and real-stage efficiency remain.
 - Replaced selected practice questions with Stokes-drag, minimum-fluidisation, LMTD and Knudsen-diffusion calculations. The original lesson/example/exercise counts remain unchanged.
 
 Remaining depth: tube-bundle and vacuum-pump design, isentropic nozzle calculations, a full transient finite-difference temperature-field solution, heat-exchanger design, radiation in participating gases, graphical McCabe–Thiele stage stepping and a ladle-flow application. Respect the published 26/20/10-hour split; six lessons must not be assumed to represent six equal units.
