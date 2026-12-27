@@ -70,12 +70,12 @@ The result is a distributed loss only. A real system calculation would add fitti
 **Solution.**
 
 The viscous contribution is
-`150(1.0×10⁻⁵)(0.60)²(0.20)/[(0.40)³(0.005)²] = 16.9 Pa m⁻¹`.
+`150(1.0×10⁻⁵)(0.60)²(0.20)/[(0.40)³(0.005)²] = 67.5 Pa m⁻¹`.
 
 The inertial contribution is
 `1.75(1.0)(0.60)(0.20)²/[(0.40)³(0.005)] = 131.3 Pa m⁻¹`.
 
-Thus `ΔP/L ≈ 148 Pa m⁻¹`. For a uniform bed of length `2.0 m`, the predicted bed pressure drop is approximately `296 Pa`. The inertial term dominates for these inputs. The result assumes a uniformly packed bed and the superficial-velocity convention.
+Thus `ΔP/L ≈ 198.8 Pa m⁻¹`. For a uniform bed of length `2.0 m`, the predicted bed pressure drop is approximately `397.5 Pa`. The inertial term still dominates, but the viscous contribution is not negligible. The result assumes a uniformly packed bed and the superficial-velocity convention.
 
 ### Solved practice
 
@@ -577,7 +577,7 @@ Choose between a thermocouple, Pt100 RTD and optical pyrometer for (a) a protect
 ## Tranche 3 numerical and dimensional audit
 
 - MT251 turbulent pipe: `0.030×(20/0.10)×[1000×(2.0)²/2] = 12.0 kPa`.
-- MT251 Ergun example: viscous term `16.9 Pa m⁻¹`; inertial term `131.3 Pa m⁻¹`; total `148 Pa m⁻¹`; 2.0 m bed drop `296 Pa`.
+- MT251 Ergun example (corrected): viscous term `67.5 Pa m⁻¹`; inertial term `131.3 Pa m⁻¹`; total `198.8 Pa m⁻¹`; 2.0 m bed drop `397.5 Pa`.
 - MT252 eutectic phases: `f_α=0.667`, `f_β=0.333`; hypoeutectic primary α `0.488`, eutectic microconstituent `0.512`.
 - MT253 roasting: 900 kg pure ZnS yields `751.7 kg ZnO` theoretically and consumes `443.3 kg O₂`; 100 kg carbon needs `266.7 kg O₂` and approximately `1150 kg` stoichiometric dry air.
 - MT254 Cu Kα at `2θ=44.70°`: `d≈2.026 Å`; BCC (110) gives `a≈2.865 Å`. At `2θ=30.00°`, `d≈2.976 Å`.
