@@ -58,7 +58,7 @@ for (const app of ["probability-source", "linear-algebra-source", "logical-reaso
 }
 
 
-for (const registrationPath of ["calculus/registration.ts","combinatorics/registration.ts","computer-science/registration.ts","game-theory/registration.ts","guesstimation/registration.ts","humanities/registration.ts","linear-algebra-source/app/studies/registration.ts","logical-reasoning-source/app/studies/registration.ts","metallurgy/registration.ts","probability-source/app/studies/registration.ts","quant-trading/registration.ts","statistics/registration.ts"]) {
+for (const registrationPath of ["calculus/registration.ts","combinatorics/registration.ts","computer-science/registration.ts","game-theory/registration.ts","guesstimation/registration.ts","humanities/registration.ts","linear-algebra-source/app/studies/registration.ts","logical-reasoning-source/app/studies/registration.ts","metallurgy-source/app/studies/registration.ts","probability-source/app/studies/registration.ts","quant-trading/registration.ts","statistics-source/app/studies/registration.ts"]) {
   const registration = readFileSync(resolve(root, registrationPath), "utf8");
   assert.ok(!registration.includes("sequenceLabel"), `${registrationPath} no longer exposes sequence-specific pathway metadata`);
 }
