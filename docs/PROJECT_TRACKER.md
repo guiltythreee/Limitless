@@ -4219,3 +4219,12 @@ Branch `claude/probability-chapter-1`. All 15 sequence 09 lessons gained an open
 - Regenerated all six learner bundles' formula arrays and added an all-course regression for balanced formula delimiters. Corrected MT254's D50 formula wording. Manual check: 251 formula entries, zero unbalanced expressions; all six lesson/example/exercise contracts remain intact.
 - Exact head `6eca5b875cfe6b2af3f31114980ad4ca3dabb12b` passed all 22 workflow runs to terminal state: 20 success, 2 skipped, 0 failure. Metallurgy regression/content regression, five non-production exports and repeat builds, Cloudflare asset-tree/Wrangler dry-run, site-wide route/theme/responsive/axe audit and open-source tooling validation passed.
 - Backup branch `backup/mt254-formula-parser-passing-20261227` preserves the validated source/bundle/test state. No production deployment. Independent academic review, cohort confirmation and licensed/original visual assets remain release gates.
+
+## MT253 stoichiometry remediation — 27 December 2026
+
+- Lesson 6.4 now teaches a structured mass-to-moles, balanced-reaction, limiting-reactant, excess-reagent, theoretical-yield and mass-closure workflow.
+- Added a multi-component ZnS/FeS₂ roasting worked example with 20% excess dry air and explicit ZnO, Fe₂O₃, SO₂, excess O₂ and N₂ streams. The unrounded input/output balance closes at 100.00%; the displayed 0.01 kg difference is rounding.
+- Replaced four MT253 L6 practice prompts with quantitative stoichiometry checks; synchronized the 216-item cold-solve audit and extended the existing source/bundle regression.
+- Regenerated MT253 from the six authored lesson tranches with the existing parser. The six-lesson/four-section/two-example/six-exercise contract is preserved.
+- Backup branch `backup/mt253-stoichiometry-before-20261227` preserves pre-change head `ba5414b7cbbb402c86ad01a5f6a318324f585293`.
+- Exact-head generator parity and CI are pending. This is a bounded content remediation, not independent academic approval or a claim that the full nine-hour stoichiometry scope is complete.
