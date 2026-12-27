@@ -4198,3 +4198,11 @@ Branch `claude/probability-chapter-1`. All 15 sequence 09 lessons gained an open
 - Found and corrected four stale answer-sequence entries: L2 Stokes drag/Reynolds number; L3 minimum-fluidisation pressure gradient; L4 plane-wall heat rate and LMTD heat duty; L5 Knudsen diffusivity.
 - Corrected the old L4 exercise-1 audit value from 100 kW to 10.0 kW. Re-derived the current answer from the authored problem data; no learner-facing content changed.
 - Updated the consolidated academic review and cold-solve audit. This remains author-side verification, not independent subject review.
+
+
+## Formula-sheet rendering correction and validation — 27 December 2026
+
+- Fixed the Semester 4 generator's formula-expression normalization: it now removes backticks only when a whole formula expression is enclosed by a matching pair, preserving embedded balanced inline-code spans.
+- Regenerated all six learner bundles' formula arrays and added an all-course regression for balanced formula delimiters. Corrected MT254's D50 formula wording. Manual check: 251 formula entries, zero unbalanced expressions; all six lesson/example/exercise contracts remain intact.
+- Exact head `6eca5b875cfe6b2af3f31114980ad4ca3dabb12b` passed all 22 workflow runs to terminal state: 20 success, 2 skipped, 0 failure. Metallurgy regression/content regression, five non-production exports and repeat builds, Cloudflare asset-tree/Wrangler dry-run, site-wide route/theme/responsive/axe audit and open-source tooling validation passed.
+- Backup branch `backup/mt254-formula-parser-passing-20261227` preserves the validated source/bundle/test state. No production deployment. Independent academic review, cohort confirmation and licensed/original visual assets remain release gates.
