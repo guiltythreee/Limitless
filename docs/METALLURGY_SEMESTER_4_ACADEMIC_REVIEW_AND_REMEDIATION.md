@@ -187,46 +187,36 @@ The nine-hour stoichiometry allocation needs a staged problem sequence, not only
 
 ## 5. MT254 — X-ray Diffraction & Electron Microscopy
 
-The published outline contains 13 modules and 50 teaching hours. The lessons provide an introduction to powder XRD, indexing, SEM, TEM and basic microanalysis, but coverage is incomplete.
+The published outline contains 13 modules and 50 teaching hours. The original six lessons provided an introduction to powder XRD, indexing, SEM, TEM and basic microanalysis. The 27 December remediation has extended coverage into single-crystal diffraction, non-cubic indexing, texture/orientation analysis, solvus/order–disorder and additional microscopy methods. Academic completeness and image-based evidence remain subject to review.
 
 ### 5.1 Syllabus-to-lesson mapping
 
 | Official module | Authored coverage | Finding |
 |---|---|---|
 | Introduction | Lesson 1 | Covered |
-| Basics of crystallography | Lattice, basis, Miller indices, reciprocal lattice | Partial |
+| Basics of crystallography | Lattice, basis, Miller indices, reciprocal lattice, stereographic projection and pole figures | Substantially covered; advanced orientation practice still needed |
 | X-ray generation, absorption and filtering | Lesson 2 | Covered |
-| Diffraction, non-ideal conditions and methods | Bragg diffraction and powder geometry | Partial |
+| Diffraction, non-ideal conditions and methods | Powder geometry plus Laue and rotating-crystal methods | Covered at introductory level; quantitative single-crystal practice needed |
 | Intensity of diffracted beams | Structure factor and intensity factors in Lesson 3 | Partial |
 | Powder method and specimen preparation | Lesson 2 | Covered |
-| Crystal structure and solvus lines | Cubic BCC/FCC indexing; no solvus-line treatment | Partial |
-| Order–disorder, chemical analysis, particle-size analysis | Scherrer domain-size estimate and SEM/EDS | Partial |
-| Stereographic projections and texture | Texture coefficient; pole figures mentioned but no projection instruction | Partial |
-| Electron microscopy principles and electron optics | SEM/TEM interaction and imaging | Partial |
-| TEM image formation, reciprocal lattice and preparation | Lesson 6 plus reciprocal-space foundations | Partial |
+| Crystal structure and solvus lines | Cubic, tetragonal and hexagonal indexing; solvus equilibrium boundary | Introductory coverage added; worked phase-boundary example still needed |
+| Order–disorder, chemical analysis, particle-size analysis | Superlattice reflections, EDS/EPMA, Scherrer domains distinguished from sieving/laser-diffraction/image-analysis particle sizes | Introductory coverage added; quantitative ordering and particle-distribution exercises needed |
+| Stereographic projections and texture | Stereographic construction, pole figures, texture coefficient and orientation conventions | Introductory coverage added; multi-pole interpretation remains to be assessed |
+| Electron microscopy principles and electron optics | SEM interaction, electron lenses/apertures/aberrations; TEM objective-lens image and diffraction planes | Introductory coverage added; resolution/optical calculation practice needed |
+| TEM image formation, reciprocal lattice and preparation | Bright-/dark-field formation, objective/back-focal planes, apertures, diffraction contrast and SAED | Substantially covered at introductory level |
 | SEM signals, operating modes, preparation and EDAX | Lesson 5 | Covered |
-| EPMA, FIM and STM | EPMA explained; FIM absent; STM appears in MT255 | Partial |
+| EPMA, FIM and STM | EPMA/WDS, FIM principle, and explicit STM method-selection link to MT255 | Introductory coverage added; detailed FIM instrumentation remains optional/depth-dependent |
 
 ### 5.2 Major gaps
 
 **Crystallography/X-ray methods**
-- Stereographic projection construction and interpretation.
-- Crystal orientation, zone axes and relationships between directions and planes.
-- Laue, rotating-crystal and other non-powder diffraction methods.
-- Non-cubic indexing and lattice-parameter determination.
-- Solvus-line interpretation and phase stability.
-- Order–disorder transformations and diffraction signatures.
-- More systematic radiation selection and background correction.
+These items are now introduced in learner-facing lessons: stereographic construction and pole figures; Laue and rotating-crystal diffraction; tetragonal/hexagonal spacing relations; solvus boundaries; and order–disorder/superlattice diffraction. Remaining depth work is quantitative practice, additional non-cubic systems and more detailed radiation/background-correction examples.
 
 **Microscopy**
-- Electron optics: lenses, apertures, image formation and resolution limits.
-- Detailed TEM image-formation schemes and diffraction-contrast interpretation.
-- Field-ion microscopy (FIM), operating principle and information obtained.
-- Explicit STM cross-reference from MT254 to the MT255 lesson and inclusion in method-selection comparisons. Do not duplicate the MT255 STM teaching unnecessarily.
+Electron-optics fundamentals, TEM objective-lens image/back-focal planes, aperture selection and diffraction contrast are now introduced. FIM's sharp-tip/high-field imaging principle is taught; STM is linked explicitly to the fuller MT255 surface-characterisation lesson. Remaining work is advanced electron-optical resolution analysis and any additional FIM depth required by the applicable instructor.
 
 **Particle size**
-- Scherrer estimates coherent diffraction-domain size, not necessarily particle or grain size.
-- Teach distinct particle-size measurement methods and limitations, including microscopy-based measurement and particle-size distribution analysis.
+Scherrer coherent-domain size is explicitly distinguished from particle/grain size. Sieving, laser diffraction and image analysis are introduced with distribution basis, dispersion and D50 reporting. A quantitative particle-size distribution exercise and method-specific uncertainty treatment remain desirable.
 
 ### 5.3 Numerical/technical checks
 
@@ -247,12 +237,12 @@ All checked MT254 numerical examples were consistent:
 
 ### 5.5 Recommended integration
 
-1. Crystal geometry: orientation, zone axes and stereographic projection foundations.
-2. X-ray production/diffraction: radiation selection, background treatment, Laue and rotating-crystal methods.
-3. Powder diffraction/indexing: non-cubic indexing, precise lattice parameters, solvus and order–disorder examples.
-4. Phase identification/texture: stereographic projections, pole figures, particle-size methods and ordering signatures.
-5. SEM/microanalysis: electron optics, detailed EPMA operation, FIM principles and actual image interpretation.
-6. TEM/electron diffraction: image-formation scheme, diffraction contrast, orientation relationships and a linked STM method-selection exercise.
+1. Deepen orientation and stereographic work with measured pole-figure interpretation and specimen-coordinate transformations.
+2. Add worked Laue/rotating-crystal pattern interpretation and radiation/background-correction examples.
+3. Add a non-cubic indexing exercise and a sourced solvus/order–disorder dataset with identifiable superlattice peaks.
+4. Add a quantitative particle-size distribution exercise with sampling, dispersion and uncertainty.
+5. Attach licensed/original SEM/EDS/EPMA and FIM reference imagery where required; retain the electron-optics and method-selection instruction.
+6. Attach licensed/original TEM bright-field/dark-field and SAED imagery, then assess diffraction contrast and sampling representativeness.
 
 ### 5.6 MT254 bounded remediation — 27 December 2026
 
@@ -263,7 +253,7 @@ A first syllabus-alignment remediation has now been authored in the canonical MT
 - Lesson 6 adds scanning tunnelling microscopy (STM) at method-selection depth and explicitly relates it to AFM without duplicating MT255's fuller surface-probe treatment. It now also explains the TEM objective-lens image plane/back focal plane, aperture roles, and the orientation-sensitive origin and limitations of diffraction contrast. The SEM/TEM/XRD/EPMA/FIM/STM selection matrix is clarified.
 - The authored source and learner bundle receive regression assertions for these named topics. The original six-lesson structure and existing example/practice counts are retained.
 
-This closes the text-level absence of stereographic-projection instruction and FIM/STM explanations, but does not establish academic completeness. Actual licensed/original SEM/TEM micrographs and a SAED image remain necessary for image-interpretation tasks; non-cubic indexing, solvus/order–disorder examples, non-powder XRD methods and independent subject review remain open. Exact-head CI and generator parity must pass before this remediation is treated as validated.
+This closes the previously identified text-level gaps for single-crystal diffraction, non-cubic indexing, solvus/order–disorder, stereographic projection, electron optics/FIM and distinct particle-size methods at an introductory level. It does not establish academic completeness. Actual licensed/original SEM/TEM micrographs and a SAED image remain necessary for image-interpretation tasks; quantitative exercises, independent subject review and exact-head CI/generator parity remain open.
 
 ## 6. MT255 — Instrumental Methods of Analysis
 
