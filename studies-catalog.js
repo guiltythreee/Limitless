@@ -4067,6 +4067,60 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
         ]
       },
       {
+        "id": "execution-transaction-costs:lesson:lesson-1-execution-objectives-benchmarks-and-implementation-shortfall",
+        "kind": "lesson",
+        "title": "Lesson 1. Execution objectives, benchmarks and implementation shortfall",
+        "parentId": "execution-transaction-costs",
+        "capabilities": [
+          "theory"
+        ]
+      }
+      {
+        "id": "execution-transaction-costs:lesson:lesson-2-spread-temporary-impact-and-permanent-impact",
+        "kind": "lesson",
+        "title": "Lesson 2. Spread, temporary impact and permanent impact",
+        "parentId": "execution-transaction-costs",
+        "capabilities": [
+          "theory"
+        ]
+      }
+      {
+        "id": "execution-transaction-costs:lesson:lesson-3-twap-vwap-and-participation-schedules",
+        "kind": "lesson",
+        "title": "Lesson 3. TWAP, VWAP and participation schedules",
+        "parentId": "execution-transaction-costs",
+        "capabilities": [
+          "theory"
+        ]
+      }
+      {
+        "id": "execution-transaction-costs:lesson:lesson-4-the-almgren-chriss-risk-cost-framework",
+        "kind": "lesson",
+        "title": "Lesson 4. The Almgren–Chriss risk-cost framework",
+        "parentId": "execution-transaction-costs",
+        "capabilities": [
+          "theory"
+        ]
+      }
+      {
+        "id": "execution-transaction-costs:lesson:lesson-5-child-order-choice-fill-uncertainty-and-execution-risk",
+        "kind": "lesson",
+        "title": "Lesson 5. Child-order choice, fill uncertainty and execution risk",
+        "parentId": "execution-transaction-costs",
+        "capabilities": [
+          "theory"
+        ]
+      }
+      {
+        "id": "execution-transaction-costs:lesson:lesson-6-transaction-cost-analysis-and-empirical-validation",
+        "kind": "lesson",
+        "title": "Lesson 6. Transaction-cost analysis and empirical validation",
+        "parentId": "execution-transaction-costs",
+        "capabilities": [
+          "theory"
+        ]
+      }
+      {
         "id": "portfolio-optimization",
         "kind": "topic",
         "title": "Portfolio Optimization",
