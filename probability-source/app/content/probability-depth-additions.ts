@@ -401,118 +401,7 @@ export const probabilityDepthAdditions: Record<string, Partial<Lesson>> = {
     body: [
       "Events A and B are conditionally independent given C when P(A∩B|C)=P(A|C)P(B|C), assuming P(C)>0. The definition says that after C is known, learning A supplies no additional information about B. It is a statement about a specified conditioning event or σ-algebra, not a vague claim that two mechanisms are unrelated.",
       "Conditional independence does not imply marginal independence. If two sensors respond independently once the underlying machine state is known, their outputs can still be correlated before that state is observed: both outputs carry information about the same latent state. This is a common-source dependence mechanism.",
-      "The reverse implication also fails: marginal independence need not survive conditioning. Conditioning on a common effect can create dependence between causes. A compact counterexample uses independent fair Bernoulli variables X,Y and conditions on C={X≠Y};
-
-// Chapter 2 additions are kept separately to avoid duplicate lesson keys.
-const probabilityChapter2DepthAdditions: Record<string, Partial<Lesson>> = {
-  "conditional": {
-    body: [
-      "Conditioning on B with P(B)>0 defines a new probability measure P_B(A)=P(A∩B)/P(B). Nonnegativity and normalization are immediate. If A₁,A₂,… are pairwise disjoint, then Aᵢ∩B remain disjoint and their union is (⋃ᵢAᵢ)∩B; countable additivity of P therefore gives countable additivity of P_B. Every probability identity can consequently be reused inside the conditioned model.",
-      "The chain rule is repeated application of the definition, not an independence assumption: P(A₁∩⋯∩Aₙ)=P(A₁)P(A₂|A₁)⋯P(Aₙ|A₁∩⋯∩Aₙ₋₁), whenever the conditional terms are defined. Changing the order changes the conditioning sets. Replacing a conditional factor by a marginal probability requires a separately established independence condition.",
-      "For a finite or countable partition {Bᵢ}, the sets A∩Bᵢ are disjoint and cover A. Thus P(A)=ΣᵢP(A∩Bᵢ)=ΣᵢP(A|Bᵢ)P(Bᵢ). A zero-probability cell contributes P(A∩Bᵢ)=0; the ratio P(A|Bᵢ) is not defined by the elementary formula on that cell.",
-      "If P(B)=0, P(A|B) is not defined by P(A∩B)/P(B); writing 0/0 or cancelling a zero probability is invalid. Conditioning on a continuously distributed variable taking one exact value instead requires a regular conditional law or conditional density.",
-      "Assuming P(A)>0 and P(B)>0, P(A|B) and P(B|A) have different denominators and answer different questions. Their connection is P(A|B)P(B)=P(B|A)P(A), because both sides equal P(A∩B)."
-    ],
-    formulas: [
-      { label: "Conditional probability measure", text: "P_B(A)=P(A∩B)/P(B), P(B)>0" },
-      { label: "Chain rule", text: "P(A₁∩⋯∩Aₙ)=P(A₁)∏ₖ₌₂ⁿP(Aₖ|A₁∩⋯∩Aₖ₋₁)" },
-      { label: "Partition decomposition", text: "P(A)=Σᵢ:P(Bᵢ)>0 P(A|Bᵢ)P(Bᵢ)" }
-    ],
-    examples: [
-      {
-        title: "Deriving the chain rule without independence",
-        problem: "Suppose P(A)=1/2, P(B|A)=2/3 and P(C|A∩B)=1/4. Find P(A∩B∩C), and explain why multiplying the marginal probabilities is unjustified.",
-        steps: [
-          "Apply the definition successively: P(A∩B∩C)=P(A)P(B|A)P(C|A∩B).",
-          "Substitution gives (1/2)(2/3)(1/4)=1/12.",
-          "The product of the three marginal probabilities would require suitable independence assumptions, none of which are given."
-        ]
-      }
-    ]
-  },
-  "conditional-independence": {
-    body: [
-      "For events A and B and C with P(C)>0, conditional independence means P(A∩B|C)=P(A|C)P(B|C). Equivalently, A and B are independent under the conditional probability measure P_C. For random variables, the corresponding statement is factorisation of their conditional joint law into conditional marginals.",
-      "A latent common cause can make conditionally independent observations dependent after the state is hidden. If S is a discrete latent state, then P(A∩B)=ΣₛP(A|S=s)P(B|S=s)P(S=s), whereas P(A)P(B) multiplies two separately averaged likelihoods. An average of products is not generally the product of averages.",
-      "Conditioning can also create dependence between variables that were initially independent. For independent fair bits X,Y, conditioning on C={X≠Y} leaves only (0,1) and (1,0); each conditional marginal is 1/2, but P(X=1,Y=1|C)=0. The conditional joint law therefore does not factorise.",
-      "Pairwise independence does not imply mutual independence. Mutual independence of a family requires the product identity for every finite subfamily, not merely for pairs. Likewise, conditional independence must always name the conditioning event or information σ-algebra and the events or variables for which factorisation is required."
-    ],
-    formulas: [
-      { label: "Conditional independence", text: "P(A∩B|C)=P(A|C)P(B|C), P(C)>0" },
-      { label: "Latent-state mixture", text: "P(A∩B)=ΣₛP(A|S=s)P(B|S=s)P(S=s)" },
-      { label: "Mutual independence", text: "P(⋂ᵢAᵢ)=∏ᵢP(Aᵢ) for every finite subfamily" }
-    ],
-    examples: [
-      {
-        title: "A common cause induces dependence",
-        problem: "A fair latent state S is 0 or 1. Given S, X and Y are independent Bernoulli variables with success probability 0.1 for S=0 and 0.9 for S=1. Find their marginal success probabilities, their joint success probability and their covariance.",
-        steps: [
-          "Each marginal success probability is (0.1+0.9)/2=0.5.",
-          "Conditional independence gives P(X=1,Y=1)=(0.1²+0.9²)/2=0.41.",
-          "Cov(X,Y)=E[XY]−E[X]E[Y]=0.41−0.25=0.16. They are independent given S but positively dependent when S is hidden."
-        ]
-      }
-    ]
-  },
-  "total-probability": {
-    body: [
-      "For a finite or countable partition {Bᵢ}, the sets A∩Bᵢ are disjoint and their union is A. Countable additivity gives P(A)=ΣᵢP(A∩Bᵢ)=ΣᵢP(A|Bᵢ)P(Bᵢ). The weights P(Bᵢ) sum to one; an unweighted average is valid only for equal-probability partition cells.",
-      "Bayes' formula follows by dividing P(Bⱼ∩A)=P(A|Bⱼ)P(Bⱼ) by P(A), provided P(A)>0. The denominator includes every route that could produce the evidence. Posterior probabilities over a partition sum to one because their numerators partition the evidence event.",
-      "The same decomposition applies to expectations: for integrable X and a discrete state S, E[X]=ΣₛE[X|S=s]P(S=s). If X is square-integrable, the variance decomposition is Var(X)=E[Var(X|S)]+Var(E[X|S]).",
-      "Conditional independence inside each latent regime does not generally survive mixing. Compute the event probability within each regime first, then average those regime-specific probabilities. Multiplying unconditional marginal probabilities can give the wrong joint probability."
-    ],
-    formulas: [
-      { label: "Countable total probability", text: "P(A)=Σᵢ:P(Bᵢ)>0 P(A|Bᵢ)P(Bᵢ)" },
-      { label: "Bayes from a partition", text: "P(Bⱼ|A)=P(A|Bⱼ)P(Bⱼ)/Σᵢ:P(Bᵢ)>0 P(A|Bᵢ)P(Bᵢ)" },
-      { label: "Total expectation", text: "E[X]=E[E[X|S]]" },
-      { label: "Total variance", text: "Var(X)=E[Var(X|S)]+Var(E[X|S])" }
-    ],
-    examples: [
-      {
-        title: "A mixture changes dependence",
-        problem: "Two equally likely regimes have independent component failures within each regime. Each component fails with probability 0.1 in regime 1 and 0.9 in regime 2. Find the unconditional probability both fail and compare it with the product of the marginal failure probabilities.",
-        steps: [
-          "Each marginal failure probability is (0.1+0.9)/2=0.5.",
-          "The joint failure probability is the regime-weighted average (0.1²+0.9²)/2=0.41.",
-          "The product of the marginal probabilities is 0.25, not 0.41. Conditional independence within regimes does not imply unconditional independence."
-        ]
-      }
-    ]
-  },
-  "bayes": {
-    body: [
-      "For a finite or countable hypothesis partition {Hᵢ}, Bayes' theorem gives P(Hⱼ|E)=P(E|Hⱼ)P(Hⱼ)/ΣᵢP(E|Hᵢ)P(Hᵢ), provided P(E)>0. The prior is the probability before the evidence, the likelihood describes the evidence under a hypothesis, and the denominator normalizes across all hypotheses.",
-      "For two hypotheses with positive prior probabilities and P(E|Hᶜ)>0, posterior odds equal prior odds multiplied by the likelihood ratio P(E|H)/P(E|Hᶜ). If a likelihood is zero, use Bayes' probability formula directly and check whether the posterior is a boundary value. With several signals, likelihood ratios multiply only when the signals are conditionally independent under both H and Hᶜ. Independence under just one hypothesis is insufficient.",
-      "For a continuous parameter θ with prior density π(θ) and likelihood L(θ;x), the posterior density is proportional to L(θ;x)π(θ), with normalizing constant ∫L(u;x)π(u)du. This constant must be finite and positive for a proper posterior. Posterior prediction averages future sampling probabilities over uncertainty in θ.",
-      "Bayesian arithmetic cannot repair a misspecified hypothesis set or likelihood. Check that the hypotheses are exhaustive, the likelihood corresponds to the actual observation mechanism, and the evidence has positive marginal probability. A hypothesis assigned zero prior probability remains impossible under the resulting model."
-    ],
-    formulas: [
-      { label: "Bayes' theorem", text: "P(H|E)=P(E|H)P(H)/P(E), P(E)>0" },
-      { label: "Posterior odds", text: "Odds(H|E)=Odds(H)×P(E|H)/P(E|Hᶜ)" },
-      { label: "Continuous posterior", text: "π(θ|x)=L(θ;x)π(θ)/∫L(u;x)π(u)du" }
-    ],
-    examples: [
-      {
-        title: "Sequential updating with conditionally independent signals",
-        problem: "A hypothesis has prior probability 0.1. Two signals are conditionally independent given the hypothesis and its complement. Each has likelihood ratio 3. Find the posterior probability after both signals.",
-        steps: [
-          "The prior odds are 0.1/0.9=1/9.",
-          "Conditional independence under both hypotheses makes the joint likelihood ratio 3×3=9.",
-          "The posterior odds are 1:1, so the posterior probability is 1/2. Without the stated conditional independence, multiplying likelihood ratios would not be justified."
-        ]
-      }
-    ]
-  }
-};
-
-for (const [lessonId, addition] of Object.entries(probabilityChapter2DepthAdditions)) {
-  const existing = probabilityDepthAdditions[lessonId];
-  if (!existing) throw new Error("Missing Probability depth-addition target: " + lessonId);
-  existing.body = [...(existing.body ?? []), ...(addition.body ?? [])];
-  existing.formulas = [...(existing.formulas ?? []), ...(addition.formulas ?? [])];
-  existing.examples = [...(existing.examples ?? []), ...(addition.examples ?? [])];
-}
- given C, Y is determined by X, even though X and Y were independent before conditioning.",
+      "The reverse implication also fails: marginal independence need not survive conditioning. Conditioning on a common effect can create dependence between causes. A compact counterexample uses independent fair Bernoulli variables X,Y and conditions on C={X≠Y}; given C, Y is determined by X, even though X and Y were independent before conditioning.",
       "For multiple evidence sources, multiplying likelihoods is justified only when the evidence variables are conditionally independent under each hypothesis being compared. Independence under the hypothesis alone is insufficient; the corresponding assumption under its complement must also be checked.",
       "Simpson's paradox is a related warning about aggregation. A pooled rate is a weighted average of subgroup rates, with weights determined by each group's representation in the compared populations. Different weights can reverse a pooled comparison even when every within-group comparison points the other way. The reversal is an arithmetic consequence of conditioning and mixture weights, not proof of a causal effect."
     ],
@@ -822,4 +711,117 @@ for (const [lessonId, addition] of Object.entries(probabilityChapter2DepthAdditi
       }
     ]
   },
+};
 
+
+const probabilityChapter2DepthAdditions: Record<string, Partial<Lesson>> = {
+"conditional": {
+    body: [
+      "Conditioning on B with P(B)>0 defines a new probability measure P_B(A)=P(A∩B)/P(B). Nonnegativity and normalization are immediate. If A₁,A₂,… are pairwise disjoint, then Aᵢ∩B remain disjoint and their union is (⋃ᵢAᵢ)∩B; countable additivity of P therefore gives countable additivity of P_B. Every probability identity can consequently be reused inside the conditioned model.",
+      "The chain rule is repeated application of the definition, not an independence assumption: P(A₁∩⋯∩Aₙ)=P(A₁)P(A₂|A₁)⋯P(Aₙ|A₁∩⋯∩Aₙ₋₁), whenever the conditional terms are defined. Changing the order changes the conditioning sets. Replacing a conditional factor by a marginal probability requires a separately established independence condition.",
+      "For a finite or countable partition {Bᵢ}, the sets A∩Bᵢ are disjoint and cover A. Thus P(A)=ΣᵢP(A∩Bᵢ)=ΣᵢP(A|Bᵢ)P(Bᵢ). A zero-probability cell contributes P(A∩Bᵢ)=0; the ratio P(A|Bᵢ) is not defined by the elementary formula on that cell.",
+      "If P(B)=0, P(A|B) is not defined by P(A∩B)/P(B); writing 0/0 or cancelling a zero probability is invalid. Conditioning on a continuously distributed variable taking one exact value instead requires a regular conditional law or conditional density.",
+      "P(A|B) and P(B|A) have different denominators and answer different questions. Their connection is P(A|B)P(B)=P(B|A)P(A), because both sides equal P(A∩B)."
+    ],
+    formulas: [
+      { label: "Conditional probability measure", text: "P_B(A)=P(A∩B)/P(B), P(B)>0" },
+      { label: "Chain rule", text: "P(A₁∩⋯∩Aₙ)=P(A₁)∏ₖ₌₂ⁿP(Aₖ|A₁∩⋯∩Aₖ₋₁)" },
+      { label: "Partition decomposition", text: "P(A)=ΣᵢP(A|Bᵢ)P(Bᵢ)" }
+    ],
+    examples: [
+      {
+        title: "Deriving the chain rule without independence",
+        problem: "Suppose P(A)=1/2, P(B|A)=2/3 and P(C|A∩B)=1/4. Find P(A∩B∩C), and explain why multiplying the marginal probabilities is unjustified.",
+        steps: [
+          "Apply the definition successively: P(A∩B∩C)=P(A)P(B|A)P(C|A∩B).",
+          "Substitution gives (1/2)(2/3)(1/4)=1/12.",
+          "The product of the three marginal probabilities would require suitable independence assumptions, none of which are given."
+        ]
+      }
+    ]
+  },
+
+  "conditional-independence": {
+    body: [
+      "For events A and B and C with P(C)>0, conditional independence means P(A∩B|C)=P(A|C)P(B|C). Equivalently, A and B are independent under the conditional probability measure P_C. For random variables, the corresponding statement is factorisation of their conditional joint law into conditional marginals.",
+      "A latent common cause can make conditionally independent observations dependent after the state is hidden. If S is a discrete latent state, then P(A∩B)=ΣₛP(A|S=s)P(B|S=s)P(S=s), whereas P(A)P(B) multiplies two separately averaged likelihoods. An average of products is not generally the product of averages.",
+      "Conditioning can also create dependence between variables that were initially independent. For independent fair bits X,Y, conditioning on C={X≠Y} leaves only (0,1) and (1,0); each conditional marginal is 1/2, but P(X=1,Y=1|C)=0. The conditional joint law therefore does not factorise.",
+      "Pairwise independence does not imply mutual independence. Mutual independence of a family requires the product identity for every finite subfamily, not merely for pairs. Likewise, conditional independence must always name the conditioning event or information σ-algebra and the events or variables for which factorisation is required."
+    ],
+    formulas: [
+      { label: "Conditional independence", text: "P(A∩B|C)=P(A|C)P(B|C), P(C)>0" },
+      { label: "Latent-state mixture", text: "P(A∩B)=ΣₛP(A|S=s)P(B|S=s)P(S=s)" },
+      { label: "Mutual independence", text: "P(⋂ᵢAᵢ)=∏ᵢP(Aᵢ) for every finite subfamily" }
+    ],
+    examples: [
+      {
+        title: "A common cause induces dependence",
+        problem: "A fair latent state S is 0 or 1. Given S, X and Y are independent Bernoulli variables with success probability 0.1 for S=0 and 0.9 for S=1. Find their marginal success probabilities, their joint success probability and their covariance.",
+        steps: [
+          "Each marginal success probability is (0.1+0.9)/2=0.5.",
+          "Conditional independence gives P(X=1,Y=1)=(0.1²+0.9²)/2=0.41.",
+          "Cov(X,Y)=E[XY]−E[X]E[Y]=0.41−0.25=0.16. They are independent given S but positively dependent when S is hidden."
+        ]
+      }
+    ]
+  },
+
+  "total-probability": {
+    body: [
+      "For a finite or countable partition {Bᵢ}, the sets A∩Bᵢ are disjoint and their union is A. Countable additivity gives P(A)=ΣᵢP(A∩Bᵢ)=ΣᵢP(A|Bᵢ)P(Bᵢ). The weights P(Bᵢ) sum to one; an unweighted average is valid only for equal-probability partition cells.",
+      "Bayes' formula follows by dividing P(Bⱼ∩A)=P(A|Bⱼ)P(Bⱼ) by P(A), provided P(A)>0. The denominator includes every route that could produce the evidence. Posterior probabilities over a partition sum to one because their numerators partition the evidence event.",
+      "The same decomposition applies to expectations: for integrable X and a discrete state S, E[X]=ΣₛE[X|S=s]P(S=s). If X is square-integrable, the variance decomposition is Var(X)=E[Var(X|S)]+Var(E[X|S]).",
+      "Conditional independence inside each latent regime does not generally survive mixing. Compute the event probability within each regime first, then average those regime-specific probabilities. Multiplying unconditional marginal probabilities can give the wrong joint probability."
+    ],
+    formulas: [
+      { label: "Countable total probability", text: "P(A)=ΣᵢP(A|Bᵢ)P(Bᵢ)" },
+      { label: "Bayes from a partition", text: "P(Bⱼ|A)=P(A|Bⱼ)P(Bⱼ)/ΣᵢP(A|Bᵢ)P(Bᵢ)" },
+      { label: "Total expectation", text: "E[X]=E[E[X|S]]" },
+      { label: "Total variance", text: "Var(X)=E[Var(X|S)]+Var(E[X|S])" }
+    ],
+    examples: [
+      {
+        title: "A mixture changes dependence",
+        problem: "Two equally likely regimes have independent component failures within each regime. Each component fails with probability 0.1 in regime 1 and 0.9 in regime 2. Find the unconditional probability both fail and compare it with the product of the marginal failure probabilities.",
+        steps: [
+          "Each marginal failure probability is (0.1+0.9)/2=0.5.",
+          "The joint failure probability is the regime-weighted average (0.1²+0.9²)/2=0.41.",
+          "The product of the marginal probabilities is 0.25, not 0.41. Conditional independence within regimes does not imply unconditional independence."
+        ]
+      }
+    ]
+  },
+
+  "bayes": {
+    body: [
+      "For a finite or countable hypothesis partition {Hᵢ}, Bayes' theorem gives P(Hⱼ|E)=P(E|Hⱼ)P(Hⱼ)/ΣᵢP(E|Hᵢ)P(Hᵢ), provided P(E)>0. The prior is the probability before the evidence, the likelihood describes the evidence under a hypothesis, and the denominator normalizes across all hypotheses.",
+      "For two hypotheses, posterior odds equal prior odds multiplied by the likelihood ratio P(E|H)/P(E|Hᶜ). With several signals, likelihood ratios multiply only when the signals are conditionally independent under both H and Hᶜ. Independence under just one hypothesis is insufficient.",
+      "For a continuous parameter θ with prior density π(θ) and likelihood L(θ;x), the posterior density is proportional to L(θ;x)π(θ), with normalizing constant ∫L(u;x)π(u)du. This constant must be finite and positive for a proper posterior. Posterior prediction averages future sampling probabilities over uncertainty in θ.",
+      "Bayesian arithmetic cannot repair a misspecified hypothesis set or likelihood. Check that the hypotheses are exhaustive, the likelihood corresponds to the actual observation mechanism, and the evidence has positive marginal probability. A hypothesis assigned zero prior probability remains impossible under the resulting model."
+    ],
+    formulas: [
+      { label: "Bayes' theorem", text: "P(H|E)=P(E|H)P(H)/P(E), P(E)>0" },
+      { label: "Posterior odds", text: "Odds(H|E)=Odds(H)×P(E|H)/P(E|Hᶜ)" },
+      { label: "Continuous posterior", text: "π(θ|x)=L(θ;x)π(θ)/∫L(u;x)π(u)du" }
+    ],
+    examples: [
+      {
+        title: "Sequential updating with conditionally independent signals",
+        problem: "A hypothesis has prior probability 0.1. Two signals are conditionally independent given the hypothesis and its complement. Each has likelihood ratio 3. Find the posterior probability after both signals.",
+        steps: [
+          "The prior odds are 0.1/0.9=1/9.",
+          "Conditional independence under both hypotheses makes the joint likelihood ratio 3×3=9.",
+          "The posterior odds are 1:1, so the posterior probability is 1/2. Without the stated conditional independence, multiplying likelihood ratios would not be justified."
+        ]
+      }
+    ]
+  },
+};
+
+for (const [lessonId, addition] of Object.entries(probabilityChapter2DepthAdditions)) {
+  const existing = probabilityDepthAdditions[lessonId];
+  if (!existing) throw new Error("Missing Probability depth-addition target: " + lessonId);
+  existing.body = [...(existing.body ?? []), ...(addition.body ?? [])];
+  existing.formulas = [...(existing.formulas ?? []), ...(addition.formulas ?? [])];
+  existing.examples = [...(existing.examples ?? []), ...(addition.examples ?? [])];
+}
