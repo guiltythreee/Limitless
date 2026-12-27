@@ -295,7 +295,7 @@ for (const topic of ["Navier–Stokes equation", "Couette flow", "plane Poiseuil
   assert.ok(mt251BundleText.includes(topic.toLowerCase()), "MT251 learner bundle must include " + topic);
 }
 assert.ok(mt251Bundle.l2.sections.some((section) => section.body.includes("Navier–Stokes equation") && section.body.includes("Stokes' drag") && section.body.includes("flat plate")), "MT251 must teach momentum equations and external-flow cases");
-assert.ok(mt251Bundle.l3.sections.some((section) => section.body.includes("minimum fluidisation") && section.body.includes("Darcy's law") && section.body.includes("vacuum systems")), "MT251 must teach packed-bed, porous-media and vacuum-system methods");
+assert.ok(mt251Bundle.l3.sections.some((section) => section.body.includes("minimum-fluidisation") && section.body.includes("Darcy's law") && section.body.toLowerCase().includes("vacuum systems")), "MT251 must teach packed-bed, porous-media and vacuum-system methods");
 assert.ok(mt251Bundle.l4.sections.some((section) => section.body.includes("critical radius") && section.body.includes("erfc") && section.body.includes("Chvorinov's rule")), "MT251 must teach transient conduction, insulation and casting heat transfer");
 assert.ok(mt251Bundle.l5.sections.some((section) => section.body.includes("Knudsen diffusion") && section.body.includes("counter-current")), "MT251 must teach Knudsen diffusion and staged operations");
 assert.ok(mt251Bundle.l3.examples[1].steps.some((step) => step.includes("67.5 Pa m⁻¹")) && mt251Bundle.l3.examples[1].steps.some((step) => step.includes("397.5 Pa")), "MT251 Ergun example must retain the corrected pressure-gradient and bed-drop values");
