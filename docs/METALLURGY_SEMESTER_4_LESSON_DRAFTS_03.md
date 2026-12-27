@@ -66,6 +66,10 @@ In a real plant, the measured pressure difference may include elevation head, ac
 - Darcy porous-media law: `u=−(k_perm/μ)(dP/dx)`.
 - Pump hydraulic power: `P_h=ρgQH`.
 - Vacuum throughput: `Q_th=pS`; conductance: `C=Q_th/(p_1−p_2)`.
+- Tube-bank pressure-drop estimate (supplied geometry-specific coefficient): `ΔP=K_bank(ρU_max²/2)`.
+- Isentropic critical pressure ratio: `p*/p_0=[2/(γ+1)]^{γ/(γ−1)}`; throat temperature: `T*/T_0=2/(γ+1)`.
+- Chamber evacuation at constant effective speed and negligible gas load: `S_eff=(V/t)ln(p_0/p_1)`.
+- Pump speed with finite line conductance: `1/S_eff=1/S_p+1/C`.
 
 ### Worked example 1 — Pressure loss in a turbulent pipe
 
