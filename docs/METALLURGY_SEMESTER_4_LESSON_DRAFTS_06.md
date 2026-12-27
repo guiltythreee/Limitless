@@ -335,7 +335,7 @@ For method selection, use XRD for representative crystalline phase/lattice infor
 - FIM: field-ion image from a sharp, high-field specimen tip.
 - TEM image plane: objective lens forms a real-space image.
 - TEM back focal plane: objective lens forms a diffraction pattern.
-- Simplified dislocation invisibility: `g·b=0` under stated two-beam assumptions.
+- Simplified dislocation invisibility: g·b=0 under stated two-beam assumptions.
 
 ### Worked example 1 — Interplanar spacing from a calibrated diffraction pattern
 
