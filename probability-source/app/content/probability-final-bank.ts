@@ -7883,6 +7883,19 @@ export const finalQuizBank: Record<string, QuizItem[]> =
       "explanation": "This is an adapted, integrable process and E[M₀]=E[M₁]=E[M₂]=0. But a martingale must satisfy E[M₂|F₁]=M₁ almost surely. Since F₁ reveals ε and M₂ is identically zero, E[M₂|F₁]=0, whereas M₁=ε∈{−1,+1}; the identity fails on every outcome. Thus constant expectations are necessary for an integrable martingale, but they are not sufficient. Why the other options are wrong: (A) Equality of unconditional means does not imply the required conditional-mean identity. (C) Adaptedness and integrability are also necessary, but do not replace the martingale condition. (D) Independence is not required; the counterexample fails because the conditional expectation is not the current value.",
       "difficulty": "hard",
       "source": "new-MART-09"
+    },
+    {
+      "question": "A two-period trading desk holds position q₁=2 before observing the first innovation ξ₁, where ξ₁ is equally likely to be −1 or +1. After observing ξ₁, it chooses q₂=3 if ξ₁=+1 and q₂=1 if ξ₁=−1. The second innovation satisfies E[ξ₂|F₁]=0 and E[ξ₂²|F₁]=4. With cumulative P&L Π=2ξ₁+q₂ξ₂, what are E[Π] and Var(Π)?",
+      "options": [
+        "E[Π]=0 and Var(Π)=24",
+        "E[Π]=0 and Var(Π)=20",
+        "E[Π]=2 and Var(Π)=24",
+        "E[Π]=0 and Var(Π)=44"
+      ],
+      "answer": 0,
+      "explanation": "The positions are predictable: q₁ is fixed and q₂ is F₁-measurable. Therefore E[2ξ₁]=0 and E[q₂ξ₂]=E[q₂E[ξ₂|F₁]]=0, so E[Π]=0. For the variance, the first-period term has variance 4E[ξ₁²]=4. The cross term has expectation zero because E[ξ₂|F₁]=0. The second-period contribution is E[q₂²ξ₂²]=E[q₂²E[ξ₂²|F₁]]=4E[q₂²]=4(9/2+1/2)=20. Hence Var(Π)=4+20=24. No independence between ξ₁ and ξ₂ is assumed; the conditional moment statements are sufficient. Why the other options are wrong: (B) omits the first-period P&L variance. (C) treats a position chosen from past information as if it could create a positive conditional mean in the next zero-mean innovation. (D) sums the two possible squared positions without weighting by their probabilities.",
+      "difficulty": "hard",
+      "source": "new-MART-10"
     }
   ],
   "mcmc": [
