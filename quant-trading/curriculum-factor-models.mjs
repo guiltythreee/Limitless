@@ -275,14 +275,14 @@ export const QUANT_CURRICULUM_FACTOR_MODELS = {
           {
             "id": "factor-2-exercise-5",
             "level": "hard",
-            "q": "An equal-weight portfolio has returns 1%, 0% and −1%; a value-weight portfolio has weights 0.8, 0.1, 0.1. Compute both returns.",
-            "a": "Equal-weight return is 0%; value-weight return is 0.8%−0.1%=0.7%.",
+            "q": "Three assets have returns 2%, −1% and 0.5%. Their portfolio weights are equal in one construction and (0.6,0.3,0.1) in another. Compute both returns, compare each asset's contribution, and explain why the higher-return weighting is not evidence of a valid historical factor construction unless the weights were fixed before the return interval.",
+            "a": "Equal-weight return=(2−1+0.5)/3=0.5%. The second return is 0.6(2%)+0.3(−1%)+0.1(0.5%)=0.05%. Contributions are (0.4%,−0.3%,0.05%). The weighted portfolio underperforms here because it assigns substantial weight to the negative-return asset. Both calculations are valid arithmetic; historical validity additionally requires weights and eligibility to be known before the measured returns, with a documented rebalancing and corporate-action convention.",
             "hints": [
-              "Apply each weighting scheme.",
-              "Check weights sum to one.",
-              "Compare constituent influence."
+              "Check each weight vector sums to one.",
+              "Compute the three weighted contributions separately before summing.",
+              "Separate realised arithmetic from point-in-time portfolio construction."
             ],
-            "commonWrong": "Weighting conventions materially change the factor return."
+            "commonWrong": "A portfolio return calculation does not establish that its weights were historically available or implementable."
           },
           {
             "id": "factor-2-exercise-6",
@@ -737,14 +737,14 @@ export const QUANT_CURRICULUM_FACTOR_MODELS = {
           {
             "id": "factor-5-exercise-5",
             "level": "hard",
-            "q": "A researcher tests 100 independent null hypotheses at 5% with no correction. What is the expected number of false positives?",
-            "a": "100×0.05=5 false positives in expectation.",
+            "q": "One hundred independent true-null hypotheses are tested at 5%. Compute the expected number of false positives and the probability of at least one. Then apply the Bonferroni threshold for a 5% family-wise error target and explain what this correction does not solve.",
+            "a": "The expected false-positive count is 100(0.05)=5. Under independence, the probability of at least one is 1−0.95¹⁰⁰≈0.9941. The Bonferroni per-test threshold is 0.05/100=0.0005, which controls family-wise error at no more than 5% without requiring independence. It does not correct unrecorded hypotheses, data leakage, misspecified tests or selection outside the declared family.",
             "hints": [
-              "Multiply trial count by per-test error rate.",
-              "State independence is not needed for expectation.",
-              "Interpret as an average, not an exact count."
+              "Use linearity of expectation for the count.",
+              "Use the complement probability for at least one false positive.",
+              "Divide the family-wise target by the number of tests for Bonferroni and state its scope."
             ],
-            "commonWrong": "Five is an expectation, not a guarantee in each experiment."
+            "commonWrong": "A multiple-testing threshold only controls the declared test family under valid individual p-values; it cannot repair leakage or an incomplete search ledger."
           },
           {
             "id": "factor-5-exercise-6",
