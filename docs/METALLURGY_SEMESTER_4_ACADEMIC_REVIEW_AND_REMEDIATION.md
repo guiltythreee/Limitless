@@ -22,44 +22,33 @@ The six-course set is a substantial authored draft, not a syllabus-complete or i
 
 ## 2. MT251 — Transport Phenomena
 
-The departmental outline allocates 56 teaching hours: 26 momentum transfer, 20 heat transfer and 10 mass transfer. The six lessons establish a useful introductory sequence but do not cover a substantial part of that scope.
+The departmental outline allocates 56 teaching hours: 26 momentum transfer, 20 heat transfer and 10 mass transfer. The original six lessons were materially incomplete. The 27 December remediation adds the major missing transport relations and methods while preserving the six-lesson structure; several specialist applications still need deeper worked problems and independent review.
 
 ### 2.1 Momentum transfer — Lessons 1–3
 
 | Syllabus item | Authored coverage | Finding |
 |---|---|---|
 | Fluid properties; Newtonian/non-Newtonian fluids | Lesson 2 | Covered |
-| Flow along inclined planes; parallel-plate flow | None | Missing |
+| Flow along inclined planes; parallel-plate flow | Lesson 2: inclined film, Couette and plane Poiseuille flow | Introductory coverage added |
 | Circular-pipe flow; continuity | Lessons 1–2 | Covered |
-| Navier–Stokes equation | Momentum balance discussed; equation not explicitly developed | Missing explicit treatment |
-| Creeping flow around a sphere; Stokes' law | None | Missing |
+| Navier–Stokes equation | Lesson 2 simplified incompressible Newtonian vector form and assumptions | Introductory coverage added |
+| Creeping flow around a sphere; Stokes' law | Lesson 2 Stokes drag with particle-Reynolds-number condition and solved practice | Covered at introductory level |
 | Turbulent/complex flow; friction factor | Lesson 3, Darcy–Weisbach and friction factors | Partial |
-| Flow over flat plates and submerged bodies | None | Missing |
+| Flow over flat plates and submerged bodies | Lesson 2 laminar flat-plate boundary layer and average skin-friction coefficient | Introductory correlation added; turbulent/body-specific cases remain |
 | Packed beds; Ergun equation | Lesson 3 | Covered; worked example had an arithmetic error, corrected in this branch |
-| Darcy's law for porous media; Tube Bundle Theory | Not explicitly developed | Missing |
-| Fluidised beds | Conceptual mention; no minimum-fluidisation calculation | Partial |
-| Bernoulli equation and friction losses | Friction losses taught; Bernoulli not developed | Missing |
-| Ladle flow, Pitot tubes and head meters | None | Missing |
-| Pumps and compressible flow | Pump selection mentioned generally; compressible flow not developed | Missing |
-| Isentropic flow; convergent-divergent nozzles | None | Missing |
-| Vacuum pumps, conductance, throughput, diffusion and ion pumps | None | Missing |
+| Darcy's law for porous media; Tube Bundle Theory | Lesson 3 Darcy permeability relation; tube-bank geometry/correlation selection discussed | Darcy law covered; tube-bundle calculation remains partial |
+| Fluidised beds | Lesson 3 minimum-fluidisation force balance and Ergun linkage | Introductory calculation added; full operating-window design remains |
+| Bernoulli equation and friction losses | Lesson 3 mechanical-energy balance with pump head and losses | Covered at introductory level |
+| Ladle flow, Pitot tubes and head meters | Lesson 3 Venturi/orifice/Pitot principles; no ladle-specific worked flow field | Flow-meter principles covered; ladle application remains partial |
+| Pumps and compressible flow | Lesson 3 pump head/power and compressible-gas/nozzle regime discussion | Introductory coverage added; isentropic nozzle calculations remain |
+| Isentropic flow; convergent-divergent nozzles | Choking and convergent-divergent nozzle behaviour described qualitatively | Partial; no full isentropic nozzle calculation |
+| Vacuum pumps, conductance, throughput, diffusion and ion pumps | Lesson 3 throughput, conductance and effective pumping-speed relations | Partial; diffusion/ion-pump mechanisms need separate depth |
 
-Darcy–Weisbach pipe pressure loss is not Darcy's law for porous-media flow. A generic pump mention is not a pump-system calculation.
+Darcy–Weisbach and Darcy porous-media flow are now distinguished explicitly. Pump head and hydraulic power are included; a full pump-system curve and specialist vacuum-pump selection remain beyond the present worked examples.
 
 ### 2.2 Heat transfer — Lesson 4
 
-The lesson provides an introduction to Fourier conduction, plane/cylindrical walls, thermal resistance, Biot number, convection and grey-surface radiation. The following syllabus topics are not developed sufficiently:
-
-- Critical thickness of insulation.
-- Transient conduction in finite and semi-infinite systems.
-- Error-function solutions and chart methods.
-- Finite-difference heat-conduction methods.
-- Natural- and forced-convection correlations with selection and calculations.
-- Heat exchangers and logarithmic mean temperature difference (LMTD).
-- Derivation and application of Chvorinov's rule.
-- Black-body radiation, radiation resistance, shields and radiation in gases.
-
-Naming dimensionless groups is not equivalent to teaching correlation selection and calculation.
+Lesson 4 now adds critical insulation radius for cylinders/spheres; semi-infinite transient conduction with an error-function solution; finite-body charts and finite-difference stability; Dittus–Boelter forced-convection selection and natural-convection correlation selection; heat-exchanger LMTD; Chvorinov's rule; and radiation shields/resistance-network limitations. Black-body radiation is the `ε=1` limit of the Stefan–Boltzmann relation. Remaining depth: worked finite-difference and heat-exchanger design problems, radiation in participating furnace gases and a full multi-surface radiation network.
 
 ### 2.3 Mass transfer — Lesson 5
 
@@ -67,15 +56,15 @@ Naming dimensionless groups is not equivalent to teaching correlation selection 
 |---|---|---|
 | Steady diffusion; Fick's first law | Explicit | Covered |
 | Molar diffusivity and concentration basis | Explained | Partial |
-| Bulk flow | Not developed | Missing |
-| Logarithmic mean concentration difference | None | Missing |
+| Bulk flow | Lesson 5 total molar flux decomposition and stagnant-film distinction | Introductory coverage added |
+| Logarithmic mean concentration difference | Lesson 5 logarithmic mean concentration difference | Relation added; worked design problem remains |
 | Ordinary diffusion | Fickian diffusion and applications | Covered |
-| Knudsen diffusion | None | Missing |
+| Knudsen diffusion | Lesson 5 pore-scale diffusivity and Bosanquet approximation | Relation and solved practice added |
 | Unsteady diffusion; Fick's second law | Included with diffusion length | Covered |
 | Homogenisation heat treatment | Application discussion | Partial |
 | Mass-transfer coefficients; Sherwood/Schmidt numbers | Included | Covered |
-| Staged operations and counter-current cascade | None | Missing |
-| Determining number of stages | None | Missing |
+| Staged operations and counter-current cascade | Lesson 5 counter-current leaching/extraction and equilibrium/operating-line stepping | Introductory method added; full stage-count design problem remains |
+| Determining number of stages | Lesson 5 theoretical-stage stepping (McCabe–Thiele for suitable systems) | Concept introduced; quantitative stage-count exercise remains |
 
 The staged-operation gap is material: the outline expects learners to determine stage count, not only calculate a mass-transfer coefficient.
 
@@ -92,18 +81,15 @@ Lesson 3's Ergun example uses gas density 1.0 kg m⁻³, dynamic viscosity 1.0×
 
 The viscous contribution was understated by a factor of four; the inertial term was correct. The source lesson and generated MT251 learner bundle have now both been corrected. The tranche's numerical-audit summary has also been corrected. Exact-head regeneration and tests remain to be run.
 
-### 2.5 Recommended integration
+### 2.5 Remediation completed and remaining depth
 
-Retain the six-lesson progression and extend it rather than inserting disconnected paragraphs:
+- Lesson 2 now includes the simplified Navier–Stokes form, Couette/plane-Poiseuille/inclined-film flow, Stokes drag and laminar flat-plate boundary-layer relations.
+- Lesson 3 now includes minimum-fluidisation force balance, Darcy porous-media flow, tube-bank correlation limits, Bernoulli/pump head and power, Venturi/orifice/Pitot principles, compressible/nozzle behaviour and vacuum throughput/conductance.
+- Lesson 4 now includes critical insulation radius, semi-infinite transient conduction/error-function solutions, finite-difference stability, convection-correlation selection, LMTD, Chvorinov and radiation shields.
+- Lesson 5 now includes bulk-flow contribution, logarithmic mean concentration difference, Knudsen/Bosanquet diffusion and staged counter-current operation with theoretical-stage stepping.
+- Replaced selected practice questions with Stokes-drag, minimum-fluidisation, LMTD and Knudsen-diffusion calculations. The original lesson/example/exercise counts remain unchanged.
 
-1. Transport foundations — retain conservation/constitutive foundations; add governing differential balances.
-2. Laminar momentum transport — inclined-plane and parallel-plate flow, Navier–Stokes applications, creeping flow and Stokes' law.
-3. Engineering flow systems — corrected Ergun example; Darcy porous-media flow, tube bundles, fluidisation, Bernoulli, meters, pumps, compressible flow and vacuum systems.
-4. Heat transport — transient methods, finite differences, convection correlations, heat exchangers/LMTD, Chvorinov and radiation networks.
-5. Mass transport — bulk-flow effects, logarithmic mean concentration difference, Knudsen diffusion and staged counter-current calculations.
-6. Coupled transport — retain solidification/model validation and use it to integrate the expanded transport methods.
-
-Respect the published 26/20/10-hour split; six lessons must not be assumed to represent six equal units.
+Remaining depth: tube-bundle and vacuum-pump design, isentropic nozzle calculations, full finite-difference and heat-exchanger design exercises, radiation in participating gases, quantitative counter-current stage count and a ladle-flow application. Respect the published 26/20/10-hour split; six lessons must not be assumed to represent six equal units.
 
 ## 3. MT252 — Phase Diagrams
 
