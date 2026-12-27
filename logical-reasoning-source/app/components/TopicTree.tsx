@@ -1,7 +1,7 @@
 "use client";
 
 import { createElement, useEffect, useRef, useState } from "react";
-import { lessons, pathways, ranks, unitOf } from "../content";
+import { lessons, pathways, chapters, unitOf } from "../content";
 import { createChapterNavigation } from "../../../shared/studies/ChapterNavigation";
 
 const KEY = "lr-open-chapters-session";
@@ -62,7 +62,7 @@ export default function TopicTree({
     pathwayId,
     pathways,
     lessons,
-    ranks,
+    chapters,
     activeId,
     completed,
     unitOf,
