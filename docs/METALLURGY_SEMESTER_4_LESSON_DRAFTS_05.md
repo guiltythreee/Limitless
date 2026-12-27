@@ -64,6 +64,7 @@ At a gas–liquid or liquid–solid interface, chemical reaction and transport m
 - Knudsen diffusivity: `D_K=(2/3)r_p√(8RT/(πM_A))`.
 - Bosanquet approximation: `1/D_eff=1/D_AB+1/D_K`.
 - Kremser relation for ideal counter-current extraction stages with linear equilibrium: `x_N/x₀=(E−1)/(E^{N+1}−1)=1/(1+E+⋯+E^N)`, where E=mV/L.
+- Counter-current extraction operating line: `y_{n+1}=(L/V)(x_n−x_N)` for constant flow rates and solute-free fresh solvent.
 
 ### Worked example 1 — Steady diffusion through a solid layer
 
@@ -97,6 +98,16 @@ For three stages,
 `x₃/x₀=1/(1+2+2²+2³)=1/15=0.0667`, so `x₃=0.667 kg m⁻³`. Three stages meet the target.
 
 The minimum is therefore **three ideal equilibrium stages**. A real plant may require more physical stages because stage efficiency is below 100%; the Kremser result is not a direct vessel count without an efficiency/design allowance.
+
+**Graphical McCabe–Thiele construction.** Take `m=0.50`, so `L/V=m/E=0.25`. For the three-stage result `x₃=0.667 kg m⁻³`, the operating line is `y_{n+1}=0.25(x_n−0.667)`; the equilibrium line is `y_n=0.50x_n`. Start at the feed point `x₀=10.0` on the operating line, move horizontally to the equilibrium line, then vertically to the operating line. Repeat until the fresh-solvent boundary `y₄=0` is reached.
+
+| Stage | Entering raffinate xₙ₋₁ (kg m⁻³) | Equilibrium extract yₙ (kg m⁻³) | Leaving raffinate xₙ (kg m⁻³) | Next extract yₙ₊₁ (kg m⁻³) |
+|---:|---:|---:|---:|---:|
+| 1 | 10.000 | 2.333 | 4.667 | 1.000 |
+| 2 | 4.667 | 1.000 | 2.000 | 0.333 |
+| 3 | 2.000 | 0.333 | 0.667 | 0.000 |
+
+The three horizontal/vertical steps are the three ideal stages. Plot `y=0.50x` and `y=0.25(x−0.667)` on the same `x-y` axes; the table supplies the coordinates for the staircase. The graphical construction and Kremser result agree.
 
 ### Solved practice
 
