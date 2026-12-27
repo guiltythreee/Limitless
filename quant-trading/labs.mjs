@@ -135,10 +135,10 @@ export const QUANT_TOPIC_LABS = {
       "Price a European call with S = 100, K = 100, r = 5%, σ = 20%, T = 1 by plain Monte Carlo with 200,000 draws. The exact Black–Scholes price is 10.4506.",
       "Repeat with antithetic variates (use Z and −Z).",
       "Add a control variate using S_T, whose expectation S·e^{rT} is known.",
-      "For K = 180 compare plain sampling with a proposal Z = 2.2 + ε, ε ~ N(0,1). Weight each payoff by φ(Z)/φ(Z−2.8) = exp(−2.8Z + 2.8²/2); report the weighted estimate, standard error and weight diagnostics.",
+      "For K = 180 compare plain sampling with a proposal Z = 2.2 + ε, ε ~ N(0,1). Weight each payoff by φ(Z)/φ(Z−2.2) = exp(−2.2Z + 2.2²/2); report the weighted estimate, standard error, likelihood-weight effective sample size, maximum weight and selected weight quantiles.",
       "Report mean, standard error and RMSE for each method in one table."
     ],
-    check: "All estimates should be within about three standard errors of 10.4506. Antithetic sampling should roughly halve the standard error here (about 0.033 down to about 0.016 at this sample size); the control variate should do better still; importance sampling helps most for deep out-of-the-money strikes."
+    check: "For the at-the-money K=100 case, the plain, antithetic and control-variate estimates should be statistically compatible with 10.4506 at roughly three reported standard errors; antithetic sampling should roughly halve the standard error here (about 0.033 down to about 0.016), with the control variate doing better still. Evaluate the K=180 importance-sampling estimate against its own deep-out-of-the-money Black–Scholes benchmark (about 0.02864), not against the at-the-money price. A lower standard error must be reported alongside likelihood-weight concentration diagnostics."
   }],
   "stochastic-calculus": [{
     title: "Four worked derivations with answers",
