@@ -69,7 +69,7 @@ For a casting, latent heat released during solidification changes the energy bal
 - Heat-exchanger LMTD: `ΔT_lm=(ΔT_1−ΔT_2)/ln(ΔT_1/ΔT_2)`; `Q̇=UAΔT_lm`.
 - Chvorinov's rule: `t_s=B(V/A)^n`.
 
-### Worked example 1 — Heat loss through a cylindrical refractory
+### Worked example 1 — Cylindrical refractory heat loss and critical insulation radius
 
 **Problem.** A cylindrical furnace lining has inner radius `r_i=0.10 m`, outer radius `r_o=0.20 m`, length `L=2.0 m` and constant conductivity `k=1.5 W m⁻¹ K⁻¹`. The inner and outer surface temperatures are `800 °C` and `300 °C`. Estimate steady radial heat loss, neglecting end effects.
 
@@ -82,6 +82,12 @@ Since `ln 2=0.6931`,
 `Q̇≈9424.8/0.6931≈13,600 W=13.6 kW`.
 
 The calculation assumes constant conductivity and fixed surface temperatures. It excludes external convection and radiation beyond the stated outer surface.
+
+Now consider adding a cylindrical insulation layer with conductivity `k_ins=0.080 W m⁻¹ K⁻¹` to a cylinder whose bare outer radius is `0.20 m`. If the external convection coefficient is `h=15 W m⁻² K⁻¹`, the critical radius is
+
+`r_c=k_ins/h=0.080/15=5.33×10⁻³ m=5.33 mm`.
+
+The bare radius (`200 mm`) is much greater than the critical radius. Under this convection-only criterion, adding insulation increases the total thermal resistance and reduces heat loss. The critical-radius test predicts the direction of the change; calculating the new heat rate still requires the insulation thickness and the outer boundary conditions.
 
 ### Worked example 2 — Radiation from a hot surface
 
@@ -113,8 +119,8 @@ The fourth-power law requires kelvin. The result assumes a large enclosure and a
 4. **A surface at `500 K` exchanges heat with fluid at `400 K`; `h=30 W m⁻² K⁻¹` and `A=0.50 m²`. Find convective heat rate.**  
    `Q̇=30×0.50×100=1500 W`.
 
-5. **Why must absolute temperature be used in the Stefan–Boltzmann equation?**  
-   The fourth-power radiation law is defined on the absolute thermodynamic temperature scale; Celsius raised to the fourth power has no physical meaning here.
+5. **An explicit one-dimensional finite-difference model uses `α_t=5.0×10⁻⁶ m² s⁻¹`, grid spacing `Δx=0.010 m` and time step `Δt=5.0 s`. Calculate the Fourier number and the maximum time step allowed by `Fo≤1/2`. Is the chosen step stable?**  
+   `Fo=α_tΔt/(Δx)²=(5.0×10⁻⁶×5.0)/(0.010)²=0.25`. The maximum stable time step is `Δt_max=0.5(Δx)²/α_t=10.0 s`; the chosen `5.0 s` step satisfies the stability limit.
 
 6. **A heat exchanger has terminal temperature differences of 100 K and 50 K, with `U=500 W m⁻² K⁻¹` and `A=2.0 m²`. Estimate heat duty using LMTD.**  
    `ΔT_lm=(100−50)/ln(100/50)=72.1 K`; `Q̇=UAΔT_lm=500×2×72.1=72.1 kW`.
