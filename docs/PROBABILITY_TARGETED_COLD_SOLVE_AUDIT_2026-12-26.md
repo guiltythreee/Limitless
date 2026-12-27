@@ -1737,4 +1737,20 @@ The Bayesian lesson was also expanded to derive the Beta posterior from its dens
 
 ## Final reconciliation after Bayesian inference replacement
 
-The latest source now contains **650 historical entries**, of which **616 are active** (585 MCQ, 31 numeric-response) and **34 are archived** (24 MCQ, 10 numeric-response). All 616 currently active questions have independent answer-key cold-solve coverage. The ten-question Bayesian inference bank review added one new Gamma–Poisson predictive problem and archived one redundant Beta posterior-mean plug-in; both the new problem and the retired original were independently solved before disposition. The historical key `bayesian-inference:1` remains resolvable.
+At the expectation/variance checkpoint, the source contained **650 historical entries**, of which **616 were active** (585 MCQ, 31 numeric-response) and **34 were archived** (24 MCQ, 10 numeric-response). All 616 active questions at that checkpoint had independent answer-key cold-solve coverage. The ten-question Bayesian inference bank review added one new Gamma–Poisson predictive problem and archived one redundant Beta posterior-mean plug-in; both the new problem and the retired original were independently solved before disposition. The historical key `bayesian-inference:1` remains resolvable.
+
+
+## Martingale counterexample — independent verification of the new assessment
+
+The added item `martingales:8` / `new-MART-09` was independently solved from its finite probability-space construction:
+
+- Ω={−1,+1}, each point has probability 1/2; ℱ₀={∅,Ω} and ℱ₁=ℱ₂=σ(ε).
+- M₀=0, M₁=ε, M₂=0. Each variable is integrable and adapted, and E[M₀]=E[M₁]=E[M₂]=0.
+- The martingale condition at n=1 would require E[M₂|ℱ₁]=M₁. The left side is identically zero because M₂=0; the right side is ε, which is either −1 or +1. The equality fails on every outcome.
+- Therefore equality of unconditional expectations is necessary for an integrable martingale but not sufficient. The keyed answer is option B (index 1).
+
+The stochastic-process extension increases from 36 to **37 active questions**; the martingale bank increases from 8 to **9**. The new item is a multiple-choice proof/counterexample task, so the active numeric count remains 31.
+
+## Latest source reconciliation after martingale addition
+
+The canonical source now contains **651 historical entries**, **617 active questions** (586 MCQ, 31 numeric-response), and **34 archived questions** (24 MCQ, 10 numeric-response). The new counterexample was independently verified above; it is not included in the earlier 638-question pre-retirement cold-solve batch.
