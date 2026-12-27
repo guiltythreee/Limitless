@@ -254,6 +254,17 @@ All checked MT254 numerical examples were consistent:
 5. SEM/microanalysis: electron optics, detailed EPMA operation, FIM principles and actual image interpretation.
 6. TEM/electron diffraction: image-formation scheme, diffraction contrast, orientation relationships and a linked STM method-selection exercise.
 
+### 5.6 MT254 bounded remediation — 27 December 2026
+
+A first syllabus-alignment remediation has now been authored in the canonical MT254 lesson tranches and mirrored into the generated learner bundle:
+
+- Lesson 4 adds stereographic projection construction, the half-angle radial relation, pole figures, orientation conventions, and a distinction between coherent-domain size and particle-size methods (sieving, laser diffraction and image analysis, including the stated distribution basis and D50).
+- Lesson 5 adds electron-optics fundamentals (gun, condenser/objective lenses, apertures, aberrations and operating trade-offs) and field-ion microscopy (FIM), including its sharp-tip/high-field principle and boundary from EPMA/atom-probe analysis.
+- Lesson 6 adds scanning tunnelling microscopy (STM) at method-selection depth and explicitly relates it to AFM without duplicating MT255's fuller surface-probe treatment. The SEM/TEM/XRD/EPMA/FIM/STM selection matrix is clarified.
+- The authored source and learner bundle receive regression assertions for these named topics. The original six-lesson structure and existing example/practice counts are retained.
+
+This closes the text-level absence of stereographic-projection instruction and FIM/STM explanations, but does not establish academic completeness. Actual licensed/original SEM/TEM micrographs and a SAED image remain necessary for image-interpretation tasks; non-cubic indexing, solvus/order–disorder examples, non-powder XRD methods and independent subject review remain open. Exact-head CI and generator parity must pass before this remediation is treated as validated.
+
 ## 6. MT255 — Instrumental Methods of Analysis
 
 The departmental outline specifies 52 teaching hours, 4 credits and outcomes covering instrumentation principles, sample preparation/calibration, interpretation and reverse engineering across metals, polymers, ceramics, composites and biomedical materials. Its modules allocate 17 h to thermal analysis, 18 h to surface characterisation and 17 h to spectroanalytical methods.
