@@ -341,11 +341,7 @@ assert.ok(mt251Bundle.l4.examples[1].title.includes("Transient temperature field
 assert.ok(mt251Bundle.l4.exercises[3].prompt.includes("grey surface") && mt251Bundle.l4.exercises[3].solution.includes("18.2 kW"), "MT251 practice must retain a quantitative radiation calculation");
 assert.ok(mt251Bundle.l5.formulas.some((item) => item.name === "Counter-current extraction operating line" && item.expr.includes("y_{n+1}") && item.expr.includes("x_N")), "MT251 must expose the extraction operating line for graphical stage construction");
 assert.ok(mt251McCabeText.includes("4.667") && mt251McCabeText.includes("2.000") && mt251McCabeText.includes("0.667") && mt251McCabeText.includes("three ideal stages"), "MT251 must include a three-stage McCabe–Thiele staircase with reproducible coordinates");
-assert.ok(mt251Bundle.l4.formulas.some((item) => item.name === "Explicit interior-node update") && mt251Bundle.l4.formulas.some((item) => item.name === "Insulated end-node update"), "MT251 must expose the explicit transient and insulated-boundary update equations");
-assert.ok(mt251Bundle.l4.examples[1].title.includes("Transient temperature field") && mt251Bundle.l4.examples[1].steps.some((step) => step.includes("525.6") && step.includes("788.3") && step.includes("25 s")), "MT251 must calculate and report the full finite-slab transient temperature field");
-assert.ok(mt251Bundle.l4.exercises[3].prompt.includes("grey surface") && mt251Bundle.l4.exercises[3].solution.includes("18.2 kW"), "MT251 practice must retain a quantitative radiation calculation");
-assert.ok(mt251Bundle.l5.formulas.some((item) => item.name === "Counter-current extraction operating line" && item.expr.includes("y_{n+1}") && item.expr.includes("x_N")), "MT251 must expose the extraction operating line for graphical stage construction");
-assert.ok(mt251Bundle.l5.examples[1].steps.some((step) => step.includes("4.667") && step.includes("2.000") && step.includes("0.667") && step.includes("three ideal stages")), "MT251 must include a three-stage McCabe–Thiele staircase with reproducible coordinates");
+
 
 
 
