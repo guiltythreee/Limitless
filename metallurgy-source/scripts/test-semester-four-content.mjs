@@ -76,9 +76,16 @@ for (const course of SEMESTER_FOUR_COURSES) {
   assert.deepEqual(profile.scope.core, course.topics.map((topic) => topic.title), course.code + " authored lesson topics must be classified as proposed core scope for evidence auditing");
   assert.deepEqual(profile.scope.planned, [], course.code + " must not label already-authored lessons as merely planned");
   assert.deepEqual(profile.references, [], course.code + " must not claim unverified references");
-  assert.ok(profile.outcomes.length >= 2 && profile.outcomes.length <= 3, course.code + " must map its authored draft course outcome families");
+  const expectedOutcomeCounts = { mt251: 3, mt252: 3, mt253: 3, mt254: 2, mt255: 3, mt256: 3 };
+  assert.equal(profile.outcomes.length, expectedOutcomeCounts[courseId], course.code + " must map every outcome family from the curriculum draft");
   assert.ok(profile.outcomes.every((outcome) => ["teaching", "demonstration", "practice", "assessment"].every((kind) => outcome.evidence[kind]?.length > 0)), course.code + " outcomes must map all four evidence types");
   for (const outcome of profile.outcomes) for (const contentId of outcome.evidence.teaching) assert.ok(course.topics.some((topic) => contentId === courseId + ":" + topic.id + ":lesson"), course.code + " outcome evidence must resolve to a registered lesson");
+  const coveredLessonIds = new Set(profile.outcomes.flatMap((outcome) => outcome.evidence.teaching));
+  assert.deepEqual([...coveredLessonIds].sort(), course.topics.map((topic) => courseId + ":" + topic.id + ":lesson").sort(), course.code + " outcome map must cover all six registered lessons");
+  for (const outcome of profile.outcomes) assert.deepEqual(outcome.evidence.demonstration, outcome.evidence.teaching);
+  for (const outcome of profile.outcomes) assert.deepEqual(outcome.evidence.practice, outcome.evidence.teaching);
+  for (const outcome of profile.outcomes) assert.deepEqual(outcome.evidence.assessment, outcome.evidence.teaching);
+  assert.ok(profile.sourceEvidence.sourcePaths.includes("docs/METALLURGY_SEMESTER_4_CURRICULUM_DRAFT.md"), course.code + " outcome source must be recorded");
   assert.equal(profile.topicEvidence?.length, 6, course.code + " must map all six topics to source evidence");
   const bundle = JSON.parse(readFileSync(new URL("../public/data/semester-four/" + courseId + ".json", import.meta.url), "utf8"));
   for (const topic of course.topics) {
