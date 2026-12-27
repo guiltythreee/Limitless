@@ -1,25 +1,34 @@
-# Current verified checkpoint — 26 December 2026 (platform reliability and release pipeline)
+# Current verified checkpoint — 27 December 2026 (network recovery acceptance and release reliability)
 
-**Verified main:** `67fcc639c4422cc58f30db47b0cb3a8916833cc8`. This checkpoint supersedes the prior checkpoint below; historical records remain preserved.
+**Verified main:** `31166845825c4c01e9f5b421d795a6c66a8381c0`. This checkpoint supersedes the 26 December checkpoint below. Historical records remain preserved.
 
-## Platform reliability and validation
+## Network resilience — issue #699
 
-- PR #1602 is merged as `de70809881d008069fefce6c8d1512672fa76d49`. It removes Lectern from the shared 132-case visual audit route matrix; no Lectern application, storage, reader, or runtime files were changed by that PR.
-- Main-commit Open-source tooling validation [run #51950746914](https://github.com/guiltythreee/Limitless/actions/runs/51950746914) completed successfully. Workflow security, upstream drift, Python verifiers, EPUB validation, JupyterLite, OSV full scan, browser-quality and integration-health reporting all completed successfully. The browser-quality job includes the Codeforces workspace/offline recovery checks, GNU++17 compatibility and browser compiler checks, Pyodide/JSXGraph, Calculus accessibility and Lighthouse audits.
-- The generated integration-health report is deliberately conservative: 7 integrations Healthy, 1 Needs attention, 3 Not run. Local document extraction is Needs attention because its manual-heavy Docling/OCR job was skipped; Manim and OpenHands runtime were Not run; Lean 4 remains behind independent subject-expert review. Skipped checks are not counted as passes.
-- PR #1602's five export builds, isolated asset staging, Guideline checks, 132-case visual/accessibility audit and Agent evidence gate passed. No production Worker deployment was required for its test-inventory-only change.
+- Existing route-owned recovery is on main: #860 Metallurgy partial-content retry, #863 homepage Learning Pulse failure/reload recovery, #865 Probability Book 01/02 same-selection retry/reconnect, and #990 CSES Worker timeout/streaming-size/cancellation/cache-failure isolation.
+- PR #1629 adds real Chromium desktop/mobile acceptance for Probability Book 01 and Metallurgy MT201. All four journeys passed on exact head `be3a7830c1e014aa5e4579434f4a579336d894fd`; the visual report recorded 132 cases, zero failures, zero serious findings and zero critical findings.
+- PR #1630 extends the existing Competition account controller to retry only a failed CSES profile GET after browser reconnect. Current head `a2b3ea9a4ff09bccae7217b7b07a5ebf9f2ce2e9` passed Competition Offline App Acceptance run [#52098632443](https://github.com/guiltythreee/Limitless/actions/runs/52098632443). The live Chromium diagnostic deliberately failed the first request, toggled offline → online, then reached the production Worker and parsed the public CSES HTML (HTTP 200). It confirmed exactly two CSES attempts, no repeated Codeforces request, and unchanged local account settings. Other exact-head validators remain in progress at this checkpoint; the PR still requires independent review.
+- PR #1628 bounds production smoke fetches and response-body reads to 15 seconds and prevents verifier-only changes from dispatching a release. Exact-head checks passed, including read-only GET-only production smoke; deploy and live-site-mark jobs were skipped.
+- The 19 December route/data-class audit is now refreshed by the 27 December addendum in `docs/RESILIENT_EXPERIENCE_CURRENT_MAIN_AUDIT_2026-12-17.md`; the handoff is updated in `docs/RESILIENT_EXPERIENCE_HANDOFF_2026-12-19.md`.
+- Keep issue #699 open for final integration/review and any residual device-specific acceptance. The route pilots do not justify a new global query cache, service worker, or competing resilience framework. Existing route/module owners remain canonical.
 
-## Release pipeline state
+## Release and static-asset reliability
 
-- Cloudflare dispatcher [run #51950746520](https://github.com/guiltythreee/Limitless/actions/runs/51950746520) and deployment workflow [run #51950770730](https://github.com/guiltythreee/Limitless/actions/runs/51950770730) completed. Static-export freshness validation passed, but Worker deployment/version capture and production smoke checks were skipped because the five-export freshness gate was not yet satisfied. The Live site marker correctly remains pending; no new Worker version was created.
-- Probability export PR #1606 is merged. Logical Reasoning export PR #1605 is the remaining generated-export update identified in the release gate. Its current head is `23f192f1046337fcc4a081a03c18161d20e3d6c3`, based directly on this main; its source marker advances from `84f6da8f2d628b0eddc49e748f2712ec39c7ed02` to `c04ca72b02ae0c3c55fa52be946f7d4847577bdd`. At this checkpoint its Content Processing Engine and Guideline checks are still running and Site Visual Quality Acceptance is queued. Do not merge or claim the export published until all exact-head checks pass and the merge/release workflow completes.
-- The other three export markers (Statistics, Linear Algebra and Metallurgy) have no newer changes in their respective source trees relative to their recorded source commits. The release gate should be re-evaluated after #1605 merges; do not bypass it or manually publish stale output.
+- PR #1628 — [bounded production smoke requests](https://github.com/guiltythreee/Limitless/pull/1628), exact head `dd25643bd91594d5149a01a6bbcd1870c4f5694f`: all recorded exact-head checks passed. Production smoke was GET-only; deploy and live-site-mark jobs were skipped.
+- PR #1629 — [Probability/Metallurgy browser recovery acceptance](https://github.com/guiltythreee/Limitless/pull/1629), exact head `be3a7830c1e014aa5e4579434f4a579336d894fd`: all four desktop/mobile journeys and the 132-case visual audit passed.
+- PR #1630 — [CSES reconnect recovery](https://github.com/guiltythreee/Limitless/pull/1630), exact head `a2b3ea9a4ff09bccae7217b7b07a5ebf9f2ce2e9`: live Competition acceptance passed; remaining exact-head validators are still running.
+- All three PRs remain open and require independent human review. No merge or production deployment is claimed. No Lectern implementation was changed.
 
-## Outstanding infrastructure release gates
+## Cloudflare version-skew — issue #890
 
-- Cross-device CAS PR #1281 remains Draft. Its current-head workflow was cancelled before completing the 58-assertion suite and browser acceptance; the branch is substantially divergent from main. Required before release: exact-head CI, independent SQL/RLS and recovery review, verified Supabase backup/PITR restore coverage, closed traffic gate through restore/generation rotation, active-client compatibility/cutover plan, and a safe reconciliation that does not import unrelated compiler/CP work. No production migration, sync activation or merge is authorized by the current evidence.
-- Trusted auto-merge policy PR #1200 remains open and requires independent human review because it changes protected `.github/**` automation policy. Its recorded successful runs are historical and do not validate the stale branch against current main. Do not enable auto-merge or merge it without current-main reconciliation and exact-head checks.
-- Optional Codeforces online execution PR #1568 remains Draft; the online endpoint is unset, provider use requires explicit learner consent, and no production endpoint configuration or hosted-service dependency is authorized.
+- The current investigation confirms exact Worker version overrides can be applied to fetch-based service-binding requests, but only when the selected version is present in the active deployment. A deployment contains at most two versions; a normal rollback replaces the split deployment with a single version and removes the other.
+- A gateway cannot simply be added while preserving the current `limitless.beyondthelimits.workers.dev` hostname. Cloudflare assigns the `workers.dev` route from the Worker name; a gateway owning the stable hostname would require a coordinated Worker rename/identity transition and service-binding deployment.
+- This is an account-level migration, not a repo-only code change. It remains blocked pending account-level feasibility evidence and explicit approval. No Worker rename, hostname change, binding, Cloudflare configuration or deployment occurred.
+
+## Release boundary
+
+No production deployment, Cloudflare account mutation, Supabase operation, learner/account-data mutation, or Lectern change occurred in this checkpoint. The mainline remains at the SHA above; all three reliability PRs are still open.
+ 
+---
 
 # Current verified checkpoint — 26 December 2026 (Probability progress and export merged; visual remediation in progress)
 
