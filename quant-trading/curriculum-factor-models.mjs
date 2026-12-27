@@ -239,7 +239,7 @@ export const QUANT_CURRICULUM_FACTOR_MODELS = {
             "id": "factor-2-exercise-3",
             "level": "foundation",
             "q": "Three assets have signal values 1, 2 and 9. Compute their population z-scores approximately.",
-            "a": "Mean=4; population SD=√(32/3)≈3.266. Z-scores are −0.919, −0.612 and 1.531.",
+            "a": "Mean=4; population variance=38/3, so SD=√(38/3)≈3.559. Z-scores are −0.843, −0.562 and 1.405.",
             "hints": [
               "Compute the mean.",
               "Compute population variance.",
