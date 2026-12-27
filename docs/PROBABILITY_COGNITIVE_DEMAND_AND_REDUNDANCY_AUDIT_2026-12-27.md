@@ -12,7 +12,7 @@
 
 ## Redundancy decisions
 
-Eleven repetitive questions (three initial formula drills, one finite-support expectation, three base-rate posterior variants, three occupancy variants, and one coupon-collector expectation) were retired without replacement. Their original array positions and stable keys remain in the historical catalogue so old attempts, bookmarks, drafts, and test records continue to resolve.
+Twenty-two repetitive questions (three initial formula drills, one finite-support expectation, three base-rate posterior variants, four occupancy/coupon-collector repetitions, one factory-source posterior, one symmetric gambler's-ruin variant, and nine foundational probability repetitions) were retired without replacement. Their original array positions and stable keys remain in the historical catalogue so old attempts, bookmarks, drafts, and test records continue to resolve.
 
 | Stable key | Decision | Reason |
 |---|---|---|
@@ -26,6 +26,18 @@ Eleven repetitive questions (three initial formula drills, one finite-support ex
 | `occupancy-coupon:1` (`occupancy-b05`) | Retired | A four-person birthday-collision calculation is a small-parameter substitution of the same birthday formula used by the retained 23-person canonical example. |
 | `occupancy-coupon:11` (`occupancy-b07`) | Retired | The five-balls/three-bins no-empty-bin event duplicates the exact counting question in `advanced-counting:4`; the counting foundation is retained. |
 | `occupancy-coupon:14` (`coupon-collector-b07`) | Retired | It repeats the coupon-collector (P(T>n)) inclusion–exclusion template with three types; the four-type version at `occupancy-coupon:15` is retained. |
+| `occupancy-coupon:3` (`coupon-collector-b04`) | Retired | The expected number of draws to collect five coupon types is another direct (nH_n) substitution; the canonical six-face die coupon-collector example and the non-uniform/partial-state variants remain. |
+| `bayes:2` (`bayes-foundations-q1`) | Retired | A third-machine defect posterior duplicates the source-attribution calculation already retained in the two-supplier Conditional Probability example and the three-supplier Total Probability example. |
+| `gamblers-ruin:1` (`gamblers-ruin-b05`) | Retired | It is a symmetric two-state hitting-probability plug-in using the same first-step system as the retained asymmetric example at `gamblers-ruin:5); the asymmetric case is more informative. |
+| `events-operations:6` (`priority-event-01`) | Retired | A direct symmetric-difference substitution repeats the exactly-one calculation retained in `properties:1`, which requires first recovering the intersection from the union. |
+| `probability-counting:5` (`new-F32`) | Retired | It is a second two-dice stopping race where the game ends on either of two totals; the retained 7-versus-11 race covers the same first-hit ratio. |
+| `de-morgan:11` (`priority-demorgan-05`) | Retired | Counting integers divisible by neither 2 nor 3 repeats the same divisibility-complement calculation already represented by `de-morgan:1`. |
+| `de-morgan:4` (`new-W16`) | Retired | Three identical component reliabilities give a direct complement product; the retained heterogeneous sensor example uses the same rule with distinct probabilities. |
+| `probability-counting:0` (`E40`) | Retired | A four-roll at-least-one-six substitution is subsumed by the retained threshold and comparison questions using the same complement method. |
+| `exhaustive-partitions:5` (`priority-part-01`) | Retired | A direct three-group weighted-average substitution repeats the retained total-probability example with different parameters. |
+| `axioms:8` (`priority-axioms-01`) | Retired | It repeats the Fréchet lower-bound consistency check already exercised by `axioms:7`, with only different probabilities. |
+| `axioms:11` (`priority-axioms-04`) | Retired | It repeats the distinction between nonempty null events and impossible events already tested by `axioms:2`. |
+| `random-permutations:7` (`random-permutations-b09`) | Retired | It repeats the fixed-point count ({n\choose k}D_{n-k}) already tested by `random-permutations:1`, with different n and k. |
 
 No replacement questions were added to preserve a quota. The target distribution is a quality guide, not a reason to keep or create weak items.
 
