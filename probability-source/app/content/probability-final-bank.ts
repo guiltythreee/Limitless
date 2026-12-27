@@ -7101,7 +7101,7 @@ export const finalQuizBank: Record<string, QuizItem[]> =
         "4"
       ],
       "answer": 3,
-      "explanation": "Answer (D). For a fair walk started at i between absorbing barriers 0 and N, the expected duration is i(N − i) = 2 × 2 = 4. Why the others are wrong: (A) This is the distance to either barrier. A random walk takes longer than a straight run. (B) Takes 2 × 4. The formula is (distance to one barrier) × (distance to the other) = 2 × 2. (C) A guess with no calculation behind it.",
+      "explanation": "Answer (D). For a fair walk started at i between absorbing barriers 0 and N, the expected duration is i(N − i) = 2 × 2 = 4. Why the others are wrong: (A) This is the distance to either barrier. A random walk takes longer than a straight run. (B) Takes 2 × 4. The formula is (distance to one barrier) × (distance to the other) = 2 × 2. (C) Adds the conditional expected durations from the two possible first-step states instead of averaging them. By symmetry each neighbouring state has expected remaining duration 3, so their conditional expectations must be averaged, not summed.",
       "difficulty": "medium",
       "source": "new-R26"
     },
