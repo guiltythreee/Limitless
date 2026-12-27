@@ -1740,3 +1740,34 @@ All 28 active items in `conditional-independence` were independently checked.
 - No answer-key mismatch was found in this 28-item bank.
 
 **Updated cumulative unique cold-solve total: 595 of 638 active questions.** There are 43 active questions outside this targeted cold-solve record.
+
+
+## 60th lesson bank: Total probability, latent regimes, and mixtures (14/14)
+
+All 14 active items in `total-probability` were independently checked.
+
+| Stable source | Independent verification |
+|---|---|
+| `new-R01` | Defect probability is (0.6(0.01)+0.3(0.03)+0.1(0.10)=0.025). |
+| `new-R03` | The waiting-time atom at zero contributes nothing; otherwise the uniform mean is 5, so (E[W]=0.7(5)=3.5) minutes. |
+| `legacy-319` | Total defect rate is (0.75(0.02)+0.25(0.06)=0.03). |
+| `new-V01` | By conditioning on the coin, (E[S]=\tfrac12(3.5)+\tfrac12(7)=5.25). |
+| `new-V02` | By exchangeability of positions in a uniformly shuffled deck, the second card is an ace with probability (4/52=1/13). |
+| `new-R02` | Bayes gives third-supplier posterior (0.1(0.10)/0.025=0.4). |
+| `legacy-320` | Positive-test predictive value is (0.01(0.9)/[0.01(0.9)+0.99(0.05)]\approx0.1538). |
+| `new-M02` | Third-machine posterior is (0.2(0.05)/[0.5(0.01)+0.3(0.02)+0.2(0.05)]\approx0.4762). |
+| `new-V03` | Equal prior die probabilities and likelihoods (1/6,0,1/12) after observing 5 give posterior probability (2/3) for the six-sided die. |
+| `ch2-total-probability-01` | (P(D)=0.5(0.1)+0.3(0.4)+0.2(0.8)=0.33); (P(B_3\mid D)=0.16/0.33=16/33). |
+| `ch2-total-probability-02` | Posterior probabilities sum to one because the conditioning event is decomposed over a finite partition: the cells are disjoint and their union is (Omega). |
+| `ch2-total-probability-03` | Conditional failure probabilities by mode are 0.098, 0.124, and 0.150; weighting gives 0.11533. Unconditional component failure marginals are 0.20, 0.25, 0.21667; falsely treating them as independent gives 0.12583. |
+| `ch2-total-probability-04` | (P(E)=\int_0^1x^2dx=1/3); (P(X>1/2\mid E)=\frac{\int_{1/2}^1x^2dx}{1/3}=7/8). |
+| `ch2-total-probability-05` | (P(N=0)=(2e^{-1}+e^{-3})/3); Bayes gives (P(\text{turbulent}\mid N=0)=1/(2e^2+1)). |
+
+### Quality observations
+
+- The bank spans mixture expectations, posterior source attribution, conditioning over discrete and continuous latent variables, and dependence induced by a persistent hidden regime.
+- The three-component system question is particularly important: conditional independence given a common regime does not imply marginal independence. The unconditional product-of-marginals calculation overstates the true failure probability here.
+- The latent arrival-regime item correctly selects the regime once for the entire hour; redrawing it per arrival would define a different model.
+- No answer-key mismatch was found in this 14-item bank.
+
+**Updated cumulative unique cold-solve total: 609 of 638 active questions.** There are 29 active questions outside this targeted cold-solve record.
