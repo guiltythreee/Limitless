@@ -63,10 +63,10 @@ Lesson 4 adds critical insulation radius for cylinders/spheres; semi-infinite tr
 | Unsteady diffusion; Fick's second law | Included with diffusion length | Covered |
 | Homogenisation heat treatment | Application discussion | Partial |
 | Mass-transfer coefficients; Sherwood/Schmidt numbers | Included | Covered |
-| Staged operations and counter-current cascade | Lesson 5 counter-current leaching/extraction and equilibrium/operating-line stepping | Introductory method added; full stage-count design problem remains |
-| Determining number of stages | Lesson 5 theoretical-stage stepping (McCabe–Thiele for suitable systems) | Concept introduced; quantitative stage-count exercise remains |
+| Staged operations and counter-current cascade | Lesson 5 counter-current extraction with a linear equilibrium relation and Kremser stage relation | Quantitative ideal-stage example added; real-stage efficiency and plant design remain |
+| Determining number of stages | Lesson 5 Kremser example compares two stages (14.29% raffinate ratio) with three stages (6.67%) for a 10% target | Minimum of three ideal stages calculated; full McCabe–Thiele graphical construction and stage-efficiency conversion remain |
 
-The staged-operation gap is material: the outline expects learners to determine stage count, not only calculate a mass-transfer coefficient.
+The lesson now includes one quantitative Kremser stage-count example under explicit dilute, linear-equilibrium, constant-flow and ideal-stage assumptions. A graphical McCabe–Thiele construction and conversion from ideal to actual stage count remain.
 
 ### 2.4 Confirmed numerical defect and correction
 
@@ -89,7 +89,7 @@ The viscous contribution was understated by a factor of four; the inertial term 
 - Lesson 5 now includes bulk-flow contribution, logarithmic mean concentration difference, Knudsen/Bosanquet diffusion and staged counter-current operation with theoretical-stage stepping.
 - Replaced selected practice questions with Stokes-drag, minimum-fluidisation, LMTD and Knudsen-diffusion calculations. The original lesson/example/exercise counts remain unchanged.
 
-Remaining depth: tube-bundle and vacuum-pump design, isentropic nozzle calculations, full finite-difference and heat-exchanger design exercises, radiation in participating gases, quantitative counter-current stage count and a ladle-flow application. Respect the published 26/20/10-hour split; six lessons must not be assumed to represent six equal units.
+Remaining depth: tube-bundle and vacuum-pump design, isentropic nozzle calculations, a full transient finite-difference temperature-field solution, heat-exchanger design, radiation in participating gases, graphical McCabe–Thiele stage stepping and a ladle-flow application. Respect the published 26/20/10-hour split; six lessons must not be assumed to represent six equal units.
 
 ## 3. MT252 — Phase Diagrams
 
@@ -450,3 +450,11 @@ A post-remediation comparison of the authored MT251 exercise prompts against `do
 - Replaced the conceptual fifth practice item with an explicit finite-difference stability calculation: `α_t=5.0×10⁻⁶ m² s⁻¹`, `Δx=0.010 m`, `Δt=5.0 s`, giving `Fo=0.25`; the maximum stable step under `Fo≤1/2` is `10.0 s`.
 - Regenerated the MT251 learner bundle from the six authored source tranches and added regression assertions for the critical-radius and finite-difference results. Updated the cold-solve audit.
 - This improves two specific numerical outcomes without expanding the two-example/six-exercise lesson contract. A full transient temperature-field solution and heat-exchanger design remain open.
+
+
+### MT251 counter-current extraction stage-count extension — 27 December 2026
+
+- Added the Kremser relation for ideal counter-current extraction with linear equilibrium, constant carrier/solvent flow rates, dilute solute, negligible mutual solubility and no reaction.
+- Replaced the diffusion-distance scaling worked example with a stage-count design example. For extraction factor `E=2.0` and a target raffinate ratio of 0.10, two ideal stages leave 14.29% and fail; three leave 6.67% and meet the target.
+- Replaced one qualitative practice item with a minimum-stage calculation, added regression guards, and updated the cold-solve audit.
+- The result is an ideal equilibrium-stage count, not a direct physical vessel count. Stage efficiency, non-linear equilibrium, changing flow rates and real-feed effects require additional design work.
