@@ -535,18 +535,20 @@ The bank deliberately separates disjointness from independence and pairwise disj
 
 The exact symmetric-difference substitution was retired from Event Operations; this bank's retained version first infers the intersection from the union and therefore requires an additional step.
 
-### Equally likely outcomes — 13 active items
+### Equally likely outcomes — revised 13 active items
 
 | Demand category | Count | Evidence/examples |
 |---|---:|---|
 | Conceptual understanding | 1 | Why dice sums are not equiprobable despite the uniform ordered-pair sample space. |
-| Routine foundations | 7 | Coin-count, birthday collision, ordered-dice comparisons, divisibility, and simple sum events. |
+| Routine foundations | 5 | Coin-count, minimum-of-two-dice event, ordered-dice comparison, divisibility, and disjoint sum events. |
 | Multi-step reasoning | 5 | Three-dice sum/max/root events, a conditional absolute-difference event, and a sum-versus-product comparison. |
-| Unfamiliar applications | 0 | No separate unfamiliar application. |
-| Proofs/counterexamples | 0 | No standalone proof/counterexample item. |
-| Mixed advanced | 0 | No mixed advanced item. |
+| Unfamiliar applications | 1 | A five-card hand with simultaneous heart-count and ace-count constraints; requires a disjoint case split around the ace of hearts. |
+| Proofs/counterexamples | 1 | Characterisation of when a function of a finite uniform sample space is itself uniform: all nonempty fibres must have equal cardinality. |
+| Mixed advanced | 0 | No distinct mixed-advanced item yet. |
 
-The several dice questions use different events and counting structures; shared use of a fair-dice sample space is not by itself evidence of duplication.
+Two routine questions were archived without replacement: the two-person birthday match is a small-parameter instance of the canonical birthday-collision problem retained in Occupancy and Coupon Collecting; the two-dice prime-sum question repeats the sum-frequency enumeration used by other retained dice-sum items. The minimum-of-two-dice product event, ordered comparison, inclusion–exclusion divisibility event and disjoint-sum event remain because they exercise distinct elementary event/counting structures. The other dice questions were not retired merely for sharing the same sample space.
+
+The two additions are mathematically substantive rather than cosmetic. The finite-fibre theorem makes precise when equiprobability survives aggregation, while the card-hand application partitions a constrained sample by whether the ace of hearts is selected. The latter was independently counted as 210,420 favourable hands out of 2,598,960, giving 501/6,188.
 
 ### Continuity of probability — 7 active items
 
@@ -1012,17 +1014,27 @@ The martingale bank now has **10 active questions**, provisionally classified as
 - Added regression checks for stable-key archival, source IDs, independent arithmetic, random-sum coefficients, and the limit-theorem conclusion. These checks are committed but are not claimed as passing until exact-head CI completes.
 
 
-### Core-bank demand reconciliation after generating-functions redesign — 27 December
-The generating-functions lesson is part of the Core bank. Its seven retirements and four additions therefore change the Core denominator and category totals; the earlier 350-item table is a historical snapshot, not the current aggregate.
+### Core-bank demand reconciliation after generating-functions and equally-likely revisions — 27 December
+The Generating Functions and Equally Likely Outcomes lessons are part of the Core bank. The generating-functions pass retired seven and added four; the equally-likely pass retired two and added two. The Core total remains **347**.
 
-| Demand category | Previous Core count | Generating-functions delta | Current Core count |
-|---|---:|---:|---:|
-| Conceptual understanding | 55 | 0 | 55 |
-| Routine foundations | 123 | −7 | 116 |
-| Multi-step reasoning | 138 | +1 | 139 |
-| Unfamiliar applications | 12 | +1 | 13 |
-| Proofs/counterexamples | 6 | +1 | 7 |
-| Mixed advanced | 16 | +1 | 17 |
-| **Total** | **350** | **−3** | **347** |
+| Demand category | Previous Core count | Generating-functions delta | Equally-likely delta | Current Core count |
+|---|---:|---:|---:|---:|
+| Conceptual understanding | 55 | 0 | 0 | 55 |
+| Routine foundations | 123 | −7 | −2 | 114 |
+| Multi-step reasoning | 138 | +1 | 0 | 139 |
+| Unfamiliar applications | 12 | +1 | +1 | 14 |
+| Proofs/counterexamples | 6 | +1 | +1 | 8 |
+| Mixed advanced | 16 | +1 | 0 | 17 |
+| **Total** | **350** | **−3** | **0** | **347** |
 
-Current proportions are approximately **15.9% conceptual, 33.4% routine, 40.1% multi-step, 3.7% unfamiliar, 2.0% proof/counterexample, and 4.9% mixed advanced**. The global bank remains far from its requested unfamiliar-application, proof/counterexample and mixed-advanced targets, and still overweights routine foundations. The classification remains a first-pass dominant-demand audit, not a readiness certification.
+Current proportions are approximately **15.9% conceptual, 32.9% routine, 40.1% multi-step, 4.0% unfamiliar, 2.3% proof/counterexample, and 4.9% mixed advanced**. The global bank remains far from its requested unfamiliar-application, proof/counterexample and mixed-advanced targets, and still overweights routine foundations. The classification remains a first-pass dominant-demand audit, not a readiness certification.
+
+
+### Equally-likely outcomes revision — 27 December
+- Re-audited the 13 active items. Archived two repetitive routine drills: equally-likely:1 (two-person birthday match, duplicated by the canonical birthday-collision treatment in Occupancy and Coupon Collecting) and equally-likely:9 (another two-dice sum-frequency enumeration).
+- Added equally-likely:13 (new-EL-PROOF-01), asking for the necessary-and-sufficient equal-fibre condition under which a function of a finite uniform sample space remains uniform.
+- Added equally-likely:14 (new-EL-APPLICATION-01), a five-card hand problem with simultaneous exact-heart and exact-ace constraints. A disjoint split on whether the ace of hearts is present gives 210,420 favourable hands out of 2,598,960, hence 501/6,188.
+- Revised 13-item bank classification: 1 conceptual, 5 routine, 5 multi-step, 1 unfamiliar application, 1 proof/counterexample, 0 mixed advanced.
+- The Core total remains 347. Updated Core profile: 55 conceptual, 114 routine, 139 multi-step, 14 unfamiliar, 8 proof/counterexample, 17 mixed advanced.
+- Catalogue after this pass: **658 historical**, **615 active** (584 MCQ, 31 numeric-response), **43 archived** (33 MCQ, 10 numeric-response).
+- Regression coverage now checks the equal-fibre criterion, card-hand case split and exact combinatorial counts, and archival resolution of both retired keys. Exact-head CI remains the validation gate.
