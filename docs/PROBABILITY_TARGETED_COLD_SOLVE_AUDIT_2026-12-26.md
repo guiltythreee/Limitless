@@ -938,3 +938,27 @@ All eight active items in `martingales` were independently checked from the filt
 - No answer-key mismatch was found in this eight-item bank.
 
 **Updated cumulative unique cold-solve total: 443 of 638 active questions across 41 complete lesson banks.** There are 195 active questions outside this targeted cold-solve record.
+
+
+## 42nd lesson bank: Poisson processes and arrival-time conditioning (8/8)
+
+All eight active items in `poisson-processes` were independently checked.
+
+| Stable source | Independent verification |
+|---|---|
+| `new-J07` | Over 0.25 hours, the count is Poisson with mean (4(0.25)=1); zero arrivals has probability (e^{-1}\approx0.368). |
+| `new-J08` | Independent process counts give (P(N_A=0,N_B\ge1)=e^{-2}(1-e^{-3})\approx0.129). |
+| `new-J09` | Conditional on one arrival in a length-3 interval, its time is uniform on that interval. The probability it lies in the first two hours is (2/3). |
+| `new-R38` | For Poisson(2), (P(N\ge3)=1-P(N\le2)=1-e^{-2}(1+2+2)=1-5e^{-2}\approx0.3233). |
+| `legacy-461` | Independent thinning reduces the first rate from 2 to 1; superposition with rate 3 gives total rate 4 per minute. |
+| `new-N33` | Given five arrivals in a one-hour interval, the number in its first half is Binomial(5,1/2). Exactly two has probability ({5\choose2}/2^5=5/16). |
+| `new-K18` | In the merged stream, each event is from A with probability (2/(2+3)=2/5), independently. The first three all from A has probability ((2/5)^3=0.064). |
+| `new-N32` | In stationarity, the elapsed and residual times around an independent random observation time are each Exp(2), with mean 1/2 hour. The containing interarrival gap is their sum, with mean 1 hour. This is the inspection-paradox size bias relative to the ordinary mean gap of 1/2 hour. |
+
+### Quality observations
+
+- The bank distinguishes independent process counts, conditional uniformity of arrival times, thinning, superposition, event-type probabilities in a merged stream, and the inspection paradox.
+- The random-observation-time question correctly uses a stationary observation point; it is not the same as observing an ordinary interarrival interval selected by event index.
+- No answer-key mismatch was found in this eight-item bank.
+
+**Updated cumulative unique cold-solve total: 451 of 638 active questions across 42 complete lesson banks.** There are 187 active questions outside this targeted cold-solve record.
