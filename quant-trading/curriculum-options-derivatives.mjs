@@ -224,7 +224,7 @@ export const QUANT_CURRICULUM_OPTIONS_DERIVATIVES = {
     },
     checkpoint: {
       title: "Checkpoint test",
-      time: "90 minutes, closed book. Pass mark: 8 out of 10.",
+      time: "105 minutes, closed book. Pass mark: 10 out of 12.",
       questions: [
         { q: "A stock is at 100, r = 5% and T = 1. Find the forward price. Which two options struck at that price have equal value?", a: "F = 100e^0.05 = 105.13. A call and a put struck at 105.13 are worth the same, by put-call parity." },
         { q: "You buy a 100-strike call for 8 and sell a 110-strike call for 4. State the maximum profit, maximum loss and break-even.", a: "Maximum profit 6, maximum loss 4, break-even 104." },
@@ -236,6 +236,9 @@ export const QUANT_CURRICULUM_OPTIONS_DERIVATIVES = {
         { q: "Estimate the ATM call for S = 100, r = 0, σ = 25% and T = 0.25 using the 0.4 rule.", a: "0.4 × 100 × 0.25 × 0.5 = 5.0. The exact value is 4.98." },
         { q: "Using delta 0.6368 and gamma 0.01876, estimate the call price change for a 2-point rise in the stock. What does the gamma term contribute?", a: "0.6368 × 2 + 0.5 × 0.01876 × 4 = 1.311. The gamma term adds 0.0375." },
         { q: "You buy an ATM one-year option at 20% implied volatility, delta-hedge daily, and realised volatility turns out to be 30%. Estimate the profit, and say what happens if realised volatility is 15%. (r = 0, S = K = 100.)", a: "About +3.96 at 30% and about −1.99 at 15%: the profit is roughly the model price at realised volatility minus the price paid." }
+,
+        { q: "At k = −0.20, a total-variance slice has w = 0.04, w′ = −0.10 and w″ = −1.20. Using g(k) = (1 − kw′/(2w))² − (w′²/4)(1/w + 1/4) + w″/2, compute g(k). What does its sign imply, even if the raw-SVI parameter and Lee-wing checks pass?", a: "The common level/slope contribution is 0.499375, and w″/2 = −0.60, so g(k) = −0.100625. The local butterfly-density condition fails: parameter admissibility and wing bounds do not replace the density check." },
+        { q: "For two expiries at the same forward log-moneyness, T₁ = 0.25 with σ₁ = 32% and T₂ = 1 with σ₂ = 20%, compute total variance and assess the calendar condition. State a suitable maturity interpolation variable and one post-interpolation check.", a: "w₁ = 0.25(0.32²) = 0.0256 and w₂ = 1(0.20²) = 0.0400, so total variance increases and this pair passes the fixed-k calendar check. Interpolate total variance w(k,T), not annualised volatility, monotonically in maturity; then recheck calendar monotonicity and strike convexity/density between quoted nodes." }
       ]
     }
   }
