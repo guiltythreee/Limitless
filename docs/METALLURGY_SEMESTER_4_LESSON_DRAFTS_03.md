@@ -498,7 +498,9 @@ A solid alloying additive is dissolved and analysed by UV–Vis using a coloured
 
 ### 3.1 Temperature is inferred from a calibrated physical response
 
-A sensor does not measure temperature in the abstract; it produces a physical response that is related to temperature through a calibration model. Thermocouples use the Seebeck effect: a voltage develops around a circuit made from dissimilar conductors when their junctions are at different temperatures. The measured voltage depends on both the measuring and reference junction temperatures, so cold-junction compensation is essential.
+Temperature scales must be stated with the measurement. Kelvin and Celsius have equal interval sizes with `T(K)=t(°C)+273.15`; Fahrenheit uses `t(°F)=1.8t(°C)+32`. Temperature differences in kelvin and degrees Celsius have the same numerical magnitude, but absolute-temperature equations require kelvin.
+
+A sensor does not measure temperature in the abstract; it produces a physical response that is related to temperature through a calibration model. Liquid-in-glass thermometers infer temperature from liquid expansion; bimetallic thermometers use differential expansion of bonded metals; filled-system thermometers transmit bulb-fluid expansion through a capillary to a pressure-responsive indicator. Their range, response, installation, mechanical shock, ambient compensation and calibration differ. Thermocouples use the Seebeck effect: a voltage develops around a circuit made from dissimilar conductors when their junctions are at different temperatures. The measured voltage depends on both the measuring and reference junction temperatures, so cold-junction compensation is essential.
 
 For a limited temperature interval, a thermocouple may be approximated by `E≈S(T_h-T_c)`, where `S` is an average Seebeck coefficient. Real thermocouple response is nonlinear and type-specific; practical instruments use standard reference tables or calibrated polynomial functions. The simple linear approximation is useful for understanding, not for replacing the appropriate calibration.
 
@@ -530,6 +532,8 @@ A strain gauge measures local strain, not force directly. Force or stress requir
 
 ### Formula sheet
 
+- Celsius/Kelvin: `T(K)=t(°C)+273.15`.
+- Celsius/Fahrenheit: `t(°F)=1.8t(°C)+32`.
 - Linear thermocouple approximation: `E≈S(T_h-T_c)` (local approximation only).
 - First-order RTD model: `R_T=R_0[1+α(T-T_0)]`.
 - Gauge factor: `GF=(ΔR/R)/ε_s`.
