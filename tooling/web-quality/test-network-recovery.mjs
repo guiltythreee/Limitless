@@ -197,8 +197,12 @@ export async function runNetworkRecoveryChecks({ browser, baseUrl }) {
     await runCheck("metallurgy-mt201-stale-chapter-response", viewport, async (page) => {
       let releaseFirstChapter;
       let firstChapterStartedResolve;
+      let firstChapterFinishedResolve;
       const firstChapterStarted = new Promise((resolve) => {
         firstChapterStartedResolve = resolve;
+      });
+      const firstChapterFinished = new Promise((resolve) => {
+        firstChapterFinishedResolve = resolve;
       });
       const firstChapterGate = new Promise((resolve) => {
         releaseFirstChapter = resolve;
@@ -210,6 +214,7 @@ export async function runNetworkRecoveryChecks({ browser, baseUrl }) {
         firstChapterStartedResolve();
         await firstChapterGate;
         await route.continue();
+        firstChapterFinishedResolve();
       });
 
       const response = await page.goto(new URL("/metallurgy/mt201/", baseUrl).toString(), {
@@ -227,7 +232,7 @@ export async function runNetworkRecoveryChecks({ browser, baseUrl }) {
       });
 
       releaseFirstChapter();
-      await page.waitForTimeout(500);
+      await firstChapterFinished;
 
       const activeHeading = await page.locator(".main h2").first().textContent();
       if (activeHeading?.trim() !== "Zeroth Law & Temperature") {
