@@ -86,7 +86,7 @@ jobs:
       - name: Download the exact-commit staged production asset tree
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
-          name: limitless-static-stage-${{ github.sha }}
+          name: limitless-static-stage-${{ github.sha }}-${{ github.event.pull_request.number && format('pr-{0}-visual', github.event.pull_request.number) || format('run-{0}-visual', github.run_id) }}
           path: ${{ runner.temp }}/limitless-static-stage
 
       - name: Test the opt-in RSC pre-decode guard
