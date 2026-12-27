@@ -749,14 +749,14 @@ export const QUANT_CURRICULUM_FACTOR_MODELS = {
           {
             "id": "factor-5-exercise-6",
             "level": "hard",
-            "q": "A research team tests 80 highly correlated signal variants and reports the best result. Explain why correlation among tests does not eliminate selection bias, and describe what a defensible report should preserve.",
-            "a": "Correlation changes the joint distribution and effective number of independent tests, but selecting the maximum still conditions on an extreme outcome. Report the full candidate family and dependence structure, preserve the search/selection record, use an adjustment or resampling method appropriate to the dependence, and evaluate the selected frozen specification on untouched data.",
+            "q": "Eight prespecified hypotheses produce sorted two-sided p-values 0.001, 0.008, 0.012, 0.030, 0.041, 0.070, 0.110 and 0.400. Apply the Benjamini–Hochberg procedure at false-discovery rate q=5%: calculate the ordered critical values, identify the largest passing rank and state the rejection set. Compare this with Bonferroni control of family-wise error at 5%. Explain why the two procedures answer different questions and how dependence among tests affects the BH guarantee.",
+            "a": "For m=8, the BH critical values (i/m)q are 0.00625, 0.01250, 0.01875, 0.02500, 0.03125, 0.03750, 0.04375 and 0.05000. The first three ordered p-values pass their respective thresholds: 0.001≤0.00625, 0.008≤0.01250 and 0.012≤0.01875. Rank four fails because 0.030>0.025, and all later ranks also fail, so k=3 and BH rejects the first three hypotheses. Bonferroni uses α/m=0.05/8=0.00625 and rejects only the first hypothesis. This is not a contradiction: Bonferroni controls the probability of at least one false rejection, whereas BH controls the expected false-discovery proportion among rejections under its assumptions and is generally less conservative. The standard BH guarantee holds under independence and certain positive-dependence conditions; arbitrary dependence may require a more conservative procedure such as Benjamini–Yekutieli or a justified dependence-aware resampling method. Neither procedure repairs an incomplete or undocumented hypothesis family.",
             "hints": [
-              "Identify the maximum as selected after searching.",
-              "Explain how dependence changes calibration without erasing selection.",
-              "Record the complete candidate family and use a dependence-aware evaluation."
+              "Compute (i/8)×0.05 for each ordered rank i=1,…,8.",
+              "Find the largest rank k for which p(k)≤(k/8)×0.05; reject all ranks 1 through k.",
+              "For Bonferroni, compare each p-value with 0.05/8 and distinguish family-wise error from false-discovery rate."
             ],
-            "commonWrong": "Highly correlated tests are not equivalent to one prespecified test."
+            "commonWrong": "BH does not compare every p-value only with q, and its false-discovery guarantee is not identical to Bonferroni family-wise error control."
           },
           {
             "id": "factor-5-exercise-7",
