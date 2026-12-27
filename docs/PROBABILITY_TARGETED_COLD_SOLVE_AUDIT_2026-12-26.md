@@ -1733,3 +1733,8 @@ The new `:9` problem replaces the archived `:1` item in the active bank. It requ
 The Bayesian lesson was also expanded to derive the Beta posterior from its density kernel, derive the Beta-binomial predictive law by integration, prove the induced covariance of future observations, derive predictive variance by total variance, and state the fixed-rate/conditional-IID assumptions and model-misspecification boundaries. A regression test protects the derivations and the new Gamma-Poisson question.
 
 **Result:** no answer-key mismatch in the ten-item review; one repetitive active question archived; one multi-step Gamma-Poisson predictive problem added. The original key remains resolvable for historical attempts.
+
+
+## Final reconciliation after Bayesian inference replacement
+
+The latest source now contains **650 historical entries**, of which **616 are active** (585 MCQ, 31 numeric-response) and **34 are archived** (24 MCQ, 10 numeric-response). All 616 currently active questions have independent answer-key cold-solve coverage. The ten-question Bayesian inference bank review added one new Gamma–Poisson predictive problem and archived one redundant Beta posterior-mean plug-in; both the new problem and the retired original were independently solved before disposition. The historical key `bayesian-inference:1` remains resolvable.
