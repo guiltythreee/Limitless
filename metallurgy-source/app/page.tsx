@@ -7,7 +7,7 @@ import { useEffect, useMemo, useState } from "react";
 import { loadTheme, saveTheme } from "./lib/progress";
 import { HUB_COURSES } from "./courses/hub-courses";
 import { METALLURGY_STUDIES_REGISTRATION } from "./studies/registration";
-import { SEMESTER_FOUR_COURSES } from "./semester-four-courses";
+import { SEMESTER_FOUR_COURSES, SEMESTER_FOUR_CURRICULUM_SCOPE_NOTE } from "./semester-four-courses";
 import { DEGREE_COURSES, HONORS_REQUIREMENT_NOTE, PROGRAMME_ELECTIVE_POOL, PROGRAMME_SEMESTER_PLAN } from "./degree-planner/catalog";
 
 const COURSES = HUB_COURSES;
@@ -161,6 +161,7 @@ export default function Landing() {
                   <div className="semester-eyebrow">PROGRAMME CORE</div>
                   <h1>Semester 4</h1>
                   <p>Six Metallurgical and Materials Engineering courses, with the complete lesson sequence available in each course.</p>
+                  <p className="semester-four-note" role="note">{SEMESTER_FOUR_CURRICULUM_SCOPE_NOTE}</p>
                 </div>
                 <div className="semester-title-symbol">⚗</div>
               </div>
