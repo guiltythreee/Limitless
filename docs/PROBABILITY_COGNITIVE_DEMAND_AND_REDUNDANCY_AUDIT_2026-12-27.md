@@ -313,8 +313,8 @@ The numeric item `random-permutations:7` (`random-permutations-b09`) was retired
 ### Current counts after this audit extension
 
 - Historical catalogue: **649 questions**.
-- Archived: **27 questions** (17 multiple-choice, 10 numeric-response).
-- Active: **622 questions** (591 multiple-choice, 31 numeric-response).
+- Archived: **33 questions** (23 multiple-choice, 10 numeric-response).
+- Active: **616 questions** (585 multiple-choice, 31 numeric-response).
 - The 638 questions active before the redundancy passes were all independently cold-solved; the 22 subsequently retired items were included in that check. All 616 remaining active questions therefore have independently checked answer keys.
 - These three banks add item-level cognitive-demand evidence, but the global 63-lesson classification and full lesson-exposition review remain incomplete.
 
