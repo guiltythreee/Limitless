@@ -2,7 +2,7 @@ import type { QuizItem } from "./types";
 
 /**
  * Curated quant-prep question bank. Replaces earlier quiz sources for the lessons it covers.
- * 649 catalogue entries across 63 lessons: 608 multiple-choice items (including 9 multi-select items) and 41 numeric-response items. Twenty-one entries are retained in the historical catalogue but excluded from active practice (14 MCQs and seven numeric-response items); the active bank contains 628 items (594 multiple-choice and 34 numeric-response).
+ * 649 catalogue entries across 63 lessons: 608 multiple-choice items (including 9 multi-select items) and 41 numeric-response items. Twenty-two entries are retained in the historical catalogue but excluded from active practice (14 MCQs and eight numeric-response items); the active bank contains 627 items (594 multiple-choice and 33 numeric-response).
  * Multiple-choice items carry keyed answers and worked distractor rationales; numeric items carry target/tolerance metadata.
  * Difficulty defaults to "easy" when omitted. Independent verification evidence is recorded in questions.test.mjs;
  * those targeted checks do not imply that every item has received a separate full cold-solve review.
