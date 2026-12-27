@@ -98,8 +98,8 @@ The units are `(Pa s)(s⁻¹)=Pa`. This estimate assumes a Newtonian response an
 5. **Why is no-slip important in pipe-flow derivation?**  
    It supplies the wall boundary condition `u(R)=0`, which fixes the integration constant and produces the parabolic profile.
 
-6. **A fluid is shear-thinning. Why may Hagen–Poiseuille be unsuitable?**  
-   Its apparent viscosity changes with shear rate, so the Newtonian constitutive law used to derive the equation is invalid without an appropriate non-Newtonian model.
+6. **A sphere of diameter `100 μm` moves at `1.0×10⁻³ m s⁻¹` through a fluid with `μ=1.0×10⁻³ Pa s` and `ρ=1000 kg m⁻³`. Estimate Stokes drag and check particle Reynolds number.**  
+   `F_D=3πμd_pu_rel=9.42×10⁻¹⁰ N`; `Re_p=ρu_rel d_p/μ=0.10`, so the creeping-flow condition is plausible.
 
 ### Checkpoint
 
