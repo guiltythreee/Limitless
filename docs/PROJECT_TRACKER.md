@@ -4237,3 +4237,11 @@ Branch `claude/probability-chapter-1`. All 15 sequence 09 lessons gained an open
 - Regenerated MT253 from the six authored lesson tranches with the existing parser. The six-lesson/four-section/two-example/six-exercise contract is preserved.
 - Backup branch `backup/mt253-stoichiometry-before-20261227` preserves pre-change head `ba5414b7cbbb402c86ad01a5f6a318324f585293`.
 - Reproduced the repository generator's parsing/serialization rules in a read-only comparison: all six authored source tranches match their generated learner bundles byte-for-byte. All 257 formula entries across MT251–MT256 have balanced inline-code delimiters. Exact-head GitHub CI is still pending. This is a bounded content remediation, not independent academic approval or a claim that the full nine-hour stoichiometry scope is complete.
+
+## MT251 heat-transfer quantitative extension — 27 December 2026
+
+- Lesson 4 cylindrical refractory worked example now includes a critical insulation-radius calculation: `r_c=5.33 mm` versus a `200 mm` bare radius, so additional insulation reduces heat loss under the stated convection model.
+- Replaced the fifth solved-practice item with an explicit finite-difference stability check: `Fo=0.25`, with a maximum stable time step of `10.0 s` for the stated grid and diffusivity.
+- Regenerated the MT251 learner bundle from the six canonical lesson tranches; retained six lessons, four teaching sections per lesson, two worked examples and six exercises per lesson.
+- Added regression guards and updated the cold-solve answer row. Backup branch `backup/mt251-heat-numerics-before-20261227` preserves the pre-extension branch state.
+- Full transient temperature-field and heat-exchanger design problems remain open. Exact-head CI is pending.
