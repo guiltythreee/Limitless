@@ -4261,4 +4261,6 @@ Branch `claude/probability-chapter-1`. All 15 sequence 09 lessons gained an open
 - Results: critical pressure 264.2 kPa, critical temperature 416.7 K, ideal choked mass flow 0.1808 kg s⁻¹. Discharge coefficient, boundary-layer and real-gas effects are explicitly excluded.
 - Added the mass-flow relation to the formula sheet, regenerated the MT251 learner bundle and added regression assertions. Existing six-lesson/four-section/two-example/six-exercise contracts are unchanged.
 - A preceding exact-head regression exposed a case-sensitive assertion defect: the solution correctly began “Three”, while the test searched for lowercase “three”. The assertion now normalises case. Backup branch backup/mt251-kremser-assertion-before-fix-20261227 preserves the pre-fix head.
-- Exact-head CI for the corrected assertion and nozzle extension is pending. No merge or production deployment.
+- The cold-solve audit was also reconciled to the current Lesson 3 exercise order. Exact-head CI for the corrected assertion, nozzle extension and audit update is pending. No merge or production deployment.
+
+- Refreshed the MT251 Lesson 3 row in the cold-solve audit to match the current six exercises, including the 12.0 Pa tube-bank estimate, choked-nozzle throat state and 0.1808 kg s⁻¹ ideal mass flow, and vacuum effective/nominal pump speeds. The previous row contained answers for superseded exercise prompts.
