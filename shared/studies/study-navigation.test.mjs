@@ -39,4 +39,4 @@ for (const app of ["probability-source", "linear-algebra-source", "logical-reaso
   assert.ok(analysis.includes("StatsPanel={StatsPanel}"), `${app} retains its discipline-owned statistics panel`);
 }
 
-console.log("Shared study navigation and analysis: 20 assertions passed");
+console.log("Shared study navigation and analysis contracts passed");
