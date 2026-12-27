@@ -651,9 +651,9 @@ All nine active items in the `markov` bank were independently solved from their 
 
 
 
-## 31st lesson bank: Order statistics and competing exponentials (11/11)
+## 31st lesson bank: Order statistics and competing exponentials (12/12)
 
-All eleven active items in `order-statistics` were independently solved from the prompts and distributional assumptions.
+All twelve active items in `order-statistics` were independently solved from the prompts and distributional assumptions.
 
 | Stable source | Independent verification |
 |---|---|
@@ -677,7 +677,7 @@ All eleven active items in `order-statistics` were independently solved from the
 - Several questions are formula applications rather than proofs. The bank's answer keys are consistent, but these items alone do not supply a proof of the general order-statistic density or exponential-race identities.
 - No answer-key mismatch was found in this 11-item bank.
 
-**Updated cumulative unique cold-solve total: 351 of 638 active questions across 31 complete lesson banks.** There are 287 active questions outside this targeted cold-solve record.
+**Updated cumulative unique cold-solve total: 352 of 638 active questions across 31 complete lesson banks.** There are 286 active questions outside this targeted cold-solve record.
 
 
 ## 32nd lesson bank: Generating functions and characteristic functions (15/15)
@@ -708,7 +708,7 @@ All fifteen active items in `generating-functions` were independently checked.
 - Several PGF/MGF items are direct transform-recognition exercises; the characteristic-function items add conceptual content about boundedness and weak convergence.
 - No answer-key mismatch was found in this 15-item bank.
 
-**Updated cumulative unique cold-solve total: 366 of 638 active questions across 32 complete lesson banks.** There are 272 active questions outside this targeted cold-solve record.
+**Updated cumulative unique cold-solve total: 367 of 638 active questions across 32 complete lesson banks.** There are 271 active questions outside this targeted cold-solve record.
 
 
 ## 33rd lesson bank: Expectation and variance applications (11/11)
@@ -735,7 +735,7 @@ All eleven active items in `expectation-variance` were independently re-solved.
 - Several items are short expectation calculations. They are not all redundant: the random-permutation descent count, local maxima, and red-before-black count use different indicator/exchangeability structures; the reroll problem is a decision problem rather than a static expectation.
 - No answer-key mismatch was found in this 11-item bank.
 
-**Updated cumulative unique cold-solve total: 377 of 638 active questions across 33 complete lesson banks.** There are 261 active questions outside this targeted cold-solve record.
+**Updated cumulative unique cold-solve total: 378 of 638 active questions across 33 complete lesson banks.** There are 260 active questions outside this targeted cold-solve record.
 
 
 ## 34th lesson bank: Joint transformations (9/9)
@@ -760,7 +760,7 @@ All nine active items in `joint-transformations` were independently checked.
 - The inverse-map item and the generic Jacobian-factor item test different parts of the change-of-variables method; the normal-radius questions test both a distribution function and an expectation.
 - No answer-key mismatch was found.
 
-**Updated cumulative unique cold-solve total: 386 of 638 active questions across 34 complete lesson banks.** There are 252 active questions outside this targeted cold-solve record.
+**Updated cumulative unique cold-solve total: 387 of 638 active questions across 34 complete lesson banks.** There are 251 active questions outside this targeted cold-solve record.
 
 
 ## 35th lesson bank: Sums and convolution (8/8)
@@ -784,7 +784,7 @@ All eight active items in `sums-convolution` were independently checked.
 - The two exponential-sum questions are complementary: one asks for the density, the other for a tail probability; the random-uniform stopping problem uses the same simplex volume in a different way.
 - No answer-key mismatch was found.
 
-**Updated cumulative unique cold-solve total: 394 of 638 active questions across 35 complete lesson banks.** There are 244 active questions outside this targeted cold-solve record.
+**Updated cumulative unique cold-solve total: 395 of 638 active questions across 35 complete lesson banks.** There are 243 active questions outside this targeted cold-solve record.
 
 
 ## 36th lesson bank: Borel–Cantelli and infinitely-often events (6/6)
@@ -807,7 +807,7 @@ All six active items in `borel-cantelli` were independently checked.
 - The expected-count problem uses linearity for a countable sum of indicators; finite expectation and the first Borel–Cantelli conclusion are consistent.
 - No answer-key mismatch was found.
 
-**Updated cumulative unique cold-solve total: 400 of 638 active questions across 36 complete lesson banks.** There are 238 active questions outside this targeted cold-solve record.
+**Updated cumulative unique cold-solve total: 401 of 638 active questions across 36 complete lesson banks.** There are 237 active questions outside this targeted cold-solve record.
 
 
 ## 37th lesson bank: Chernoff and Hoeffding bounds (8/8)
@@ -831,7 +831,7 @@ All eight active `chernoff-hoeffding` items were independently re-solved.
 - Several questions are numerical substitutions into a stated inequality. The Poisson and Gaussian optimisations and the relative-entropy comparison require more reasoning than direct substitution.
 - No answer-key mismatch was found.
 
-**Updated cumulative unique cold-solve total: 408 of 638 active questions across 37 complete lesson banks.** There are 230 active questions outside this targeted cold-solve record.
+**Updated cumulative unique cold-solve total: 409 of 638 active questions across 37 complete lesson banks.** There are 229 active questions outside this targeted cold-solve record.
 
 
 ## 38th lesson bank: Concentration inequalities (8/8)
@@ -856,7 +856,7 @@ All eight active `concentration-inequalities` items were independently checked.
 - The sample-mean questions correctly use variance divided by sample size, and the union-bound question does not assume independence.
 - No answer-key mismatch was found.
 
-**Updated cumulative unique cold-solve total: 416 of 638 active questions across 38 complete lesson banks.** There are 222 active questions outside this targeted cold-solve record.
+**Updated cumulative unique cold-solve total: 417 of 638 active questions across 38 complete lesson banks.** There are 221 active questions outside this targeted cold-solve record.
 
 
 ## 39th lesson bank: Limit theorems and normal approximations (9/9)
@@ -885,7 +885,7 @@ The two generic CLT prompts previously said only that observations were independ
 - The Cauchy item is a valuable counterexample to the idea that averaging always concentrates a sample mean.
 - No answer-key mismatch was found in this nine-item bank. The two prompt-assumption corrections are recorded above.
 
-**Updated cumulative unique cold-solve total: 425 of 638 active questions across 39 complete lesson banks.** There are 213 active questions outside this targeted cold-solve record.
+**Updated cumulative unique cold-solve total: 426 of 638 active questions across 39 complete lesson banks.** There are 212 active questions outside this targeted cold-solve record.
 
 
 ## 40th lesson bank: Deeper limit theorems and asymptotic methods (10/10)
@@ -912,7 +912,7 @@ All ten active items in `limit-theorems-deep` were independently checked.
 - The normal approximation for the exponential sum correctly notes its skewness and distinguishes the approximation from the exact Gamma tail.
 - No answer-key mismatch was found in this ten-item bank.
 
-**Updated cumulative unique cold-solve total: 435 of 638 active questions across 40 complete lesson banks.** There are 203 active questions outside this targeted cold-solve record.
+**Updated cumulative unique cold-solve total: 436 of 638 active questions across 40 complete lesson banks.** There are 202 active questions outside this targeted cold-solve record.
 
 
 ## 41st lesson bank: Martingales and optional stopping (8/8)
@@ -937,7 +937,7 @@ All eight active items in `martingales` were independently checked from the filt
 - The pattern-waiting-time problem tests overlap structure rather than treating all length-four patterns as equivalent.
 - No answer-key mismatch was found in this eight-item bank.
 
-**Updated cumulative unique cold-solve total: 443 of 638 active questions across 41 complete lesson banks.** There are 195 active questions outside this targeted cold-solve record.
+**Updated cumulative unique cold-solve total: 444 of 638 active questions across 41 complete lesson banks.** There are 194 active questions outside this targeted cold-solve record.
 
 
 ## 42nd lesson bank: Poisson processes and arrival-time conditioning (8/8)
@@ -961,7 +961,7 @@ All eight active items in `poisson-processes` were independently checked.
 - The random-observation-time question correctly uses a stationary observation point; it is not the same as observing an ordinary interarrival interval selected by event index.
 - No answer-key mismatch was found in this eight-item bank.
 
-**Updated cumulative unique cold-solve total: 451 of 638 active questions across 42 complete lesson banks.** There are 187 active questions outside this targeted cold-solve record.
+**Updated cumulative unique cold-solve total: 452 of 638 active questions across 42 complete lesson banks.** There are 186 active questions outside this targeted cold-solve record.
 
 
 ## 43rd lesson bank: Random walks and ballot/reflection principles (8/8)
@@ -985,7 +985,7 @@ All eight active items in `random-walks` were independently checked.
 - The reflection-principle questions distinguish a path constraint from an endpoint-only event; the endpoint correction is essential in the level-crossing calculation.
 - No answer-key mismatch was found in this eight-item bank.
 
-**Updated cumulative unique cold-solve total: 459 of 638 active questions across 43 complete lesson banks.** There are 179 active questions outside this targeted cold-solve record.
+**Updated cumulative unique cold-solve total: 460 of 638 active questions across 43 complete lesson banks.** There are 178 active questions outside this targeted cold-solve record.
 
 
 ## 44th lesson bank: Galton–Watson branching processes (8/8)
@@ -1010,7 +1010,7 @@ All eight active items in `branching-processes` were independently checked using
 - The Poisson-offspring item requires numerical solution of a fixed-point equation; a more complete teaching explanation could show a reproducible iteration or numerical method.
 - No answer-key mismatch was found.
 
-**Updated cumulative unique cold-solve total: 467 of 638 active questions across 44 complete lesson banks.** There are 171 active questions outside this targeted cold-solve record.
+**Updated cumulative unique cold-solve total: 468 of 638 active questions across 44 complete lesson banks.** There are 170 active questions outside this targeted cold-solve record.
 
 
 ## 45th lesson bank: Renewal theory and queueing (7/7)
@@ -1034,7 +1034,7 @@ All seven active items in `renewal-queueing` were independently checked.
 - The residual-life result correctly uses the stationary renewal observation regime, not half the ordinary mean lifetime.
 - No answer-key mismatch was found.
 
-**Updated cumulative unique cold-solve total: 474 of 638 active questions across 45 complete lesson banks.** There are 164 active questions outside this targeted cold-solve record.
+**Updated cumulative unique cold-solve total: 475 of 638 active questions across 45 complete lesson banks.** There are 163 active questions outside this targeted cold-solve record.
 
 
 ## 46th lesson bank: Reliability and hazard functions (9/9)
@@ -1059,7 +1059,7 @@ All nine active items in `reliability-hazards` were independently checked.
 - The two parallel-system questions ask different quantities: reliability at a fixed time and expected lifetime. The 2-of-3 system is an order-statistic calculation rather than a simple series/parallel product.
 - No answer-key mismatch was found.
 
-**Updated cumulative unique cold-solve total: 483 of 638 active questions across 46 complete lesson banks.** There are 155 active questions outside this targeted cold-solve record.
+**Updated cumulative unique cold-solve total: 484 of 638 active questions across 46 complete lesson banks.** There are 154 active questions outside this targeted cold-solve record.
 
 
 ## 47th–49th lesson banks: Multivariate normal, copulas, and heavy tails (12/12)
@@ -1100,7 +1100,7 @@ Three complete four-item banks were independently checked.
 - The heavy-tail bank distinguishes moment existence, maximum scaling, LLN applicability, and exact finite-sample maximum probabilities.
 - No answer-key mismatch was found in these twelve items.
 
-**Updated cumulative unique cold-solve total: 495 of 638 active questions across 49 complete lesson banks.** There are 143 active questions outside this targeted cold-solve record.
+**Updated cumulative unique cold-solve total: 496 of 638 active questions across 49 complete lesson banks.** There are 142 active questions outside this targeted cold-solve record.
 
 
 ## 50th–52nd lesson banks: Change of measure, Monte Carlo, and MCMC (22/22)
@@ -1151,7 +1151,7 @@ Three complete banks were independently checked.
 - MCMC covers Metropolis and Metropolis–Hastings acceptance, detailed balance, Gibbs conditionals, and autocorrelation under strong dependence.
 - No answer-key mismatch was found in these 22 items.
 
-**Updated cumulative unique cold-solve total: 517 of 638 active questions across 52 complete lesson banks.** There are 121 active questions outside this targeted cold-solve record.
+**Updated cumulative unique cold-solve total: 518 of 638 active questions across 52 complete lesson banks.** There are 120 active questions outside this targeted cold-solve record.
 
 
 ## 53rd–55th lesson banks: Gamma/Beta laws, normal distribution, and likelihood estimation (26/26)
@@ -1210,7 +1210,7 @@ The sample-variance question `new-K37` previously specified independent observat
 - The estimation bank distinguishes MLE variance from unbiased sample variance, plug-in standard errors, and finite-sample bias correction for a uniform endpoint estimator.
 - No answer-key mismatch was found in these 26 items.
 
-**Updated cumulative unique cold-solve total: 543 of 638 active questions across 55 complete lesson banks.** There are 95 active questions outside this targeted cold-solve record.
+**Updated cumulative unique cold-solve total: 544 of 638 active questions across 55 complete lesson banks.** There are 94 active questions outside this targeted cold-solve record.
 
 
 ## 56th–58th lesson banks: Confidence/testing, Bayesian computation, and Brownian motion (26/26)
@@ -1265,7 +1265,7 @@ Three complete banks were independently checked.
 - The Brownian/OU bank connects independent increments, reflection, lognormal mean/median, mean reversion, and Gaussian-process finite-dimensional distributions.
 - No answer-key mismatch was found in these 26 items.
 
-**Updated cumulative unique cold-solve total: 569 of 638 active questions across 58 complete lesson banks.** There are 69 active questions outside this targeted cold-solve record.
+**Updated cumulative unique cold-solve total: 570 of 638 active questions across 58 complete lesson banks.** There are 68 active questions outside this targeted cold-solve record.
 
 
 ## Additional lesson bank: Finite-chain absorption and gambler's ruin (8/8)
@@ -1289,7 +1289,7 @@ All eight active items in `gamblers-ruin` were independently checked using first
 - It makes the almost-sure absorption condition explicit rather than assuming that the mere existence of an absorbing state is enough.
 - No answer-key mismatch was found in this eight-item bank.
 
-**Updated cumulative unique cold-solve total: 577 of 638 active questions across 59 complete lesson banks.** There are 61 active questions outside this targeted cold-solve record.
+**Updated cumulative unique cold-solve total: 578 of 638 active questions across 59 complete lesson banks.** There are 60 active questions outside this targeted cold-solve record.
 
 
 ## Additional lesson bank: Markov-chain analysis and pattern waiting times (11/11)
@@ -1316,7 +1316,7 @@ All eleven active items in `markov-chain-analysis` were independently checked.
 - The pattern questions correctly distinguish equal probabilities in a fixed window from unequal waiting times caused by self-overlap; the pattern-race questions also show that expected waiting-time ratios do not determine which pattern wins.
 - No answer-key mismatch was found in this eleven-item bank.
 
-**Updated cumulative unique cold-solve total: 588 of 638 active questions across 60 complete lesson banks.** There are 50 active questions outside this targeted cold-solve record.
+**Updated cumulative unique cold-solve total: 589 of 638 active questions across 60 complete lesson banks.** There are 49 active questions outside this targeted cold-solve record.
 
 
 ## Additional lesson banks: Advanced counting and measure-theoretic convergence (14/14)
@@ -1353,7 +1353,7 @@ Two complete banks were independently checked.
 - The measure-theory bank correctly separates monotone convergence, dominated convergence, Fatou's one-sided inequality, and uniform integrability. The rare-large-value example demonstrates why bounded expectations do not imply uniform integrability.
 - No answer-key mismatch was found in these fourteen items.
 
-**Updated cumulative unique cold-solve total: 602 of 638 active questions across 62 complete lesson banks.** There are 36 active questions outside this targeted cold-solve record.
+**Updated cumulative unique cold-solve total: 603 of 638 active questions across 62 complete lesson banks.** There are 35 active questions outside this targeted cold-solve record.
 
 
 ## Additional lesson bank: Simpson's paradox and evidential reasoning (17/17)
@@ -1387,4 +1387,4 @@ All seventeen active items in `simpson-prosecutor` were independently checked, i
 - The multi-select items are logically consistent with their answer arrays. The examples are useful for testing base-rate reasoning, though some numerical variants repeat the same Bayes calculation at different population scales.
 - No answer-key mismatch was found in this seventeen-item bank.
 
-**Updated cumulative unique cold-solve total: 619 of 638 active questions across the 63 lesson banks.** There are 19 active questions outside this targeted cold-solve record. Although every bank has been represented in the audit, the remaining 19 items have not yet been independently cold-solved; do not treat the 63-bank coverage label as full item-level completion.
+**Updated cumulative unique cold-solve total: 620 of 638 active questions across the 63 lesson banks.** There are 18 active questions outside this targeted cold-solve record. Although every bank has been represented in the audit, the remaining 19 items have not yet been independently cold-solved; do not treat the 63-bank coverage label as full item-level completion.
