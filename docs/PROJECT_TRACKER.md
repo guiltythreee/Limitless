@@ -4282,3 +4282,7 @@ Branch `claude/probability-chapter-1`. All 15 sequence 09 lessons gained an open
 - The MT256-P1 synthetic data pack already contains all increasing/decreasing triplicate readings and instructor-only regression, residual, repeatability and hysteresis results. Corrected the academic review's stale note that the table was absent.
 - Added source/bundle regression assertions and refreshed the MT256 cold-solve rows. Manual reproduction of the canonical generator parser confirms exact source/bundle parity for MT251 L4/L5 and MT256 L1/L3 at code checkpoint 828dcf6bd30ae64b729a96c0db67749889ca56ce.
 - Backup branch backup/mt256-outcome-gaps-before-20261227 preserves the pre-guard-band/pyrometer state. Exact-head CI remains required; MATLAB runtime and a real LabVIEW VI remain unverified because local licensed software/institutional apparatus are not available in repository CI. Do not claim those practical outcomes are complete.
+
+
+- MT256 Lesson 3 now adds a NIST Monograph 175 Type K high-temperature reference check: at 1000 °C, E = 41.2756 mV and local S = 38.981 μV °C⁻¹; a 41.2000 mV reading gives a local estimate of 998.1 °C. This is a local linearisation, not a full inverse-table conversion or a probe acceptance decision. The lesson directs users to the NIST inverse function, the probe's certificate and current ASTM E230/E230M requirements.
+- Backup branch backup/mt256-nist-typek-before-20261227 preserves the pre-Type-K checkpoint. Exact-head CI and independent academic review remain mandatory.
