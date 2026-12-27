@@ -5717,7 +5717,7 @@ export const finalQuizBank: Record<string, QuizItem[]> =
     {
       "question": "Let Xₙ~Poisson(n) and Zₙ=(Xₙ−n)/√n. Its characteristic function is φₙ(t)=exp(n(exp(it/√n)−1−it/√n)). What is the correct limiting argument as n→∞?",
       "options": [
-        "Taylor expansion gives n(eⁱᵗ/√ⁿ−1−it/√n)→−t²/2; Lévy's continuity theorem then gives Zₙ⇒N(0,1).",
+        "Taylor expansion gives n(exp(it/√n)−1−it/√n)→−t²/2; Lévy's continuity theorem then gives Zₙ⇒N(0,1).",
         "The Poisson variables converge almost surely to a standard normal variable.",
         "The characteristic functions converge to exp(−|t|), so Zₙ converges to a Cauchy law.",
         "The means and variances alone imply almost-sure convergence to N(0,1)."
