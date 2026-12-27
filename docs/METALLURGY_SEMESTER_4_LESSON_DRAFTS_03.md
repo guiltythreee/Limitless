@@ -313,6 +313,8 @@ For a cubic crystal with lattice parameter `a`, the spacing of the `(hkl)` plane
 `d_{hkl}=a/√(h²+k²+l²)`.
 Combining this with Bragg's law gives a relationship between measured peak position and the lattice parameter. For a cubic powder pattern, the sequence of `1/d²` values is proportional to `h²+k²+l²`. This helps identify candidate indexing sequences.
 
+Do not apply the cubic spacing equation to non-cubic crystals. For a tetragonal lattice, `1/d²=(h²+k²)/a²+l²/c²`; for a hexagonal lattice, `1/d²=4(h²+hk+k²)/(3a²)+l²/c²`. These relations assume the stated crystal systems and their conventional lattice parameters. Establish the likely symmetry before indexing, test several reflections and check whether one consistent set of lattice parameters explains the pattern. Lower-symmetry systems require the full unit-cell metric.
+
 The lattice type controls which reflections are allowed. For a body-centred cubic (BCC) lattice, reflections are allowed when `h+k+l` is even. For a face-centred cubic (FCC) lattice, allowed reflections have indices that are all odd or all even. These are systematic absences caused by the lattice structure factor. They are not random weak peaks. Real patterns can still contain extra peaks from another phase, impurities, texture, multiple diffraction or instrument artefacts.
 
 ### 3.3 Structure factor and intensity
@@ -334,6 +336,8 @@ Peak overlap, Kα doublets, residual stress, crystallite-size broadening and mic
 - Bragg law: `nλ=2d sinθ` (usually use `n=1`).
 - Cubic spacing: `d_{hkl}=a/√(h²+k²+l²)`.
 - Cubic lattice parameter: `a=d_{hkl}√(h²+k²+l²)`.
+- Tetragonal spacing: `1/d²=(h²+k²)/a²+l²/c²`.
+- Hexagonal spacing: `1/d²=4(h²+hk+k²)/(3a²)+l²/c²`.
 - BCC reflection condition: `h+k+l` even.
 - FCC reflection condition: `h,k,l` all odd or all even.
 - Structure factor: `F_{hkl}=Σ_j f_j exp[2πi(hx_j+ky_j+lz_j)]`; intensity contains `|F_{hkl}|²`.
