@@ -1782,3 +1782,27 @@ The new item `martingales:9` / `new-MART-10` was solved using only the stated co
 Let ξ₁ be symmetric on ± 1, (q_1=2), and (q_2=3) when ξ₁=+1 and (q_2=1) otherwise. Then (E[Π]=E[2ξ_1]+E[q_2E[ξ_2\mid\mathcal F_1]]=0). For the second moment, the first term contributes (4E[ξ_1^2]=4). The cross term is zero because (q_2ξ_1) is ℱ₁-measurable and (E[ξ_2\mid\mathcal F_1]=0). The second-period contribution is (E[q_2^2E[ξ_2^2\mid\mathcal F_1]]=4E[q_2^2]=4((9+1)/2)=20). Therefore (Var(Π)=24). The correct answer is option A (index 0).
 
 This problem requires predictable-position reasoning and conditional variance aggregation. The regression test independently checks the answer key, zero-mean condition, and (4+20=24) decomposition. It has been added but is not claimed as executed until exact-head CI completes.
+
+
+## Generating-functions and characteristic-functions bank — cold-solve review (27 December)
+
+**Scope:** all 12 active items after the quality-driven retirement of seven repetitive substitutions. Each retained/new prompt was solved from its stated assumptions before comparing the result with its keyed answer.
+
+| Stable key | Source | Independent result | Reasoning |
+|---|---|---|---|
+| generating-functions:0 | new-K02 | E[X²]=6 | Differentiate M(t)=(1−t)⁻² twice at zero; the law is Gamma(shape 2, rate 1). |
+| generating-functions:1 | new-H07 | P(X=2)=4/9 | Extract the s² coefficient of (1/3+2s/3)³. |
+| generating-functions:8 | priority-gf-01 | P(X even)=(1+G(−1))/2 | Separate even and odd PGF coefficients and solve the two linear equations. |
+| generating-functions:9 | priority-gf-02 | Thinned count is Poisson(0.6) | Substitute 0.8+0.2s into the Poisson(3) PGF. |
+| generating-functions:10 | priority-gf-03 | G_(X+Y)=G_XG_Y | Factor E[s^X s^Y] using independence. |
+| generating-functions:12 | new-CF-01 | Characteristic function always exists | |e^(itX)|=1, so the integrand is bounded. |
+| generating-functions:13 | new-CF-02 | φ_(X+Y)=φ_Xφ_Y | Factor the expectation of the product using independence. |
+| generating-functions:14 | new-CF-03 | Convergence in distribution | Apply Lévy's continuity theorem; no almost-sure or expectation-convergence conclusion follows. |
+| generating-functions:15 | new-GF-APPLICATION-01 | (E[S], Var(S), P(S=0))=(3,5,e⁻²) | Compound-Poisson identities λE[Y] and λE[Y²]; positive marks imply S=0 iff N=0. |
+| generating-functions:16 | new-GF-RANDOM-SUM-01 | G_S(s)=3/(4−s), E[S]=1/3, P(S=2)=3/64 | Compose the geometric count PGF with the Bernoulli mark PGF, then extract the coefficient. |
+| generating-functions:17 | new-GF-DEPENDENCE-COUNTEREXAMPLE-01 | Same Bernoulli marginals, different sum laws | Y=X gives a {0,2}-valued sum; Y=1−X gives the constant sum 1. |
+| generating-functions:18 | new-GF-POISSON-CLT-01 | Z_n⇒N(0,1) | Expand the centered Poisson characteristic-function exponent to second order and invoke Lévy's theorem. |
+
+No answer-index mismatch was found in the independent derivations. The distractor review confirms that the retained foundations target distinct mistakes: second moment versus variance, coefficient indexing, parity difference versus probability, thinning versus a fixed number of Bernoulli trials, independence requirements for transform products, boundedness of the characteristic-function integrand, and the limits of distributional convergence. The new questions test random-sum assumptions, the second moment in compound-Poisson variance, dependence identifiability, and the correct mode of convergence.
+
+A regression test now locks all 12 source IDs and answer indices and checks the principal arithmetic. The test is committed but is not described as passing until exact-head CI reports a result.
