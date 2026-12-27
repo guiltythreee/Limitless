@@ -209,14 +209,24 @@ const forbidden = [
 ];
 
 const wait = (milliseconds) => new Promise((resolve) => setTimeout(resolve, milliseconds));
+const REQUEST_TIMEOUT_MS = 15_000;
+
+function fetchWithTimeout(url, options = {}) {
+  return fetch(url, {
+    ...options,
+    signal: options.signal ?? AbortSignal.timeout(REQUEST_TIMEOUT_MS),
+  });
+}
+
 async function fetchUntil(path, predicate, expected) {
   const url = new URL(path, origin);
   let last;
   for (let attempt = 1; attempt <= 20; attempt += 1) {
     try {
-      const response = await fetch(url, { cache: "no-store", redirect: "follow", headers: versionHeaders });
+      const response = await fetchWithTimeout(url, { cache: "no-store", redirect: "follow", headers: versionHeaders });
       if (predicate(response)) return response;
-      last = new Error(`${url.pathname}: expected ${expected}, received HTTP ${response.status}`);
+      try { await response.body?.cancel(); } catch { /* A rejected probe must not retain an unused response stream. */ }
+      last = new Error(url.pathname + ": expected " + expected + ", received HTTP " + response.status);
     } catch (error) {
       last = error;
     }
@@ -230,7 +240,7 @@ async function fetchTextUntil(path, predicate, expected) {
   let last;
   for (let attempt = 1; attempt <= 20; attempt += 1) {
     try {
-      const response = await fetch(url, { cache: "no-store", redirect: "follow", headers: versionHeaders });
+      const response = await fetchWithTimeout(url, { cache: "no-store", redirect: "follow", headers: versionHeaders });
       const body = await response.text();
       if (predicate(response, body)) return { response, body };
       const scriptSources = [...body.matchAll(/<script\b[^>]*\bsrc=["']([^"']+)["']/gi)].map(match => match[1]);
@@ -459,7 +469,7 @@ assert.equal(anonymousDashboard.headers.get("access-control-allow-origin"), null
 console.log("Dashboard API rejects anonymous access and returns private no-store headers.");
 
 if (process.env.LIMITLESS_READ_ONLY !== "1") {
-  const dashboardPost = await fetch(new URL("/api/internal/dev-dashboard/summary", origin), {
+  const dashboardPost = await fetchWithTimeout(new URL("/api/internal/dev-dashboard/summary", origin), {
     method: "POST",
     cache: "no-store",
     headers: versionHeaders,
