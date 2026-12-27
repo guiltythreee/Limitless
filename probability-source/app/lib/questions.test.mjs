@@ -76,7 +76,6 @@ test("the seven numeric items without explicit precision retain their exact inde
     ["coprime to 60", 16],
     ["expected number of further boxes", 9],
     ["D_6", 265],
-    ["How many permutations of 7 objects have exactly 3 fixed points?", 315],
   ];
   for (const [fragment, answer] of expected) {
     const item = allQuestions.map(({ item }) => item).find((candidate) => candidate.numericAnswer && candidate.question.includes(fragment));
@@ -92,7 +91,7 @@ test("the birthday conditional item accepts its four-decimal rounded answer", ()
   assert.equal(item.numericAnswer.value, 0.571429);
   assert.deepEqual(grade(item, [0.5714]), { score: 1, status: "correct" });
 });
-test("32 independently calculated numeric answer keys match the active bank", () => {
+test("31 independently calculated numeric answer keys match the active bank", () => {
   const choose = (n, k) => {
     let value = 1;
     for (let i = 1; i <= k; i++) value = value * (n - i + 1) / i;
@@ -140,7 +139,7 @@ test("32 independently calculated numeric answer keys match the active bank", ()
     assert.ok(Math.abs(item.numericAnswer.value - answer) < 0.00003,
       `${fragment}: stored ${item.numericAnswer.value}, independently calculated ${answer}`);
   }
-  assert.equal(expected.length, 32);
+  assert.equal(expected.length, 31);
 });
 
 test("every bank question that requests decimal places accepts its rounded target", () => {
@@ -160,13 +159,13 @@ test("every bank question that requests decimal places accepts its rounded targe
 
 
 test("the curated final bank covers every Probability lesson", () => {
-  assert.equal(activeQuestions.length, 625);
+  assert.equal(activeQuestions.length, 622);
   assert.equal(allQuestions.length, 649);
-  assert.equal(archivedQuestions.length, 24);
-  assert.equal(new Set(activeQuestions.map(({ item }) => item.source)).size, 625);
+  assert.equal(archivedQuestions.length, 27);
+  assert.equal(new Set(activeQuestions.map(({ item }) => item.source)).size, 622);
   assert.equal(new Set(allQuestions.map(({ item }) => item.source)).size, 649);
-  assert.equal(activeQuestions.filter(({ item }) => !item.numericAnswer).length, 593);
-  assert.equal(activeQuestions.filter(({ item }) => !!item.numericAnswer).length, 32);
+  assert.equal(activeQuestions.filter(({ item }) => !item.numericAnswer).length, 591);
+  assert.equal(activeQuestions.filter(({ item }) => !!item.numericAnswer).length, 31);
   assert.equal(allQuestions.filter(({ item }) => !item.numericAnswer).length, 608);
   assert.equal(allQuestions.filter(({ item }) => !!item.numericAnswer).length, 41);
 });
@@ -1543,6 +1542,9 @@ test("Chapter 2 additions preserve every pre-existing question index", () => {
   assert.equal(questionByKey["gamma-beta-distributions:1"].item.source, "new-V11");
   assert.equal(questionByKey["negative-binomial:3"].item.source, "new-V09");
   assert.equal(questionByKey["negative-binomial:5"].item.source, "legacy-395");
+  assert.equal(questionByKey["axioms:8"].item.source, "priority-axioms-01");
+  assert.equal(questionByKey["axioms:11"].item.source, "priority-axioms-04");
+  assert.equal(questionByKey["random-permutations:7"].item.source, "random-permutations-b09");
   assert.equal(questionByKey["random-variables:3"].item.source, "new-N37");
   assert.equal(questionByKey["simpson-prosecutor:1"].item.source, "new-V04");
   assert.equal(questionByKey["simpson-prosecutor:12"].item.source, "simpson-prosecutor-b05");
