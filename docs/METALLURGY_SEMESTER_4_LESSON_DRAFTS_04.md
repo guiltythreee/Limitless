@@ -223,7 +223,7 @@ Copper sulfide concentrates are commonly processed by smelting to produce a copp
 
 A simplified reaction for converting iron sulfide is
 `2FeS+3O₂→2FeO+2SO₂`.
-Iron oxide reacts with silica flux to form an iron-silicate slag (simplified as `FeO+SiO₂→FeSiO₃`). The chemistry illustrates why oxygen and flux are introduced, but industrial slags are multicomponent liquids and should not be represented as a single pure compound in detailed design.
+Iron oxide reacts with silica flux to form iron-silicate slag. For the idealised fayalite formation used in the MT253-P3 teaching balance, the stoichiometric relation is `2FeO+SiO₂→Fe₂SiO₄`. This identifies the silica requirement for that simplified model; industrial slags are multicomponent liquids and should not be represented as a single pure compound in detailed design.
 
 ### 4.4 Zinc, lead and magnesium: route comparison
 
