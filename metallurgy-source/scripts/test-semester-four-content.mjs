@@ -244,4 +244,4 @@ const mt252ProjectBriefs = readSource(new URL("../../docs/METALLURGY_SEMESTER_4_
 const mt252ProjectData = readSource(new URL("../../docs/METALLURGY_SEMESTER_4_PROJECT_DATA_PACK.md", import.meta.url), "utf8");
 assert.ok(mt252ProjectBriefs.includes("MT252-P5 — Ternary sections, isopleths and invariant reactions"), "MT252-P5 must assess ternary isopleths and invariant reactions");
 assert.ok(mt252ProjectData.includes("Synthetic vertical isopleth dataset (fixed B:C = 1:1)"), "MT252-P5 must have a matching synthetic isopleth dataset");
-assert.ok(mt252ProjectData.includes("L → α + β + γ") && mt252ProjectData.includes("four phases coexist"), "MT252-P5 must explicitly identify the ternary invariant reaction");
+assert.ok(mt252ProjectData.includes("L → α + β + γ") && mt252ProjectData.toLowerCase().includes("four phases coexist"), "MT252-P5 must explicitly identify the ternary invariant reaction");
