@@ -439,11 +439,14 @@ Use water with `ρ=1000 kg m⁻³` in a 0.10 m pipe:
 
 | Method | Geometry / coefficient | Differential pressure |
 | --- | --- | ---: |
-| Venturi | throat diameter 0.050 m; (C_d=0.98) | 12.0 kPa |
+| Venturi | throat diameter 0.050 m; (C_d=0.98) | 8.0 kPa |
 | Orifice | (eta=0.50); (C_d=0.62) | 20.0 kPa |
 | Pitot-static | local velocity measurement | 500 Pa |
 
 For Venturi/orifice, state the incompressible, steady-flow and installation assumptions. For Pitot, use `u=√(2ΔP/ρ)` for the ideal estimate and discuss coefficient/calibration effects.
+
+**Instructor validation — reference results, not part of the student handout:** with `D₁=0.10 m`, `D₂=0.050 m`, `β=0.50` and `ρ=1000 kg m⁻³`, the Venturi estimate is `Q≈7.949 L s⁻¹`; the orifice estimate is `Q≈7.952 L s⁻¹`. The ideal Pitot estimate is `u=1.000 m s⁻¹`, corresponding to `Q≈7.854 L s⁻¹` over the 0.10 m pipe area. The three estimates are consistent to about 1.3%; real Pitot coefficients, velocity profile and installation corrections must be considered before treating them as equivalent measurements.
+
 
 **Quantity-meter totaliser:** a positive-displacement meter/totaliser produces 100 calibrated pulses per litre. During a 60.0 s interval, the counter records 125,000 pulses. Calculate the accumulated volume and average volumetric flow; state that pulse factor and meter calibration must be valid for the fluid and operating range.
 
