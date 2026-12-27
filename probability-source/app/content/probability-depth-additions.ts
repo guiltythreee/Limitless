@@ -721,12 +721,12 @@ const probabilityChapter2DepthAdditions: Record<string, Partial<Lesson>> = {
       "The chain rule is repeated application of the definition, not an independence assumption: P(A₁∩⋯∩Aₙ)=P(A₁)P(A₂|A₁)⋯P(Aₙ|A₁∩⋯∩Aₙ₋₁), whenever the conditional terms are defined. Changing the order changes the conditioning sets. Replacing a conditional factor by a marginal probability requires a separately established independence condition.",
       "For a finite or countable partition {Bᵢ}, the sets A∩Bᵢ are disjoint and cover A. Thus P(A)=ΣᵢP(A∩Bᵢ)=ΣᵢP(A|Bᵢ)P(Bᵢ). A zero-probability cell contributes P(A∩Bᵢ)=0; the ratio P(A|Bᵢ) is not defined by the elementary formula on that cell.",
       "If P(B)=0, P(A|B) is not defined by P(A∩B)/P(B); writing 0/0 or cancelling a zero probability is invalid. Conditioning on a continuously distributed variable taking one exact value instead requires a regular conditional law or conditional density.",
-      "P(A|B) and P(B|A) have different denominators and answer different questions. Their connection is P(A|B)P(B)=P(B|A)P(A), because both sides equal P(A∩B)."
+      "Assuming P(A)>0 and P(B)>0, P(A|B) and P(B|A) have different denominators and answer different questions. Their connection is P(A|B)P(B)=P(B|A)P(A), because both sides equal P(A∩B)."
     ],
     formulas: [
       { label: "Conditional probability measure", text: "P_B(A)=P(A∩B)/P(B), P(B)>0" },
       { label: "Chain rule", text: "P(A₁∩⋯∩Aₙ)=P(A₁)∏ₖ₌₂ⁿP(Aₖ|A₁∩⋯∩Aₖ₋₁)" },
-      { label: "Partition decomposition", text: "P(A)=ΣᵢP(A|Bᵢ)P(Bᵢ)" }
+      { label: "Partition decomposition", text: "P(A)=Σᵢ:P(Bᵢ)>0 P(A|Bᵢ)P(Bᵢ)" }
     ],
     examples: [
       {
@@ -774,8 +774,8 @@ const probabilityChapter2DepthAdditions: Record<string, Partial<Lesson>> = {
       "Conditional independence inside each latent regime does not generally survive mixing. Compute the event probability within each regime first, then average those regime-specific probabilities. Multiplying unconditional marginal probabilities can give the wrong joint probability."
     ],
     formulas: [
-      { label: "Countable total probability", text: "P(A)=ΣᵢP(A|Bᵢ)P(Bᵢ)" },
-      { label: "Bayes from a partition", text: "P(Bⱼ|A)=P(A|Bⱼ)P(Bⱼ)/ΣᵢP(A|Bᵢ)P(Bᵢ)" },
+      { label: "Countable total probability", text: "P(A)=Σᵢ:P(Bᵢ)>0 P(A|Bᵢ)P(Bᵢ)" },
+      { label: "Bayes from a partition", text: "P(Bⱼ|A)=P(A|Bⱼ)P(Bⱼ)/Σᵢ:P(Bᵢ)>0 P(A|Bᵢ)P(Bᵢ)" },
       { label: "Total expectation", text: "E[X]=E[E[X|S]]" },
       { label: "Total variance", text: "Var(X)=E[Var(X|S)]+Var(E[X|S])" }
     ],
@@ -795,7 +795,7 @@ const probabilityChapter2DepthAdditions: Record<string, Partial<Lesson>> = {
   "bayes": {
     body: [
       "For a finite or countable hypothesis partition {Hᵢ}, Bayes' theorem gives P(Hⱼ|E)=P(E|Hⱼ)P(Hⱼ)/ΣᵢP(E|Hᵢ)P(Hᵢ), provided P(E)>0. The prior is the probability before the evidence, the likelihood describes the evidence under a hypothesis, and the denominator normalizes across all hypotheses.",
-      "For two hypotheses, posterior odds equal prior odds multiplied by the likelihood ratio P(E|H)/P(E|Hᶜ). With several signals, likelihood ratios multiply only when the signals are conditionally independent under both H and Hᶜ. Independence under just one hypothesis is insufficient.",
+      "For two hypotheses with positive prior probabilities and P(E|Hᶜ)>0, posterior odds equal prior odds multiplied by the likelihood ratio P(E|H)/P(E|Hᶜ). If a likelihood is zero, use Bayes' probability formula directly and check whether the posterior is a boundary value. With several signals, likelihood ratios multiply only when the signals are conditionally independent under both H and Hᶜ. Independence under just one hypothesis is insufficient.",
       "For a continuous parameter θ with prior density π(θ) and likelihood L(θ;x), the posterior density is proportional to L(θ;x)π(θ), with normalizing constant ∫L(u;x)π(u)du. This constant must be finite and positive for a proper posterior. Posterior prediction averages future sampling probabilities over uncertainty in θ.",
       "Bayesian arithmetic cannot repair a misspecified hypothesis set or likelihood. Check that the hypotheses are exhaustive, the likelihood corresponds to the actual observation mechanism, and the evidence has positive marginal probability. A hypothesis assigned zero prior probability remains impossible under the resulting model."
     ],
