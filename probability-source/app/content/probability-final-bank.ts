@@ -5676,7 +5676,7 @@ export const finalQuizBank: Record<string, QuizItem[]> =
       "explanation": "Lévy's continuity theorem turns pointwise convergence of characteristic functions to a function continuous at zero into convergence in distribution to the uniquely determined limiting law. It does not imply almost-sure or probability convergence, nor convergence of expectations. Why the other options are wrong: (A) Pointwise characteristic-function convergence does not imply almost-sure convergence. (B) It does not imply convergence in probability either. (D) Expectations may fail to exist or converge even when distributions converge."
     },
     {
-      "question": "A batch-arrival model has N ~ Poisson(2) batches. Independently, each batch contributes Y=1 or Y=2 units with probability 1/2 each. For S=Y₁+⋯+Y_N (and S=0 when N=0), which triple is (E[S], Var(S), P(S=0))?",
+      "question": "A batch-arrival model has N ~ Poisson(2) batches, independent of the IID batch sizes Y₁,Y₂,…, each equal to 1 or 2 with probability 1/2 each. For S=Y₁+⋯+Y_N (and S=0 when N=0), which triple is (E[S], Var(S), P(S=0))?",
       "options": [
         "(3, 5, e⁻²)",
         "(3, 1/2, e⁻²)",
