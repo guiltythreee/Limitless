@@ -505,11 +505,32 @@ Sensor range should cover normal operation and credible excursions while maintai
 
 Failure modes include open-circuit thermocouples, drifted RTDs, blocked impulse lines, plugged sample probes, failed transmitters, stuck valves and loss of actuator power. The loop design should identify failure indication, safe state, diagnostics, maintenance and calibration intervals. A measurement value that is plausible but biased can be more dangerous than an obvious sensor failure.
 
+Use a structured fault-isolation sequence: (1) define the symptom and operating state; (2) check the process independently where safe; (3) trace the P&ID from sensing element through transmitter, signal path, controller and final element; (4) verify power, wiring, grounding, impulse/sample lines and instrument range; (5) compare local indication with control-room value; (6) inject or simulate a known signal using approved test equipment to separate sensor/transmitter faults from downstream faults; and (7) document the cause, safe state, corrective action and proof test. Do not bypass an alarm, interlock or trip to make a process test easier.
+
 ### 6.4 Validate the loop as a system
 
 A loop check verifies the signal path from field sensor to control-room indication and final control element. Calibration verifies the measurement relationship; a functional test verifies the controller and actuator response; a process test verifies behaviour under operating conditions. Document test conditions, acceptance limits, observed deviations and corrective action.
 
-A virtual model can support learning and preliminary design. GNU Octave or another approved local tool can simulate first-order responses, controller action and disturbances without requiring a paid hosted service. The model must state its assumptions and should be compared with process data before it is used for operating decisions.
+The course outcome names MATLAB and LABVIEW. The software exercises below are designed for an institutionally licensed/local installation; do not assume GNU Octave automatically satisfies a MATLAB outcome or that a text simulation satisfies a LabVIEW virtual-instrument outcome.
+
+**MATLAB task — second-order sensor response.** Simulate a unit-step response, plot it and calculate overshoot and settling time. The following script uses base MATLAB functions and does not require a hosted service:
+
+```matlab
+zeta = 0.50;
+wn = 10;                 % natural frequency, rad/s
+t = (0:0.01:2)';
+wd = wn*sqrt(1-zeta^2);
+y = 1 - exp(-zeta*wn*t).*(cos(wd*t) + ...
+    (zeta/sqrt(1-zeta^2))*sin(wd*t));
+plot(t,y); grid on;
+xlabel('Time (s)'); ylabel('Normalised response');
+Mp = 100*exp(-pi*zeta/sqrt(1-zeta^2));
+ts_2pct = 4/(zeta*wn);
+```
+
+**LabVIEW task — virtual measurement instrument.** Build a VI that acquires a simulated or approved DAQ analogue-input signal, applies a documented voltage-to-engineering-unit calibration, displays the live value and trend, logs timestamped values, indicates out-of-range readings and stops safely. Include a calibration/zero control and a test-signal mode. Submit the block diagram, front-panel screenshot, calibration equation, sampling rate and a verification table. If the institution cannot provide LabVIEW access, record the software-outcome gap and obtain explicit academic approval for an alternative; do not silently substitute a different tool.
+
+Any virtual model is for learning and preliminary design. State assumptions, validate against reference data and do not connect unverified student code to a live process or safety function.
 
 ### Formula sheet
 
