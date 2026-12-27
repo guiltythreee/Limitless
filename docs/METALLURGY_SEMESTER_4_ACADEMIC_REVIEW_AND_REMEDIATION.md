@@ -146,7 +146,7 @@ The official departmental outline specifies 52 teaching hours, 4 credits and nin
 | L3: 900 kg pure ZnS, complete roast | 751.7 kg ZnO; 443.3 kg O₂ | Correct |
 | L3: 100 kg carbon, stoichiometric air | 39.68 kmol dry air; approximately 1,150 kg | Correct |
 | L4: 450 kg recovered alumina | 238.15 kg theoretical Al content | Correct |
-| L4 Hall–Héroult example | Approximately 3.020 kg Al | Small discrepancy: authored result 3,017 g |
+| L4 Hall–Héroult example | 3.017 kg Al, reported as 3.02 kg to 3 significant figures | Consistent; apparent difference is rounding only |
 | L5 copper leaching | 17.0 kg Cu; 1.70 g L⁻¹ | Correct |
 | L5 copper electrowinning | Approximately 2.25 kg Cu | Correct |
 | L6 sequential nickel recoveries 90%, 92%, 98% | 81.144% overall | Correct |
@@ -411,3 +411,6 @@ The official 2025 institute PDF and department course pages also differ on MT255
 ## MT251 cold-solve audit synchronization — 27 December 2026
 
 A post-remediation comparison of the authored MT251 exercise prompts against `docs/METALLURGY_SEMESTER_4_COLD_SOLVE_AUDIT.md` found four stale answer-sequence entries caused by replacing selected practice questions. Updated the cold-solve audit for the current Lesson 2 Stokes-drag calculation, Lesson 3 minimum-fluidisation gradient, Lesson 4 plane-wall heat rate/LMTD duty, and Lesson 5 Knudsen diffusivity. One stale value was materially wrong: Lesson 4 exercise 1 is 10.0 kW, not 100 kW. The refreshed values were independently recalculated from the stated data. No learner-facing content or generated bundle changed in this documentation-only correction. The cold-solve audit remains an author self-check, not independent academic certification.
+
+
+- MT253 numerical-audit clarification: the Lesson 4 Hall–Héroult result `3017 g` is `3.017 kg`, which correctly rounds to `3.02 kg` at three significant figures. The earlier audit label “small discrepancy” was incorrect; no calculation correction is required.
