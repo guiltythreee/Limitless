@@ -1494,3 +1494,15 @@ The remaining eight active questions outside the source-indexed cold-solve recor
 - No answer-key mismatch remains in the active bank after the documented prompt-assumption corrections.
 - This is a complete answer-key check, not yet a complete study-readiness certification. The remaining work is to assess lesson-level mathematical completeness and exposition, cognitive demand, distractor quality, duplicate/redundancy, accessibility/first-use clarity, and whether worked solutions teach the reasoning rather than merely state the answer.
 - The audit does not claim that every problem is high quality simply because its key is correct; weak or repetitive items still need to be retired or replaced under the curriculum standard.
+
+
+## Post-verification redundancy pass — three retirements
+
+After all 638 pre-retirement active questions had been independently cold-solved, a first-pass cognitive-demand/redundancy review identified three low-value formula repetitions:
+
+- `gamma-beta-distributions:1` (`new-V11`), a second direct Beta variance substitution, was retired; the skewed Beta(2,8) variance example remains.
+- `negative-binomial:3` (`new-V09`) and `negative-binomial:5` (`legacy-395`), two parameter-only variants of the same second-success-on-a-fixed-trial probability, were retired; the bank retains the more general third-success example and distinct negative-binomial tasks.
+
+The historical array positions and stable keys remain resolvable. No replacement items were added. The current active bank is **635/635 answer-key verified** (596 MCQ, 39 numeric-response); the historical catalogue remains 649, with 14 archived (12 MCQ, 2 numeric-response). The three retired questions were also cold-solved before retirement.
+
+This is the beginning of the cognitive-demand pass, not its completion. See `docs/PROBABILITY_COGNITIVE_DEMAND_AND_REDUNDANCY_AUDIT_2026-12-27.md` for the classification rubric and remaining review requirements.
