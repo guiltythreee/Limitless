@@ -306,7 +306,7 @@
       },
       {
         "name": "Tube-bank maximum velocity",
-        "expr": "U_max=U_∞S_n/(S_n−D) when the transverse gap controls; for a diagonal-limited staggered bank, U_max=U_∞(S_n/2)/[√((S_n/2)²+S_p²)−D]"
+        "expr": "U_max=U_∞S_n/(S_n−D); U_max,diag=U_∞(S_n/2)/[√((S_n/2)²+S_p²)−D]"
       },
       {
         "name": "Jakob staggered-bank friction factor",
@@ -318,7 +318,7 @@
       },
       {
         "name": "Jakob gas tube-bank pressure drop",
-        "expr": "Δp=2f'G_max²N/ρ(μ_w/μ_b)^0.14; G_max=ρU_max"
+        "expr": "G_max=ρU_max; Δp=2f'G_max²N/ρ(μ_w/μ_b)^0.14"
       },
       {
         "name": "Preliminary tube-bank pressure-drop estimate (supplied geometry-specific coefficient only)",
