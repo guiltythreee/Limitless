@@ -134,3 +134,40 @@ test("tail-bound additions distinguish assumptions and one-sided events", () => 
   assert.ok(chernoff.body.some((p) => p.includes("For a lower tail, use t<0")));
   assert.ok(chernoff.body.some((p) => p.includes("without independence")));
 });
+
+
+const jointLawRequirements = {
+  "joint-transformations": {
+    body: "A many-to-one transformation requires summing contributions",
+    formula: "Many-to-one scalar transform",
+    example: "A many-to-one square transformation",
+  },
+  "sums-convolution": {
+    body: "Convolution is a consequence of independence",
+    formula: "Dependent-sum CDF",
+    example: "Why dependence changes the sum law",
+  },
+};
+
+test("joint transformation and convolution additions survive lesson assembly", () => {
+  for (const [lessonId, expected] of Object.entries(jointLawRequirements)) {
+    const lesson = byId.get(lessonId);
+    assert.ok(lesson, `missing lesson ${lessonId}`);
+    assert.ok(lesson.body.some((paragraph) => paragraph.includes(expected.body)),
+      `${lessonId}: core derivation missing`);
+    assert.ok(lesson.formulas.some((formula) => formula.label === expected.formula),
+      `${lessonId}: expected formula missing`);
+    assert.ok(lesson.examples.some((example) => example.title === expected.example),
+      `${lessonId}: worked example missing`);
+  }
+});
+
+test("joint-law additions preserve inverse-branch and dependence assumptions", () => {
+  const transforms = byId.get("joint-transformations");
+  const sums = byId.get("sums-convolution");
+
+  assert.ok(transforms.body.some((p) => p.includes("every inverse branch")));
+  assert.ok(transforms.body.some((p) => p.includes("product support")));
+  assert.ok(sums.body.some((p) => p.includes("their joint law is needed")));
+  assert.ok(sums.body.some((p) => p.includes("where the relevant expectations are finite")));
+});
