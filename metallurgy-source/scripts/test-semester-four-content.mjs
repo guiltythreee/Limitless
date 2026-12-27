@@ -74,6 +74,8 @@ for (const course of SEMESTER_FOUR_COURSES) {
   assert.ok(profile, course.code + " quality profile must exist");
   assert.equal(profile.review?.profileStatus, "draft", course.code + " must remain unapproved");
   assert.equal(profile.scope.scopeReviewStatus, "pending", course.code + " scope must remain pending academic review");
+  assert.deepEqual(profile.scope.core, course.topics.map((topic) => topic.title), course.code + " authored lesson topics must be classified as proposed core scope for evidence auditing");
+  assert.deepEqual(profile.scope.planned, [], course.code + " must not label already-authored lessons as merely planned");
   assert.deepEqual(profile.references, [], course.code + " must not claim unverified references");
   assert.equal(profile.outcomes.length, 6, course.code + " must map all six authored lessons to outcomes");
   assert.ok(profile.outcomes.every((outcome) => outcome.evidence.assessment?.length === 1), course.code + " must map each formative lesson checkpoint as assessment evidence");
@@ -83,6 +85,8 @@ for (const course of SEMESTER_FOUR_COURSES) {
     const evidence = profile.topicEvidence.find((item) => item.topicId === courseId + ":" + topic.id);
     assert.ok(evidence, course.code + " " + topic.id + " evidence must resolve");
     assert.equal(evidence.evidenceContentId, courseId + ":" + topic.id + ":lesson");
+    assert.equal(evidence.scopeClass, "core");
+    assert.equal(evidence.concepts[0].id, courseId + ":" + topic.id, "concept evidence must reuse the stable registered topic ID");
     assert.equal(evidence.concepts.length, 1);
     const concept = evidence.concepts[0];
     assert.deepEqual(concept.canonicalElements.map((item) => item.evidence.map((reference) => reference.locator)), [["sections[0]"], ["sections[1]"], ["examples[0]", "examples[1]"], ["sections[3]"]]);
