@@ -1520,3 +1520,14 @@ The current active bank is **634 questions** (595 MCQ, 39 numeric-response); the
 The Simpson/evidential-reasoning bank contained four numerical false-positive/base-rate examples with the same likelihood-ratio update structure. The bank retains the five-million-person DNA example (`new-SP1`) as the representative rare-event application, plus the separate likelihood-ratio interpretation and multi-hypothesis false-discovery items. Three parameter-only variants were retired: `simpson-prosecutor:1` (`new-V04`), `simpson-prosecutor:12` (`simpson-prosecutor-b05`), and `simpson-prosecutor:14` (`simpson-prosecutor-b07`). Their historical keys remain resolvable.
 
 Current bank: **631 active questions** (594 MCQ, 37 numeric-response), with **18 archived** (14 MCQ, 4 numeric-response). All 638 questions active before the redundancy pass were cold-solved; the seven retired items are retained in the historical catalogue, and all 631 remaining active questions have independently checked answer keys.
+
+
+## Fourth redundancy pass — occupancy and coupon-collector repetitions
+
+Three additional numeric-response items were retired without replacement:
+
+- `occupancy-coupon:1` (`occupancy-b05`): four-person birthday collision probability, a small-parameter substitution of the retained canonical 23-person birthday problem.
+- `occupancy-coupon:11` (`occupancy-b07`): five balls in three bins with no empty bin, duplicating the same counting event in `advanced-counting:4`.
+- `occupancy-coupon:14` (`coupon-collector-b07`): a three-type (P(T>n)) inclusion–exclusion substitution, alongside the retained four-type version.
+
+All three keys remain resolvable in the historical catalogue. Current bank: **628 active questions** (594 MCQ, 34 numeric-response), with **21 archived** (14 MCQ, 7 numeric-response). All 638 pre-redundancy active questions were independently cold-solved; all ten retired items were among those checked, and all 628 remaining active questions have verified answer keys.
