@@ -21,6 +21,8 @@ for (const app of ["metallurgy-source", "probability-source"]) {
 for (const app of ["probability-source", "linear-algebra-source", "logical-reasoning-source"]) {
   const types = readFileSync(resolve(root, app, "app/content/types.ts"), "utf8");
   assert.ok(types.includes("export const chapters: ChapterNumber[]"), `${app} exposes plain chapter metadata`);
+  const chapterOrder = [...types.matchAll(/\{ num: (\d+) \}/g)].map((match) => Number(match[1]));
+  assert.deepEqual(chapterOrder, [9, 8, 7, 6, 5, 4, 3, 2, 1, 0], `${app} retains the ten chapters in their existing curriculum order`);
   assert.ok(!/name: "(Initiate|Observer|Apprentice|Diviner|Adept|Arithmetician|Scholar|Theoretician|Sage|Archon)"/.test(types), `${app} removes obsolete themed rank names`);
   assert.ok(!types.includes("export const ranks:"), `${app} no longer exports rank-based chapter metadata`);
   for (const component of ["Practice.tsx", "Test.tsx", "Analysis.tsx", "TopicTree.tsx"]) {
