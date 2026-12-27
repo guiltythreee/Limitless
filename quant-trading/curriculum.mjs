@@ -15,6 +15,7 @@ import { QUANT_CURRICULUM_POSITION_SIZING_KELLY } from "./curriculum-position-si
 import { QUANT_CURRICULUM_FIXED_INCOME } from "./curriculum-fixed-income.mjs";
 import { QUANT_CURRICULUM_NUMERICAL_METHODS, QUANT_CURRICULUM_MONTE_CARLO } from "./curriculum-computational-finance.mjs";
 import { QUANT_CURRICULUM_PORTFOLIO_RISK } from "./curriculum-portfolio-risk.mjs";
+import { QUANT_CURRICULUM_ECONOMETRICS } from "./curriculum-econometrics.mjs";
 export const QUANT_CURRICULUM = {
   ...QUANT_CURRICULUM_POSITION_SIZING_KELLY,
   ...QUANT_CURRICULUM_STOCHASTIC_PROCESSES,
@@ -28,6 +29,7 @@ export const QUANT_CURRICULUM = {
   ...QUANT_CURRICULUM_NUMERICAL_METHODS,
   ...QUANT_CURRICULUM_MONTE_CARLO,
   ...QUANT_CURRICULUM_PORTFOLIO_RISK,
+  ...QUANT_CURRICULUM_ECONOMETRICS,
   calculus: {
     title: "Single-variable Calculus: a complete course",
     level: "Starts from school algebra and functions",
