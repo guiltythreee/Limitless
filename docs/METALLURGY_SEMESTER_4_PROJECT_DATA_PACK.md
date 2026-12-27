@@ -100,16 +100,6 @@ The expected phase fractions are not supplied in the student-facing dataset; der
 
 Each row reproduces the supplied A, B and C bulk mole fractions to the stated precision. Keep this validation table separate from the student-facing data. The isopleth's local liquidus minimum is a feature of the hypothetical vertical section; it is not, by itself, proof of a ternary invariant reaction.
 
-**Instructor validation — reference results, not part of the student handout:** solving the three component balances for the stated tie-triangle vertices gives:
-
-| Bulk point | f_α | f_β | f_γ | Sum |
-|---|---:|---:|---:|---:|
-| B1 | 0.30 | 0.40 | 0.30 | 1.00 |
-| B2 | 0.50 | 0.25 | 0.25 | 1.00 |
-| B3 | 0.20 | 0.30 | 0.50 | 1.00 |
-
-Each row reproduces the supplied A, B and C bulk mole fractions to the stated precision. Keep this validation table separate from the student-facing data. The isopleth's local liquidus minimum is a feature of the hypothetical vertical section; it is not, by itself, proof of a ternary invariant reaction.
-
 **Synthetic vertical isopleth dataset (fixed B:C = 1:1):** the composition path varies A while B and C remain equal. These transition observations are hypothetical teaching data for plotting a vertical section; they are not a real ternary alloy assessment.
 
 | Mole fraction x_A | Mole fraction x_B | Mole fraction x_C | Liquidus arrest (°C) | Solidus arrest (°C) |
