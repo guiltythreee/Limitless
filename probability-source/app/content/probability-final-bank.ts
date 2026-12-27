@@ -5674,6 +5674,58 @@ export const finalQuizBank: Record<string, QuizItem[]> =
       "difficulty": "hard",
       "source": "new-CF-03",
       "explanation": "Lévy's continuity theorem turns pointwise convergence of characteristic functions to a function continuous at zero into convergence in distribution to the uniquely determined limiting law. It does not imply almost-sure or probability convergence, nor convergence of expectations. Why the other options are wrong: (A) Pointwise characteristic-function convergence does not imply almost-sure convergence. (B) It does not imply convergence in probability either. (D) Expectations may fail to exist or converge even when distributions converge."
+    },
+    {
+      "question": "A batch-arrival model has N ~ Poisson(2) batches. Independently, each batch contributes Y=1 or Y=2 units with probability 1/2 each. For S=Y₁+⋯+Y_N (and S=0 when N=0), which triple is (E[S], Var(S), P(S=0))?",
+      "options": [
+        "(3, 5, e⁻²)",
+        "(3, 1/2, e⁻²)",
+        "(2, 5, e⁻²)",
+        "(3, 5, e⁻¹)"
+      ],
+      "answer": 0,
+      "difficulty": "hard",
+      "source": "new-GF-APPLICATION-01",
+      "explanation": "For a compound-Poisson sum, E[S]=λE[Y] and Var(S)=λE[Y²], provided N is Poisson and the IID marks are independent of N. Here E[Y]=3/2 and E[Y²]=5/2, so the mean is 3 and the variance is 5. Since every mark is positive, S=0 exactly when N=0, giving e⁻². Why the other options are wrong: (B) uses λVar(Y) and omits the variance contribution from the random batch count; (C) uses λ instead of λE[Y] for the mean; (D) uses e⁻¹ rather than P(N=0)=e⁻²."
+    },
+    {
+      "question": "Let N have P(N=n)=2⁻⁽ⁿ⁺¹⁾ for n=0,1,… . Given N, let X₁,…,X_N be IID Bernoulli(1/3), independent of N, and put S=ΣᵢXᵢ. Which pair is (E[S], P(S=2))?",
+      "options": [
+        "(1/3, 3/64)",
+        "(1/2, 1/8)",
+        "(1/3, 1/16)",
+        "(2/3, 3/64)"
+      ],
+      "answer": 0,
+      "difficulty": "hard",
+      "source": "new-GF-RANDOM-SUM-01",
+      "explanation": "The count PGF is G_N(u)=1/(2−u), while one mark has PGF H(s)=2/3+s/3. Random-sum composition gives G_S(s)=G_N(H(s))=3/(4−s)=(3/4)Σₖ₌₀∞(s/4)^k. Thus P(S=2)=3/64. Also E[S]=G′_S(1)=1/3, agreeing with E[N]E[X₁]=1·(1/3). Why the other options are wrong: (B) substitutes E[N]=2 rather than 1; (C) misreads the coefficient of s²; (D) doubles the mean by using the wrong mean for N."
+    },
+    {
+      "question": "Which construction proves that the marginal distributions of X and Y do not determine the distribution of X+Y, even when both marginals are Bernoulli(1/2)?",
+      "options": [
+        "In one model set Y=X; in another set Y=1−X, with X~Bernoulli(1/2).",
+        "Use independent Bernoulli(1/2) variables in both models.",
+        "Change the marginal law of Y while keeping X fixed.",
+        "Keep the joint law fixed but change the names of X and Y."
+      ],
+      "answer": 0,
+      "difficulty": "hard",
+      "source": "new-GF-DEPENDENCE-COUNTEREXAMPLE-01",
+      "explanation": "Both constructions have Bernoulli(1/2) marginals. Under Y=X, X+Y is 0 or 2 with equal probabilities; under Y=1−X, X+Y=1 almost surely. The marginal PGFs are identical across the two models, but the sum laws differ because the joint dependence structure differs. This is a counterexample to any claim that marginal transforms alone determine a sum. Why the other options are wrong: (B) gives only one coupling; (C) changes a marginal, so it does not establish non-identifiability from fixed marginals; (D) relabelling does not change a distribution."
+    },
+    {
+      "question": "Let Xₙ~Poisson(n) and Zₙ=(Xₙ−n)/√n. Its characteristic function is φₙ(t)=exp(n(eⁱᵗ/√ⁿ−1−it/√n)). What is the correct limiting argument as n→∞?",
+      "options": [
+        "Taylor expansion gives n(eⁱᵗ/√ⁿ−1−it/√n)→−t²/2; Lévy's continuity theorem then gives Zₙ⇒N(0,1).",
+        "The Poisson variables converge almost surely to a standard normal variable.",
+        "The characteristic functions converge to exp(−|t|), so Zₙ converges to a Cauchy law.",
+        "The means and variances alone imply almost-sure convergence to N(0,1)."
+      ],
+      "answer": 0,
+      "difficulty": "hard",
+      "source": "new-GF-POISSON-CLT-01",
+      "explanation": "For fixed t, expand e^{it/√n}=1+it/√n−t²/(2n)+O(n⁻³ᐟ²). After subtracting the linear term and multiplying by n, the exponent tends to −t²/2. Hence φₙ(t)→e^{−t²/2}, the characteristic function of N(0,1), which is continuous at zero. Lévy's continuity theorem yields convergence in distribution. It does not assert almost-sure convergence. Matching means and variances alone would not establish a distributional limit."
     }
   ],
   "joint-distributions": [
