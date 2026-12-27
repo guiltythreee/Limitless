@@ -249,3 +249,22 @@ test("expectation and variance teaches covariance geometry and dependence bounda
   assert.ok(lesson.examples.some((e) => e.title === "Variance from a covariance matrix"));
   assert.ok(lesson.examples.some((e) => e.title === "Uncorrelated does not mean independent"));
 });
+
+
+test("generating-functions teaches PGF moments, random-sum composition, thinning, and transform limits", () => {
+  const lesson = byId.get("generating-functions");
+  assert.ok(lesson, "missing generating-functions lesson");
+  assert.ok(lesson.body.some((p) => p.includes("factorial moments rather than ordinary moments")));
+  assert.ok(lesson.body.some((p) => p.includes("finite on an open interval containing zero")));
+  assert.ok(lesson.body.some((p) => p.includes("marginal transforms alone do not determine the transform of the sum")));
+  assert.ok(lesson.body.some((p) => p.includes("Random sums are handled by composition")));
+  assert.ok(lesson.body.some((p) => p.includes("Independent thinning is a different substitution")));
+  assert.ok(lesson.formulas.some((f) => f.label === "PGF factorial moments"));
+  assert.ok(lesson.formulas.some((f) => f.label === "Random-sum PGF"));
+  assert.ok(lesson.formulas.some((f) => f.label === "Independent thinning"));
+  assert.ok(lesson.formulas.some((f) => f.label === "Compound-Poisson PGF"));
+  const compound = lesson.examples.find((e) => e.title === "A compound-Poisson total with random batch sizes");
+  assert.ok(compound, "compound-Poisson worked example missing");
+  assert.ok(compound.steps.some((step) => step.includes("4.4")));
+  assert.ok(compound.steps.some((step) => step.includes("6.8")));
+});
