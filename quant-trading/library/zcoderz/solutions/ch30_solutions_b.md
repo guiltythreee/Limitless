@@ -1,0 +1,242 @@
+# Chapter 30 Solutions – Part B: Measure Theory & Integration Tools
+
+**📋 [← Back to Chapter 30](../chapters/ch30_stochastic_calculus_probability_foundations_b.md) | [Part A](ch30_solutions_a.md)**
+
+---
+## Quick Navigation
+
+Jump to exercise:
+- [Exercise 30.9.6: Radon–Nikodym — Reweighting Scenarios](#exercise-30-9-6)
+- [Exercise 30.9.7: Conditional Expectation as Projection](#exercise-30-9-7)
+- [Exercise 30.9.8: Regular Conditional Probabilities (RCP)](#exercise-30-9-8)
+- [Exercise 30.9.9: Uniform Integrability vs Convergence Modes](#exercise-30-9-9)
+- [Exercise 30.9.10: Choosing MCT vs DCT](#exercise-30-9-10)
+- [Exercise 30.9.11: Fubini/Tonelli Checklist](#exercise-30-9-11)
+
+---
+
+
+
+<a id="exercise-30-9-6"></a>
+## Exercise 30.9.6: Radon–Nikodym — Reweighting Scenarios
+
+**Motivation.** When the risk oversight committee asks us to “tilt” existing scenarios toward stressed outcomes, we are constructing a new measure $\nu$ that is absolutely continuous with respect to the baseline $\mu$. The Radon–Nikodym density $f = \frac{\mathrm{d}\nu}{\mathrm{d}\mu}$ is the weight we place on each path so we can reuse simulations instead of rerunning the engine.
+
+**Intuition.** Picture a Monte Carlo spreadsheet with a column labelled “weight.” Under $\mu$ every path has weight 1. Under $\nu$ those weights become $f(\omega)$. Summing $f(\omega)X(\omega)$ over all paths delivers $\mathbb E_\nu[X]$. That is the whole content of the theorem.
+
+**Step-by-Step Solution (Discrete Desk Example).**
+1. **Baseline data.** Let $\Omega = \\{\omega_1,\omega_2,\omega_3\\}$ with $\mu = (0.6, 0.3, 0.1)$.
+2. **Stress weights.** A committee proposes provisional multipliers w = (0.8, 1.0, 4.0): trim the benign state, accentuate the crash state.
+3. **Normalise.** Compute $Z = \sum_{i=1}^3 w_i \mu(\omega_i) = 0.8\cdot0.6 + 1.0\cdot0.3 + 4.0\cdot0.1 = 1.18$, so probabilities still sum to 1.
+4. **Write the new measure.** $\nu(\omega_i) = \frac{w_i}{Z} \mu(\omega_i) \approx (0.407, 0.254, 0.339)$.
+   Check: 0.407 + 0.254 + 0.339 = 1.000 (rounding only).
+5. **Extract the density.** $f(\omega_i) = \frac{\mathrm{d}\nu}{\mathrm{d}\mu}(\omega_i) = \frac{w_i}{Z} \approx (0.678,\ 0.847,\ 3.390)$.
+   Multiplying any payoff by f and averaging under $\mu$ reproduces $\mathbb E_\nu[X]$.
+
+**Interpretation.** The density f is literally the revised column of path weights. A scenario that previously counted as £1 in expectation now counts as £3.39 if it lands in the crash state.
+
+**Continuous-Time Cousin (Gaussian Tilt).** When daily log-returns follow $\mu = \mathcal{N}(m,\sigma^2)$ and we want to shift the mean by $\lambda$, tilt with
+
+$$
+f(x) = \exp\left(\lambda \frac{x-m}{\sigma^2} - \tfrac{1}{2}\frac{\lambda^2}{\sigma^2}\right).
+$$
+
+The tilted law is $\nu = \mathcal{N}(m + \lambda, \sigma^2)$. Plugging this into $\mathbb E_\nu[g(X)] = \mathbb E_\mu[f(X)g(X)]$ yields the density process that seeds Girsanov’s theorem.
+
+**Finance Connection (Ch 14 & Ch 26).** This is the backbone of risk-neutral pricing: density processes $Z_t = \frac{\mathrm{d}\mathbb{Q}}{\mathrm{d}\mathbb{P}}\big|_{\mathcal F_t}$ are Radon–Nikodym derivatives. In CVA stress tests we literally promote crash paths by multiplying by f rather than rerunning two million Monte Carlo paths.
+
+**Common Pitfalls.**
+- Forgetting to renormalise the provisional weights (probabilities no longer sum to one).
+- Treating f as an additional payoff term instead of a weight.
+- Choosing weights that vanish on events where $\mu$ assigns positive mass — the measures stop being *equivalent*, so you can no longer recover μ-expectations from the ν-sample (and importance-sampling unbiasedness fails).
+
+**Takeaway.** Radon–Nikodym densities are plug-and-play scenario multipliers: they let us restate our simulation under a new, absolutely continuous measure in seconds.
+
+**Desk Reality.** “In Friday’s stress drill we didn’t rerun 2 million paths—we reweighted last night’s simulation with f. The crash bucket got a 3.4× boost, making CVA jump instantly.” — Head of XVA Stress Testing
+
+**Concept IDs.** MEAS_EXT_001 (Radon–Nikodym theorem), MEAS_EXT_002 (density as scenario multiplier), MEAS_EXT_003 (Gaussian tilting / Girsanov seed).
+
+
+---
+
+<a id="exercise-30-9-7"></a>
+## Exercise 30.9.7: Conditional Expectation as Projection
+
+**Motivation.** Whenever we step backwards through a pricing tree or run a least-squares Monte Carlo routine, we ask: “Given today’s information, what continuation value should we plug in?” Conditional expectation is precisely the quantity that packages future randomness into the best forecast consistent with the information at hand.
+
+**Intuition.** Think of the $\sigma$-algebra $\mathcal F_1$ as telling us only whether the first move was up or down. Conditional expectation answers: “If all I know is the branch I am on, what is my unbiased best guess of the final payoff?” In $L^2$ language it is the orthogonal projection of X onto the subspace generated by those branch indicators.
+
+**Step-by-Step Solution (Two-Step Binomial).**
+1. **Tree setup.** Start with S_0 = 100. At t=1 the stock moves to 110 (probability 0.6) or 90 (probability 0.4). Conditional on the first move we have:
+   - Up branch: $S_2 \in \\{121, 99\\}$ with conditional probabilities 0.7 and 0.3.
+   - Down branch: $S_2 \in \\{99, 81\\}$ with conditional probabilities 0.4 and 0.6.
+   The payoff is X = max(S_2 - 100, 0).
+2. **Up branch continuation value.** On states UU and UD the payoffs are 21 and 0. The conditional expectation is $\mathbb{E}[X \mid \mathcal F_1] (\text{up}) = 0.7 \times 21 + 0.3 \times 0 = 14.7$.
+3. **Down branch continuation value.** On DU and DD the payoff is 0 in both cases, so $\mathbb{E}[X \mid \mathcal F_1] (\text{down}) = 0$.
+4. **Assemble the conditional expectation.** The random variable $\mathbb{E}[X \mid \mathcal F_1]$ therefore takes two values: 14.7 on the up branch and 0 on the down branch.
+5. **Tower property check.** $\mathbb{E}[X] = 0.6 \times 14.7 + 0.4 \times 0 = 8.82 = \mathbb{E}[\mathbb{E}[X \mid \mathcal F_1]]$, confirming the tower property and reinforcing that conditioning then averaging returns the unconditional price.
+
+**Projection View in L^2.** The subspace $L^2(\mathcal F_1)$ is spanned by the up/down indicators. The point $\mathbb{E}[X \mid \mathcal F_1]$ uniquely solves $\min_{Y \in L^2(\mathcal F_1)} \mathbb{E}\big[(X - Y)^2\big]$, so the 14.7 we computed is the least-squares hedge for the continuation value when only first-step information is available.
+
+**Finance Connection (Ch 12 & Ch 13).** Quadratic hedging and least-squares Monte Carlo literally compute these projections: they regress future payoffs onto today’s factors to obtain continuation values. The tower property powers backward induction for American options and Snell envelopes.
+
+**Common Pitfalls.**
+- Forgetting to specify the conditioning $\sigma$-algebra—without it the conditional expectation is ambiguous.
+- Mixing up probabilities: use the conditional probabilities on each branch, not the unconditional ones.
+- Inverting the nesting direction: in $\mathbb{E}[\mathbb{E}[X\mid\mathcal G]\mid\mathcal H]$ the smaller σ-algebra always wins — confusing which one is on the inside flips the answer.
+
+**Takeaway.** Conditional expectations are least-squares projections: they compress what we know today into the best forecast while keeping pricing recursions internally consistent.
+
+**Desk Reality.** “Our early-exercise pricer stores continuation values as branch-wise averages. Regression just estimates $\mathbb{E}[X\mid\mathcal F_t]$, i.e., the best L² projection on today’s factors.” — Quant Developer, Equity Exotics
+
+**Concept IDs.** MEAS_EXT_004 (conditional expectation), MEAS_EXT_005 (tower property), MEAS_EXT_006 (projection viewpoint).
+
+
+---
+
+<a id="exercise-30-9-8"></a>
+## Exercise 30.9.8: Regular Conditional Probabilities (RCP)
+
+**Motivation.** Conditioning on market factors is the backbone of copula models, stress testing, and Bayesian updating. A regular conditional probability (RCP) tells us how to assign a bona fide probability measure to every realised value of the conditioning variable.
+
+**Intuition.** Think of Y as the “market factor” we observe. An RCP provides a rule that, for each observed y, returns a legitimate probability distribution for X. It is a recipe that respects measurability so we can integrate, simulate, and differentiate without hitting paradoxes.
+
+**Step-by-Step Solution (Gaussian Pair).** Let (X,Y) be jointly normal with means $(\mu_X, \mu_Y)$, standard deviations $(\sigma_X, \sigma_Y)$, and correlation $\rho$.
+1. **Compute the conditional mean.** $m_{X\mid Y}(y) = \mu_X + \rho \frac{\sigma_X}{\sigma_Y}(y - \mu_Y)$.
+2. **Compute the conditional variance.** $v_{X\mid Y} = (1 - \rho^2) \sigma_X^2$.
+3. **Write the conditional law.** $X \mid Y = y \sim \mathcal{N}\big(m_{X\mid Y}(y),\ v_{X\mid Y}\big)$, with density $p_{X\mid Y}(x\mid y) = \frac{1}{\sqrt{2\pi v_{X\mid Y}}}\exp\left(-\frac{(x - m_{X\mid Y}(y))^2}{2v_{X\mid Y}}\right)$.
+   This is the textbook RCP appearing in Gaussian copula calibration and factor models.
+
+**Existence Checklist.**
+- If the underlying measurable space is **standard Borel** (Polish: complete, separable metric, Borel $\sigma$-algebra), RCPs exist for every sub $\sigma$-algebra.
+- $\mathbb{R}^n$ with Borel sets satisfies this, covering diffusion models (Ch 10) and correlated factor models (Ch 28).
+
+**Pathology Warning.** On exotic, non-countably generated $\sigma$-algebras (e.g., probability spaces that are not isomorphic to a standard Borel space) RCPs can fail to exist—there is no measurable way to assign conditional measures. These examples are mathematically interesting but safely outside practical finance.
+
+**Finance Connection (Ch 25 & Ch 28).** Structured credit and counterparty desks condition tranche losses on systemic factors. Knowing the Gaussian formula above gives immediate access to conditional default probabilities and stressed exposure profiles.
+
+**Common Pitfalls.**
+- Assuming conditional densities exist without verifying absolute continuity.
+- Forgetting that $v_{X\mid Y}$ is independent of y in the Gaussian case—only the mean shifts.
+- Ignoring measurability: an RCP must be measurable in y so we can integrate $\mathbb{E}[g(X)\mid Y]$.
+
+**Takeaway.** In Polish settings (i.e., every model we actually simulate), regular conditional probabilities exist and often reduce to closed-form expressions like the Gaussian case above.
+
+**Desk Reality.** “Our CDO engine conditions tranche losses on the market factor. Because everything lives in $\mathbb{R}^n$, the regular conditional probability is guaranteed—we never fight measurability dragons in production.” — Structured Credit Quant
+
+**Concept IDs.** MEAS_EXT_007 (regular conditional probability), MEAS_EXT_008 (standard Borel guarantee).
+
+
+---
+
+<a id="exercise-30-9-9"></a>
+## Exercise 30.9.9: Uniform Integrability vs Convergence Modes
+
+**Motivation.** Almost-sure convergence of martingales feels strong, yet pricing arguments can still fail if expectations refuse to converge. Uniform integrability (UI) is the extra condition that lets us swap limits and expectations safely.
+
+**Intuition.** Think of a sequence of random variables whose mass occasionally jumps far out into the tails. Even if almost every path settles down, those rare but extreme spikes can keep the averages from behaving. UI rules out that “mass escaping to infinity.”
+
+**Step-by-Step Solution (Classic Non-UI Martingale).**
+1. **Setup.** Let $Y_1, Y_2, \ldots$ be i.i.d. taking values 2 and 0 with probabilities 1/2. Define the product martingale
+   $M_n = \prod_{k=1}^n Y_k$, and $\mathcal F_n = \sigma(Y_1,\ldots,Y_n)$.
+2. **Martingale check.** Since $\mathbb{E}[Y_{n+1}\mid \mathcal F_n] = 1$, we have $\mathbb{E}[M_{n+1}\mid \mathcal F_n] = M_n$. Non-negativity also gives $\mathbb{E}[M_n] = 1$ for all n.
+3. **Almost-sure limit.** With probability one, some Y_k = 0 eventually occurs, forcing the product to collapse and stay at zero. Thus M_n → 0 almost surely.
+4. **L^1 behaviour.** Despite the a.s. limit, $\mathbb{E}[M_n] = 1$ for every n, so there is no convergence in L^1. The limit of expectations (still 1) disagrees with the expectation of the limit (0).
+
+**Uniform Integrability Test.** UI would require $\lim_{K\to\infty} \sup_n \mathbb{E}[|M_n|\mathbf{1}_{\\{|M_n|\gt K\\}}] = 0$. Here, M_n takes the value 2^n with probability 2^-n (when all Y_k=2), so tail mass never vanishes uniformly in n. Hence the family is not UI, explaining the mismatch between limits and expectations.
+
+**Finance Connection (Ch 14 & Ch 16).** Density processes for measure changes must be UI to guarantee a genuine limiting measure; otherwise bubbles arise. In Monte Carlo Greeks, UI ensures we can move mesh-size limits inside expectations when taking hedging limits.
+
+**Common Pitfalls.**
+- Confusing almost-sure convergence with L^1 convergence—they are independent notions.
+- Forgetting to test UI when passing to the limit inside expectations.
+- Assuming non-negative martingales are automatically UI; they are only guaranteed to converge almost surely.
+
+**Takeaway.** Almost-sure convergence is not enough for expectations. Uniform integrability is the safeguard that keeps averages and limits aligned.
+
+**Desk Reality.** “We once tried to let the number of re-hedging periods go to infinity, assuming the average hedging cost settled. Without uniform integrability the limit blew up—exactly the martingale trap above.” — Equity Derivatives Risk Manager
+
+**Concept IDs.** LOCAL_MART_004 (non-negative martingales), MEAS_EXT_009 (uniform integrability criterion).
+
+
+---
+
+<a id="exercise-30-9-10"></a>
+## Exercise 30.9.10: Choosing MCT vs DCT
+
+**Motivation.** In numerical pricing we constantly refine payoffs or let truncation levels grow. The key question is: can we swap the limit and the expectation? Monotone and Dominated Convergence Theorems give the two main licences.
+
+**Intuition.** Think of the Monotone Convergence Theorem (MCT) as “non-negative and increasing” – every approximation creeps upward, so expectations follow. Dominated Convergence Theorem (DCT) is “any direction but safely bounded” – as long as all functions sit under one integrable umbrella, limits pass through.
+
+**Decision Guide.**
+1. **Monotone setup (insurance loss caps).** Non-negative losses L with tail $\mathbb{P}(L\gt \ell)=e^{-\ell}$; truncated claims L_n = min(L,n) increase pointwise to L. Because $L_n \uparrow L$, MCT applies and $\mathbb{E}[L] = \lim_{n\to\infty} \mathbb{E}[L_n]$. Numerically, capping losses at n produces conservative estimates that converge upward.
+2. **Dominated setup (discounted payoffs).** Discounted cash flows $C_n(t) = e^{-rt} g_n(t)$ on [0,T] with g_n(t) → g(t) and $|g_n(t)| \le K(1+S_t)$. If S_t has finite expectation, the integrable dominator K(1+S_t) lets DCT deliver
+   $\lim_{n\to\infty} \mathbb{E}\Big[\int_0^T C_n(t) \mathrm{d}t\Big] = \mathbb{E}\Big[\int_0^T e^{-rt} g(t) \mathrm{d}t\Big]$.
+   This justifies exchanging limit and integral in payoff smoothing.
+3. **Counterexample when domination fails.** Take $f_n(x) = n \mathbf{1}_{(0,1/n]}(x)$ on (0,1]. Pointwise f_n(x) → 0, yet $\int_0^1 f_n(x) \mathrm{d}x = 1$ for all n. There is no integrable dominator, so $\lim \int f_n \ne \int \lim f_n$. This is the canonical warning against using DCT without a bound.
+
+**Checklist.**
+- **Use MCT** when $f_n \uparrow f$ and every $f_n \ge 0$.
+- **Use DCT** when f_n → f pointwise and $|f_n| \le g$ with g integrable.
+- **Neither applies**? Look for uniform integrability or alternative estimates.
+
+**Finance Connection (Ch 16 & Ch 26).** MCT validates that capped loss estimates converge upward to true expected shortfall, while DCT underpins smoothing tricks in Monte Carlo variance reduction and Greeks.
+
+**Common Pitfalls.**
+- Claiming DCT with a “dominator” that is not integrable.
+- Forgetting that MCT requires non-negativity; sign changes break the guarantee.
+- Mixing up almost-sure (a.e.) convergence with weaker modes (in probability, in distribution) — MCT/DCT need pointwise convergence on a measure-1 set; convergence in probability alone is not enough.
+
+**Takeaway.** MCT covers monotone non-negative approximations; DCT covers general approximations provided you can exhibit an integrable bound. Without those hypotheses, limit–expectation swaps may fail spectacularly.
+
+**Desk Reality.** “When we approximate barrier payoffs by smooth ramps, we always check a dominating bound—otherwise somebody quotes DCT and we end up with the infamous $n \mathbf{1}_{(0,1/n]}$ surprise.” — Rates Exotics Quant
+
+**Concept IDs.** MEAS_EXT_011 (Monotone Convergence Theorem), MEAS_EXT_012 (Dominated Convergence Theorem).
+
+
+---
+
+<a id="exercise-30-9-11"></a>
+## Exercise 30.9.11: Fubini/Tonelli Checklist
+
+**Motivation.** Double integrals appear whenever we compute variances, covariances, or realised quadratic variations. Swapping the order of integration (or expectation) is tempting, but only legitimate once integrability checks pass.
+
+**Intuition.** Fubini’s theorem lets us rearrange integrals provided the integral of the absolute value is finite. Tonelli’s theorem is the safety net: for non-negative kernels we can swap first and worry about convergence later.
+
+**Variance Example.** For a hedged P&L
+
+$$
+L = \int_0^T h(t) \mathrm{d}W_t,
+$$
+
+Itô’s isometry gives the rigorous identity
+
+$$
+\mathbb{E}\Big[\Big(\int_0^T h(t) \mathrm{d}W_t\Big)^2\Big] = \int_0^T h(t)^2 \mathrm{d}t.
+$$
+
+A heuristic way to see this is to write
+$\mathbb{E}[\mathrm{d}W_t \mathrm{d}W_s] = \delta(t-s) \mathrm{d}t \mathrm{d}s$ and “collapse along the diagonal,” but the isometry is the correct justification.
+
+**When can we swap integrals?**
+- **Classical Fubini (deterministic kernels):** If a deterministic kernel $\Gamma(t,s)$ satisfies $\int\int |\Gamma(t,s)| \mathrm{d}t \mathrm{d}s \lt \infty$, then
+  $\int (\int \Gamma(t,s) \mathrm{d}s) \mathrm{d}t = \int (\int \Gamma(t,s) \mathrm{d}t) \mathrm{d}s$.
+- **Stochastic Fubini (with Brownian motion):** If $h \in L^2([0,T])$, then the stochastic integral is well defined and the Itô isometry above holds. More generally, for random kernels $\Gamma$ one needs square-integrability conditions (e.g., $\mathbb{E}\int\int |\Gamma(t,s)|^2 \mathrm{d}t \mathrm{d}s \lt \infty$) to justify interchanging integration and expectation.
+
+**Tonelli Safeguard.** When the integrand is non-negative—e.g., $\int_0^T\int_0^T (h(t)-h(s))^2 \mathrm{d}t \mathrm{d}s$—Tonelli allows us to swap integrals without checking absolute integrability first. This is invaluable when evaluating variance swaps or jump compensators with square kernels.
+
+**Finance Connection (Ch 16 & Ch 28).** Risk engines routinely compute realised variance and covariance via double integrals. Confirming absolute integrability (or invoking Tonelli for non-negative kernels) and using Itô’s isometry for stochastic integrals keeps the analytics aligned with the numerical implementation.
+
+**Common Pitfalls.**
+- Applying Fubini without verifying the required integrability (absolute or square-integrable, depending on context).
+- Forgetting that Tonelli requires non-negativity; signed kernels fall back to Fubini conditions.
+- Neglecting measurability of the integrand—if h is not measurable, neither theorem applies.
+
+**Takeaway.** Before swapping integrals, check the right integrability condition: absolute integrability for classical Fubini, non-negativity for Tonelli, and L^2 (or similar) conditions for stochastic Fubini/Itô isometry. That checklist prevents silent modelling errors in variance calculations.
+
+**Desk Reality.** “Before wiring the covariance engine we proved $\int\int |\Gamma(t,s)| \lt \infty$. That check is the Fubini licence—otherwise we’d be swapping integrals on shaky ground.” — Quant Lead, Equity Volatility Structuring
+
+**Concept IDs.** MEAS_EXT_013 (Fubini theorem), MEAS_EXT_014 (Tonelli theorem / Itô isometry).
+
+
+---

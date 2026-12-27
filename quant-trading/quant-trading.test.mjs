@@ -443,7 +443,10 @@ assert.match(factorCourse.lessons[4].teach.join(" "), /multiple testing/i);
   const hostile = renderDocument('<img src=x onerror=alert(1)> [x](javascript:alert(1)) <a id="ok">', "docs/HOW_TO_STUDY.md", { marked: new Marked(), katex }).html;
   assert.ok(!hostile.includes("<img") && !hostile.includes("javascript:") && hostile.includes('<a id="ok">'));
   assert.equal(resolveLink("../solutions/ch14_solutions_a.md#x", "chapters/ch14_change_of_measure_girsanov.md"), "reader.html?doc=solutions/ch14_solutions_a.md#x");
-  assert.match(resolveLink("ch15_risk_neutral_pricing_fundamental_theorems.md", "chapters/GLOSSARY.md"), /^https:\/\/github\.com\/zcoderz\//);
+  assert.match(resolveLink("ch33_interview_index.md", "chapters/GLOSSARY.md"), /^https:\/\/github\.com\/zcoderz\//);
+  const { CHAPTERS } = await import("./library-manifest.mjs");
+  assert.equal(CHAPTERS[0].number, 1);
+  assert.equal(new Set(CHAPTERS.map((chapter) => chapter.number)).size, 32);
   const reading = QUANT_CURRICULUM["options-derivatives"].lessons.flatMap((lesson) => lesson.reading || []);
   assert.ok(reading.length && reading.every((item) => Object.hasOwn(DOCUMENTS, item.href.split("doc=")[1])));
 }

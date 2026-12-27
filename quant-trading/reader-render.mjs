@@ -1,14 +1,17 @@
 // Turns the vendored GitHub-flavoured Markdown (with $ math) into HTML. Pure: marked and katex are passed in.
+import { CHAPTERS, GUIDES } from "./library-manifest.mjs";
+
 export const SOURCE_COMMIT = "2e3d11fb055d67411d49db2c3a5eb2e355d4afdb";
 const UPSTREAM = `https://github.com/zcoderz/quant-finance-practice-and-theory/blob/${SOURCE_COMMIT}/`;
 
+const partOf = (path) => path.match(/_([a-g])\.md$/)?.[1].toUpperCase();
+export const solutionLabel = (path, index) => `Solutions ${partOf(path) || index + 1}`;
 export const DOCUMENTS = {
-  "chapters/ch14_change_of_measure_girsanov.md": "Chapter 14: change of measure and Girsanov",
-  ...Object.fromEntries([..."abcdefg"].map((part) => [`solutions/ch14_solutions_${part}.md`, `Chapter 14 solutions, part ${part.toUpperCase()}`])),
-  "chapters/GLOSSARY.md": "Glossary",
-  "docs/HOW_TO_STUDY.md": "How to study",
-  "docs/LEARNING_PATHS.md": "Learning paths",
-  "docs/PACING_GUIDE.md": "Pacing guide",
+  ...Object.fromEntries(CHAPTERS.flatMap((chapter) => [
+    [chapter.path, chapter.title],
+    ...chapter.solutions.map((path, index) => [path, `${chapter.title.split(":")[0]}: ${solutionLabel(path, index)}`]),
+  ])),
+  ...GUIDES,
 };
 
 const escapeHtml = (text) => String(text).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
@@ -38,7 +41,9 @@ export function renderDocument(source, doc, { marked, katex }) {
   const math = [], errors = [];
   const keep = (tex, display) => `@@MATH${math.push({ tex, display }) - 1}@@`;
   const protect = (text) => text
-    .replace(/\$\$([\s\S]+?)\$\$/g, (_, tex) => keep(tex.replace(/^[ \t]*>[ \t]?/gm, ""), true))
+    .replace(/\$\$([\s\S]+?)\$\$/g, (_, tex) => keep(tex.replace(/^[ \t]*>[ \t]?/gm, "")
+      // Same doubling in display math, only where "\\" cannot mean a new row.
+      .replace(/\\\\(?=%)/g, "\\").replace(/(\\(?:left|right|[bB]igg?[lrm]?))\\\\(?=[{}|])/g, "$1\\"), true))
     // The source doubles backslashes in inline math so that GitHub leaves one behind.
     .replace(/(?<![\\$])\$(?![\s$])((?:\\.|[^$\\\n])+?)(?<!\s)\$(?!\d)/g, (_, tex) => keep(tex.replace(/\\\\(?=[A-Za-z{}|,;!%_#])/g, "\\"), false));
   const prepared = source
@@ -52,7 +57,9 @@ export function renderDocument(source, doc, { marked, katex }) {
 
   const headings = [], seen = new Map();
   const renderer = {
-    heading(text, depth) {
+    heading(source, depth) {
+      const custom = source.match(/\s*\{#([\w-]+)\}\s*$/);
+      const text = custom ? source.slice(0, custom.index) : source;
       const plain = text.replace(/@@MATH(\d+)@@/g, (_, n) => math[n].tex).replace(/<[^>]+>/g, "").replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;|&#39;/g, "");
       const base = slugify(plain), count = seen.get(base) || 0;
       seen.set(base, count + 1);
@@ -67,7 +74,9 @@ export function renderDocument(source, doc, { marked, katex }) {
         .filter((alias) => alias && alias !== id && !seen.has(alias))
         .map((alias) => { seen.set(alias, 1); return `<a id="${escapeHtml(alias)}"></a>`; })
         .join("");
-      return `${extra}<h${depth} id="${escapeHtml(id)}">${text}</h${depth}>\n`;
+      const named = custom && !seen.has(custom[1]) ? `<a id="${escapeHtml(custom[1])}"></a>` : "";
+      if (named) seen.set(custom[1], 1);
+      return `${named}${extra}<h${depth} id="${escapeHtml(id)}">${text}</h${depth}>\n`;
     },
     html: (raw) => safeHtml(raw),
     link(href, title, text) { return `<a href="${escapeHtml(resolveLink(href, doc))}">${text}</a>`; },
