@@ -49,6 +49,27 @@ const bytes = new Uint8Array([1, 2, 3, 4, 5]).buffer;
   ]);
 }
 
+// Explicit and named PDF destinations retain their view mode and operands.
+{
+  const result = await readPdfPages(bytes, fakePdfjs({
+    numPages: 3,
+    getOutline: async () => [
+      { title: 'XYZ section', dest: [{ num: 1, gen: 0 }, 'XYZ', 72, 650, 1.5], items: [] },
+      { title: 'FitH section', dest: 'fit-section', items: [] },
+      { title: 'Default view', dest: [{ num: 2, gen: 0 }, 'XYZ', null, null, null], items: [] }
+    ],
+    getDestination: async name => name === 'fit-section'
+      ? [{ num: 1, gen: 0 }, 'FitH', 700]
+      : null,
+    getPageIndex: async ref => ref.num
+  }));
+  assert.deepEqual(result.outline, [
+    { p: 1, title: 'XYZ section', destination: { mode: 'XYZ', args: [72, 650, 1.5] } },
+    { p: 1, title: 'FitH section', destination: { mode: 'FitH', args: [700] } },
+    { p: 2, title: 'Default view', destination: { mode: 'XYZ', args: [null, null, null] } }
+  ]);
+}
+
 // A document-level bookmark and all nested chapter children are preserved.
 {
   const result = await readPdfPages(bytes, fakePdfjs({
