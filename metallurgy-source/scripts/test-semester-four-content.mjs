@@ -6,6 +6,7 @@ import { HUB_COURSES } from "../app/courses/hub-courses.ts";
 import { METALLURGY_STUDIES_REGISTRATION } from "../app/studies/registration.ts";
 import { METALLURGY_CURRICULUM_QUALITY_PROFILES } from "../app/studies/curriculum-quality-profiles.ts";
 import { validateCurriculumQualityConceptArchetypeEvidence } from "../../shared/studies/curriculum-quality-topic-archetypes.mjs";
+import { auditCurriculumQualityProfiles } from "../../shared/studies/curriculum-quality-contract.mjs";
 import { parseLessonFile } from "../app/platform/lesson-content.ts";
 import { readFileSync as readSource } from "node:fs";
 
@@ -67,6 +68,12 @@ assert.equal(exerciseCount, 216);
 // The existing curriculum-quality profile system must cover every S4 course
 // and resolve every evidence locator to its source-owned lesson bundle.
 const semesterFourProfiles = METALLURGY_CURRICULUM_QUALITY_PROFILES.filter((profile) => profile.profileId.startsWith("metallurgy.mt25"));
+const qualityAudit = auditCurriculumQualityProfiles([METALLURGY_STUDIES_REGISTRATION]);
+const qualityAuditProfiles = qualityAudit.profiles.filter((profile) => profile.profileId?.startsWith("metallurgy.mt25"));
+assert.equal(qualityAuditProfiles.length, 6, "the existing curriculum-quality audit must discover all six Semester 4 profiles");
+assert.ok(qualityAuditProfiles.every((profile) => profile.qualityStatus === "needs-review" && profile.errorCount === 0), "draft profiles must pass deterministic structure without claiming academic approval");
+assert.ok(qualityAudit.findings.some((finding) => finding.code === "curriculum-quality-core-worked-example-missing" && finding.profileId?.startsWith("metallurgy.mt25")), "the audit must retain the open worked-example quality gap instead of silently passing it");
+
 assert.equal(semesterFourProfiles.length, 6, "all six Semester 4 courses need profiles in the existing quality system");
 for (const course of SEMESTER_FOUR_COURSES) {
   const courseId = course.code.toLowerCase();
