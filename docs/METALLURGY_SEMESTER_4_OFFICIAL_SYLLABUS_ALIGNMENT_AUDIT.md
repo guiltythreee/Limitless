@@ -45,7 +45,7 @@ This is a conservative text-level cross-check of the authored lesson bundles aga
 | MT253 | Role of halides in extraction | Verify explicit treatment alongside the carbon/reductant discussion |
 | MT254 | Field-ion microscopy (FIM); scanning tunnelling microscopy (STM); stereographic projections | Verify whether these techniques are intentionally omitted or require coverage |
 | MT255 | Temperature-modulated DSC | Verify coverage and distinguish it from conventional DSC |
-| MT256 | LABVIEW/MATLAB applications; tolerance terminology | Verify against the applicable course outline and intended learning outcomes |
+| MT256 | LABVIEW/MATLAB applications; tolerance terminology | Text-level coverage now includes a base-MATLAB response script, a LabVIEW VI assignment, tolerance-versus-uncertainty teaching and a quantitative guard-band decision; local MATLAB execution, a real LabVIEW VI and cohort-specific instructor confirmation remain open |
 
 The lesson bundles do cover the principal course identities and broad subject areas: momentum/heat/mass transport; binary and ternary phase equilibria; extraction routes and recovery; XRD and electron microscopy; thermal/surface/spectroscopic analysis; and measurement systems and feedback control. The flags above are review prompts, not a claim that every listed subtopic must occupy equal lesson time.
 
