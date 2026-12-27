@@ -443,6 +443,10 @@ A calibration curve relates absorbance to concentration over a validated range. 
 
 Chemical interference occurs when the analyte forms a stable compound that atomises poorly. Ionisation interference changes the fraction of neutral ground-state atoms. Physical interference arises when viscosity, surface tension or dissolved solids alter nebulisation and transport. Matrix matching, releasing/protective agents, ionisation buffers, standard additions or an alternative atomisation method may help, but the remedy must be selected for the specific analyte and matrix.
 
+AAS also requires correction for non-specific background absorption and scattering from molecular species or particulates. A deuterium continuum source estimates broad background near the analytical line; Zeeman correction uses a magnetic field to separate analyte absorption from background under the instrument's validated design. Neither correction is universal: check the correction range and possible over- or under-correction for the analyte and matrix. Spectral interference can arise from a nearby atomic line, molecular band or stray radiation; select an alternative analytical line, adjust the method or use a higher-resolution technique when overlap cannot be corrected reliably.
+
+Estimate detection and quantification limits from blank variability and calibration sensitivity only as a stated method-specific approximation: `LOD≈3σ_blank/m` and `LOQ≈10σ_blank/m`, where `m` is the calibration slope. Matrix-matched blanks and replicate low-level samples are preferable to a solvent blank when the matrix contributes background. Confirm the practical limit with recovery, precision and bias near the proposed reporting threshold; do not report a numerical LOD from an unvalidated calibration alone.
+
 ### 4.4 From a measured signal to a reported result
 
 The analytical result must include sample preparation and dilution. If a solid alloy is dissolved and diluted before analysis, convert the measured solution concentration back to the original sample mass using the final volume, dilution factor and sample mass. Include blank correction, calibration range, replicate variability and any recovery correction.
@@ -457,6 +461,8 @@ A result is not automatically accurate because the instrument displays several d
 - Dilution factor: `DF=V_final/V_aliquot`.
 - Original solution concentration: `c_original=DF×c_measured`.
 - Spike recovery: `Recovery(%)=[(C_spiked-C_unspiked)/C_added]×100`.
+- Approximate method detection limit: `LOD≈3σ_blank/m`.
+- Approximate quantification limit: `LOQ≈10σ_blank/m`.
 
 ### Worked example 1 — Element concentration from an AAS calibration
 
