@@ -4146,3 +4146,13 @@ Branch `claude/probability-chapter-1`. All 15 sequence 09 lessons gained an open
 - Regenerated `metallurgy-source/public/data/semester-four/mt256.json` from all six source tranches and added source/bundle/project regression assertions.
 - Backup branch `backup/mt256-before-remediation-20261227` preserves pre-MT256-remediation head `5cf1579dcf2e0c58ff534ee4ca3da45f7b9ff1fe`.
 - Remaining gates: institutional MATLAB/LabVIEW access and actual VI execution, independent subject review, exact-head generator/content regression and full PR CI. No merge or deployment.
+
+
+## Latest validation checkpoint — 27 December 2026
+
+- Exact PR head: `a1565d2af28610e42184be567d7580ddceb757c7`.
+- The first Metallurgy Regression run exposed duplicate MT255 test declarations; the redundant prelude was removed. The rerun is progressing.
+- All regression steps through production static-export verification have passed, including the Semester 4 course-sections/registration check. Chromium installation, browser acceptance and validated export upload remain pending.
+- Metallurgy Content Regression Tests completed successfully. Current check summary: 14 success, 8 skipped, 15 in progress, 6 queued, 0 failures.
+- Manual source-to-generated-bundle parity check passed for all six courses; each course retains six lessons, four teaching sections per lesson, two worked examples and six solved exercises per lesson.
+- Do not mark the PR validated or merge until all exact-head checks are terminal and release gates are satisfied. No deployment.
