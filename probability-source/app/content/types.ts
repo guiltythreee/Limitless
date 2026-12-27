@@ -43,20 +43,20 @@ export type Lesson = {
   closing?: string[];
 };
 
-export type Rank = { num: number; name: string; detail: string };
+export type ChapterNumber = { num: number };
 
 // Internal ordering metadata for the ten chapters; learners see ordinary chapter numbers.
-export const ranks: Rank[] = [
-  { num: 9, name: "Initiate", detail: "Events, sample spaces, counting principles and the axioms" },
-  { num: 8, name: "Observer", detail: "Inclusion–exclusion, occupancy, matching and coupon collection" },
-  { num: 7, name: "Apprentice", detail: "Conditional probability, independence and tree diagrams" },
-  { num: 6, name: "Diviner", detail: "Bayes’ theorem and updating beliefs from evidence" },
-  { num: 5, name: "Adept", detail: "Discrete random variables, PMFs, CDFs and distribution models" },
-  { num: 4, name: "Arithmetician", detail: "Continuous variables, transformations, expectation and variance" },
-  { num: 3, name: "Scholar", detail: "Joint distributions, covariance and conditional expectation" },
-  { num: 2, name: "Theoretician", detail: "Inequalities, convergence and the limit theorems" },
-  { num: 1, name: "Sage", detail: "Markov chains, Poisson processes and stochastic processes" },
-  { num: 0, name: "Archon", detail: "Advanced processes, martingales, Monte Carlo and MCMC" },
+export const chapters: ChapterNumber[] = [
+  { num: 9 },
+  { num: 8 },
+  { num: 7 },
+  { num: 6 },
+  { num: 5 },
+  { num: 4 },
+  { num: 3 },
+  { num: 2 },
+  { num: 1 },
+  { num: 0 },
 ];
 
 export const pad2 = (n: number) => String(n).padStart(2, "0");
