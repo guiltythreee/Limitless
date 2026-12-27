@@ -119,7 +119,7 @@ Use the following fully specified, deliberately idealised teaching balance. It i
 - Supply oxygen in dry air. For the simplified gas balance, use `N₂/O₂ = 3.76` on a molar basis; nitrogen leaves with the SO₂ as an inert off-gas carrier.
 - Use `M(Fe)=55.845`, `M(S)=32.065`, `M(O)=15.999`, `M(Si)=28.085` and `M(N)=14.007 kg kmol⁻¹`. Retain unrounded values during calculation.
 
-**Worked balance (rounded for reporting)**
+**Instructor validation — reference results, not part of the student handout (rounded for reporting)**
 
 | Quantity | Result |
 | --- | ---: |
