@@ -7,7 +7,7 @@
 - Historical catalogue: **649 questions** across 63 published lessons.
 - Current active bank: **631 questions** — 594 multiple-choice and 37 numeric-response.
 - Archived for historical resolution: **18 questions** — 14 multiple-choice and 4 numeric-response.
-- All 638 questions that were active immediately before this quality pass were independently cold-solved. The three newly retired questions were included in that verification; all remaining 635 active questions therefore have independently checked answer keys.
+- All 638 questions that were active immediately before the redundancy retirements were independently cold-solved. All seven subsequently retired questions were included in that verification; all remaining 631 active questions therefore have independently checked answer keys.
 - Correct answer keys are necessary but not sufficient for study readiness. This audit does not yet certify every explanation, distractor, lesson exposition, accessibility path, or cognitive-demand classification.
 
 ## Redundancy decisions
