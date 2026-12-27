@@ -1,4 +1,4 @@
-# Metallurgy Semester 4 implementation handoff — 27 December 2026
+## MT251 vacuum gas-load increment — 27 December 2026\n\n- Backup: `backup/mt251-vacuum-gas-load-before-20261227` at `301cdd9897ce0675002ed95632ffb07eabb278af`.\n- Lesson 3 now covers gas-load sources, rate-of-rise measurement, steady and transient chamber pressure, and practical roughing/high-vacuum pump-selection constraints. The former superficial-velocity practice item was replaced by a worked gas-load/conductance sizing problem; superficial velocity remains in the lesson theory and Ergun formula.\n- Worked design: `Q_total=5.0×10⁻⁶ Pa m³ s⁻¹`, `S_eff=0.050 m³ s⁻¹`, `S_p=0.0667 m³ s⁻¹` for the supplied chamber/outgassing/process-load/line data.\n- Source, generated bundle and regression assertions were updated together. Exact parser parity and exact-head CI are pending.\n\n# Metallurgy Semester 4 implementation handoff — 27 December 2026
 
 ## Repository state
 
