@@ -1529,7 +1529,7 @@ test("Chapter 2 additions preserve every pre-existing question index", () => {
   assert.equal(bySource.get("ch2-conditional-04"), "conditional:22");
   assert.equal(bySource.get("repair-348"), "bayes:0");
   assert.equal(bySource.get("bayes-foundations-b06"), "conditional-independence:11");
-  for (const key of ["conditional:15", "conditional:16", "conditional-independence:9", "conditional-independence:10", "conditional-independence:11", "total-probability:2", "total-probability:6", "total-probability:7", "total-probability:9", "bayes:5"]) {
+  for (const key of ["conditional:15", "conditional:16", "conditional-independence:9", "conditional-independence:10", "conditional-independence:11", "total-probability:2", "total-probability:6", "total-probability:7", "total-probability:9", "bayes:5", "distributions:9"]) {
     assert.ok(retiredQuestionKeys.has(key));
     assert.equal(activeQuestions.some((question) => question.key === key), false);
     assert.equal(activeQuestionByKey[key], undefined);
@@ -1544,6 +1544,8 @@ test("Chapter 2 additions preserve every pre-existing question index", () => {
   assert.equal(questionByKey["conditional:15"].item.source, "new-P11");
   assert.equal(questionByKey["total-probability:6"].item.source, "legacy-320");
   assert.equal(questionByKey["bayes:5"].item.source, "new-N02");
+  assert.equal(questionByKey["distributions:9"].item.source, "priority-dist-02");
+  assert.equal(questionByKey["distributions:9"].item.question.includes("P(G>m+n"), true);
   const oneHeadCoin = questionByKey["bayes:0"].item;
   assert.ok(oneHeadCoin.explanation.includes("joint probability of choosing the fair coin"));
   const sequentialSignals = questionByKey["bayes:10"].item;
@@ -1590,6 +1592,14 @@ test("Chapter 2 additions preserve every pre-existing question index", () => {
   const factorial = (n) => n <= 1 ? 1 : n * factorial(n - 1);
   const beta = (a, b) => factorial(a - 1) * factorial(b - 1) / factorial(a + b - 1);
   assert.ok(Math.abs(beta(6, 4) / beta(5, 4) - 5 / 9) < 1e-12);
+  const latentRegimeSurvival = questionByKey["distributions:12"].item;
+  assert.equal(latentRegimeSurvival.source, "priority-dist-05");
+  assert.equal(latentRegimeSurvival.answer, 1);
+  const posteriorA = (0.5 * 0.75 ** 2) / (0.5 * 0.75 ** 2 + 0.5 * 0.25 ** 2);
+  const predictiveNoEvent = posteriorA * 0.75 + (1 - posteriorA) * 0.25;
+  assert.ok(Math.abs(posteriorA - 0.9) < 1e-12);
+  assert.ok(Math.abs(predictiveNoEvent - 0.7) < 1e-12);
+  assert.ok(latentRegimeSurvival.explanation.includes("7/10"));
   const continuousMixture = questionByKey["total-probability:12"].item;
   assert.equal(continuousMixture.source, "ch2-total-probability-04");
   assert.equal(continuousMixture.answer, 0);
