@@ -89,16 +89,16 @@ for (const course of SEMESTER_FOUR_COURSES) {
     const exampleEvidence = concept.canonicalElements.find((item) => item.kind === "canonical-example").evidence;
     assert.equal(exampleEvidence.length, 2);
     for (const example of exampleEvidence) {
-      const index = Number(example.locator.match(/^examples\\[(\\d+)\\]$/)?.[1]);
+      const index = Number(example.locator.match(/^examples\[(\d+)\]$/)?.[1]);
       assert.ok(Number.isInteger(index) && bundle[topic.id].examples[index], course.code + " " + topic.id + " worked-example locator must resolve");
     }
     const practice = concept.practiceFamilies[0].stages[0].evidence;
     assert.equal(practice.length, 6);
     for (const item of practice) {
-      const index = Number(item.locator.match(/^exercises\\[(\\d+)\\]$/)?.[1]);
+      const index = Number(item.locator.match(/^exercises\[(\d+)\]$/)?.[1]);
       assert.ok(Number.isInteger(index) && bundle[topic.id].exercises[index], course.code + " " + topic.id + " exercise locator must resolve");
-    assert.ok(bundle[topic.id].checkpoint?.trim(), course.code + " " + topic.id + " formative assessment checkpoint must exist");
     }
+    assert.ok(bundle[topic.id].checkpoint?.trim(), course.code + " " + topic.id + " formative assessment checkpoint must exist");
   }
 }
 const lessonView = readSource(new URL("../app/courses/LessonView.tsx", import.meta.url), "utf8");
