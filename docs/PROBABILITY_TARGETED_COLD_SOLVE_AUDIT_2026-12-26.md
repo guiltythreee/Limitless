@@ -808,3 +808,52 @@ All six active items in `borel-cantelli` were independently checked.
 - No answer-key mismatch was found.
 
 **Updated cumulative unique cold-solve total: 400 of 638 active questions across 36 complete lesson banks.** There are 238 active questions outside this targeted cold-solve record.
+
+
+## 37th lesson bank: Chernoff and Hoeffding bounds (8/8)
+
+All eight active `chernoff-hoeffding` items were independently re-solved.
+
+| Stable source | Independent verification |
+|---|---|
+| `legacy-436` | Two-sided Hoeffding with range length 1 gives (2e^{-2n\epsilon^2}=2e^{-2}\) for (n=100,\epsilon=0.1). |
+| `new-K06` | Require (2e^{-2n(0.05)^2}\le0.01). Thus (n\ge\ln(200)/0.005\approx1059.66), so the minimum integer is 1060. |
+| `new-H26` | For Poisson(5), minimise (-10t+5(e^t-1)); the optimum is (t=\ln2), giving (e^5/2^{10}\approx0.145). |
+| `new-V25` | (X\ge70) means the sample proportion is at least 0.2 above its mean. The one-sided Hoeffding bound is (e^{-2(100)(0.2)^2}=e^{-8}\approx3.35\times10^{-4}). |
+| `new-V26` | For standard normal (Z), minimise (-2t+t^2/2) at (t=2); the Chernoff bound is (e^{-2}\approx0.1353). |
+| `new-W12` | For ten independent Bernoulli(0.3) indicators, (E[2^X]=(0.7+2(0.3))^{10}=1.3^{10}\approx13.79). |
+| `new-W13` | With (mu=20), (delta=0.5), the multiplicative upper-tail bound is ([e^{0.5}/1.5^{1.5}]^{20}\approx0.115). |
+| `new-W11` | The relative entropy is (D(0.7\Vert0.5)=0.7\ln1.4+0.3\ln0.6\approx0.08228). Hence (e^{-50D}\approx0.0164), below the Hoeffding bound (e^{-4}\approx0.0183). |
+
+### Quality observations
+
+- The bank compares generic Hoeffding, optimised Chernoff, Poisson and Gaussian MGFs, multiplicative Bernoulli bounds, and relative-entropy bounds.
+- Several questions are numerical substitutions into a stated inequality. The Poisson and Gaussian optimisations and the relative-entropy comparison require more reasoning than direct substitution.
+- No answer-key mismatch was found.
+
+**Updated cumulative unique cold-solve total: 408 of 638 active questions across 37 complete lesson banks.** There are 230 active questions outside this targeted cold-solve record.
+
+
+## 38th lesson bank: Concentration inequalities (8/8)
+
+All eight active `concentration-inequalities` items were independently checked.
+
+| Stable source | Independent verification |
+|---|---|
+| `legacy-433` | Chebyshev gives (P(|X-EX|\ge6)\le9/36=1/4). |
+| `new-H29` | For 100 fair tosses, mean is 50 and variance 25. The event (X\ge75) is at least 25 from the mean, so the Chebyshev bound is (25/25^2=0.04). |
+| `new-V24` | Markov gives (P(X\ge3\mu)\le E[X]/(3\mu)=1/3). |
+| `new-W31` | (operatorname{Var}(\bar X)=4/n). Requiring (4/n\le0.04) gives (n\ge100). |
+| `new-W32` | Without dependence assumptions, the union bound gives (P(\cup_{i=1}^{20}A_i)\le\sum_iP(A_i)\le0.2). |
+| `legacy-434` | (operatorname{Var}(\bar X)=16/8=2); Chebyshev at deviation 2 gives (2/4=1/2). |
+| `new-V23` | Hoeffding with range length 2 gives (2\exp[-2(50)(0.5)^2/2^2]=2e^{-6.25}\approx0.00386). |
+| `new-K07` | Cantelli gives (P(X-10\ge6)\le4/(4+36)=0.1). Equality is attained by mass 0.1 at 16 and 0.9 at (28/3), which has mean 10, variance 4, and nonnegative support. |
+
+### Quality observations
+
+- The bank contrasts Markov, Chebyshev, Cantelli, Hoeffding, and the union bound, including when dependence is unknown.
+- The Cantelli question is stronger than a routine bound substitution: its extremal two-point distribution verifies sharpness under the stated moment and support constraints.
+- The sample-mean questions correctly use variance divided by sample size, and the union-bound question does not assume independence.
+- No answer-key mismatch was found.
+
+**Updated cumulative unique cold-solve total: 416 of 638 active questions across 38 complete lesson banks.** There are 222 active questions outside this targeted cold-solve record.
