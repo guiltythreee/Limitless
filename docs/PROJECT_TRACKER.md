@@ -4179,3 +4179,11 @@ Branch `claude/probability-chapter-1`. All 15 sequence 09 lessons gained an open
 - Replaced selected practice items with Stokes-drag, minimum-fluidisation, LMTD and Knudsen-diffusion calculations. Regenerated `metallurgy-source/public/data/semester-four/mt251.json`; six lessons, four sections, two worked examples and six exercises per lesson remain.
 - Backup branch `backup/mt251-before-remediation-20261227` preserves the pre-MT251-remediation head `5cf1579dcf2e0c58ff534ee4ca3da45f7b9ff1fe`.
 - Remaining depth: tube-bundle/vacuum-pump design, isentropic nozzle calculations, full finite-difference/heat-exchanger design, radiation in participating gases, quantitative counter-current stage count and ladle-flow application. Exact-head CI and independent subject review remain release gates.
+
+
+## MT251 cold-solve audit synchronization — 27 December 2026
+
+- Compared the current MT251 L1–L6 solved-practice prompts against the retained 216-question cold-solve audit after the latest transport-phenomena remediation.
+- Found and corrected four stale answer-sequence entries: L2 Stokes drag/Reynolds number; L3 minimum-fluidisation pressure gradient; L4 plane-wall heat rate and LMTD heat duty; L5 Knudsen diffusivity.
+- Corrected the old L4 exercise-1 audit value from 100 kW to 10.0 kW. Re-derived the current answer from the authored problem data; no learner-facing content changed.
+- Updated the consolidated academic review and cold-solve audit. This remains author-side verification, not independent subject review.
