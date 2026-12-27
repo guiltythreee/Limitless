@@ -9,7 +9,7 @@ import type { CourseContentIndex } from "../courses/content-index";
 import { loadCourseLessons } from "../platform/course-lessons";
 import { useCourseLessons } from "../platform/useCourseLessons";
 import { loadTheme, saveTheme } from "../lib/progress";
-import { SEMESTER_FOUR_COURSES } from "../semester-four-courses";
+import { SEMESTER_FOUR_COURSES, SEMESTER_FOUR_CURRICULUM_SCOPE_NOTE } from "../semester-four-courses";
 
 export default function SemesterFourCourseClient({ courseCode }: { courseCode: string }) {
   const course = SEMESTER_FOUR_COURSES.find((item) => item.code === courseCode);
@@ -117,6 +117,7 @@ export default function SemesterFourCourseClient({ courseCode }: { courseCode: s
                 <div className="semester-eyebrow">{course.code} · PROGRAMME CORE</div>
                 <h1>{course.title}</h1>
                 <p>Follow the lessons in sequence or open a topic directly.</p>
+                <p className="semester-four-note" role="note">{SEMESTER_FOUR_CURRICULUM_SCOPE_NOTE}</p>
               </div>
               <div className="semester-title-symbol">⚗</div>
             </div>
