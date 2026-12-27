@@ -1290,3 +1290,30 @@ All eight active items in `gamblers-ruin` were independently checked using first
 - No answer-key mismatch was found in this eight-item bank.
 
 **Updated cumulative unique cold-solve total: 577 of 638 active questions across 59 complete lesson banks.** There are 61 active questions outside this targeted cold-solve record.
+
+
+## Additional lesson bank: Markov-chain analysis and pattern waiting times (11/11)
+
+All eleven active items in `markov-chain-analysis` were independently checked.
+
+| Stable source | Independent verification |
+|---|---|
+| `legacy-451` | Stationary flow balance (0.2\pi_1=0.3\pi_2), with total mass one, gives (pi=(0.6,0.4)). |
+| `new-N21` | Rainy-state balance is (0.3\pi_R=0.2\pi_S); normalisation gives long-run rainy fraction 0.4. |
+| `new-P04` | First-step equations for pattern waiting times give (E[T(HH)]=6) and (E[T(HT)]=4); self-overlap changes the expected wait. |
+| `new-P13` | For three consecutive heads, run-length first-step equations give expected wait 14 tosses. |
+| `new-N17` | Pattern waiting times are HHH=14, HTH=10, THT=10, HHT=8; HHH has the longest self-overlap and longest expected wait. |
+| `new-N19` | After the first die roll, each further roll matches the previous face with probability 1/6. Expected further wait is 6, plus the initial roll: 7. |
+| `new-N20` | On an 8-cycle, hitting the opposite point is the fair-walk absorption problem with barriers four steps away in each direction; expected time is (4\cdot4=16). |
+| `new-N22` | Landing probabilities obey (p_n=(p_{n-1}+p_{n-2})/2), with (p_0=1,p_{-1}=0). This gives (p_1=1/2,p_2=3/4,p_3=5/8,p_4=11/16). |
+| `new-K25` | The graph's degrees are 3,2,3,3,1, summing to 12. Stationary mass at vertex 1 is (3/12=1/4); mean return time is 4. |
+| `new-P08` | Pattern-state first-step equations for HHT versus HTH give (w=1/2+w/4), so HHT wins with probability (2/3). |
+| `new-N18` | HHH wins only if the first three tosses are HHH, probability (1/8). Otherwise THH appears first, so Bob's probability is (7/8). |
+
+### Quality observations
+
+- The bank combines stationary distributions and return times with finite-state pattern matching, random walks on graphs, and renewal-style recurrences.
+- The pattern questions correctly distinguish equal probabilities in a fixed window from unequal waiting times caused by self-overlap; the pattern-race questions also show that expected waiting-time ratios do not determine which pattern wins.
+- No answer-key mismatch was found in this eleven-item bank.
+
+**Updated cumulative unique cold-solve total: 588 of 638 active questions across 60 complete lesson banks.** There are 50 active questions outside this targeted cold-solve record.
