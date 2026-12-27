@@ -124,13 +124,13 @@ The official departmental outline specifies 52 teaching hours, 4 credits and nin
 | Official module | Hours | Authored coverage | Finding |
 |---|---:|---|---|
 | Sources of metals; unit processes; pyro-, hydro- and electrometallurgy | 6 | Broad extraction routes and process selection | Partial |
-| Role of carbon and halides | 2 | Carbon combustion/reducing gas; halides absent | Incomplete |
+| Role of carbon and halides | 2 | Carbon chemistry plus TiCl₄/Kroll halide route introduced in L4 | Partial; needs subject review |
 | Refining; electrowinning; recovery from leach solutions | 5 | Electrowinning, electrorefining distinction, solution purification | Partial |
-| Aluminium and magnesium extraction | 10 | Bayer and Hall–Héroult; magnesium only mentioned | Major gap |
+| Aluminium and magnesium extraction | 10 | Bayer/Hall–Héroult plus Pidgeon silicothermy and MgCl₂ electrolysis introductions | Partial; quantitative route balances remain |
 | Copper sources, sulfide extraction, refining, newer processes, hydrometallurgy | 7 | Matte/converting and hydrometallurgical route introduced | Partial |
-| Zinc pyro/hydro, cadmium recovery and Imperial Smelting Process | 5 | Roast–leach–electrowin and roast–reduction comparison | Major gap |
-| Lead sources, extraction, blast furnace, refining and modern smelting | 5 | Brief route comparison | Major gap |
-| Nickel sulfide/oxide ores and refining | 3 | Introductory sulfide/laterite route selection | Partial |
+| Zinc pyro/hydro, cadmium recovery and Imperial Smelting Process | 5 | Roast–leach–electrowin, ISP, and cadmium cementation introductions | Partial; ISP/Cd balances remain |
+| Lead sources, extraction, blast furnace, refining and modern smelting | 5 | Blast-furnace reduction, flux/slag and bullion-refining overview | Partial; modern route depth remains |
+| Nickel sulfide/oxide ores and refining | 3 | Sulfide/laterite route selection plus carbonyl and electrolytic refining mechanisms | Partial; oxide-route and process-data depth remain |
 | Stoichiometric calculations | 9 | Basic balances, reaction stoichiometry and Faraday calculations | Insufficient depth |
 
 ### 4.1 Specific omissions and depth gaps
