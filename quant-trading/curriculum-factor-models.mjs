@@ -381,14 +381,14 @@ export const QUANT_CURRICULUM_FACTOR_MODELS = {
           {
             "id": "factor-3-exercise-1",
             "level": "foundation",
-            "q": "Four monthly ICs are 0.06, 0.02, −0.01 and 0.05. Compute the mean, sample standard deviation and naive iid t-statistic. Why may the t-statistic be invalid for overlapping return horizons?",
-            "a": "Mean=0.03. Squared deviations sum to 0.003; sample variance=0.001, so s≈0.03162. Naive t=0.03/(0.03162/2)≈1.90. Overlapping horizons induce dependence, invalidating the iid standard error and overstating effective sample size.",
+            "q": "Two dates have cross-sectional ICs 0.30 and −0.10, based on 50 and 200 eligible assets respectively. Compute (i) the equal-date mean IC and (ii) the eligible-asset-count-weighted mean of the two date-level ICs. Explain why these two summaries answer different aggregation questions and why neither can automatically be called the pooled asset-date correlation.",
+            "a": "The equal-date mean is (0.30−0.10)/2=0.10. The asset-count-weighted mean is [50(0.30)+200(−0.10)]/(50+200)=(15−20)/250=−0.02. Equal-date averaging gives each date equal influence; count weighting gives the larger cross-section more influence. The pooled correlation calculated from all asset-date pairs is generally not either weighted average because it also depends on within-date signal and return dispersions, means and cross-date composition. State the estimand and aggregation rule rather than treating these summaries as interchangeable.",
             "hints": [
-              "Compute mean and sample SD using n−1.",
-              "Use t=mean/(s/√n) for the naive statistic only.",
-              "Identify shared future-return increments as the source of dependence."
+              "Calculate the arithmetic mean of the two date-level ICs.",
+              "For the second summary, weight each date-level IC by its eligible asset count and divide by 250.",
+              "A pooled correlation is computed from the underlying observations, not by simply averaging date-level correlations."
             ],
-            "commonWrong": "A correct iid calculation is not valid if independence fails."
+            "commonWrong": "Pooling all asset-date rows does not in general equal an asset-count-weighted average of the date-level correlations."
           },
           {
             "id": "factor-3-exercise-2",
@@ -535,14 +535,14 @@ export const QUANT_CURRICULUM_FACTOR_MODELS = {
           {
             "id": "factor-4-exercise-1",
             "level": "foundation",
-            "q": "A monthly factor regression estimates alpha=0.15 percentage points with HAC SE=0.10 percentage points. Compute its t-statistic and approximate 95% normal interval. Give two reasons the result alone does not establish persistent or economically meaningful alpha.",
-            "a": "t=1.5. The approximate interval is 0.15±1.96(0.10)=[−0.046,0.346] percentage points, which includes zero. Inference is conditional on the factor specification and sample; it does not establish regime stability, causality, robustness to selection or net economic value.",
+            "q": "Six period-specific Fama–MacBeth slopes are 0.30, 0.10, 0.25, −0.05, 0.20 and 0.00. Compute their time-series mean, sample standard deviation, conventional standard error and normal-approximation t-statistic for a zero mean. Give the approximate 95% normal interval and explain why the number of assets in each cross-section does not make six time periods a large second-stage sample.",
+            "a": "The mean slope is 0.80/6=0.1333. The sample standard deviation is approximately 0.14024, so the conventional standard error is 0.14024/√6≈0.05725 and the t-statistic is 0.1333/0.05725≈2.33. The normal-approximation 95% interval is 0.1333±1.96(0.05725)≈[0.0211,0.2455]. This calculation treats the six period slopes as independent for the conventional standard error and uses a normal critical value; with only six periods, finite-sample uncertainty and serial dependence can make that approximation unreliable. Cross-sectional asset counts help estimate each period's slope but do not increase the number of time-series observations used to estimate the mean slope's second-stage uncertainty.",
             "hints": [
-              "Keep percentage-point units consistent.",
-              "Use estimate±1.96×SE.",
-              "Separate sampling uncertainty from model validity and economic interpretation."
+              "Average the six period-specific slopes; do not pool the underlying asset observations.",
+              "Calculate the sample standard deviation with denominator T−1, then divide by √T.",
+              "State the independence and large-sample assumptions behind the conventional t-statistic and normal interval."
             ],
-            "commonWrong": "HAC does not repair omitted variables, leakage or data-dependent selection."
+            "commonWrong": "The second-stage sample size is the number of time periods, not the total number of asset-period rows."
           },
           {
             "id": "factor-4-exercise-2",
@@ -713,14 +713,14 @@ export const QUANT_CURRICULUM_FACTOR_MODELS = {
           {
             "id": "factor-5-exercise-3",
             "level": "foundation",
-            "q": "Two signals have zero means, unit variances and correlation 0.9. Find the variance and SD of their equal-weight average, compare with zero correlation, and explain why standardisation does not diversify them.",
-            "a": "Variance=[1+1+2(0.9)]/4=0.95; SD≈0.975. At zero correlation variance would be 0.5. Unit-variance scaling changes magnitude, not dependence; highly correlated signals retain largely overlapping variation.",
+            "q": "Three standardised signals have covariance matrix Σ=[[1,0.8,0.2],[0.8,1,0.1],[0.2,0.1,1]] and are combined with weights w=(0.5,0.3,0.2)′. Compute Var(w′x), separate the diagonal and pairwise-covariance contributions, and compare with the variance under an independence assumption.",
+            "a": "The diagonal contribution is 0.5²+0.3²+0.2²=0.38. The pairwise contributions are 2(0.5)(0.3)(0.8)=0.24, 2(0.5)(0.2)(0.2)=0.04 and 2(0.3)(0.2)(0.1)=0.012, totalling 0.292. Thus Var(w′x)=w′Σw=0.672. Under independence it would be 0.38, so ignoring covariance understates variance by 0.292, or about 76.8% relative to the independence estimate. Standardising each input fixes its marginal variance but does not remove shared variation.",
             "hints": [
-              "Apply Var(aX+bY).",
-              "Use Cov(X,Y)=ρ for unit variances.",
-              "Compare the correlated and uncorrelated cases."
+              "Expand w′Σw into squared-weight diagonal terms and twice each weighted covariance.",
+              "Compute each of the three pairwise terms separately.",
+              "Set only the off-diagonal covariances to zero for the independence comparison."
             ],
-            "commonWrong": "Standardisation does not make signals independent."
+            "commonWrong": "The covariance terms appear twice in the quadratic form; standardised signals are not automatically independent."
           },
           {
             "id": "factor-5-exercise-4",
