@@ -1360,7 +1360,7 @@ All 28 active items in `conditional-independence` were independently checked.
 | `repair-303` | After one head, posterior probability of the biased coin is (0.9/(0.9+0.5)=9/14\approx0.6429). |
 | `repair-304` | The unconditional probability of three heads is ((0.5^3+0.9^3)/2=0.427). |
 | `repair-305` | Tosses are independent conditional on the selected coin, but dependent after marginalising over the latent coin; a head raises the posterior probability of the biased coin. |
-| `bayes-foundations-b04` | With prevalence 0.02, sensitivity 1, and false-positive rate 0.05, (P(D\mid+)=0.02/(0.02+0.98\cdot0.05)\approx0.4082). |
+| `bayes-foundations-b04` | With prevalence 0.02, sensitivity 1, and false-positive rate 0.05, (P(D\mid+)=0.02/(0.02+0.98\cdot0.05)\approx0.2899). |
 | `bayes-foundations-b05` | Third-machine posterior is (0.1(0.05)/(0.6(0.01)+0.3(0.02)+0.1(0.05))=5/17\approx0.2941). |
 | `bayes-foundations-b06` | After a head from a randomly selected fair or double-headed coin, the posterior probability of the double-headed coin is (1/(1+1/2)=2/3). |
 | `repair-315` | After two heads, posterior probability of the double-headed coin is (1/(1+1/4)=0.8). |
