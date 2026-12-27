@@ -343,3 +343,16 @@ assert.match(QUANT_LAB_SOLUTIONS["monte-carlo-methods"].code, /weight_ess = weig
   "importance-sampling lab must report likelihood-weight effective sample size");
 assert.match(QUANT_LAB_SOLUTIONS["monte-carlo-methods"].code, /weights\.max\(\)/,
   "importance-sampling lab must report maximum likelihood weight");
+
+const portfolioCourse = QUANT_CURRICULUM["portfolio-optimization"];
+assert.ok(portfolioCourse, "Portfolio Optimisation and Portfolio Risk must be registered");
+assert.equal(portfolioCourse.lessons.length, 6);
+assert.ok(portfolioCourse.lessons.every((lesson) => lesson.worked.length === 3 && lesson.exercises.length === 6));
+const portfolioProblems = portfolioCourse.lessons.flatMap((lesson) => lesson.exercises);
+assert.equal(new Set(portfolioProblems.map((problem) => problem.id)).size, portfolioProblems.length,
+  "portfolio problem IDs must be unique");
+assert.ok(portfolioProblems.every((problem) => problem.hints.length === 3 && problem.commonWrong),
+  "portfolio exercises need progressive hints and misconception feedback");
+assert.ok(portfolioProblems.filter((problem) => problem.level === "interview").length >= 6);
+assert.ok(portfolioProblems.filter((problem) => problem.level === "hard").length >= 3);
+assert.equal(registeredQuantLessons.filter((item) => item.parentId === "portfolio-optimization").length, 6);
