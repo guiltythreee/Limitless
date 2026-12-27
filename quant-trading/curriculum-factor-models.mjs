@@ -276,7 +276,7 @@ export const QUANT_CURRICULUM_FACTOR_MODELS = {
             "id": "factor-2-exercise-5",
             "level": "hard",
             "q": "Three assets have returns 2%, −1% and 0.5%. Their portfolio weights are equal in one construction and (0.6,0.3,0.1) in another. Compute both returns, compare each asset's contribution, and explain why the higher-return weighting is not evidence of a valid historical factor construction unless the weights were fixed before the return interval.",
-            "a": "Equal-weight return=(2−1+0.5)/3=0.5%. The second return is 0.6(2%)+0.3(−1%)+0.1(0.5%)=0.05%. Contributions are (0.4%,−0.3%,0.05%). The weighted portfolio underperforms here because it assigns substantial weight to the negative-return asset. Both calculations are valid arithmetic; historical validity additionally requires weights and eligibility to be known before the measured returns, with a documented rebalancing and corporate-action convention.",
+            "a": "Equal-weight return=(2−1+0.5)/3=0.5%. The second return is 0.6(2%)+0.3(−1%)+0.1(0.5%)=0.95%. Contributions are (1.2%,−0.3%,0.05%). The weighted portfolio outperforms here because it assigns most weight to the positive-return asset. Both calculations are valid arithmetic; historical validity additionally requires weights and eligibility to be known before the measured returns, with a documented rebalancing and corporate-action convention.",
             "hints": [
               "Check each weight vector sums to one.",
               "Compute the three weighted contributions separately before summing.",
