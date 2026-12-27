@@ -308,18 +308,18 @@ export const QUANT_CURRICULUM_FACTOR_MODELS = {
             ],
             "commonWrong": "A stronger result from revised data may reflect hindsight rather than a better historical signal."
           },
-          {
-            "id": "factor-2-exercise-8",
-            "level": "hard",
-            "q": "A date's intended top decile contains 20 firms before filtering. Missing-data rules remove 16 firms, leaving four, and one firm receives 70% of the resulting portfolio weight. Explain why the nominal decile label is inadequate and give the minimum diagnostics needed before comparing this portfolio with other dates.",
-            "a": "The realised portfolio is a four-name, highly concentrated group, not a representative 10% bucket with comparable breadth. Report pre/post-filter counts, missingness by characteristic and outcome, realised weights and concentration, eligibility rules, sector/universe composition and uncertainty. Compare dates only under a consistent point-in-time filtering rule; sensitivity to the missingness policy is essential because filtering may be non-random.",
-            "hints": [
-              "Compare intended and realised membership.",
-              "Quantify concentration from the supplied 70% weight.",
-              "Check whether missingness is related to characteristics or outcomes."
-            ],
-            "commonWrong": "A bucket name does not describe its realised membership, weighting or effective breadth."
-          }
+                  {
+          "id": "factor-2-exercise-8",
+          "level": "hard",
+          "q": "A date's intended top decile contains 20 firms before filtering. Missing-data rules remove 16, leaving four firms. The realised portfolio assigns 70% weight to one firm and equal weights to the other three. Compute the Herfindahl concentration H=Σwᵢ² and effective number of equally weighted positions 1/H; compare them with an equal-weight portfolio of the same four survivors. Explain why the nominal decile label is inadequate and identify the minimum diagnostics needed before comparing this date with others.",
+          "a": "The realised weights are (0.70,0.10,0.10,0.10), so H=0.70²+3(0.10²)=0.52 and the effective number is 1/0.52≈1.92. An equal-weight four-name portfolio has H=4(0.25²)=0.25 and effective number 4. The nominal top-decile label hides both severe attrition and concentration: the realised portfolio has only four constituents and less than two equally weighted positions' worth of effective breadth. Report pre/post-filter counts, missingness by characteristic and outcome, realised weights and concentration, eligibility rules, sector/universe composition and uncertainty. Compare dates only under a consistent point-in-time filtering rule, and test sensitivity to the missingness policy because filtering may be non-random.",
+          "hints": [
+            "Write the four realised weights explicitly and sum their squares.",
+            "The effective number is the reciprocal of the Herfindahl concentration; calculate the equal-weight benchmark separately.",
+            "Distinguish the intended selection bucket from the portfolio actually formed after filtering and weighting."
+          ],
+          "commonWrong": "Treating four surviving names as four equally weighted independent positions ignores the 70% concentration and the selection induced by missing-data filtering."
+        }
         ]
       },
       {
