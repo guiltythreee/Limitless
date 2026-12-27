@@ -4273,3 +4273,12 @@ Branch `claude/probability-chapter-1`. All 15 sequence 09 lessons gained an open
 - Added the McCabe–Thiele staircase to Lesson 5 alongside the Kremser calculation. For m = 0.50 and E = 2.0, the three ideal stages are represented by x: 10.000 → 4.667 → 2.000 → 0.667 kg m⁻³ and y: 2.333 → 1.000 → 0.333 → 0.000 kg m⁻³. Added the operating-line formula and learner plotting coordinates.
 - Added regression assertions for the transient node field, insulated-boundary update, radiation calculation, operating line and three-stage staircase. Backup branch backup/mt251-transient-mccabe-before-20261227 preserves the pre-remediation state.
 - Exact-head CI for the current implementation is running; do not treat this checkpoint as validated until all runs on the final head are terminal. No merge or production deployment.
+
+
+## MT256 quantitative outcome remediation — 27 December 2026
+
+- Lesson 1 now defines a guard-banded acceptance rule and includes a worked practice decision: a 10.03 mm result passes a 9.95–10.05 mm nominal tolerance but its 10.00–10.06 mm expanded-uncertainty interval crosses the upper limit; conformity is not demonstrated under the stated rule. The cold-solve key is synchronized.
+- Lesson 3 now includes the monochromatic Wien-approximation correction for optical pyrometry. At λ = 1.00 μm and spectral emissivity 0.80, a 1400 K brightness reading corresponds to approximately 1431 K actual surface temperature under the stated greybody approximation. The solution explicitly retains reflected-radiation and wavelength-dependent-emissivity limitations.
+- The MT256-P1 synthetic data pack already contains all increasing/decreasing triplicate readings and instructor-only regression, residual, repeatability and hysteresis results. Corrected the academic review's stale note that the table was absent.
+- Added source/bundle regression assertions and refreshed the MT256 cold-solve rows. Manual reproduction of the canonical generator parser confirms exact source/bundle parity for MT251 L4/L5 and MT256 L1/L3 at code checkpoint 828dcf6bd30ae64b729a96c0db67749889ca56ce.
+- Backup branch backup/mt256-outcome-gaps-before-20261227 preserves the pre-guard-band/pyrometer state. Exact-head CI remains required; MATLAB runtime and a real LabVIEW VI remain unverified because local licensed software/institutional apparatus are not available in repository CI. Do not claim those practical outcomes are complete.
