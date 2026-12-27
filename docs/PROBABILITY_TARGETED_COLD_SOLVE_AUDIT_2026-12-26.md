@@ -1531,3 +1531,10 @@ Three additional numeric-response items were retired without replacement:
 - `occupancy-coupon:14` (`coupon-collector-b07`): a three-type (P(T>n)) inclusion–exclusion substitution, alongside the retained four-type version.
 
 All three keys remain resolvable in the historical catalogue. Current bank: **628 active questions** (594 MCQ, 34 numeric-response), with **21 archived** (14 MCQ, 7 numeric-response). All 638 pre-redundancy active questions were independently cold-solved; all ten retired items were among those checked, and all 628 remaining active questions have verified answer keys.
+
+
+## Fifth redundancy pass — duplicate coupon-collector expectation
+
+`occupancy-coupon:3` (`coupon-collector-b04`), the expected number of boxes to collect five equally likely coupon types, was retired. It is a direct (nH_n) substitution already represented by the canonical six-face die coupon-collector problem. The bank retains the partial-collection expectation, non-uniform coupon collector, tail bound, and distinct occupancy/matching problems. The original key remains resolvable.
+
+Current bank: **627 active questions** (594 MCQ, 33 numeric-response), with **22 archived** (14 MCQ, 8 numeric-response). All 638 questions active before the redundancy pass were cold-solved; all eleven retired items were included in that verification, and all 627 remaining active questions have independently checked keys.
