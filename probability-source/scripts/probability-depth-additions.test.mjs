@@ -52,3 +52,47 @@ test("Chapter 2 depth additions preserve conditional and Bayesian reasoning boun
   assert.ok(total.body.some((p) => p.includes("unweighted average")));
   assert.ok(bayes.body.some((p) => p.includes("under both hypotheses")));
 });
+
+
+const foundationRequirements = {
+  axioms: {
+    body: "A probability space is a triple",
+    formula: "Countable additivity",
+    example: "A countable null set and an uncountable union",
+  },
+  "events-operations": {
+    body: "The symmetric difference",
+    formula: "Union bound",
+    example: "Covariance of event indicators",
+  },
+  "random-permutations": {
+    body: "The factorial-moment formula",
+    formula: "Factorial moments",
+    example: "Why the fixed-point variance is one",
+  },
+};
+
+test("foundational depth additions survive lesson assembly", () => {
+  for (const [lessonId, expected] of Object.entries(foundationRequirements)) {
+    const lesson = byId.get(lessonId);
+    assert.ok(lesson, `missing lesson ${lessonId}`);
+    assert.ok(lesson.body.some((paragraph) => paragraph.includes(expected.body)),
+      `${lessonId}: foundational derivation missing`);
+    assert.ok(lesson.formulas.some((formula) => formula.label === expected.formula),
+      `${lessonId}: expected formula missing`);
+    assert.ok(lesson.examples.some((example) => example.title === expected.example),
+      `${lessonId}: worked example missing`);
+  }
+});
+
+test("foundational additions preserve measure-theoretic and dependence caveats", () => {
+  const axioms = byId.get("axioms");
+  const events = byId.get("events-operations");
+  const permutations = byId.get("random-permutations");
+
+  assert.ok(axioms.body.some((p) => p.includes("uncountable union need not be")));
+  assert.ok(axioms.body.some((p) => p.includes("continuity from below")));
+  assert.ok(events.body.some((p) => p.includes("No independence assumption is involved")));
+  assert.ok(permutations.body.some((p) => p.includes("not (1/n)²")));
+  assert.ok(permutations.body.some((p) => p.includes("Poisson(1) law")));
+});
