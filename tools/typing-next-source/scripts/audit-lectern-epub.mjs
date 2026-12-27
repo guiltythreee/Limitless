@@ -490,17 +490,6 @@ try {
   });
   assert.deepEqual(annotationSnapshotAfterExport, annotationSnapshotBeforeExport, "chapter export must preserve existing CFI annotations and attachments");
   await page.getByRole("button", { name: "Continue reading", exact: true }).click();
-  await contentsNav.getByRole("button", { name: "Section Two", exact: true }).click();
-  await page.waitForFunction(() => document.querySelector(".lc-epub-chapter-title")?.textContent === "Section Two");
-  await contentsTab.click();
-  await page.waitForFunction(() => document.querySelector('.lc-epub-contents-list [aria-current="location"]')?.textContent === "Section Two",
-    { timeout: 8_000 });
-  const sectionTwoFrame = await frameContaining("#section-two");
-  await sectionTwoFrame.locator("#section-two").scrollIntoViewIfNeeded();
-  await sectionTwoFrame.locator("#section-three").scrollIntoViewIfNeeded();
-  await page.waitForFunction(() => document.querySelector('.lc-epub-contents-list [aria-current="location"]')?.textContent === "Section Three",
-    { timeout: 8_000 });
-
   await page.locator('select[aria-label="Go to chapter"]').selectOption({ label: "Chapter Two" });
   const chapterTwoFrame = await frameContaining("#epub-two");
   await chapterTwoFrame.locator("#epub-two").waitFor({ timeout: 15_000 });
@@ -532,6 +521,17 @@ try {
   await contentsNav.locator('[aria-current="location"]').waitFor();
   assert.equal(await contentsNav.locator('[aria-current="location"]').textContent(), "Chapter One",
     "the active contents entry must follow CFI-based chapter relocation");
+  await contentsNav.getByRole("button", { name: "Section Two", exact: true }).click();
+  await page.waitForFunction(() => document.querySelector(".lc-epub-chapter-title")?.textContent === "Section Two");
+  await contentsTab.click();
+  await page.waitForFunction(() => document.querySelector('.lc-epub-contents-list [aria-current="location"]')?.textContent === "Section Two",
+    { timeout: 8_000 });
+  const sectionTwoFrame = await frameContaining("#section-two");
+  await sectionTwoFrame.locator("#section-two").scrollIntoViewIfNeeded();
+  await sectionTwoFrame.locator("#section-three").scrollIntoViewIfNeeded();
+  await page.waitForFunction(() => document.querySelector('.lc-epub-contents-list [aria-current="location"]')?.textContent === "Section Three",
+    { timeout: 8_000 });
+
   await page.locator('select[aria-label="Go to chapter"]').selectOption({ label: "Chapter Two" });
   await page.waitForFunction(() => document.querySelector(".lc-epub-chapter-title")?.textContent === "Chapter Two");
   await page.waitForFunction(() => document.querySelector(".lc-epub-page .epub-container")?.scrollTop > 0);
