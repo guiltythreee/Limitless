@@ -13,6 +13,7 @@ const QUANT_TRADING_LESSON_MODULE_IDS = new Set([
   "numerical-methods",
   "monte-carlo-methods",
   "portfolio-optimization",
+  "econometrics",
 ]);
 
 function lessonContentId(topicId: string, title: string): string {
