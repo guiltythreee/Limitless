@@ -308,6 +308,20 @@ Use these synthetic summary data:
 
 Synthetic high-resolution peak positions: Al 2p = 74.2 eV; O 1s = 531.0 eV; Fe 2p = 710.8 eV. Treat assignments as candidates requiring charge referencing and chemical-state fitting; the table is not a reference spectrum.
 
+### MT255-P6 — Multi-material reverse-engineering case set
+
+All cues below are **synthetic teaching evidence**. They are deliberately sufficient to practise method selection and evidence integration, but they do not identify a unique commercial grade or certify product performance.
+
+| Case | Synthetic evidence cue | Suitable primary methods | Required limitation statement |
+|---|---|---|---|
+| M1 — Unknown metallic component | A bulk digest is supplied with a validated AAS calibration; the student must convert solution concentration back to the original mass basis. A powder pattern contains several candidate reflections, and a polished cross-section is available for imaging. | AAS for bulk element concentration; XRD for crystalline phases; SEM/BSE and EDS for morphology/compositional contrast; XPS only if surface oxidation/chemical state is part of the question. | AAS result depends on complete digestion and matrix control; EDS is local and semi-quantitative unless standards/method are validated; a few XRD peaks do not prove grade or phase purity. |
+| P2 — Polymer housing or coating | The supplied FTIR bands include a broad N–H region and strong amide I/II candidates; the thermal trace includes a glass-transition/thermal event and a later mass-loss interval. | FTIR for polymer-family evidence; DSC for thermal transitions; TGA for mass-loss/stability. | These cues support a polyamide-family candidate but do not uniquely identify nylon grade, additives or processing history. |
+| C3 — Oxide ceramic component | Synthetic XRD reflections are consistent with an alumina/zirconia phase mixture; SEM/EDS maps show Al, Zr and O in different regions. | XRD for crystalline phase identification; SEM/BSE and EDS for morphology and elemental distribution; EPMA/WDS if quantitative microanalysis or line overlap requires it. | EDS elemental composition alone cannot distinguish zirconia polymorphs or establish crystal structure; use diffraction and reference data. |
+| C4 — Fibre-reinforced composite | A polished cross-section shows fibres embedded in a polymer matrix; FTIR has candidate matrix bands; TGA leaves a substantial non-volatile residue. | SEM for fibre architecture, interfaces and defects; FTIR for matrix-family evidence; TGA for mass fractions only when residue chemistry and atmosphere are understood. | TGA residue is not automatically fibre volume fraction; distinguish glass/mineral reinforcement, char, fillers and inorganic ash. Sampling must cover representative fibre/matrix regions. |
+| B5 — Ti-alloy biomedical component | The component is described as a Ti-based implant material. Synthetic XPS survey/high-resolution cues indicate a Ti/O-rich passive surface with adventitious carbon; an AFM map is supplied for nanoscale roughness. | Bulk alloy assay by validated elemental method; XRD for phases where required; XPS for surface chemistry; AFM for topography/roughness; SEM for surface defects and morphology. | Surface oxide chemistry and roughness do not establish biocompatibility, corrosion performance or clinical suitability. Those claims require separately validated tests and applicable standards. |
+
+For every case, learners must record the exact question, specimen location and preparation, instrument conditions, calibration/reference source, uncertainty, artefacts, and whether the result is screening evidence or confirmation. Do not invent reference spectra, phase cards, certified values or clinical claims. Where a real reference is needed, cite its source and version in the report.
+
 ## MT256 — Measurements and Control
 
 ### MT256-P2 — Pressure measurement arrangement
