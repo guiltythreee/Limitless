@@ -401,20 +401,20 @@
         "expr": "`Fo=α_tΔt/(Δx)²` (simple scheme stable for `Fo≤1/2`)"
       },
       {
-        "name": "Heat-exchanger LMTD",
-        "expr": "ΔT_lm=(ΔT_1−ΔT_2)/ln(ΔT_1/ΔT_2)`; `Q̇=UAΔT_lm"
-      },
-      {
-        "name": "Chvorinov's rule",
-        "expr": "t_s=B(V/A)^n"
-      },
-      {
         "name": "Explicit interior-node update",
         "expr": "T_i^{n+1}=T_i^n+Fo(T_{i+1}^n−2T_i^n+T_{i−1}^n)"
       },
       {
         "name": "Insulated end-node update",
         "expr": "T_N^{n+1}=T_N^n+2Fo(T_{N−1}^n−T_N^n)"
+      },
+      {
+        "name": "Heat-exchanger LMTD",
+        "expr": "ΔT_lm=(ΔT_1−ΔT_2)/ln(ΔT_1/ΔT_2)`; `Q̇=UAΔT_lm"
+      },
+      {
+        "name": "Chvorinov's rule",
+        "expr": "t_s=B(V/A)^n"
       }
     ],
     "memorise": [],
@@ -437,8 +437,9 @@
         "steps": [
           "Use five nodes at `x=0, 0.010, 0.020, 0.030, 0.040 m`. Set the surface node to `300 °C` and the four interior nodes to `800 °C` initially. The right boundary has zero heat flux, `∂T/∂x=0`.",
           "The Fourier number is `Fo=α_tΔt/(Δx)²=(5.0×10⁻⁶×5.0)/(0.010)²=0.25`. Since `Fo≤0.5`, the explicit interior scheme is stable. The maximum stable step is `Δt_max=0.5(Δx)²/α_t=10.0 s`.",
-          "For interior nodes `i=1,2,3`, update `T_i^{n+1}=T_i^n+Fo(T_{i+1}^n−2T_i^n+T_{i−1}^n)`. At the insulated end node, use `T_4^{n+1}=T_4^n+2Fo(T_3^n−T_4^n)`. The left boundary remains `T_0=300 °C` at every time step.",
-          "Applying the recurrence gives the following temperature field (values rounded to 0.1 °C):\n\n| Time (s) | x=0 m | x=0.010 m | x=0.020 m | x=0.030 m | x=0.040 m |\n|---:|---:|---:|---:|---:|---:|\n| 0 | 300.0 | 800.0 | 800.0 | 800.0 | 800.0 |\n| 5 | 300.0 | 675.0 | 800.0 | 800.0 | 800.0 |\n| 10 | 300.0 | 612.5 | 768.8 | 800.0 | 800.0 |\n| 15 | 300.0 | 573.4 | 737.5 | 792.2 | 800.0 |\n| 20 | 300.0 | 546.1 | 710.2 | 780.5 | 796.1 |\n| 25 | 300.0 | 525.6 | 686.7 | 766.8 | 788.3 |",
+          "For interior nodes `i=1,2,3`, update\n`T_i^{n+1}=T_i^n+Fo(T_{i+1}^n−2T_i^n+T_{i−1}^n)`.\nAt the insulated end node, use the zero-gradient ghost-node condition:\n`T_4^{n+1}=T_4^n+2Fo(T_3^n−T_4^n)`.\nThe left boundary remains `T_0=300 °C` at every time step.",
+          "Applying the recurrence gives the following temperature field (values rounded to 0.1 °C):",
+          "| Time (s) | x=0 m | x=0.010 m | x=0.020 m | x=0.030 m | x=0.040 m |\n|---:|---:|---:|---:|---:|---:|\n| 0 | 300.0 | 800.0 | 800.0 | 800.0 | 800.0 |\n| 5 | 300.0 | 675.0 | 800.0 | 800.0 | 800.0 |\n| 10 | 300.0 | 612.5 | 768.8 | 800.0 | 800.0 |\n| 15 | 300.0 | 573.4 | 737.5 | 792.2 | 800.0 |\n| 20 | 300.0 | 546.1 | 710.2 | 780.5 | 796.1 |\n| 25 | 300.0 | 525.6 | 686.7 | 766.8 | 788.3 |",
           "At `25 s`, the near-surface node has cooled substantially while the insulated far face remains near its initial temperature. This is a transient temperature field, not a single lumped body temperature. The result depends on the stated sudden surface-temperature boundary, uniform properties and one-dimensional geometry; a convective boundary or phase change requires a different boundary/energy model."
         ]
       }
@@ -568,7 +569,9 @@
           "For two stages,\n`x₂/x₀=1/(1+2+2²)=1/7=0.1429`, so `x₂=1.429 kg m⁻³`. Two stages do not meet the target.",
           "For three stages,\n`x₃/x₀=1/(1+2+2²+2³)=1/15=0.0667`, so `x₃=0.667 kg m⁻³`. Three stages meet the target.",
           "The minimum is therefore **three ideal equilibrium stages**. A real plant may require more physical stages because stage efficiency is below 100%; the Kremser result is not a direct vessel count without an efficiency/design allowance.",
-          "For a graphical McCabe–Thiele construction, take `m=0.50`, so `L/V=m/E=0.25`. For the three-stage result `x₃=0.667 kg m⁻³`, the operating line is `y_{n+1}=0.25(x_n−0.667)` and the equilibrium line is `y_n=0.50x_n`. Starting at the feed point `x₀=10.0`, alternate horizontal moves to the equilibrium line and vertical moves to the operating line:\n\n| Stage | Entering raffinate xₙ₋₁ (kg m⁻³) | Equilibrium extract yₙ (kg m⁻³) | Leaving raffinate xₙ (kg m⁻³) | Next extract yₙ₊₁ (kg m⁻³) |\n|---:|---:|---:|---:|---:|\n| 1 | 10.000 | 2.333 | 4.667 | 1.000 |\n| 2 | 4.667 | 1.000 | 2.000 | 0.333 |\n| 3 | 2.000 | 0.333 | 0.667 | 0.000 |\n\nThese are three ideal stages. Plot `y=0.50x` and `y=0.25(x−0.667)` on the same axes; the table gives the staircase coordinates. The graphical construction agrees with the Kremser result."
+          "For a graphical McCabe–Thiele construction, take `m=0.50`, so `L/V=m/E=0.25`. For the three-stage result `x₃=0.667 kg m⁻³`, the operating line is `y_{n+1}=0.25(x_n−0.667)` and the equilibrium line is `y_n=0.50x_n`. Starting at the feed point `x₀=10.0`, alternate horizontal moves to the equilibrium line and vertical moves to the operating line:",
+          "| Stage | Entering raffinate xₙ₋₁ (kg m⁻³) | Equilibrium extract yₙ (kg m⁻³) | Leaving raffinate xₙ (kg m⁻³) | Next extract yₙ₊₁ (kg m⁻³) |\n|---:|---:|---:|---:|---:|\n| 1 | 10.000 | 2.333 | 4.667 | 1.000 |\n| 2 | 4.667 | 1.000 | 2.000 | 0.333 |\n| 3 | 2.000 | 0.333 | 0.667 | 0.000 |",
+          "These are three ideal stages. Plot `y=0.50x` and `y=0.25(x−0.667)` on the same axes; the table gives the staircase coordinates. The graphical construction agrees with the Kremser result."
         ]
       }
     ],
