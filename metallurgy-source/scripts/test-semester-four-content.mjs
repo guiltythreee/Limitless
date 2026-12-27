@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { SEMESTER_FOUR_COURSES } from "../app/semester-four-courses.ts";
+import { SEMESTER_FOUR_COURSES, SEMESTER_FOUR_CURRICULUM_SCOPE_NOTE } from "../app/semester-four-courses.ts";
 import { DEGREE_COURSES, PROGRAMME_SEMESTER_PLAN } from "../app/degree-planner/catalog.ts";
 import { HUB_COURSES } from "../app/courses/hub-courses.ts";
 import { METALLURGY_STUDIES_REGISTRATION } from "../app/studies/registration.ts";
@@ -38,6 +38,10 @@ const registeredSemesterFour = SEMESTER_FOUR_COURSES.map((course) => {
 assert.equal(registeredSemesterFour.length, 6);
 const programmeLanding = readSource(new URL("../app/page.tsx", import.meta.url), "utf8");
 assert.ok(programmeLanding.includes("ME200 · SEMESTER 3") && programmeLanding.includes("semester-catalogue-only"), "ME200 must remain visible as a catalogue-only Semester 3 entry");
+assert.ok(SEMESTER_FOUR_CURRICULUM_SCOPE_NOTE.includes("2025 NITK curriculum") && SEMESTER_FOUR_CURRICULUM_SCOPE_NOTE.includes("AY 2026–27"), "the old Semester 4 course set must declare its cohort applicability and 2026–27 exclusion");
+assert.ok(programmeLanding.includes("SEMESTER_FOUR_CURRICULUM_SCOPE_NOTE"), "the programme landing must display the 2025 curriculum scope on Semester 4");
+const semesterFourCourseClient = readSource(new URL("../app/components/SemesterFourCourseClient.tsx", import.meta.url), "utf8");
+assert.ok(semesterFourCourseClient.includes("SEMESTER_FOUR_CURRICULUM_SCOPE_NOTE"), "direct Semester 4 course routes must display the cohort scope");
 
 let lessonCount = 0;
 let exampleCount = 0;
