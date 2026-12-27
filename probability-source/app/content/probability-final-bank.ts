@@ -4524,7 +4524,7 @@ export const finalQuizBank: Record<string, QuizItem[]> =
         "0.500"
       ],
       "answer": 1,
-      "explanation": "After two non-occurrences, Bayes' rule gives P(A|no event twice) = (1/2)(3/4)^2 / [(1/2)(3/4)^2 + (1/2)(1/4)^2] = 9/10. The predictive probability of another non-occurrence is therefore (9/10)(3/4) + (1/10)(1/4) = 7/10. (A) updates the regime after only one non-occurrence, giving posterior weight 3/4 on A and predictive probability 5/8. (C) assumes regime A is known. (D) incorrectly leaves the regime weights at 1/2 after observing the two non-occurrences.",
+      "explanation": "After two non-occurrences, Bayes' rule gives P(A|no event twice) = (1/2)(3/4)^2 / [(1/2)(3/4)^2 + (1/2)(1/4)^2] = 9/10. The predictive probability of another non-occurrence is therefore (9/10)(3/4) + (1/10)(1/4) = 7/10. Why the other options are wrong: (A) updates the regime after only one non-occurrence, giving posterior weight 3/4 on A and predictive probability 5/8. (C) assumes regime A is known. (D) incorrectly leaves the regime weights at 1/2 after observing the two non-occurrences.",
       "difficulty": "hard",
       "source": "priority-dist-05"
     }
