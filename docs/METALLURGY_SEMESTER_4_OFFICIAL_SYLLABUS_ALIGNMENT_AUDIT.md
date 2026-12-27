@@ -45,7 +45,7 @@ This is a conservative text-level cross-check of the authored lesson bundles aga
 | MT253 | Role of halides in extraction | Verify explicit treatment alongside the carbon/reductant discussion |
 | MT254 | Field-ion microscopy (FIM); scanning tunnelling microscopy (STM); stereographic projections | Verify whether these techniques are intentionally omitted or require coverage |
 | MT255 | Temperature-modulated DSC | Verify coverage and distinguish it from conventional DSC |
-| MT256 | LABVIEW/MATLAB applications; tolerance terminology | Text-level coverage now includes a base-MATLAB response script, a LabVIEW VI assignment, tolerance-versus-uncertainty teaching and a quantitative guard-band decision; local MATLAB execution, a real LabVIEW VI and cohort-specific instructor confirmation remain open |
+| MT256 | LABVIEW/MATLAB applications; tolerance terminology | Text-level coverage now includes a base-MATLAB response script, a LabVIEW VI assignment, tolerance-versus-uncertainty teaching, a quantitative guard-band decision and a NIST/ASTM Type K high-temperature reference/tolerance comparison; local MATLAB execution, a real LabVIEW VI and cohort-specific instructor confirmation remain open |
 
 The lesson bundles do cover the principal course identities and broad subject areas: momentum/heat/mass transport; binary and ternary phase equilibria; extraction routes and recovery; XRD and electron microscopy; thermal/surface/spectroscopic analysis; and measurement systems and feedback control. The flags above are review prompts, not a claim that every listed subtopic must occupy equal lesson time.
 
@@ -56,4 +56,4 @@ The lesson bundles do cover the principal course identities and broad subject ar
 3. Have a Metallurgical Engineering reviewer classify each topic flag as covered, intentionally out of scope, or requiring a content addition.
 4. Review worked examples and numerical keys for technical correctness, assumptions, units and interpretation.
 
-No authored lesson content was changed during this audit. The source JSON bundles remain unchanged. The Semester 4 quality profiles remain draft/needs-review until these decisions and independent academic review are complete.
+This alignment audit did not itself edit lesson content. Separate Semester 4 remediation updates are recorded in the academic review and project tracker; source/bundle parity is checked by the Metallurgy regression workflow. The Semester 4 quality profiles remain draft/needs-review until the cohort decisions and independent academic review are complete.

@@ -4296,3 +4296,12 @@ Branch `claude/probability-chapter-1`. All 15 sequence 09 lessons gained an open
 
 - MT256 Lesson 3 now adds a NIST Monograph 175 Type K high-temperature reference check: at 1000 °C, E = 41.2756 mV and local S = 38.981 μV °C⁻¹; a 41.2000 mV reading gives a local estimate of 998.1 °C. This is a local linearisation, not a full inverse-table conversion or a probe acceptance decision. The lesson directs users to the NIST inverse function, the probe's certificate and current ASTM E230/E230M requirements.
 - Backup branch backup/mt256-nist-typek-before-20261227 preserves the pre-Type-K checkpoint. Exact-head CI and independent academic review remain mandatory.
+
+
+## MT256 Type K tolerance comparison and exact-head validation — 27 December 2026
+
+- Extended MT256-P1 with a high-temperature Type K reference check: NIST Monograph 175 gives 41.2756 mV and local S = 38.981 μV °C⁻¹ at 1000 °C; the synthetic 41.2000 mV reading gives a local estimate of 998.1 °C.
+- Added the ASTM E230/E230M-23a initial tolerance comparison at 1000 °C: standard grade ±7.5 °C (greater of ±2.2 °C or 0.75%); special grade ±4.0 °C (greater of ±1.1 °C or 0.4%). These are initial tolerances for new, essentially homogeneous wire—not a guarantee for an aged/used probe. The project brief now requires students to state this limitation and check wire construction, recommended upper-temperature limit and the individual calibration certificate.
+- Exact-head validation on code checkpoint 38d809163ad357f6d80ca4cc52926d37968158e2 completed with 38 successful checks, 14 skipped, zero failures. Metallurgy Regression Tests, Metallurgy Content Regression Tests, Metallurgy question-quality, all five export builds, deterministic Metallurgy rebuild, staged asset-tree/Wrangler dry-run, site-wide route/theme/responsive/axe audit and open-source tooling validation passed.
+- The duplicate transient-field assertion was removed; the joined whole-example assertions passed. Source/bundle parity was independently reproduced for MT251 L3/L4/L5 and MT256 L1/L3. No production deployment or merge.
+- Backup branch backup/semester4-all-checks-pass-before-handoff-refresh-20261227 preserves this validated code checkpoint. The documentation refresh itself creates a new PR head; recheck exact-head CI before release decisions.
