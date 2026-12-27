@@ -27,7 +27,9 @@ assert.equal(SEMESTER_FOUR_COURSES.reduce((sum, course) => sum + Number(course.c
 assert.equal(SEMESTER_FOUR_COURSES.reduce((sum, course) => sum + Number(course.contactHours.split("–")[2]), 0), 1);
 assert.match(programme, /useState\("4"\)/, "Semester 4 should be the first visible semester");
 assert.match(programme, /SEMESTER_FOUR_COURSES\.map/, "the Semester 4 page must render every registered course");
-assert.match(programme, /semester-four-card/, "each course must render as a dedicated section");
+assert.match(programme, /className="semester-course-card"/, "Semester 4 courses must use the shared Semester 3 course-card style");
+assert.ok((programme.match(/className="semester-course-grid"/g) ?? []).length >= 2, "Semesters 3 and 4 must share the same responsive course grid");
+assert.doesNotMatch(programme, /semester-four-card|semester-four-grid/, "Semester 4 must not retain a separate course-card visual system");
 assert.equal(PROGRAMME_SEMESTER_PLAN.length, 8);
 assert.deepEqual(PROGRAMME_SEMESTER_PLAN.map((item) => item.semester), [1, 2, 3, 4, 5, 6, 7, 8]);
 assert.deepEqual(PROGRAMME_SEMESTER_PLAN.map((item) => item.electiveSlots ?? 0), [0, 0, 0, 0, 0, 2, 2, 3]);
@@ -55,7 +57,8 @@ assert.ok(programme.includes("/semester-four/"));
 assert.ok(programme.includes("ME200 · SEMESTER 3"));
 assert.ok(programme.includes("Programme Specific Elective pool"));
 assert.ok(programme.includes("Honours and Minor pathways"));
-assert.match(stylesheet, /\.semester-four-grid/, "Semester 4 sections need a responsive grid");
-assert.match(stylesheet, /@media\(max-width:760px\)/, "the course grid must collapse for mobile");
+assert.match(stylesheet, /\.semester-course-grid/, "Semesters 3 and 4 need the shared responsive grid");
+assert.match(stylesheet, /@media\(max-width:620px\)/, "the shared course grid must collapse to one column on mobile");
+assert.match(stylesheet, /max-width: 1179px/, "the shared course grid must use the two-column tablet and narrow-desktop breakpoint");
 
 console.log("Metallurgy Semester 4: six course sections, exact L–T–P patterns, 23 credits and responsive presentation passed.");
