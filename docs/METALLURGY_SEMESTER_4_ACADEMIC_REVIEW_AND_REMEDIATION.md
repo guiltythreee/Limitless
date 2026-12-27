@@ -13,7 +13,7 @@ The six-course set is a substantial authored draft, not a syllabus-complete or i
 |---|---|---|
 | MT251 — Transport Phenomena | Not ready | Major momentum/heat/mass-transfer syllabus gaps; corrected Ergun numerical defect; missing worked coverage of key unit operations |
 | MT252 — Phase Diagrams | Needs further verification | Hume–Rothery rules, ternary isopleths/reactions, intermediate compounds and phase-diagram provenance/depth |
-| MT253 — Principles of Extractive Metallurgy | Not ready | Halide metallurgy, magnesium, lead, ISP, cadmium recovery, nickel refining, deeper stoichiometry; incomplete copper matte balance |
+| MT253 — Principles of Extractive Metallurgy | Not ready | Halide metallurgy, magnesium, lead, ISP, cadmium recovery, nickel refining and deeper stoichiometry; P3's synthetic copper matte balance is now specified and closed, pending exact-head validation |
 | MT254 — X-ray Diffraction & Electron Microscopy | Not ready | Stereographic projections, non-powder diffraction, solvus/order–disorder, FIM, electron optics, particle-size methods and actual microscopy imagery |
 | MT255 — Instrumental Methods of Analysis | Not ready | Hyphenated techniques, microscopy comparison, selection rules, AFM/STM metrology, AAS interference and cross-material reverse engineering |
 | MT256 — Measurements and Control | Preliminary review only | Second-order response, standard test inputs, acceleration/humidity, software outcome evidence and fuller fault/P&ID work need explicit verification |
@@ -165,7 +165,7 @@ The official departmental outline specifies 52 teaching hours, 4 credits and nin
 
 - **P1 Beneficiation:** 20 kg Cu enters in the feed; 15 kg reports to concentrate. Tailings grade is 0.556 wt% Cu and recovery is 75%. The supplied data close.
 - **P2 Aluminium:** Bayer and electrolysis inputs are consistent with lesson calculations. Distinguish alumina recovery from subsequent electrolysis yield. A more complete cell balance should include anode consumption and energy.
-- **P3 Copper matte:** incomplete and not yet a closed material-balance exercise. The 1,000 kg feed assumptions state 95% Cu to matte, 90% Fe oxidised to FeO and 95% S leaving as SO₂, but do not specify the destination of the remaining 5% Cu or a silica-flux assumption for slag closure. Stated assumptions imply 225 kg Fe oxidised, approximately 289.5 kg FeO, 285 kg S oxidised, approximately 569.4 kg SO₂ and approximately 348.9 kg oxygen supplied to those oxidation reactions. The copper partition, flux input and other stream destinations must be specified before learners can close the balance or calculate slag loss.
+- **P3 Copper matte:** the earlier draft was incomplete because the 5% Cu remainder, silica flux and air carrier gas were unspecified. The project data pack now fixes those assumptions: 95% Cu to matte and 5% Cu-equivalent entrained loss to slag; 90% Fe oxidised to FeO; 95% S oxidised to SO₂; all FeO converted to fayalite using stoichiometric SiO₂; inert gangue to slag; dry-air N₂/O₂ = 3.76 mol/mol. The resulting synthetic balance gives 237.50 kg Cu to matte, 12.50 kg Cu-equivalent slag loss, 289.46 kg FeO, 569.40 kg SO₂, 121.04 kg SiO₂ flux and 348.86 kg O₂. Including 1,148.41 kg N₂, inputs and outputs both total 2,618.31 kg. These are instructor validation values under an intentionally simplified elemental model, not plant data; exact-head validation remains pending.
 - **P4 Copper hydrometallurgy:** 17 kg Cu enters solution; 95% downstream recovery gives 16.15 kg cathode Cu. Consistent. Quantitative purification and impurity-rejection balances are still needed.
 - **P5 Zinc:** 95% roasting conversion of 900 kg ZnS gives approximately 714.1 kg ZnO and 562.2 kg SO₂ before downstream losses. These are conversion-based theoretical products, not final recovered metal. Add cadmium recovery and ISP treatment.
 - **P6 Nickel:** route screening is useful, but it needs actual carbonyl/electrolytic refining chemistry and more defensible process data.
@@ -386,5 +386,8 @@ The official 2025 institute PDF and department course pages also differ on MT255
 - Updated authored source: docs/METALLURGY_SEMESTER_4_LESSON_DRAFTS_03.md.
 - Updated learner bundle: metallurgy-source/public/data/semester-four/mt251.json.
 - Updated the numerical audit in tranche 3.
-- Commits are on the existing draft PR branch. The documented generator and exact-head CI still need to validate source/bundle consistency.
+- MT253-P3 is now fully specified across the project brief and synthetic data pack. The data pack includes a clearly separated instructor-only reference balance, Cu/Fe/S partition assumptions, stoichiometric fayalite flux, dry-air nitrogen and an overall mass-closure check.
+- Independent calculation reproduced the rounded results and closed the total mass balance to less than 0.01 kg rounding difference. The project remains a synthetic teaching model; mineral speciation, dust/recycle, minor elements and furnace kinetics are excluded.
+- A backup branch preserves the pre-remediation PR head: `backup/mt253-p3-before-balance-20261227` at `9da958f56843ceda7f75634a28124a25354ae344`.
+- Commits are on the existing draft PR branch. Exact-head documentation and content validation are pending.
 - No merge or production deployment is implied by this audit record.
