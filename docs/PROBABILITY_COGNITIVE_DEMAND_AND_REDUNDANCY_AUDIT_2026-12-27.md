@@ -69,7 +69,7 @@ Potentially repetitive items require mathematical comparison of the solution pat
 
 ## Readiness statement
 
-Probability is **answer-key verified across the full current active bank**, but it is not yet certified study-ready. The sixteen documented repetitive items have been retired. A full cognitive-demand, distractor, solution, exposition, and accessibility review is still required before calling the curriculum complete.
+Probability is **answer-key verified across the full current active bank**, but it is not yet certified study-ready. The twenty-two documented repetitive items have been retired. A full cognitive-demand, distractor, solution, exposition, and accessibility review is still required before calling the curriculum complete.
 
 
 ## First-pass bank classifications
@@ -303,7 +303,7 @@ The numeric item `random-permutations:7` (`random-permutations-b09`) was retired
 - Historical catalogue: **649 questions**.
 - Archived: **27 questions** (17 multiple-choice, 10 numeric-response).
 - Active: **622 questions** (591 multiple-choice, 31 numeric-response).
-- The 638 questions active before the redundancy passes were all independently cold-solved; the 16 subsequently retired items were included in that check. All 616 remaining active questions therefore have independently checked answer keys.
+- The 638 questions active before the redundancy passes were all independently cold-solved; the 22 subsequently retired items were included in that check. All 616 remaining active questions therefore have independently checked answer keys.
 - These three banks add item-level cognitive-demand evidence, but the global 63-lesson classification and full lesson-exposition review remain incomplete.
 
 
