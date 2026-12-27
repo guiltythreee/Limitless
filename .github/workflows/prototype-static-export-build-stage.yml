@@ -30,5 +30,6 @@ jobs:
     uses: ./.github/workflows/build-and-stage-static-exports.yml # zizmor: ignore[self-repository]
     with:
       enable_rsc_guard: true
+      stage_key: ${{ github.event.pull_request.number && format('pr-{0}', github.event.pull_request.number) || github.ref }}
     permissions:
       contents: read
