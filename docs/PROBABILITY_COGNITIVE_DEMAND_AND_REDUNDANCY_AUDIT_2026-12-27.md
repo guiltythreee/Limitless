@@ -187,3 +187,30 @@ The no-empty-bin counting item is retained as the exact combinatorial foundation
 | Mixed advanced | 0 | No item integrates a second advanced framework. |
 
 The symmetric two-state hitting-probability substitution was retired; the asymmetric system remains as the numerical application. The expected-absorption-time problem is retained because it solves a different Poisson equation and targets a different quantity.
+
+
+### Normal distributions — 9 active items
+
+| Demand category | Count | Evidence/examples |
+|---|---:|---|
+| Conceptual understanding | 0 | No standalone conceptual item. |
+| Routine foundations | 4 | Normal percentile, chi-square variance, positive-part expectation, and the normal MGF. |
+| Multi-step reasoning | 4 | Difference of independent normals, expected maximum, truncated normal mean, and a Gaussian angular-sector probability. |
+| Unfamiliar applications | 1 | Lognormal call-option payoff as a truncated exponential moment. |
+| Proofs/counterexamples | 0 | No standalone proof/counterexample item. |
+| Mixed advanced | 0 | No item combines multiple advanced frameworks. |
+
+The positive-part expectation and conditional tail mean are not duplicates: one is an unconditional payoff expectation, the other is a conditional mean beyond a threshold. The lognormal call payoff is distinct from the normal positive-part question because the transformation changes the distribution and payoff.
+
+### Monte Carlo and variance reduction — 9 active items
+
+| Demand category | Count | Evidence/examples |
+|---|---:|---|
+| Conceptual understanding | 1 | Antithetic pairing can make the estimator deterministic when the paired terms sum to a constant. |
+| Routine foundations | 3 | Bernoulli standard error, Monte Carlo integral standard error, and a probability-estimate confidence half-width. |
+| Multi-step reasoning | 3 | Rare-event relative error, sample-size calculation for a target relative error, and optimal control-variate coefficient. |
+| Unfamiliar applications | 1 | Geometric hit-or-miss estimation of (pi). |
+| Proofs/counterexamples | 0 | No standalone proof/counterexample item. |
+| Mixed advanced | 1 | Importance sampling with a shifted-normal proposal and likelihood-ratio weight. |
+
+The bank moves beyond simple standard-error substitution into rare-event precision, proposal weighting, and variance reduction. The antithetic example is a useful limiting case, not a generic claim that antithetic variates always produce zero variance.
