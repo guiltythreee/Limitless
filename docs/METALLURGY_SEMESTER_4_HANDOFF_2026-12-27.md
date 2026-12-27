@@ -1,3 +1,12 @@
+## MT251 vacuum gas-load remediation — 27 December 2026
+
+- Isolated branch: `work/mt251-vacuum-gas-load-20261227`; untouched-base backup: `backup/mt251-vacuum-before-20261227`; base PR head: `38d809163ad357f6d80ca4cc52926d37968158e2`.
+- Lesson 3 now distinguishes pump-down time from continuous gas-load sizing. It adds Q_wall = q_s A_s, total gas-load summation, p_ss = Q_total/S_eff, the isolated rate-of-rise estimate Q ≈ V Δp/Δt, and the constant-load pressure transient.
+- Pump-selection material distinguishes roughing pumps, diffusion pumps (backing pump capacity, critical forepressure, cooling and oil-backstreaming control) and sputter-ion pumps (pre-evacuation, gas-dependent pumping speed and noble-gas limitations).
+- The new solved exercise uses a stated qualified outgassing rate and process load to calculate Q_total = 5.0×10⁻⁶ Pa m³ s⁻¹, S_eff = 0.050 m³ s⁻¹, and nominal S_p = 0.0667 m³ s⁻¹ with finite line conductance. This supplied surface rate is a teaching input, not a universal constant.
+- Canonical parser reproduction generated the six-lesson MT251 bundle from all six source tranches; Lesson 3 has four sections, 22 formulas, two worked examples, six exercises and a checkpoint. Repository generator --check and CI must still verify it.
+- Keep this isolated until PR #1597 exact-head CI on `38d809163ad357f6d80ca4cc52926d37968158e2` is terminal. No merge/deploy.
+
 # Metallurgy Semester 4 implementation handoff — 27 December 2026
 
 ## Repository state
