@@ -4264,3 +4264,12 @@ Branch `claude/probability-chapter-1`. All 15 sequence 09 lessons gained an open
 - The cold-solve audit was also reconciled to the current Lesson 3 exercise order. Exact-head CI for the corrected assertion, nozzle extension and audit update is pending. No merge or production deployment.
 
 - Refreshed the MT251 Lesson 3 row in the cold-solve audit to match the current six exercises, including the 12.0 Pa tube-bank estimate, choked-nozzle throat state and 0.1808 kg s⁻¹ ideal mass flow, and vacuum effective/nominal pump speeds. The previous row contained answers for superseded exercise prompts.
+
+
+## MT251 transient heat-transfer and graphical extraction construction — 27 December 2026
+
+- Added a complete explicit finite-difference temperature-field example to Lesson 4: five nodes, 0.010 m spacing, fixed 300 °C left boundary, insulated right boundary, initially 800 °C interior, α = 5.0×10⁻⁶ m² s⁻¹ and Δt = 5.0 s. The calculation reports all node temperatures through 25 s; Fo = 0.25 and Δt_max = 10.0 s.
+- Preserved quantitative radiation practice after replacing the former radiation worked example with the transient field.
+- Added the McCabe–Thiele staircase to Lesson 5 alongside the Kremser calculation. For m = 0.50 and E = 2.0, the three ideal stages are represented by x: 10.000 → 4.667 → 2.000 → 0.667 kg m⁻³ and y: 2.333 → 1.000 → 0.333 → 0.000 kg m⁻³. Added the operating-line formula and learner plotting coordinates.
+- Added regression assertions for the transient node field, insulated-boundary update, radiation calculation, operating line and three-stage staircase. Backup branch backup/mt251-transient-mccabe-before-20261227 preserves the pre-remediation state.
+- Exact-head CI for the current implementation is running; do not treat this checkpoint as validated until all runs on the final head are terminal. No merge or production deployment.
