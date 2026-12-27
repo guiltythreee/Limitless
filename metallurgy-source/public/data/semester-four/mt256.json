@@ -10,7 +10,7 @@
       },
       {
         "heading": "1.2 Static and dynamic characteristics",
-        "body": "Static characteristics describe behaviour when the input is constant or changes slowly: range, span, sensitivity, linearity, hysteresis, repeatability, resolution and drift. Sensitivity is the change in output per change in input. Resolution is the smallest input change that can be distinguished; it is not the same as accuracy.\n\nDynamic characteristics describe response to changing inputs. A first-order sensor is often modelled by `τ dy/dt + y = Kx`, where `τ` is the time constant and `K` is steady-state gain. For a step input, the output reaches about 63.2% of its total change after one time constant. A sensor can be accurate at steady state yet too slow to capture a rapid process transient."
+        "body": "Static characteristics describe behaviour when the input is constant or changes slowly: range, span, sensitivity, linearity, hysteresis, repeatability, resolution and drift. Sensitivity is the change in output per change in input. Resolution is the smallest input change that can be distinguished; it is not the same as accuracy.\n\nDynamic characteristics describe response to changing inputs. A zero-order instrument is modelled by `y=Kx` and responds without a dynamic lag in the ideal model. A first-order instrument is often modelled by `τ dy/dt + y = Kx`; its step response reaches 63.2% of the final change after one time constant. A second-order instrument is modelled by `d²y/dt²+2ζω_n(dy/dt)+ω_n²y=Kω_n²x`, where `ω_n` is natural frequency and `ζ` is damping ratio. For `0<ζ<1` the response is underdamped and oscillatory; `ζ=1` is critically damped; `ζ>1` is overdamped. A sensor can be accurate at steady state yet too slow or too oscillatory to capture a rapid process transient.\n\nStandard test inputs reveal different dynamic properties. A step input tests rise time, overshoot and settling; a ramp tests tracking lag; an impulse probes transient response; and a sinusoidal input reveals frequency response, phase lag and bandwidth. In practice, test amplitude and duration must remain within the sensor's safe and calibrated range."
       },
       {
         "heading": "1.3 Error, uncertainty and repeated measurements",
@@ -33,6 +33,18 @@
       {
         "name": "First-order step response",
         "expr": "y(t)=Kx₀[1−exp(−t/τ)]` for zero initial output"
+      },
+      {
+        "name": "Second-order transfer function",
+        "expr": "G(s)=Kω_n²/(s²+2ζω_ns+ω_n²)"
+      },
+      {
+        "name": "Underdamped percent overshoot",
+        "expr": "M_p=100 exp[−πζ/√(1−ζ²)]` for `0<ζ<1"
+      },
+      {
+        "name": "Approximate 2% settling time",
+        "expr": "t_s≈4/(ζω_n)` for an underdamped second-order response"
       },
       {
         "name": "Independent uncertainty propagation",
@@ -81,8 +93,8 @@
         "solution": "`T=(1.10−0.20)/0.015=60.0 °C`."
       },
       {
-        "prompt": "Explain why resolution and accuracy are different.",
-        "solution": "Resolution is the smallest detectable change; accuracy concerns closeness to the reference value. A high-resolution sensor can have a large systematic bias."
+        "prompt": "A second-order instrument has `ζ=0.50` and `ω_n=10 rad s⁻¹`. Estimate percent overshoot and 2% settling time.",
+        "solution": "`M_p=100exp[−π(0.50)/√(1−0.50²)]≈16.3%`; `t_s≈4/(0.50×10)=0.80 s`. These are underdamped approximations."
       }
     ],
     "checkpoint": "A temperature sensor has excellent steady-state accuracy but a large time constant. Explain why it may still be unsuitable for controlling a rapidly changing furnace process."
@@ -189,11 +201,11 @@
       },
       {
         "heading": "3.3 Non-contact temperature and measurement installation",
-        "body": "Optical and radiation pyrometers infer temperature from emitted thermal radiation. Their accuracy depends on emissivity, wavelength, optical path, target size, reflected background radiation and calibration. A shiny or changing surface can produce a large error if emissivity is assumed incorrectly. A two-colour pyrometer can reduce some emissivity sensitivity under particular assumptions, but it does not eliminate all optical and surface effects.\n\nInstallation can matter as much as sensor choice. A thermocouple inserted too shallowly may measure a stem-conduction-biased temperature; poor contact creates lag; an RTD with unsuitable lead wiring can include lead resistance; and a pyrometer aimed at a reflected hot surface may not measure the target itself. A complete measurement specification states the sensor, range, calibration, mounting, response time, reference junction or wiring arrangement, uncertainty and maintenance interval."
+        "body": "Optical and radiation pyrometers infer temperature from emitted thermal radiation. Their accuracy depends on emissivity, wavelength, optical path, target size, reflected background radiation and calibration. A shiny or changing surface can produce a large error if emissivity is assumed incorrectly. A two-colour pyrometer can reduce some emissivity sensitivity under particular assumptions, but it does not eliminate all optical and surface effects.\n\nPyrometric cones, crayons, paints and pellets provide threshold or heatwork indications rather than continuous temperature readings. A pyrometric cone bends or deforms when its calibrated heatwork is reached; heatwork depends on both temperature and time, so cone number is not a unique instantaneous temperature. Temperature-indicating crayons/paints change state or mark at a specified nominal threshold under stated conditions, while pellets may soften or melt. Use the manufacturer's calibration range, atmosphere and heating-rate instructions; surface contact, thermal lag and local gradients limit interpretation.\n\nInstallation can matter as much as sensor choice. A thermocouple inserted too shallowly may measure a stem-conduction-biased temperature; poor contact creates lag; an RTD with unsuitable lead wiring can include lead resistance; and a pyrometer aimed at a reflected hot surface may not measure the target itself. A complete measurement specification states the sensor, range, calibration, mounting, response time, reference junction or wiring arrangement, uncertainty and maintenance interval."
       },
       {
         "heading": "3.4 Strain gauges and mechanical measurement",
-        "body": "A bonded resistance strain gauge changes electrical resistance when stretched or compressed. Its gauge factor is\n`GF=(ΔR/R)/ε_s`,\nwhere `ε_s` is mechanical strain. Strain is dimensionless and is often reported in microstrain (`με`), where `1 με=10⁻⁶`). The bridge circuit converts the small resistance change into a measurable voltage. Temperature compensation, gauge alignment, bonding quality and lead-wire effects must be controlled.\n\nA strain gauge measures local strain, not force directly. Force or stress requires a mechanical model and suitable geometry/material properties. A load cell combines an elastic element and strain gauges with a calibration linking bridge output to force. In a hot metallurgical process, sensor placement and thermal protection are critical; a room-temperature calibration may not remain valid under severe thermal gradients."
+        "body": "A resistance strain gauge changes electrical resistance when stretched or compressed. Its gauge factor is\n`GF=(ΔR/R)/ε_s`,\nwhere `ε_s` is mechanical strain. Strain is dimensionless and is often reported in microstrain (`με`), where `1 με=10⁻⁶`. Bonded foil gauges are attached directly to the test surface and measure local surface strain; unbonded wire gauges are tensioned between supports inside a transducer and are commonly used in load-cell/force-sensor assemblies. The bridge circuit converts the small resistance change into a measurable voltage. Temperature compensation, gauge alignment, bonding quality, lead-wire effects and mechanical creep must be controlled.\n\nGauge alloys are selected for gauge factor, temperature coefficient, fatigue life, stability, self-heating and service environment. Constantan and Ni–Cr-based Karma-type alloys are common foil-gauge materials; the exact grade and compensation range must be taken from the manufacturer's data. Do not assume one alloy is suitable for high-temperature service merely because it has a high gauge factor.\n\nA strain gauge measures local strain, not force directly. Force or stress requires a mechanical model and suitable geometry/material properties. A load cell combines an elastic element and strain gauges with a calibration linking bridge output to force. In a hot metallurgical process, sensor placement and thermal protection are critical; a room-temperature calibration may not remain valid under severe thermal gradients."
       }
     ],
     "formulas": [
@@ -279,7 +291,7 @@
     "sections": [
       {
         "heading": "4.1 Force and torque are inferred through calibrated mechanical elements",
-        "body": "A force transducer converts applied force into a measurable response, commonly strain in an elastic element. A load cell combines a mechanical structure, strain gauges and a bridge circuit. The elastic element deforms within its calibrated range; the bridge converts resistance changes into an electrical output. The output is related to force through a calibration curve, not by treating strain as force directly.\n\nTorque is a turning moment:\n`T=Fr_perp`,\nwhere `F) is force and `r_perp) is the perpendicular lever arm. In a shaft, torque produces shear stress and angular twist. A torque transducer may use strain gauges oriented to detect the relevant shear strain. Alignment, mounting, cross-axis sensitivity and temperature affect the result."
+        "body": "A force transducer converts applied force into a measurable response, commonly strain in an elastic element. A load cell combines a mechanical structure, strain gauges and a bridge circuit. The elastic element deforms within its calibrated range; the bridge converts resistance changes into an electrical output. The output is related to force through a calibration curve, not by treating strain as force directly.\n\nTorque is a turning moment:\n`T=Fr_⊥`,\nwhere `F` is force and `r_⊥` is the perpendicular lever arm. In a shaft, torque produces shear stress and angular twist. A torque transducer may use strain gauges oriented to detect the relevant shear strain. Alignment, mounting, cross-axis sensitivity and temperature affect the result."
       },
       {
         "heading": "4.2 Load-cell calibration and bridge output",
@@ -287,7 +299,7 @@
       },
       {
         "heading": "4.3 Other process measurements",
-        "body": "Metallurgical processes may require measurement of level, density, specific gravity, viscosity, humidity, acceleration, speed and displacement. Each variable is inferred through a transducer or physical measurement principle. A level sensor may use hydrostatic pressure, radar or a float; density can be estimated from mass and volume or a calibrated instrument; viscosity depends on the measurement geometry and shear conditions.\n\nThe method must match the material and operating environment. Slurries can foul probes; molten metals impose extreme temperature and chemical compatibility requirements; vibrating equipment can bias force measurements; and non-Newtonian fluids require a defined shear rate for viscosity. The instrument's range, response time, installation, calibration and uncertainty should be selected together."
+        "body": "Metallurgical processes may require measurement of level, density, specific gravity, viscosity, humidity, acceleration, speed and displacement. Density can be measured from calibrated mass and volume, hydrostatic pressure or a vibrating-tube instrument; specific gravity is a density ratio and must state the reference temperature. Viscosity may be measured with capillary, rotational or falling-ball methods. A viscosity result is incomplete without temperature, geometry and (for non-Newtonian materials) shear rate or shear history.\n\nAcceleration is measured with accelerometers. A piezoelectric accelerometer converts dynamic inertial force into charge and is well suited to vibration but does not measure static acceleration reliably; a capacitive MEMS accelerometer can measure static gravity and low-frequency acceleration. Mounting orientation, cross-axis sensitivity, frequency response, cable/conditioning and calibration on a vibration reference affect the result.\n\nHumidity may be measured using capacitive or resistive sensors, a psychrometer or a chilled-mirror dew-point instrument. Relative humidity is the ratio of actual water-vapour partial pressure to saturation vapour pressure at the same temperature, expressed as a percentage. Capacitive sensors infer moisture-dependent dielectric change; resistive sensors infer electrical-property change. Temperature compensation, condensation, contamination, response time and calibration are important limitations.\n\nThe method must match the material and operating environment. Slurries can foul probes; molten metals impose extreme temperature and chemical compatibility requirements; vibrating equipment can bias force measurements; and non-Newtonian fluids require a defined shear rate for viscosity. The instrument's range, response time, installation, calibration and uncertainty should be selected together."
       },
       {
         "heading": "4.4 Calibration chain, traceability and uncertainty",
@@ -298,6 +310,18 @@
       {
         "name": "Torque",
         "expr": "T=Fr_⊥"
+      },
+      {
+        "name": "Density",
+        "expr": "ρ=m/V`; specific gravity is a dimensionless density ratio at stated reference temperatures"
+      },
+      {
+        "name": "Relative humidity",
+        "expr": "RH=100 p_v/p_{sat}(T)"
+      },
+      {
+        "name": "Accelerometer output",
+        "expr": "interpret through its calibrated sensitivity and frequency response"
       },
       {
         "name": "Load-cell full-scale output",
@@ -388,7 +412,7 @@
       },
       {
         "heading": "5.4 Stability, saturation and safe instrumentation",
-        "body": "A stable feedback loop returns toward its operating point after a sufficiently small disturbance. Poor tuning, excessive delay, sensor noise, incorrect controller action or actuator saturation can cause oscillation or failure to reach the setpoint. An integral controller can continue accumulating error while the actuator is saturated; anti-windup logic limits this effect.\n\nThe final control element may be a valve, motor drive, heater or power controller. Its range, fail position, response and nonlinear characteristics matter. Alarms, interlocks and emergency shutdowns are separate protection functions; they must not be treated as ordinary PID control. A control diagram should identify sensor, transmitter, controller, actuator, process, disturbance and independent safety boundary."
+        "body": "A stable feedback loop returns toward its operating point after a sufficiently small disturbance. Poor tuning, excessive delay, sensor noise, incorrect controller action or actuator saturation can cause oscillation or failure to reach the setpoint. An integral controller can continue accumulating error while the actuator is saturated; anti-windup logic limits this effect.\n\nThe final control element may be a valve, motor drive, heater or power controller. Its range, fail position, response and nonlinear characteristics matter. Alarms, interlocks and emergency shutdowns are separate protection functions; they must not be treated as ordinary PID control. A control diagram should identify sensor, transmitter, controller, actuator, process, disturbance and independent safety boundary.\n\nManual control relies on an operator observing the process and adjusting the manipulated variable through a hand station or regulator. Automatic control uses a controller to compare the measured process variable with its setpoint and adjust the final element continuously. A manual/automatic transfer should avoid a sudden output jump (bumpless transfer) and should make the active mode clear to the operator. A regulator is the controller function that maintains a variable near its setpoint; its architecture may be pneumatic, electronic or digital.\n\nA servomechanism is a closed-loop system that controls a mechanical position, speed or torque using feedback from a position/velocity sensor. A typical position servo contains a command, comparator, controller/drive, motor and encoder/resolver feedback. Its performance depends on gain, damping, inertia, friction, backlash, actuator limits and sensor resolution. Servomechanisms are relevant to valve actuators, positioning tables and drive systems; they are not synonymous with every process PID loop."
       }
     ],
     "formulas": [
@@ -485,11 +509,11 @@
       },
       {
         "heading": "6.3 Instrument range, alarms and failure modes",
-        "body": "Sensor range should cover normal operation and credible excursions while maintaining adequate resolution. A range that is too wide can reduce useful signal resolution; a range that is too narrow can saturate during a transient. Alarm limits should provide enough time for operator action and should not be set so tightly that nuisance alarms obscure important events.\n\nFailure modes include open-circuit thermocouples, drifted RTDs, blocked impulse lines, plugged sample probes, failed transmitters, stuck valves and loss of actuator power. The loop design should identify failure indication, safe state, diagnostics, maintenance and calibration intervals. A measurement value that is plausible but biased can be more dangerous than an obvious sensor failure."
+        "body": "Sensor range should cover normal operation and credible excursions while maintaining adequate resolution. A range that is too wide can reduce useful signal resolution; a range that is too narrow can saturate during a transient. Alarm limits should provide enough time for operator action and should not be set so tightly that nuisance alarms obscure important events.\n\nFailure modes include open-circuit thermocouples, drifted RTDs, blocked impulse lines, plugged sample probes, failed transmitters, stuck valves and loss of actuator power. The loop design should identify failure indication, safe state, diagnostics, maintenance and calibration intervals. A measurement value that is plausible but biased can be more dangerous than an obvious sensor failure.\n\nUse a structured fault-isolation sequence: (1) define the symptom and operating state; (2) check the process independently where safe; (3) trace the P&ID from sensing element through transmitter, signal path, controller and final element; (4) verify power, wiring, grounding, impulse/sample lines and instrument range; (5) compare local indication with control-room value; (6) inject or simulate a known signal using approved test equipment to separate sensor/transmitter faults from downstream faults; and (7) document the cause, safe state, corrective action and proof test. Do not bypass an alarm, interlock or trip to make a process test easier."
       },
       {
         "heading": "6.4 Validate the loop as a system",
-        "body": "A loop check verifies the signal path from field sensor to control-room indication and final control element. Calibration verifies the measurement relationship; a functional test verifies the controller and actuator response; a process test verifies behaviour under operating conditions. Document test conditions, acceptance limits, observed deviations and corrective action.\n\nA virtual model can support learning and preliminary design. GNU Octave or another approved local tool can simulate first-order responses, controller action and disturbances without requiring a paid hosted service. The model must state its assumptions and should be compared with process data before it is used for operating decisions."
+        "body": "A loop check verifies the signal path from field sensor to control-room indication and final control element. Calibration verifies the measurement relationship; a functional test verifies the controller and actuator response; a process test verifies behaviour under operating conditions. Document test conditions, acceptance limits, observed deviations and corrective action.\n\nThe course outcome names MATLAB and LABVIEW. The software exercises below are designed for an institutionally licensed/local installation; do not assume GNU Octave automatically satisfies a MATLAB outcome or that a text simulation satisfies a LabVIEW virtual-instrument outcome.\n\n**MATLAB task — second-order sensor response.** Simulate a unit-step response, plot it and calculate overshoot and settling time. The following script uses base MATLAB functions and does not require a hosted service:\n\n```matlab\nzeta = 0.50;\nwn = 10;                 % natural frequency, rad/s\nt = (0:0.01:2)';\nwd = wn*sqrt(1-zeta^2);\ny = 1 - exp(-zeta*wn*t).*(cos(wd*t) + ...\n    (zeta/sqrt(1-zeta^2))*sin(wd*t));\nplot(t,y); grid on;\nxlabel('Time (s)'); ylabel('Normalised response');\nMp = 100*exp(-pi*zeta/sqrt(1-zeta^2));\nts_2pct = 4/(zeta*wn);\n```\n\n**LabVIEW task — virtual measurement instrument.** Build a VI that acquires a simulated or approved DAQ analogue-input signal, applies a documented voltage-to-engineering-unit calibration, displays the live value and trend, logs timestamped values, indicates out-of-range readings and stops safely. Include a calibration/zero control and a test-signal mode. Submit the block diagram, front-panel screenshot, calibration equation, sampling rate and a verification table. If the institution cannot provide LabVIEW access, record the software-outcome gap and obtain explicit academic approval for an alternative; do not silently substitute a different tool.\n\nAny virtual model is for learning and preliminary design. State assumptions, validate against reference data and do not connect unverified student code to a live process or safety function."
       }
     ],
     "formulas": [
