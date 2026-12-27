@@ -170,3 +170,10 @@ const mt254BundleText = JSON.stringify(mt254Bundle).toLowerCase();
 for (const topic of ["stereographic projection", "pole figure", "d50", "field-ion microscopy", "electron optics", "scanning tunnelling microscopy"]) {
   assert.ok(mt254BundleText.includes(topic), "MT254 learner bundle must include " + topic);
 }
+for (const topic of ["Laue method", "rotating-crystal method", "tetragonal lattice", "hexagonal lattice", "solvus", "superlattice reflections"]) {
+  assert.ok(mt254SourceText.toLowerCase().includes(topic.toLowerCase()), "MT254 source must explicitly teach " + topic);
+  assert.ok(mt254BundleText.includes(topic.toLowerCase()), "MT254 learner bundle must include " + topic);
+}
+assert.ok(mt254Bundle.l2.sections.some((section) => section.body.includes("polychromatic beam") && section.body.includes("monochromatic beam")), "MT254 must distinguish Laue and rotating-crystal methods");
+assert.ok(mt254Bundle.l3.formulas.some((formula) => formula.name === "Tetragonal spacing") && mt254Bundle.l3.formulas.some((formula) => formula.name === "Hexagonal spacing"), "MT254 must expose non-cubic spacing relations in the learner formula sheet");
+assert.ok(mt254Bundle.l4.sections.some((section) => section.body.includes("equilibrium boundary") && section.body.includes("superlattice reflections")), "MT254 must teach solvus and order-disorder evidence");
