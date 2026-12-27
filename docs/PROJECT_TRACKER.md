@@ -1,3 +1,41 @@
+# Current checkpoint — 26 December 2026 (Semester 4 Metallurgy native course experience)
+
+- The Semester 4 curriculum draft covers MT251–MT256: 36 lessons, 144 teaching sections, 72 worked examples, 216 solved practice items and 36 lesson checkpoints. The separate assessment/project brief and synthetic project data pack remain draft material pending academic review.
+- Added a native course route for each Semester 4 course, using the existing lesson loader, parser, LessonView, course metadata and canonical Metallurgy Studies registration. No parallel question bank or learner-progress store was introduced.
+- Lesson schema now supports optional solved exercises and a retrieval checkpoint; solutions are collapsed by default. Six generated course bundles are reproducible from the authored Markdown tranches.
+- The programme map reuses the existing Degree Planner's canonical 2025 NITK semester plan and 78-course catalogue; no duplicate semester/course registry remains. First-year courses are Semesters 1–2, Semester 3 contains six courses including ME200 Workshop (18 credits), and Semester 4 contains MT251–MT256 (23 credits). The 2025 plan leaves PSE options unassigned to specific slots in Semesters 6–8.
+- The 2025 official curriculum classifies MT493 Cornerstone/Capstone Project under PSE; the supplied pasted list places it under Programme Core. The current 2025 official catalogue classification is retained pending confirmation of the user's admission-batch curriculum.
+- The lesson-bundle generator now ends each theory section at the formula sheet, preventing worked examples, practice keys and checkpoints from being duplicated inside the final teaching section.
+- Practice is available across the 11 content-backed Semester 3–4 courses: Semester 3 reuses the five existing course-native practice systems (MT200, WO200, MT201, MT202, MT203), while ME200 remains a catalogue-only Workshop entry until course materials exist. Semester 4 now has one question-at-a-time workspace for each of MT251–MT256, aggregating its 36 authored exercises with course-isolated browser drafts and learner-revealed model solutions; no parallel question bank or progress store was added.
+- Validation remains pending on the updated branch. Previous exact-head CI identified two integration issues: the route's shared-header contract and the generated Studies catalogue. Both have been addressed in the current draft; new CI must confirm them.
+- Status: draft only. No merge or production deployment. Academic review, syllabus-batch confirmation and licensed/created visual assets remain publication gates.
+
+---
+
+# Current checkpoint — 26 December 2026 (Semester 4 curriculum draft isolated)
+
+**Verified main at branch creation:** `ade8e5c5fb467b253e9bc4eec74635ff3ea8bcd6`.
+**Clean review branch:** `docs/metallurgy-semester-4-clean-20261226`.
+**Purpose:** preserve the Semester 4 Metallurgy curriculum draft as a clean, documentation-only change set. The earlier PR #1586 contains unrelated changes in its branch diff; this branch intentionally carries only the eight curriculum documents and this tracker entry.
+
+## Semester 4 Metallurgy authoring
+
+- Author cold-solve audit added at `docs/METALLURGY_SEMESTER_4_COLD_SOLVE_AUDIT.md`: all 216 lesson-end practice prompts independently re-derived against their authored keys; two under-specified phase-diagram prompts corrected. This remains an author self-audit, not independent academic review.
+- `docs/METALLURGY_SEMESTER_4_PROJECT_DATA_PACK.md` now supplies synthetic starter data for several previously incomplete projects. Actual licensed/created micrographs, admission-batch phase-diagram references and independent lab validation remain outstanding.
+
+- Six courses MT251–MT256 have six original lessons each: 36 lessons, 72 worked examples, 216 solved practice items and 36 lesson-end checkpoints.
+- The companion assessment/project brief adds 24 cumulative checkpoint questions and 36 detailed applied project/laboratory briefs. Total checkpoint questions: 60.
+- The curriculum blueprint records NITK course-source alignment, prerequisites, observable outcomes, a 16-week sequence, cross-course boundaries and framework-to-assessment traceability.
+- All numerical datasets in the project briefs are illustrative. They are not NITK laboratory measurements or approved laboratory procedures.
+- The documents are internal academic-review drafts. No Semester 4 lessons, assessments, routes or manifests have been published in the learner experience.
+- The existing Metallurgy course architecture is the canonical extension point: `app/courses/types.ts`, `registry.ts`, per-course manifests/entries, `app/platform/lesson-content.ts`, `course-lessons.ts`, and generated `content-index.ts`. Do not create a parallel course registry, question bank or progress store.
+- The current Semester 4 presentation list is already present in `metallurgy-source/app/semester-four-courses.ts`; it is explicitly a presentation list, not a content registry. The six courses have no native course entries or question banks yet.
+- Before learner publication: finish source-to-outcome coverage mapping against the relevant NITK admission-batch syllabus; independently review metallurgical correctness; cold-solve core exercises without reading their solutions; validate any diagrams/datasets; then integrate lesson content into the existing course engine and run source, content-index, question-quality and browser checks.
+- No learner progress, attempts, XP, storage keys, production exports or deployment changed in this documentation branch.
+
+
+---
+
 # Current verified checkpoint — 26 December 2026 (Probability progress and export merged; visual remediation in progress)
 
 **Verified main before this checkpoint:** `7a1920d9fbaeb110b0ff241bbbfe12a398228c15`. This section supersedes the earlier checkpoint below, which recorded the visual and open-source audits while they were still running.

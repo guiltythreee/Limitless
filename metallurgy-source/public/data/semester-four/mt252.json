@@ -1,0 +1,560 @@
+{
+  "l1": {
+    "title": "Components, phases, Gibbs phase rule and equilibrium",
+    "subtitle": "Lesson 1 of 6",
+    "aim": "Establish the language and thermodynamic logic needed to read binary and ternary phase diagrams.",
+    "sections": [
+      {
+        "heading": "1.1 Components are not the same as phases",
+        "body": "A **component** is an independent chemical constituent needed to describe the composition of every phase in the system. A **phase** is a physically and chemically homogeneous region with a distinct structure or composition, separated from another phase by an interface. A binary alloy has two components even when it contains one phase; a pure metal can have two phases if two crystal structures coexist.\n\nFor a binary A–B alloy, composition is commonly specified by mass fraction or mole fraction. The basis must be stated. Weight percent and atomic percent are not interchangeable: a composition of 10 wt% B does not generally equal 10 at.% B unless the atomic masses happen to match. Phase-diagram axes must therefore be read with their stated composition convention.\n\nA solid solution is a single crystalline phase containing more than one component. Substitutional solutes occupy host lattice sites; interstitial solutes occupy spaces between host atoms. Intermediate compounds may have a narrow or nearly fixed composition range. These are structural/chemical distinctions, not merely different labels on a diagram."
+      },
+      {
+        "heading": "1.2 Equilibrium is a minimum in Gibbs energy",
+        "body": "At fixed temperature and pressure, the stable equilibrium state is the state that minimises total Gibbs free energy subject to the overall composition constraint. If a homogeneous liquid has higher Gibbs energy than a mixture of solid and liquid at the same overall composition, the mixture is thermodynamically favoured.\n\nFor two phases to coexist in equilibrium, the chemical potential of each component must be equal between the phases. For component A, for example, `μ_A^α = μ_A^β`. This equality is the thermodynamic meaning behind a tie line and the common-tangent construction on Gibbs-energy curves. The phase diagram is a map of stable phase assemblages as temperature and composition vary; it is not a map of transformation rates."
+      },
+      {
+        "heading": "1.3 Gibbs phase rule",
+        "body": "For a non-reacting system, the Gibbs phase rule is `F = C − P + 2`, where `F` is degrees of freedom, `C` is number of components and `P` is number of phases. If pressure is fixed, the condensed phase rule is often written `F = C − P + 1`. This reduction is appropriate for most condensed alloy diagrams because pressure effects are negligible and pressure is effectively fixed.\n\nFor a binary system at fixed pressure, one phase gives `F = 2`: temperature and composition can vary independently. Two phases give `F = 1`: once temperature is chosen within the two-phase field, the compositions of the coexisting phases are fixed by the tie-line endpoints, while the overall phase amounts can vary. At an invariant three-phase equilibrium, `F = 0`: the temperature and phase compositions are fixed at the invariant point."
+      },
+      {
+        "heading": "1.4 What a phase diagram can and cannot tell you",
+        "body": "A phase diagram predicts equilibrium phase identities and compositions for the stated system and conditions. The lever rule estimates equilibrium phase fractions from a tie line and overall composition. Neither tool tells you automatically how quickly equilibrium will be reached, the grain size, dendrite spacing or exact morphology. Those depend on kinetics, nucleation, diffusion and processing history.\n\nA cast alloy may show coring because solid-state diffusion is too slow to homogenise the composition during cooling. A phase diagram can show the equilibrium compositions at a given temperature, but a kinetic model or measured microstructure is needed to quantify the actual segregation. Keep equilibrium prediction and real processing path separate."
+      }
+    ],
+    "formulas": [
+      {
+        "name": "General phase rule",
+        "expr": "F = C − P + 2"
+      },
+      {
+        "name": "Fixed-pressure condensed phase rule",
+        "expr": "F = C − P + 1"
+      },
+      {
+        "name": "Binary lever rule in `α + L`",
+        "expr": "f_α = (C_L − C_0)/(C_L − C_α)`; `f_L = (C_0 − C_α)/(C_L − C_α)"
+      }
+    ],
+    "memorise": [],
+    "examples": [
+      {
+        "title": "Degrees of freedom",
+        "problem": "Find the degrees of freedom for (a) one phase in a binary alloy at fixed pressure, (b) two phases in a binary alloy at fixed pressure, and (c) three phases in a binary alloy at fixed pressure.",
+        "steps": [
+          "Use `F = C − P + 1`, with `C = 2`.",
+          "- (a) `F = 2 − 1 + 1 = 2`.\n- (b) `F = 2 − 2 + 1 = 1`.\n- (c) `F = 2 − 3 + 1 = 0`.",
+          "The three-phase equilibrium is invariant at fixed pressure: no intensive variable can be changed independently while maintaining all three phases in equilibrium."
+        ]
+      },
+      {
+        "title": "Lever rule in a binary two-phase field",
+        "problem": "At a selected temperature, an alloy of overall composition `C₀ = 40 wt% B` lies in an `α + L` field. The tie-line endpoints are `C_α = 20 wt% B` and `C_L = 60 wt% B`. Find the mass fractions of α and liquid.",
+        "steps": [
+          "`f_α = (C_L − C₀)/(C_L − C_α) = (60 − 40)/(60 − 20) = 0.50`.",
+          "`f_L = (C₀ − C_α)/(C_L − C_α) = (40 − 20)/(60 − 20) = 0.50`.",
+          "The fractions sum to unity. On a 100 kg basis, the equilibrium mixture contains 50 kg α and 50 kg liquid."
+        ]
+      }
+    ],
+    "exercises": [
+      {
+        "prompt": "A pure metal has one phase. Find F at fixed pressure.",
+        "solution": "`C = 1, P = 1`; therefore `F = 1 − 1 + 1 = 1`."
+      },
+      {
+        "prompt": "A binary alloy has two phases at fixed pressure. Find F.",
+        "solution": "`F = 2 − 2 + 1 = 1`."
+      },
+      {
+        "prompt": "A binary alloy has three phases at fixed pressure. Find F.",
+        "solution": "`F = 2 − 3 + 1 = 0`; it is invariant."
+      },
+      {
+        "prompt": "Explain why 15 wt% B is not necessarily 15 at.% B.",
+        "solution": "Weight fraction depends on component masses; atomic fraction depends on number of atoms. Convert using atomic masses before changing basis."
+      },
+      {
+        "prompt": "For `C₀=30`, `C_α=10`, and `C_L=50 wt% B`, find `f_α`.",
+        "solution": "`f_α=(50−30)/(50−10)=0.50`."
+      },
+      {
+        "prompt": "State one prediction a phase diagram cannot make by itself.",
+        "solution": "It cannot determine transformation time or final grain morphology; those require kinetic and microstructural information."
+      }
+    ],
+    "checkpoint": "A binary alloy at fixed pressure has three equilibrium phases. Explain what the phase rule says about its degrees of freedom and why this does not imply that a real casting will reach that equilibrium instantaneously."
+  },
+  "l2": {
+    "title": "Binary isomorphous systems and the lever rule",
+    "subtitle": "Lesson 2 of 6",
+    "aim": "",
+    "sections": [
+      {
+        "heading": "2.1 The liquidus, solidus and phase fields",
+        "body": "An isomorphous binary system has complete liquid and solid solubility over the composition range. Its equilibrium diagram contains a liquid field above the liquidus, a single solid-solution field below the solidus, and a two-phase `L + α` region between them. The liquidus is the temperature at which the first solid forms on cooling; the solidus is the temperature at which the last liquid disappears.\n\nAt a temperature inside the two-phase field, draw a horizontal tie line. Its intersections with the liquidus and solidus give the equilibrium compositions of liquid and solid, respectively. These endpoint compositions are not generally equal to the overall alloy composition. The overall composition determines the relative amounts of phases through the lever rule."
+      },
+      {
+        "heading": "2.2 Read a cooling path in the correct order",
+        "body": "For an alloy cooled slowly enough to remain near equilibrium, begin above the liquidus: the alloy is entirely liquid. At the liquidus, the first solid solution appears. As cooling continues through the two-phase field, the solid fraction increases and the liquid composition moves along the liquidus; the solid composition changes along the solidus. At the solidus, the last liquid disappears and the alloy becomes a single solid solution.\n\nThis path is a sequence of equilibrium states. In a real casting, the temperature field is not spatially uniform and diffusion may not keep pace with the moving solid–liquid interface. The final material can therefore show segregation and a microstructure that differs from the equilibrium prediction."
+      },
+      {
+        "heading": "2.3 Lever rule as a mass balance",
+        "body": "The lever rule is a phase-fraction balance. In an `α + L` region, let the overall composition be `C₀`, the solid composition be `C_α`, and the liquid composition be `C_L`, all on the same composition basis. The phase fractions satisfy:\n\n`f_α + f_L = 1`\n\n`C₀ = f_α C_α + f_L C_L`\n\nSolving these two equations gives `f_α=(C_L−C₀)/(C_L−C_α)` and `f_L=(C₀−C_α)/(C_L−C_α)`. The fraction opposite a phase endpoint uses the opposite segment of the tie line. This is the same mass-balance logic as a two-stream mixing problem."
+      },
+      {
+        "heading": "2.4 Coring and homogenisation",
+        "body": "In an equilibrium solidification path, each increment of solid forms with the composition specified by the solidus. If solid-state diffusion is too slow to equalise composition within the solid, earlier-formed regions and later-formed regions retain different solute contents. This is **coring** or microsegregation.\n\nHomogenisation heat treatment allows diffusion to reduce these composition gradients. The required time depends strongly on temperature and diffusivity, and excessive temperature can cause incipient melting or grain growth. A phase diagram helps identify phase stability limits, while diffusion kinetics determine whether a proposed homogenisation schedule is feasible."
+      }
+    ],
+    "formulas": [
+      {
+        "name": "Lever rule",
+        "expr": "f_α=(C_L−C₀)/(C_L−C_α)"
+      },
+      {
+        "name": "Lever rule",
+        "expr": "f_L=(C₀−C_α)/(C_L−C_α)"
+      },
+      {
+        "name": "Phase-fraction closure",
+        "expr": "f_α+f_L=1"
+      }
+    ],
+    "memorise": [],
+    "examples": [
+      {
+        "title": "Phase fractions in an isomorphous alloy",
+        "problem": "At a particular temperature, a binary alloy lies in the `α + L` region. The overall composition is `C₀=35 wt% B`; tie-line endpoints are `C_α=25 wt% B` and `C_L=55 wt% B`. Find the equilibrium mass fractions.",
+        "steps": [
+          "`f_α=(55−35)/(55−25)=20/30=0.667`.",
+          "`f_L=(35−25)/(55−25)=10/30=0.333`.",
+          "The fractions sum to one. On a 30 kg basis, this corresponds to 20 kg solid and 10 kg liquid."
+        ]
+      },
+      {
+        "title": "Composition balance check",
+        "problem": "A 100 kg alloy contains 40 kg of α phase and 60 kg of liquid. Their compositions are 20 wt% B and 50 wt% B, respectively. Find the overall composition.",
+        "steps": [
+          "B in α: `40×0.20=8 kg`.  \nB in liquid: `60×0.50=30 kg`.  \nTotal B: `38 kg` in 100 kg alloy.",
+          "Therefore `C₀=38 wt% B`. The calculation checks the lever rule from the phase amounts rather than the tie-line distances."
+        ]
+      }
+    ],
+    "exercises": [
+      {
+        "prompt": "For `C₀=30`, `C_α=10`, `C_L=50 wt% B`, find `f_α`.",
+        "solution": "`f_α=(50−30)/(50−10)=0.50`."
+      },
+      {
+        "prompt": "For the same alloy, find `f_L`.",
+        "solution": "`f_L=(30−10)/(50−10)=0.50`."
+      },
+      {
+        "prompt": "If `f_α=0.75` and total mass is 80 kg, find α mass.",
+        "solution": "`m_α=0.75×80=60 kg`."
+      },
+      {
+        "prompt": "An alloy is above its liquidus. What phases are present in an equilibrium isomorphous diagram?",
+        "solution": "Liquid only."
+      },
+      {
+        "prompt": "What does the solidus mark during equilibrium cooling?",
+        "solution": "The temperature at which the last liquid disappears; below it the alloy is fully solid α."
+      },
+      {
+        "prompt": "Why can coring persist after solidification?",
+        "solution": "Solid-state diffusion may be too slow during cooling to homogenise the composition between early- and late-formed solid."
+      }
+    ],
+    "checkpoint": "A student uses the overall alloy composition as the composition of both coexisting phases inside an `α + L` field. Explain the error and describe how a tie line corrects it."
+  },
+  "l3": {
+    "title": "Binary invariant reactions and microstructure formation",
+    "subtitle": "Lesson 3 of 6",
+    "aim": "",
+    "sections": [
+      {
+        "heading": "3.1 What makes a reaction invariant?",
+        "body": "A binary phase diagram describes equilibrium among phases as temperature and composition vary at fixed pressure. At an invariant reaction, three phases coexist at a particular temperature and composition. The Gibbs phase rule for a condensed binary system at fixed pressure is\n`F = C - P + 1 = 2 - P + 1 = 3-P`.\nFor three phases, `F=0`: temperature and phase compositions are fixed at equilibrium. This is why a three-phase reaction occurs at a horizontal isotherm in a conventional binary diagram.\n\nAn invariant reaction is written with the phases on the two sides of the reaction. The notation is not merely a label: it records which phase disappears and which phases form. A eutectic reaction is `L → α + β`; a peritectic reaction is `L + α → β`; and a eutectoid reaction is `γ → α + β`. Monotectic and syntectic reactions involve liquid phases and have different reactant/product arrangements. Read the arrows before predicting a microstructure."
+      },
+      {
+        "heading": "3.2 Eutectic and eutectoid transformations",
+        "body": "At a eutectic composition and temperature, one liquid transforms into two solid phases. The two solids generally grow cooperatively because both must reject or absorb solute to maintain their compositions. The resulting eutectic microconstituent may be lamellar, rod-like or otherwise morphologically arranged; morphology depends on growth conditions and interfacial energies, not only on the equilibrium diagram.\n\nA eutectoid reaction has the same phase-count structure but occurs entirely in the solid state: one solid phase transforms into two different solid phases. In steels, the eutectoid transformation of austenite produces ferrite and cementite under the conditions represented by the metastable Fe–Fe₃C diagram. The product is pearlite, a two-phase microconstituent. Do not confuse a phase with a microconstituent: pearlite is not a single thermodynamic phase."
+      },
+      {
+        "heading": "3.3 Peritectic, monotectic and syntectic reactions",
+        "body": "A peritectic reaction occurs when liquid and one solid phase react to form a different solid phase. Because the product layer can separate the reactants, diffusion through that layer may limit completion in practical cooling. The equilibrium diagram predicts the reaction; kinetics determine how fully it proceeds in a real casting.\n\nA monotectic reaction has one liquid transforming into another liquid plus a solid, commonly written `L₁ → L₂ + α`. Liquid immiscibility is central to this reaction. A syntectic reaction combines two liquids to form one solid, `L₁ + L₂ → α`. These reactions are less common in introductory alloy examples than eutectic and peritectic reactions, but their notation and phase relationships must be recognised. The exact reaction direction is determined by the diagram and cooling/heating path."
+      },
+      {
+        "heading": "3.4 Tie lines, phase fractions and microconstituents",
+        "body": "At a temperature inside a two-phase field, a horizontal tie line gives the equilibrium composition of each phase at its boundary. The lever rule follows from conservation of total composition. For an `α+β` field with bulk composition `C₀`, phase compositions `C_α` and `C_β`, and mass fractions `f_α`, `f_β`:\n`f_α=(C_β-C₀)/(C_β-C_α)` and `f_β=(C₀-C_α)/(C_β-C_α)`.\nThe fractions must sum to one. These are phase fractions at the selected temperature, not necessarily the fractions of named microconstituents formed earlier during cooling.\n\nFor a hypoeutectic alloy, primary α forms before the eutectic temperature; the remaining liquid then forms the eutectic microconstituent. The fraction of eutectic microconstituent just below the eutectic temperature equals the liquid fraction just above it. A corresponding distinction applies to hypereutectic alloys. Always specify whether the question asks for phase fraction, primary constituent fraction or eutectic microconstituent fraction."
+      }
+    ],
+    "formulas": [
+      {
+        "name": "Fixed-pressure condensed binary phase rule",
+        "expr": "F=C-P+1=3-P"
+      },
+      {
+        "name": "Eutectic",
+        "expr": "L → α+β"
+      },
+      {
+        "name": "Peritectic",
+        "expr": "L+α → β"
+      },
+      {
+        "name": "Eutectoid",
+        "expr": "γ → α+β"
+      },
+      {
+        "name": "Monotectic",
+        "expr": "L₁ → L₂+α"
+      },
+      {
+        "name": "Syntectic",
+        "expr": "L₁+L₂ → α"
+      },
+      {
+        "name": "Lever rule",
+        "expr": "f_α=(C_β-C₀)/(C_β-C_α)`; `f_β=(C₀-C_α)/(C_β-C_α)"
+      }
+    ],
+    "memorise": [],
+    "examples": [
+      {
+        "title": "Phase fractions in a eutectic two-solid field",
+        "problem": "Just below the eutectic temperature, an alloy has overall composition `C₀=40 wt% B`. The equilibrium compositions of α and β at that temperature are `C_α=20 wt% B` and `C_β=80 wt% B`. Find the mass fractions of α and β.",
+        "steps": [
+          "`f_α=(80-40)/(80-20)=40/60=0.667`.",
+          "`f_β=(40-20)/(80-20)=20/60=0.333`.",
+          "The sum is `1.000`, satisfying the mass-fraction balance. The result gives phase fractions, not automatically the eutectic microconstituent fraction if primary solid formed before the eutectic reaction."
+        ]
+      },
+      {
+        "title": "Primary solid and eutectic microconstituent",
+        "problem": "A hypoeutectic alloy has `C₀=40 wt% B`. At the eutectic temperature, the α composition is `18 wt% B` and the eutectic liquid composition is `61 wt% B`. Estimate the primary α fraction formed before the eutectic reaction and the eutectic microconstituent fraction formed from the remaining liquid.",
+        "steps": [
+          "Immediately above the eutectic temperature, the system is `α+L`. The lever rule gives the primary α fraction:\n`f_{α,primary}=(61-40)/(61-18)=21/43=0.488`.",
+          "The liquid fraction is\n`f_L=(40-18)/(61-18)=22/43=0.512`.",
+          "At the eutectic temperature, that remaining liquid transforms into the eutectic microconstituent. Therefore the eutectic microconstituent fraction is approximately `0.512` by mass, assuming equilibrium immediately before the reaction and no material loss."
+        ]
+      }
+    ],
+    "exercises": [
+      {
+        "prompt": "For a condensed binary system at fixed pressure, find F when two phases coexist.",
+        "solution": "`F=3-2=1`; one independent intensive variable remains."
+      },
+      {
+        "prompt": "Write the eutectoid reaction in phase notation.",
+        "solution": "`γ → α+β`."
+      },
+      {
+        "prompt": "An alloy has `C₀=30`, `C_α=10` and `C_β=70 wt% B`. Find `f_α`.",
+        "solution": "`f_α=(70-30)/(70-10)=40/60=0.667`."
+      },
+      {
+        "prompt": "For the same alloy, find `f_β`.",
+        "solution": "`f_β=(30-10)/(70-10)=20/60=0.333`; the fractions sum to one."
+      },
+      {
+        "prompt": "Why is pearlite a microconstituent rather than a phase?",
+        "solution": "It contains two distinct phases, ferrite and cementite, arranged in a characteristic morphology."
+      },
+      {
+        "prompt": "A peritectic product forms around a primary solid. Why may the reaction be incomplete during practical cooling?",
+        "solution": "The product layer can separate liquid from the original solid, requiring diffusion through the product layer; finite time and cooling rate can prevent equilibrium completion."
+      }
+    ],
+    "checkpoint": "For a hypoeutectic binary alloy, explain the sequence from liquid to primary α plus liquid and then to primary α plus eutectic microconstituent. Identify which lever-rule result gives the eutectic microconstituent fraction and why it is not the same as the final α phase fraction."
+  },
+  "l4": {
+    "title": "Non-equilibrium solidification and solid-state transformations",
+    "subtitle": "Lesson 4 of 6",
+    "aim": "",
+    "sections": [
+      {
+        "heading": "4.1 Hypoeutectic and hypereutectic microstructures",
+        "body": "The eutectic composition separates hypoeutectic and hypereutectic alloys. On cooling a hypoeutectic alloy, primary α forms first; the remaining liquid becomes progressively richer in the other component until it reaches the eutectic composition and transforms to α+β. A hypereutectic alloy forms primary β before the residual liquid undergoes the eutectic reaction. The final structure therefore contains primary material plus a eutectic microconstituent.\n\nThe lever rule immediately above the eutectic temperature gives the primary-solid fraction and remaining-liquid fraction. The liquid fraction becomes the eutectic microconstituent fraction when the eutectic reaction completes. This does not equal the final fraction of either α or β phase, because the eutectic microconstituent itself contains both phases. Always identify the temperature and the quantity requested."
+      },
+      {
+        "heading": "4.2 Eutectoid steels and proeutectoid phases",
+        "body": "In the metastable Fe–Fe₃C diagram, the eutectoid reaction is approximately `γ → α+Fe₃C` near `0.76 wt% C` and `727 °C`. A hypoeutectoid steel contains less carbon than the eutectoid composition. On slow cooling, proeutectoid ferrite forms before the remaining austenite transforms to pearlite. A hypereutectoid steel contains more carbon; proeutectoid cementite forms before the remaining austenite becomes pearlite.\n\nFor a hypoeutectoid steel, the lever rule just above the eutectoid temperature estimates\n`f_{α,pro}=(C_e-C_0)/(C_e-C_{α,e})`.\nThe remaining austenite fraction becomes pearlite. For a hypereutectoid steel,\n`f_{Fe₃C,pro}=(C_0-C_e)/(C_{Fe₃C}-C_e)`.\nThese are equilibrium estimates using the metastable diagram. They do not predict pearlite spacing, hardness or transformation kinetics."
+      },
+      {
+        "heading": "4.3 Cooling rate, metastability and diffusion limits",
+        "body": "Equilibrium diagrams assume sufficient time for diffusion and equilibration. Real cooling may be too rapid for long-range diffusion. Solute can become trapped, phases can be retained metastably, and microstructures can depart from equilibrium. A cooling path on an equilibrium diagram therefore indicates thermodynamic possibilities, not the complete time-dependent transformation history.\n\nCoring occurs when a solid solution forms with a composition gradient because the solid/liquid interface moves faster than diffusion can homogenise the solid. Homogenisation heat treatment promotes diffusion and reduces that gradient, but it may also cause grain growth or incipient melting if the temperature is poorly selected. Rapid quenching can suppress diffusional transformations and retain metastable phases; subsequent ageing or tempering changes the microstructure through kinetics not represented by an equilibrium phase diagram alone."
+      },
+      {
+        "heading": "4.4 Miscibility gaps, spinodal decomposition and order–disorder",
+        "body": "A miscibility gap is a composition/temperature region where one homogeneous solution is unstable or metastable relative to two phases of different compositions. The common-tangent construction on Gibbs-energy curves identifies equilibrium phase compositions. Inside the spinodal region, the curvature of the free-energy curve with composition is negative (`∂²G/∂x²<0`), so small composition fluctuations lower the free energy and can grow spontaneously by spinodal decomposition.\n\nBetween the binodal and spinodal boundaries, a homogeneous solution is metastable: a finite nucleation barrier must be overcome before decomposition proceeds. Order–disorder transformations involve atoms changing from a random distribution to preferred sublattice arrangements. These transformations alter the ordered state and may produce superlattice diffraction reflections. A phase diagram gives equilibrium boundaries, while the observed ordering and decomposition also depend on time, temperature and diffusion."
+      }
+    ],
+    "formulas": [
+      {
+        "name": "Hypoeutectic primary α",
+        "expr": "f_{α,primary}=(C_e-C_0)/(C_e-C_{α,e})"
+      },
+      {
+        "name": "Hypoeutectic eutectic microconstituent",
+        "expr": "f_{eutectic}=1-f_{α,primary}"
+      },
+      {
+        "name": "Hypereutectic primary β",
+        "expr": "f_{β,primary}=(C_0-C_e)/(C_{β,e}-C_e)"
+      },
+      {
+        "name": "Hypoeutectoid proeutectoid ferrite",
+        "expr": "f_{α,pro}=(C_e-C_0)/(C_e-C_{α,e})"
+      },
+      {
+        "name": "Hypereutectoid proeutectoid cementite",
+        "expr": "f_{Fe₃C,pro}=(C_0-C_e)/(C_{Fe₃C}-C_e)"
+      },
+      {
+        "name": "Spinodal condition for a binary solution",
+        "expr": "∂²G/∂x²<0"
+      }
+    ],
+    "memorise": [],
+    "examples": [
+      {
+        "title": "Proeutectoid ferrite and pearlite in a steel",
+        "problem": "A slowly cooled hypoeutectoid steel contains `0.40 wt% C`. Use `C_e=0.76 wt% C` and ferrite composition at the eutectoid temperature `C_{α,e}=0.022 wt% C`. Estimate the proeutectoid ferrite fraction and the pearlite fraction.",
+        "steps": [
+          "The proeutectoid ferrite fraction just above the eutectoid temperature is\n`f_{α,pro}=(0.76-0.40)/(0.76-0.022)=0.36/0.738=0.488`.",
+          "The remaining austenite fraction is\n`f_γ=1-0.488=0.512`.\nOn equilibrium completion of the eutectoid reaction, this remaining fraction becomes pearlite. Thus the estimated microconstituent fractions are approximately `48.8 wt%` proeutectoid ferrite and `51.2 wt%` pearlite. This does not mean pearlite is a single phase."
+        ]
+      },
+      {
+        "title": "Proeutectoid cementite in a hypereutectoid steel",
+        "problem": "A slowly cooled hypereutectoid steel contains `1.20 wt% C`. Use `C_e=0.76 wt% C` and cementite composition `C_{Fe₃C}=6.70 wt% C`. Estimate proeutectoid cementite and pearlite fractions.",
+        "steps": [
+          "`f_{Fe₃C,pro}=(1.20-0.76)/(6.70-0.76)=0.44/5.94=0.0741`.",
+          "The remaining austenite fraction is `1-0.0741=0.9259`, which transforms to pearlite under the stated equilibrium cooling assumption. Therefore the estimates are `7.41 wt%` proeutectoid cementite and `92.59 wt%` pearlite."
+        ]
+      }
+    ],
+    "exercises": [
+      {
+        "prompt": "In a binary eutectic diagram with α on the A-rich side, which phase forms first when an A-rich hypoeutectic alloy cools from the liquid field?",
+        "solution": "The primary α phase forms first; the remaining liquid approaches the eutectic composition."
+      },
+      {
+        "prompt": "A eutectic microconstituent contains α and β. Is it a single phase?",
+        "solution": "No. It is a microconstituent containing two distinct phases."
+      },
+      {
+        "prompt": "Why does rapid cooling promote coring?",
+        "solution": "The solidification front advances before diffusion can homogenise solute through the solid, leaving a composition gradient."
+      },
+      {
+        "prompt": "A homogeneous solution has `∂²G/∂x²<0`. What region does this indicate?",
+        "solution": "It indicates the spinodal region, where infinitesimal composition fluctuations can lower free energy."
+      },
+      {
+        "prompt": "Why can a quenched alloy contain phases not predicted by an equilibrium cooling path?",
+        "solution": "Diffusion may be too slow for equilibrium transformations; metastable phases can be retained."
+      },
+      {
+        "prompt": "What is the difference between a binodal and spinodal boundary?",
+        "solution": "The binodal marks equilibrium coexistence compositions; the spinodal marks loss of local stability of the homogeneous solution."
+      }
+    ],
+    "checkpoint": "For a 0.40 wt% C hypoeutectoid steel, explain why the final structure contains proeutectoid ferrite plus pearlite. Calculate their approximate fractions and state which assumptions would fail during rapid quenching."
+  },
+  "l5": {
+    "title": "Ternary phase diagrams and composition geometry",
+    "subtitle": "Lesson 5 of 6",
+    "aim": "",
+    "sections": [
+      {
+        "heading": "5.1 A ternary composition is a point in a triangle",
+        "body": "A ternary system has three components, conventionally labelled A, B and C. At fixed pressure, a composition can be represented by a point inside an equilateral composition triangle. The three component fractions sum to one:\n`x_A+x_B+x_C=1`.\nEach vertex represents 100% of one component; each side represents a binary subsystem where the opposite component is zero. Read the axis direction carefully: parallel lines to one side represent a constant fraction of the component at the opposite vertex.\n\nA ternary diagram may show an isothermal section, a vertical section, a liquidus projection or a set of phase fields. These are different views of a three-dimensional composition–temperature space. A tie line is used in a two-phase field; a tie triangle connects the equilibrium compositions of three coexisting phases in a three-phase field."
+      },
+      {
+        "heading": "5.2 Phase rule and invariant equilibria in ternary systems",
+        "body": "For a condensed ternary system at fixed pressure, the Gibbs phase rule is\n`F=C-P+1=4-P`.\nA single phase has three degrees of freedom; two phases have two; three phases have one. Four phases coexist invariantly at fixed pressure and therefore have zero degrees of freedom. This is the ternary analogue of the binary phase-rule reasoning, with one additional component.\n\nA ternary isothermal section fixes temperature and displays phase fields and tie lines/triangles at that temperature. A vertical section fixes a composition path and varies temperature. A liquidus projection maps the temperature at which liquid first begins to solidify across the composition triangle. Do not treat a liquidus projection as a complete set of phase fractions: it indicates primary crystallisation fields and invariant features, while detailed phase fractions require suitable sections and tie relationships."
+      },
+      {
+        "heading": "5.3 Tie triangles and phase-fraction calculation",
+        "body": "In a three-phase field, the bulk composition lies inside a tie triangle whose vertices are the equilibrium compositions of the three phases. The phase fractions are found by solving three component mass balances plus the condition that fractions sum to one. In geometric terms, each fraction is proportional to the area of the subtriangle opposite the corresponding phase vertex. The algebraic mass-balance method is safer when numerical coordinates are supplied.\n\nFor phases α, β and γ:\n`x_{A,0}=f_αx_{A,α}+f_βx_{A,β}+f_γx_{A,γ}`,\nwith equivalent balances for B and C and `f_α+f_β+f_γ=1`. The fractions are mass or mole fractions according to the composition basis of the diagram. Never combine mass-percent coordinates with mole fractions in one balance."
+      },
+      {
+        "heading": "5.4 Reading ternary diagrams for alloy design",
+        "body": "Ternary diagrams are used to understand alloying additions, phase stability, solidification paths and processing windows. A small addition can move an alloy into a different phase field or alter the liquidus temperature. In practical systems, the diagram may be a section through a larger multicomponent system; omitted elements are held fixed or neglected. That approximation must be stated.\n\nCommercial alloys often contain more than three elements. A ternary diagram is then a simplified map, not a complete thermodynamic description. Use it to answer the question it supports, and state when a quaternary or CALPHAD calculation is needed. Experimental validation remains important because databases and equilibrium calculations depend on assessed thermodynamic descriptions."
+      }
+    ],
+    "formulas": [
+      {
+        "name": "Ternary composition",
+        "expr": "x_A+x_B+x_C=1"
+      },
+      {
+        "name": "Fixed-pressure ternary phase rule",
+        "expr": "F=4-P"
+      },
+      {
+        "name": "Three-phase balances",
+        "expr": "x_{i,0}=Σ_j f_jx_{i,j}` for each component `i"
+      },
+      {
+        "name": "Phase-fraction closure",
+        "expr": "Σ_j f_j=1"
+      },
+      {
+        "name": "Tie-triangle geometry",
+        "expr": "each phase fraction is the opposite subtriangle area divided by the tie-triangle area (on a consistent composition plot)"
+      },
+      {
+        "name": "Liquidus projection",
+        "expr": "identifies primary solidification fields; it is not by itself a complete phase-fraction map"
+      }
+    ],
+    "memorise": [],
+    "examples": [
+      {
+        "title": "Solve phase fractions in a ternary tie triangle",
+        "problem": "At a fixed temperature, three equilibrium phases have the following compositions (mole fractions): α = (0.80 A, 0.10 B, 0.10 C), β = (0.10 A, 0.80 B, 0.10 C), and γ = (0.10 A, 0.10 B, 0.80 C). The bulk alloy is (0.30 A, 0.30 B, 0.40 C). Find the phase fractions.",
+        "steps": [
+          "Let the fractions be `f_α`, `f_β` and `f_γ`. They sum to one. The A and B balances are:\n`0.80f_α+0.10f_β+0.10f_γ=0.30`,\n`0.10f_α+0.80f_β+0.10f_γ=0.30`.",
+          "Subtracting gives `f_α=f_β=x`. Using `f_γ=1-2x` in the A balance:\n`0.80x+0.10x+0.10(1-2x)=0.30`,\n`0.70x=0.20`, so `x=0.2857`.",
+          "Therefore `f_α=0.2857`, `f_β=0.2857`, and `f_γ=0.4286`. The C balance gives `0.10(0.2857+0.2857)+0.80(0.4286)=0.4000`, confirming the result."
+        ]
+      },
+      {
+        "title": "Degrees of freedom in a ternary equilibrium",
+        "problem": "Find the degrees of freedom for a condensed ternary system at fixed pressure when three phases coexist.",
+        "steps": [
+          "`F=C-P+1=3-3+1=1`.",
+          "One independent intensive variable remains. If temperature is fixed by the selected isothermal section, the remaining equilibrium compositions are constrained by the phase relations represented in that section."
+        ]
+      }
+    ],
+    "exercises": [
+      {
+        "prompt": "A ternary alloy contains 25 mol% A and 35 mol% B. Find mol% C.",
+        "solution": "`x_C=100-25-35=40 mol%`."
+      },
+      {
+        "prompt": "How many components and phases give `F=1` for a fixed-pressure ternary system?",
+        "solution": "With `C=3`, `F=4-P=1`, so `P=3` phases."
+      },
+      {
+        "prompt": "What does a point on the AB side of a ternary composition triangle represent?",
+        "solution": "A composition with zero C; it belongs to the binary AB subsystem."
+      },
+      {
+        "prompt": "Why is a tie triangle used in a three-phase field?",
+        "solution": "It connects the three coexisting phase compositions and allows the bulk composition to be balanced among all three phases."
+      },
+      {
+        "prompt": "Why must mass fractions not be mixed with mole-fraction coordinates?",
+        "solution": "They are different composition bases and produce inconsistent component balances unless converted."
+      },
+      {
+        "prompt": "What does a liquidus projection tell you first?",
+        "solution": "It identifies which solid phase appears first from the liquid across composition space and shows liquidus/invariant features."
+      }
+    ],
+    "checkpoint": "A ternary alloy lies inside a three-phase tie triangle. Explain how you would obtain its phase fractions from the three phase compositions, which composition basis must be preserved, and why a liquidus projection alone is insufficient for the calculation."
+  },
+  "l6": {
+    "title": "Engineering alloy systems and phase-diagram determination",
+    "subtitle": "Lesson 6 of 6",
+    "aim": "",
+    "sections": [
+      {
+        "heading": "6.1 The Fe–Fe₃C diagram as an engineering map",
+        "body": "The metastable iron–iron carbide diagram is central to understanding steels and cast irons. It shows ferrite, austenite, cementite and liquid fields, along with invariant reactions and composition limits. The eutectoid reaction is important for steel microstructure; the eutectic reaction is important for cast-iron solidification. The diagram is metastable because graphite is the stable carbon phase under many conditions, but cementite is commonly retained in practical steel processing.\n\nA phase diagram predicts equilibrium phases and their compositions at a given temperature and bulk composition. It does not directly predict hardness, grain size, pearlite spacing, transformation rate or final mechanical properties. Those depend on kinetics, thermal history and microstructure. Use the diagram to establish possible phase fields, then connect to transformation kinetics and processing where appropriate."
+      },
+      {
+        "heading": "6.2 Al–Si and other commercial alloy systems",
+        "body": "The Al–Si system is an important casting-alloy example. The eutectic reaction produces an aluminium-rich solid solution and silicon-rich phase. Near-eutectic compositions have good casting behaviour; hypoeutectic and hypereutectic alloys contain primary aluminium-rich or silicon-rich constituents respectively. Modification and cooling rate can alter eutectic silicon morphology without changing the basic equilibrium phase fields.\n\nCu–Ni is a classic isomorphous system with complete liquid and solid solubility over the relevant range. Pb–Sn is a familiar eutectic system. These diagrams illustrate different types of phase relationships and should be used to compare solidification paths, phase fractions and engineering implications. Commercial alloys contain additional elements, so binary diagrams are simplified references rather than complete multicomponent predictions."
+      },
+      {
+        "heading": "6.3 Determining and validating phase diagrams",
+        "body": "Phase diagrams are built from experimental evidence such as thermal analysis, differential scanning calorimetry, microscopy, diffraction and composition measurements. Cooling/heating curves can reveal thermal arrests or transformation ranges; microscopy and diffraction identify phases; chemical analysis establishes compositions. Each method has uncertainty and may miss metastable or low-volume phases.\n\nThermodynamic assessment combines experimental data with models for Gibbs energy to calculate phase equilibria. CALPHAD methods optimise model parameters against selected data and generate phase diagrams for multicomponent systems. The output is only as reliable as the database, assessed descriptions and intended composition/temperature range. A calculated phase boundary should be compared with experimental or authoritative data when a design decision depends on it."
+      },
+      {
+        "heading": "6.4 Computational tools and responsible interpretation",
+        "body": "Tools such as pycalphad can calculate equilibrium phase assemblages from thermodynamic databases. A typical workflow defines the elements, phases, composition range, temperature range and database; calculates equilibrium; and plots phase fractions or phase boundaries. The user must check that the database contains the relevant phases and elements and that the chosen thermodynamic descriptions are appropriate.\n\nA calculation should not be presented as experimental proof. Databases may differ, metastable phases may be excluded, and kinetic effects are not captured by equilibrium minimisation alone. Record the database version, phase selection, composition basis, units and constraints. The diagram remains a model of equilibrium, not a full process simulation."
+      }
+    ],
+    "formulas": [
+      {
+        "name": "Fixed-pressure phase rule",
+        "expr": "F=C-P+1"
+      },
+      {
+        "name": "Lever rule in a two-phase field",
+        "expr": "f_α=(C_β-C₀)/(C_β-C_α)"
+      },
+      {
+        "name": "Overall composition balance",
+        "expr": "C₀=Σ_i f_i C_i"
+      },
+      {
+        "name": "Thermal arrest",
+        "expr": "a temperature-time feature associated with latent heat or a transformation"
+      },
+      {
+        "name": "CALPHAD",
+        "expr": "Gibbs-energy-based thermodynamic assessment and equilibrium calculation"
+      },
+      {
+        "name": "Phase-diagram validation",
+        "expr": "compare calculations with experimental thermal, diffraction, microscopy and composition evidence"
+      }
+    ],
+    "memorise": [],
+    "examples": [
+      {
+        "title": "Primary silicon fraction in a hypereutectic Al–Si alloy",
+        "problem": "For an illustrative binary Al–Si diagram, take eutectic composition `C_e=12.6 wt% Si`, primary silicon composition `C_{Si}=100 wt% Si`, and an alloy composition `C₀=18.0 wt% Si`. Estimate the primary silicon fraction immediately before the eutectic reaction.",
+        "steps": [
+          "The alloy is hypereutectic because `C₀>C_e`. Just above the eutectic temperature, the phases are liquid and primary silicon. The lever rule gives\n`f_{Si,primary}=(C₀-C_e)/(C_{Si}-C_e)`.",
+          "`f_{Si,primary}=(18.0-12.6)/(100-12.6)=5.4/87.4=0.0618`.",
+          "The primary silicon fraction is approximately `6.18 wt%`. The remaining liquid fraction is approximately `93.82 wt%` and becomes the eutectic microconstituent under the equilibrium assumption."
+        ]
+      },
+      {
+        "title": "Check a binary lever-rule balance",
+        "problem": "In a two-phase field, an alloy has `C₀=40 wt% B`; phase compositions are `C_α=20 wt% B` and `C_β=80 wt% B`. Verify the lever-rule fractions using the composition balance.",
+        "steps": [
+          "`f_α=(80-40)/(80-20)=0.667`; `f_β=0.333`.",
+          "Reconstruct the bulk composition:\n`C_{calc}=0.667(20)+0.333(80)`\n`≈13.34+26.64=39.98 wt% B≈40 wt% B`.",
+          "The small difference is rounding. The reconstructed composition confirms the mass balance."
+        ]
+      }
+    ],
+    "exercises": [
+      {
+        "prompt": "What does the Fe–Fe₃C diagram predict directly?",
+        "solution": "Equilibrium phase fields, phase compositions and invariant relationships for the metastable iron–cementite system."
+      },
+      {
+        "prompt": "Why can a binary Al–Si diagram be insufficient for a commercial casting alloy?",
+        "solution": "Commercial alloys contain additional elements that can create extra phases and shift equilibria."
+      },
+      {
+        "prompt": "Which evidence can identify phases in a diagram-determination study?",
+        "solution": "Diffraction and microscopy can identify phases; thermal analysis and composition measurements provide complementary evidence."
+      },
+      {
+        "prompt": "What does CALPHAD minimise to calculate equilibrium?",
+        "solution": "The total Gibbs energy subject to specified composition, temperature, pressure and phase constraints."
+      },
+      {
+        "prompt": "Why is a calculated phase boundary not experimental proof?",
+        "solution": "It depends on assessed thermodynamic descriptions and database scope; it must be validated against suitable experimental evidence."
+      },
+      {
+        "prompt": "For a hypereutectic Al–Si alloy, which primary phase forms before the eutectic reaction?",
+        "solution": "The primary phase on the hypereutectic side forms first; in the Al–Si example, this is primary silicon."
+      }
+    ],
+    "checkpoint": "Use an Al–Si phase diagram to explain the difference between primary silicon and eutectic microconstituent in a hypereutectic casting alloy. Describe how thermal analysis, microscopy and a CALPHAD calculation could be combined to test the interpretation."
+  }
+}

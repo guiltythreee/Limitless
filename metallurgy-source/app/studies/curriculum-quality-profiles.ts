@@ -1,12 +1,13 @@
 import { MT202_MANIFEST } from "../courses/manifests/mt202";
 import { LESSONS } from "../data/lessons";
-import type { CurriculumQualityProfile } from "../../../shared/studies/contracts";
+import { SEMESTER_FOUR_COURSES } from "../semester-four-courses";
+import type { CurriculumQualityProfile, CurriculumQualityTopicEvidence } from "../../../shared/studies/contracts";
 
 const lessonRef=(chapterId:string)=>"mt202:"+chapterId+":lesson";
 const topicRef=(chapterId:string)=>"mt202:"+chapterId;
 const chapters=MT202_MANIFEST.topics.filter(topic=>topic.hasLesson);
 
-export const METALLURGY_CURRICULUM_QUALITY_PROFILES: readonly CurriculumQualityProfile[] = [{
+const mt202Profile: CurriculumQualityProfile = {
  contractVersion:1,profileId:"metallurgy.mt202",profileRevision:1,
  unitId:"mt202",unitKind:"applied-module",title:MT202_MANIFEST.code+" — "+MT202_MANIFEST.title,
  learner:{
@@ -48,4 +49,87 @@ export const METALLURGY_CURRICULUM_QUALITY_PROFILES: readonly CurriculumQualityP
  sourceEvidence:{sourcePaths:["metallurgy-source/app/courses/manifests/mt202.ts","metallurgy-source/app/data/lessons.ts","metallurgy-source/public/data/mt202/index.json","metallurgy-source/scripts/validate-courses.mjs"]},
  review:{profileStatus:"draft",independentSampleStatus:"pending"},
  evidenceGranularity:"One registered lesson node per teaching chapter; chapter question banks and detailed solutions are separate JSON payloads validated by metallurgy-source/scripts/validate-courses.mjs. Existing chapter topic IDs resolve the corresponding practice/assessment pool; no new question or assessment IDs are introduced."
-}];
+};
+
+const lessonEvidence = (courseId:string, topicId:string, title:string): CurriculumQualityTopicEvidence => {
+ const contentId=courseId+":"+topicId+":lesson";
+ return {
+  topicId:courseId+":"+topicId,title,scopeClass:"planned",
+  sourcePath:"metallurgy-source/public/data/semester-four/"+courseId+".json",
+  sourceLocator:topicId,
+  evidenceContentId:contentId,
+  concepts:[{
+   id:courseId+"-"+topicId+"-core-concept",
+   title,
+   archetype:"concept-principle",
+   canonicalElements:[
+    {kind:"definition",evidence:[{contentId,locator:"sections[0]"}]},
+    {kind:"principle",evidence:[{contentId,locator:"sections[1]"}]},
+    {kind:"canonical-example",evidence:[{contentId,locator:"examples[0]"},{contentId,locator:"examples[1]"}]},
+    {kind:"interpretation",evidence:[{contentId,locator:"sections[3]"}]}
+   ],
+   illustration:{applicability:"recommended",reason:"No verified source-owned visual asset is mapped in this draft; a subject reviewer must decide which concepts require diagrams, micrographs or data plots and attach licensed/original assets with accessible alternatives."},
+   practiceFamilies:[{
+    id:courseId+"-"+topicId+"-lesson-exercises",
+    title:title+" lesson exercises",
+    family:"authored short-answer and calculation exercises",
+    requiredStages:["independent"],
+    stages:[{stage:"independent",evidence:Array.from({length:6},(_,index)=>({contentId,locator:"exercises["+index+"]"}))}]
+   }]
+  }]
+ };
+};
+
+const semesterFourProfiles: CurriculumQualityProfile[] = SEMESTER_FOUR_COURSES.map(course=>{
+ const courseId=course.code.toLowerCase();
+ const outcomes=course.topics.map(topic=>({
+  id:courseId+"-"+topic.id,
+  statement:"Explain and apply the concepts and methods taught in "+topic.title+".",
+  evidence:{
+   teaching:[courseId+":"+topic.id+":lesson"],
+   demonstration:[courseId+":"+topic.id+":lesson"],
+   practice:[courseId+":"+topic.id+":lesson"],
+   assessment:[courseId+":"+topic.id+":lesson"]
+  }
+ }));
+ return {
+  contractVersion:1,profileId:"metallurgy."+courseId,profileRevision:1,
+  unitId:courseId,unitKind:"course",title:course.code+" — "+course.title,
+  learner:{
+   level:"Undergraduate-level; NITK programme alignment and admission-batch applicability require academic confirmation",
+   intendedLearner:"Undergraduate Metallurgical and Materials Engineering learners studying "+course.title+"."
+  },
+  scope:{
+   identified:course.topics.map(topic=>topic.title),core:[],elective:[],enrichment:[],
+   planned:course.topics.map(topic=>topic.title),exclusions:[],scopeReviewStatus:"pending"
+  },
+  prerequisites:[],prerequisiteReviewStatus:"pending",references:[],
+  outcomes,
+  topicEvidence:course.topics.map(topic=>lessonEvidence(courseId,topic.id,topic.title)),
+  parameters:{
+   "identity-boundary":{applicability:"required"},
+   "reference-provenance":{applicability:"required"},
+   "outcome-coverage":{applicability:"required"},
+   "prerequisite-integrity":{applicability:"required"},
+   "teaching-completeness":{applicability:"required"},
+   "practice-completeness":{applicability:"required"},
+   "assessment-alignment":{applicability:"required"},
+   "accessibility-representation":{applicability:"required"},
+   "evidence-provenance":{applicability:"required"}
+  },
+  domainRequirements:[
+   {id:"lesson-example-exercise-locators",description:"Deterministically verify all six registered lesson nodes, four theory sections, two worked-example locators and six solved exercise locators per topic against the source-owned JSON bundle.",applicability:"required",validationMode:"deterministic",evidenceContentIds:course.topics.map(topic=>courseId+":"+topic.id+":lesson")},
+   {id:"formative-checkpoint-locators",description:"Map each authored open-response lesson checkpoint as formative assessment evidence; this does not claim a separate formal assessment or grading system.",applicability:"required",validationMode:"deterministic",evidenceContentIds:course.topics.map(topic=>courseId+":"+topic.id+":lesson")},
+   {id:"worked-example-completeness",description:"Subject reviewers inspect both source-owned worked examples per lesson for method selection, problem setup, meaningful intermediate reasoning, interpretation, units/conditions and result checks; locator presence alone is not a quality pass.",applicability:"required",validationMode:"human-approval",evidenceContentIds:course.topics.map(topic=>courseId+":"+topic.id+":lesson")},
+   {id:"metallurgical-engineering-interpretation",description:"Independent subject review checks that models, mechanisms, process-property relationships, diagrams and engineering interpretations are technically correct and appropriate to the course.",applicability:"required",validationMode:"human-approval",evidenceContentIds:course.topics.map(topic=>courseId+":"+topic.id+":lesson")},
+   {id:"quantitative-units-and-assumptions",description:"Review calculations for dimensional consistency, standard engineering units, stated assumptions, boundary conditions and result checks.",applicability:"required",validationMode:"human-approval",evidenceContentIds:course.topics.map(topic=>courseId+":"+topic.id+":lesson")},
+   {id:"cold-solvability-and-practice-progression",description:"A reviewer solves a representative sample using only the taught lessons and declared prerequisites; confirm independent practice is fair and solutions are complete.",applicability:"required",validationMode:"human-approval",evidenceContentIds:course.topics.map(topic=>courseId+":"+topic.id+":lesson")}
+  ],
+  accessibilityReview:{status:"pending"},
+  sourceEvidence:{sourcePaths:["metallurgy-source/app/semester-four-courses.ts","metallurgy-source/public/data/semester-four/"+courseId+".json","metallurgy-source/scripts/test-semester-four-content.mjs"]},
+  review:{profileStatus:"draft",independentSampleStatus:"pending"},
+  evidenceGranularity:"Outcome teaching, demonstration, practice and formative-assessment evidence resolves to the existing registered lesson node; its checkpoint locator is `checkpoint`. Topic evidence maps the two source-owned worked examples and six solved exercises by their actual JSON array locators; nested items have no separately authored stable IDs, so no synthetic IDs are invented. Example completeness and correctness remain human-review gates. Lesson checkpoints are formative assessment evidence, not a separate formal assessment system. No formal assessment IDs, reference claims or learner progress records are invented."
+ } satisfies CurriculumQualityProfile;
+});
+
+export const METALLURGY_CURRICULUM_QUALITY_PROFILES: readonly CurriculumQualityProfile[] = [mt202Profile,...semesterFourProfiles];
