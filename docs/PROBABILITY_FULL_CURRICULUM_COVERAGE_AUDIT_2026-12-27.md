@@ -24,7 +24,7 @@ This establishes structural reconciliation only. It does not establish that the 
 
 | Coverage scope | Areas | Published lessons | Active questions |
 |---|---:|---:|---:|
-| Core | 10 | 32 | 358 |
+| Core | 10 | 32 | 350 |
 | Elective | 17 | 24 | 223 |
 | Enrichment | 7 | 7 | 43 |
 | Planned | 1 | 0 | 0 |
