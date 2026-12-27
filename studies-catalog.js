@@ -3288,7 +3288,8 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
         "capabilities": [
           "theory",
           "formulas",
-          "examples"
+          "examples",
+          "practice"
         ]
       },
       {
@@ -3297,7 +3298,8 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
         "title": "Transport properties, fluxes and conservation balances",
         "parentId": "mt251:l1",
         "capabilities": [
-          "theory"
+          "theory",
+          "practice"
         ]
       },
       {
@@ -3308,7 +3310,8 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
         "capabilities": [
           "theory",
           "formulas",
-          "examples"
+          "examples",
+          "practice"
         ]
       },
       {
@@ -3317,7 +3320,8 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
         "title": "Momentum transport and laminar Newtonian flow",
         "parentId": "mt251:l2",
         "capabilities": [
-          "theory"
+          "theory",
+          "practice"
         ]
       },
       {
@@ -3328,7 +3332,8 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
         "capabilities": [
           "theory",
           "formulas",
-          "examples"
+          "examples",
+          "practice"
         ]
       },
       {
@@ -3337,7 +3342,8 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
         "title": "Engineering flow systems, friction losses and packed beds",
         "parentId": "mt251:l3",
         "capabilities": [
-          "theory"
+          "theory",
+          "practice"
         ]
       },
       {
@@ -3348,7 +3354,8 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
         "capabilities": [
           "theory",
           "formulas",
-          "examples"
+          "examples",
+          "practice"
         ]
       },
       {
@@ -3357,7 +3364,8 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
         "title": "Heat transport — conduction, convection and radiation",
         "parentId": "mt251:l4",
         "capabilities": [
-          "theory"
+          "theory",
+          "practice"
         ]
       },
       {
@@ -3368,7 +3376,8 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
         "capabilities": [
           "theory",
           "formulas",
-          "examples"
+          "examples",
+          "practice"
         ]
       },
       {
@@ -3377,7 +3386,8 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
         "title": "Mass transport — diffusion, convection and interfacial transfer",
         "parentId": "mt251:l5",
         "capabilities": [
-          "theory"
+          "theory",
+          "practice"
         ]
       },
       {
@@ -3388,7 +3398,8 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
         "capabilities": [
           "theory",
           "formulas",
-          "examples"
+          "examples",
+          "practice"
         ]
       },
       {
@@ -3397,7 +3408,8 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
         "title": "Coupled transport in casting and metallurgical processes",
         "parentId": "mt251:l6",
         "capabilities": [
-          "theory"
+          "theory",
+          "practice"
         ]
       },
       {
@@ -3419,7 +3431,8 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
         "capabilities": [
           "theory",
           "formulas",
-          "examples"
+          "examples",
+          "practice"
         ]
       },
       {
@@ -3428,7 +3441,8 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
         "title": "Components, phases, Gibbs phase rule and equilibrium",
         "parentId": "mt252:l1",
         "capabilities": [
-          "theory"
+          "theory",
+          "practice"
         ]
       },
       {
@@ -3439,7 +3453,8 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
         "capabilities": [
           "theory",
           "formulas",
-          "examples"
+          "examples",
+          "practice"
         ]
       },
       {
@@ -3448,7 +3463,8 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
         "title": "Binary isomorphous systems and the lever rule",
         "parentId": "mt252:l2",
         "capabilities": [
-          "theory"
+          "theory",
+          "practice"
         ]
       },
       {
@@ -3459,7 +3475,8 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
         "capabilities": [
           "theory",
           "formulas",
-          "examples"
+          "examples",
+          "practice"
         ]
       },
       {
@@ -3468,7 +3485,8 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
         "title": "Binary invariant reactions and microstructure formation",
         "parentId": "mt252:l3",
         "capabilities": [
-          "theory"
+          "theory",
+          "practice"
         ]
       },
       {
@@ -3479,7 +3497,8 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
         "capabilities": [
           "theory",
           "formulas",
-          "examples"
+          "examples",
+          "practice"
         ]
       },
       {
@@ -3488,7 +3507,8 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
         "title": "Non-equilibrium solidification and solid-state transformations",
         "parentId": "mt252:l4",
         "capabilities": [
-          "theory"
+          "theory",
+          "practice"
         ]
       },
       {
@@ -3499,7 +3519,8 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
         "capabilities": [
           "theory",
           "formulas",
-          "examples"
+          "examples",
+          "practice"
         ]
       },
       {
@@ -3508,7 +3529,8 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
         "title": "Ternary phase diagrams and composition geometry",
         "parentId": "mt252:l5",
         "capabilities": [
-          "theory"
+          "theory",
+          "practice"
         ]
       },
       {
@@ -3519,7 +3541,8 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
         "capabilities": [
           "theory",
           "formulas",
-          "examples"
+          "examples",
+          "practice"
         ]
       },
       {
@@ -3528,7 +3551,8 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
         "title": "Engineering alloy systems and phase-diagram determination",
         "parentId": "mt252:l6",
         "capabilities": [
-          "theory"
+          "theory",
+          "practice"
         ]
       },
       {
@@ -3550,7 +3574,8 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
         "capabilities": [
           "theory",
           "formulas",
-          "examples"
+          "examples",
+          "practice"
         ]
       },
       {
@@ -3559,7 +3584,8 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
         "title": "Ore characterisation, extraction routes and material balances",
         "parentId": "mt253:l1",
         "capabilities": [
-          "theory"
+          "theory",
+          "practice"
         ]
       },
       {
@@ -3570,7 +3596,8 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
         "capabilities": [
           "theory",
           "formulas",
-          "examples"
+          "examples",
+          "practice"
         ]
       },
       {
@@ -3579,7 +3606,8 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
         "title": "Liberation, size reduction and physical beneficiation",
         "parentId": "mt253:l2",
         "capabilities": [
-          "theory"
+          "theory",
+          "practice"
         ]
       },
       {
@@ -3590,7 +3618,8 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
         "capabilities": [
           "theory",
           "formulas",
-          "examples"
+          "examples",
+          "practice"
         ]
       },
       {
@@ -3599,7 +3628,8 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
         "title": "Pyrometallurgical foundations — combustion, roasting, calcination and smelting",
         "parentId": "mt253:l3",
         "capabilities": [
-          "theory"
+          "theory",
+          "practice"
         ]
       },
       {
@@ -3610,7 +3640,8 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
         "capabilities": [
           "theory",
           "formulas",
-          "examples"
+          "examples",
+          "practice"
         ]
       },
       {
@@ -3619,7 +3650,8 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
         "title": "Major non-ferrous extraction routes — aluminium and copper",
         "parentId": "mt253:l4",
         "capabilities": [
-          "theory"
+          "theory",
+          "practice"
         ]
       },
       {
@@ -3630,7 +3662,8 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
         "capabilities": [
           "theory",
           "formulas",
-          "examples"
+          "examples",
+          "practice"
         ]
       },
       {
@@ -3639,7 +3672,8 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
         "title": "Hydrometallurgy, solution purification and electrowinning",
         "parentId": "mt253:l5",
         "capabilities": [
-          "theory"
+          "theory",
+          "practice"
         ]
       },
       {
@@ -3650,7 +3684,8 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
         "capabilities": [
           "theory",
           "formulas",
-          "examples"
+          "examples",
+          "practice"
         ]
       },
       {
@@ -3659,7 +3694,8 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
         "title": "Nickel extraction, process selection and sustainable flowsheets",
         "parentId": "mt253:l6",
         "capabilities": [
-          "theory"
+          "theory",
+          "practice"
         ]
       },
       {
@@ -3681,7 +3717,8 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
         "capabilities": [
           "theory",
           "formulas",
-          "examples"
+          "examples",
+          "practice"
         ]
       },
       {
@@ -3690,7 +3727,8 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
         "title": "Crystal geometry, lattice planes and reciprocal-space foundations",
         "parentId": "mt254:l1",
         "capabilities": [
-          "theory"
+          "theory",
+          "practice"
         ]
       },
       {
@@ -3701,7 +3739,8 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
         "capabilities": [
           "theory",
           "formulas",
-          "examples"
+          "examples",
+          "practice"
         ]
       },
       {
@@ -3710,7 +3749,8 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
         "title": "X-ray production, Bragg diffraction and powder geometry",
         "parentId": "mt254:l2",
         "capabilities": [
-          "theory"
+          "theory",
+          "practice"
         ]
       },
       {
@@ -3721,7 +3761,8 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
         "capabilities": [
           "theory",
           "formulas",
-          "examples"
+          "examples",
+          "practice"
         ]
       },
       {
@@ -3730,7 +3771,8 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
         "title": "Powder diffraction, indexing and lattice parameters",
         "parentId": "mt254:l3",
         "capabilities": [
-          "theory"
+          "theory",
+          "practice"
         ]
       },
       {
@@ -3741,7 +3783,8 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
         "capabilities": [
           "theory",
           "formulas",
-          "examples"
+          "examples",
+          "practice"
         ]
       },
       {
@@ -3750,7 +3793,8 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
         "title": "Phase identification, peak broadening, texture and residual stress",
         "parentId": "mt254:l4",
         "capabilities": [
-          "theory"
+          "theory",
+          "practice"
         ]
       },
       {
@@ -3761,7 +3805,8 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
         "capabilities": [
           "theory",
           "formulas",
-          "examples"
+          "examples",
+          "practice"
         ]
       },
       {
@@ -3770,7 +3815,8 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
         "title": "Scanning electron microscopy and microanalysis",
         "parentId": "mt254:l5",
         "capabilities": [
-          "theory"
+          "theory",
+          "practice"
         ]
       },
       {
@@ -3781,7 +3827,8 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
         "capabilities": [
           "theory",
           "formulas",
-          "examples"
+          "examples",
+          "practice"
         ]
       },
       {
@@ -3790,7 +3837,8 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
         "title": "Transmission electron microscopy and electron diffraction",
         "parentId": "mt254:l6",
         "capabilities": [
-          "theory"
+          "theory",
+          "practice"
         ]
       },
       {
@@ -3812,7 +3860,8 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
         "capabilities": [
           "theory",
           "formulas",
-          "examples"
+          "examples",
+          "practice"
         ]
       },
       {
@@ -3821,7 +3870,8 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
         "title": "Analytical questions, calibration and measurement quality",
         "parentId": "mt255:l1",
         "capabilities": [
-          "theory"
+          "theory",
+          "practice"
         ]
       },
       {
@@ -3832,7 +3882,8 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
         "capabilities": [
           "theory",
           "formulas",
-          "examples"
+          "examples",
+          "practice"
         ]
       },
       {
@@ -3841,7 +3892,8 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
         "title": "Thermal analysis — TGA, DTA and DSC",
         "parentId": "mt255:l2",
         "capabilities": [
-          "theory"
+          "theory",
+          "practice"
         ]
       },
       {
@@ -3852,7 +3904,8 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
         "capabilities": [
           "theory",
           "formulas",
-          "examples"
+          "examples",
+          "practice"
         ]
       },
       {
@@ -3861,7 +3914,8 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
         "title": "Molecular spectroscopy — infrared and ultraviolet-visible methods",
         "parentId": "mt255:l3",
         "capabilities": [
-          "theory"
+          "theory",
+          "practice"
         ]
       },
       {
@@ -3872,7 +3926,8 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
         "capabilities": [
           "theory",
           "formulas",
-          "examples"
+          "examples",
+          "practice"
         ]
       },
       {
@@ -3881,7 +3936,8 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
         "title": "Atomic absorption spectroscopy and elemental concentration",
         "parentId": "mt255:l4",
         "capabilities": [
-          "theory"
+          "theory",
+          "practice"
         ]
       },
       {
@@ -3892,7 +3948,8 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
         "capabilities": [
           "theory",
           "formulas",
-          "examples"
+          "examples",
+          "practice"
         ]
       },
       {
@@ -3901,7 +3958,8 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
         "title": "Surface analysis — XPS, AFM and STM",
         "parentId": "mt255:l5",
         "capabilities": [
-          "theory"
+          "theory",
+          "practice"
         ]
       },
       {
@@ -3912,7 +3970,8 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
         "capabilities": [
           "theory",
           "formulas",
-          "examples"
+          "examples",
+          "practice"
         ]
       },
       {
@@ -3921,7 +3980,8 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
         "title": "Analytical method selection, calibration and uncertainty",
         "parentId": "mt255:l6",
         "capabilities": [
-          "theory"
+          "theory",
+          "practice"
         ]
       },
       {
@@ -3943,7 +4003,8 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
         "capabilities": [
           "theory",
           "formulas",
-          "examples"
+          "examples",
+          "practice"
         ]
       },
       {
@@ -3952,7 +4013,8 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
         "title": "Measurement chains, calibration and uncertainty",
         "parentId": "mt256:l1",
         "capabilities": [
-          "theory"
+          "theory",
+          "practice"
         ]
       },
       {
@@ -3963,7 +4025,8 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
         "capabilities": [
           "theory",
           "formulas",
-          "examples"
+          "examples",
+          "practice"
         ]
       },
       {
@@ -3972,7 +4035,8 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
         "title": "Pressure and flow measurement",
         "parentId": "mt256:l2",
         "capabilities": [
-          "theory"
+          "theory",
+          "practice"
         ]
       },
       {
@@ -3983,7 +4047,8 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
         "capabilities": [
           "theory",
           "formulas",
-          "examples"
+          "examples",
+          "practice"
         ]
       },
       {
@@ -3992,7 +4057,8 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
         "title": "Temperature and strain measurement in metallurgical systems",
         "parentId": "mt256:l3",
         "capabilities": [
-          "theory"
+          "theory",
+          "practice"
         ]
       },
       {
@@ -4003,7 +4069,8 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
         "capabilities": [
           "theory",
           "formulas",
-          "examples"
+          "examples",
+          "practice"
         ]
       },
       {
@@ -4012,7 +4079,8 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
         "title": "Force, torque, load cells and process-variable measurement",
         "parentId": "mt256:l4",
         "capabilities": [
-          "theory"
+          "theory",
+          "practice"
         ]
       },
       {
@@ -4023,7 +4091,8 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
         "capabilities": [
           "theory",
           "formulas",
-          "examples"
+          "examples",
+          "practice"
         ]
       },
       {
@@ -4032,7 +4101,8 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
         "title": "Feedback control — dynamic response and controller action",
         "parentId": "mt256:l5",
         "capabilities": [
-          "theory"
+          "theory",
+          "practice"
         ]
       },
       {
@@ -4043,7 +4113,8 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
         "capabilities": [
           "theory",
           "formulas",
-          "examples"
+          "examples",
+          "practice"
         ]
       },
       {
@@ -4052,7 +4123,8 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
         "title": "Integrated process instrumentation and control-loop evaluation",
         "parentId": "mt256:l6",
         "capabilities": [
-          "theory"
+          "theory",
+          "practice"
         ]
       }
     ],
