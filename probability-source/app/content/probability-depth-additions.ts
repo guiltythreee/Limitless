@@ -560,18 +560,37 @@ export const probabilityDepthAdditions: Record<string, Partial<Lesson>> = {
 
   "generating-functions": {
     body: [
-      "The characteristic function φ_X(t)=E[e^(itX)] exists for every real t for every real-valued random variable X, because |e^(itX)|=1. Unlike an MGF, it never requires an exponential moment. It uniquely determines the probability distribution, including for heavy-tailed variables whose MGF is infinite away from zero.",
-      "Independence turns sums into products: if X and Y are independent, φ_{X+Y}(t)=φ_X(t)φ_Y(t). This is the Fourier-transform analogue of the MGF and PGF product rules. It also explains why characteristic functions are useful for sums even when no density or MGF is available.",
+      "The probability generating function of a nonnegative integer-valued X is G_X(s)=E[s^X]=Σₖ₌₀∞P(X=k)sᵏ for 0≤s≤1. Its coefficients are the point probabilities, so P(X=k)=[sᵏ]G_X(s). Differentiating gives factorial moments rather than ordinary moments: G_X⁽ʳ⁾(1−)=E[(X)ᵣ] when that factorial moment is finite, where (X)ᵣ=X(X−1)…(X−r+1). In particular, E[X]=G′(1−) and Var(X)=G″(1−)+G′(1−)−(G′(1−))². The left-limit notation matters when the radius of convergence does not extend beyond 1.",
+      "An MGF M_X(t)=E[e^(tX)] is useful only on the set of t for which the expectation is finite. If it is finite on an open interval containing zero, differentiation at zero recovers moments and the MGF uniquely determines the law. A formal expression that diverges for every nonzero t near zero is not an MGF on a neighbourhood of zero; in that case the characteristic function remains available, but its derivatives need not encode finite moments.",
+      "Transforms turn independent sums into products because e^(t(X+Y))=e^(tX)e^(tY) and s^(X+Y)=s^Xs^Y. Independence is the factorisation hypothesis. Without it, the marginal transforms alone do not determine the transform of the sum; the joint law is needed. The same warning applies to characteristic functions.",
+      "Random sums are handled by composition. If N is a nonnegative integer-valued count and Y₁,Y₂,… are IID marks independent of N, then S=Σᵢ₌₁ᴺYᵢ has PGF G_S(s)=G_N(G_Y(s)). Conditional on N=n, the transform is G_Y(s)ⁿ; averaging over N gives the composition. For N∼Poisson(λ), this becomes G_S(s)=exp(λ(G_Y(s)−1)), the compound-Poisson PGF.",
+      "Independent thinning is a different substitution. If each of N objects is retained independently with probability p, then the retained count K has G_K(s)=G_N(1−p+ps), because each original object contributes a factor 1−p+ps. In particular, if N is Poisson with mean λ, then K is Poisson with mean pλ. Composition describes random marks per arrival; substitution describes independent keep-or-discard decisions.",
+      "Characteristic functions provide the universal alternative: φ_X(t)=E[e^(itX)] exists for every real t for every real-valued X because |e^(itX)|=1. Unlike an MGF, it never requires an exponential moment and uniquely determines the distribution, including heavy-tailed laws. Existence of φ_X does not imply that E[X] or Var(X) is finite.",
+      "Independence turns sums into products: if X and Y are independent, φ_{X+Y}(t)=φ_X(t)φ_Y(t). This is the Fourier-transform analogue of the MGF and PGF product rules. It explains why characteristic functions are useful for sums even when no density or MGF is available.",
       "Lévy's continuity theorem connects characteristic functions to convergence in distribution. If φ_{Xₙ}(t) converges pointwise to φ(t) for every t and φ is continuous at zero, then φ is a characteristic function and Xₙ converges in distribution to the law it determines. Conversely, convergence in distribution implies pointwise convergence of characteristic functions.",
       "Characteristic functions also give a concise proof of the IID central limit theorem. For centered, variance-one X, finite second moment yields φ_X(u)=1−u²/2+o(u²) as u→0. For Sₙ=X₁+···+Xₙ, independence gives φ_{Sₙ/√n}(t)=[φ_X(t/√n)]ⁿ→e^(−t²/2), the standard-normal characteristic function. Lévy's theorem then gives Sₙ/√n⇒N(0,1)."
     ],
     formulas: [
+      { label: "Probability generating function", text: "G_X(s)=ΣₖP(X=k)sᵏ, 0≤s≤1" },
+      { label: "PGF factorial moments", text: "G_X⁽ʳ⁾(1−)=E[(X)ᵣ], when finite" },
+      { label: "Random-sum PGF", text: "S=Σᵢ₌₁ᴺYᵢ, N independent of IID marks ⇒ G_S(s)=G_N(G_Y(s))" },
+      { label: "Independent thinning", text: "K|N∼Binomial(N,p) ⇒ G_K(s)=G_N(1−p+ps)" },
+      { label: "Compound-Poisson PGF", text: "N∼Poisson(λ) ⇒ G_S(s)=exp(λ(G_Y(s)−1))" },
       { label: "Characteristic function", text: "φ_X(t)=E[e^(itX)], |φ_X(t)|≤1" },
       { label: "Independent sum", text: "X ⟂ Y ⇒ φ_{X+Y}(t)=φ_X(t)φ_Y(t)" },
       { label: "Lévy continuity theorem", text: "φ_{Xₙ}(t)→φ(t) ∀t and φ continuous at 0 ⇒ Xₙ⇒X" },
       { label: "IID CLT characteristic-function limit", text: "[φ_X(t/√n)]ⁿ→e^(−t²/2), for E[X]=0 and Var(X)=1" }
     ],
     examples: [
+      {
+        title: "A compound-Poisson total with random batch sizes",
+        problem: "Arrivals follow a Poisson process with mean count 4 over the observation period. Each arrival independently contributes Y units, where P(Y=0)=0.2, P(Y=1)=0.5 and P(Y=2)=0.3. Find the PGF, mean and variance of the total S.",
+        steps: [
+          "The mark PGF is G_Y(s)=0.2+0.5s+0.3s². Since the arrival count N is Poisson(4) and independent of the IID marks, G_S(s)=G_N(G_Y(s))=exp(4(G_Y(s)−1))=exp(2(s−1)+1.2(s²−1)).",
+          "The mark moments are E[Y]=0.5+2(0.3)=1.1 and E[Y²]=0.5+4(0.3)=1.7. For a compound-Poisson sum, E[S]=4E[Y]=4.4 and Var(S)=4E[Y²]=6.8.",
+          "The variance uses the second raw moment of Y, not Var(Y) alone. The random number of arrivals contributes extra variation; using 4Var(Y) would omit that count uncertainty."
+        ]
+      },
       {
         title: "Characteristic-function proof of the CLT",
         problem: "Let X₁,X₂,… be IID with mean 0 and variance 1. If φ is their common characteristic function, show that the characteristic function of Sₙ/√n converges to e^(−t²/2).",
