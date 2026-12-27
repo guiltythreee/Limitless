@@ -1598,3 +1598,77 @@ All eight active `gamblers-ruin` items were independently checked.
 `gamblers-ruin:1` (`gamblers-ruin-b05`) was retired without replacement. It uses a symmetric two-state first-step system and yields (1/3); the retained asymmetric two-state example at `gamblers-ruin:5` tests the same method with a less trivial system and yields (3/5). The retired key remains available for historical records.
 
 Current bank: **625 active questions** (593 MCQ, 32 numeric-response), with **24 archived** (15 MCQ, 9 numeric-response). All 638 questions active before the redundancy passes were independently cold-solved; all thirteen subsequently retired items were included in that verification, and all 625 remaining active questions have independently checked keys.
+
+
+## Source-indexed completion: Simpson's paradox and evidential reasoning (14/14 active)
+
+The 14 active items in `simpson-prosecutor` were independently re-solved; three repeated false-positive/base-rate variants are archived separately.
+
+| Stable source | Independent verification |
+|---|---|
+| `new-V05` | Weighted class mean is ((10(70)+40(90))/50=86). |
+| `repair-345` | A wins in both strata: (81/87>234/270) and (192/263>55/80). Overall A is (273/350=78.0\%), B is (289/350\approx82.6\%); the reversal is caused by different case mixes. |
+| `new-M15` | Standardising women's department mix to 80% E and 20% H gives (0.8(17/20)+0.2(10/80)=0.705), or 70.5%. |
+| `new-SP1` | Prior guilt probability (2\times10^{-7}); false-match likelihood (10^{-6}). Posterior is approximately (2\times10^{-7}/1.2\times10^{-6}=1/6). |
+| `new-W22` | A wins within each pitcher stratum (0.40 vs 0.35; 0.30 vs 0.25), but overall A is (34/110\approx0.309) and B is (40/120\approx0.333). |
+| `new-W23` | Likelihood ratio is (1/0.001=1000). It multiplies prior odds; it is not itself the posterior probability. |
+| `new-W24` | True flags (=100(0.8)=80), false flags (=900(0.05)=45); posterior effective probability (80/125=0.64). |
+| `priority-simpson-01` | Each positive test has LR 9; two conditionally independent positives multiply prior odds by (9^2=81). |
+| `priority-simpson-02` | Simpson reversal is possible because treatment-specific subgroup weights differ; within-stratum superiority does not force aggregate superiority under different weights. |
+| `priority-simpson-03` | Prior odds (1:999), LR 100, posterior odds (100:999). |
+| `priority-simpson-04` | To rule out reversal, inspect both stratum-specific success rates and the treatment-specific subgroup weights. |
+| `simpson-prosecutor-b06` | Statements A, B, and D are true; a legitimate weighted-average reversal is not a data-recording error. |
+| `simpson-prosecutor-b08` | Equal subgroup weights make both overall rates the same weighted average; if A wins in each stratum, A must win overall. |
+| `simpson-prosecutor-b09` | The prosecutor's and defence attorney's fallacies and base-rate neglect are fallacies; multiplying prior odds by a likelihood ratio is valid Bayes reasoning. |
+
+No answer-key mismatch was found in the active items.
+
+
+## Source-indexed completion: Gamma and Beta distributions (8/8 active)
+
+| Stable source | Independent verification |
+|---|---|
+| `new-V10` | Gamma(shape 4, rate 2) has variance (4/2^2=1). |
+| `new-R13` | Beta(2,8) variance is (2(8)/(10^2\cdot11)=16/1100\approx0.0145). |
+| `new-N31` | For independent exponentials with rates 1 and 2, (E[\min]=1/3), so (E[\max]=1+1/2-1/3=7/6). |
+| `new-G26` | The median of three IID uniforms is Beta(2,2), variance (4/(4^2\cdot5)=1/20). |
+| `new-V12` | The sum is Gamma(5,1); (P(X+Y>5)=P(\operatorname{Poisson}(5)\le4)\approx0.4405). |
+| `new-R14` | The fifth arrival occurs by time 3 iff a Poisson(3) count is at least 5; probability (1-e^{-3}\sum_{k=0}^4 3^k/k!\approx0.1847). |
+| `new-R15` | Beta(2,3) tail at 1/2 is (\int_{1/2}^1 12x(1-x)^2dx=5/16), also given by the Beta–Binomial identity. |
+| `new-K22` | The ratio (X/(X+Y)) is Beta(3,2); its probability below 1/2 is (5/16). |
+
+No answer-key mismatch was found in the active items. The Beta(3,3) variance parameter-only repeat is archived.
+
+
+## Source-indexed completion: Normal distributions (9/9)
+
+| Stable source | Independent verification |
+|---|---|
+| `new-N45` | (X-Y\sim N(-1,5)), so (P(X>Y)=1-\Phi(1/\sqrt5)\approx0.327). |
+| `new-K35` | (E[\max(Z,0)]=\int_0^\infty z\phi(z)dz=1/\sqrt{2\pi}\approx0.399). |
+| `new-R35` | The 90th percentile is (50+1.28(10)=62.8). |
+| `new-R36` | (Z_1^2+Z_2^2+Z_3^2\sim\chi^2_3), variance (2(3)=6). |
+| `new-K23` | (E[\max(X,Y)]=\tfrac12E|X-Y|=1/\sqrt\pi\approx0.564). |
+| `new-G28` | (E[Z\mid Z>1]=\phi(1)/(1-\Phi(1))\approx1.525). |
+| `new-G29` | The standard-normal MGF at 1 gives (E[e^Z]=e^{1/2}\approx1.649). |
+| `new-G32` | Rotational symmetry makes the sector (X>Y>0) a 45-degree sector; probability (1/8). |
+| `new-G30` | (E[(e^Z-1)1_{Z>0}]=e^{1/2}\Phi(1)-1/2\approx0.887). |
+
+No answer-key mismatch was found. These items test distinct normal functionals and geometric events; they are not duplicates merely because they use the standard normal law.
+
+
+## Source-indexed completion: Monte Carlo and variance reduction (9/9)
+
+| Stable source | Independent verification |
+|---|---|
+| `legacy-472` | Bernoulli estimate SE is (\sqrt{0.25(0.75)/10000}\approx0.00433). |
+| `new-J22` | The point contribution is (4I), variance (16p(1-p)) for (p=\pi/4); SE of the 10,000-point mean is approximately 0.0164. |
+| `new-V38` | The antithetic pair ((U+(1-U))/2) is identically 1/2, variance zero. |
+| `new-R29` | Standard error is (0.492/\sqrt{10000}=0.00492). |
+| `new-R31` | The 95% half-width is (1.96\sqrt{0.3(0.7)/2500}\approx0.0180). |
+| `new-J23` | Relative SE for (p=0.00135,n=10^6) is (\sqrt{(1-p)/(np)}\approx0.0272), or 2.7%. |
+| `new-V37` | For 10% relative SE, (n=(1-p)/(0.1^2p)\approx73,974), about 74,000. |
+| `new-K14` | Importance-sampling weight is (\phi(y)/\phi(y-4)=e^{8-4y}); multiplying by the indicator (1_{y>4}) gives an unbiased estimator. |
+| `new-R30` | (\operatorname{Cov}(e^U,U)=1-(e-1)/2\approx0.1409), (\operatorname{Var}(U)=1/12), so the optimal control-variate coefficient is about 1.69. |
+
+No answer-key mismatch was found. The bank progresses from Monte Carlo standard errors to antithetic variates, rare-event precision, importance sampling, and control variates.
