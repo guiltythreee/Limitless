@@ -57,8 +57,8 @@ function Setup({ currentLessonId, pathwayId, onStart }: { currentLessonId: strin
   const sizes = [5, 10, 20, 30, 50].filter((n) => n < pool.length);
   const label = chosen.size === allIds.length ? (pathways.find((item) => item.id === pathwayId)?.shortLabel ? `All of ${pathways.find((item) => item.id === pathwayId)!.shortLabel}` : "All of probability")
     : chosen.size === 1 ? lessons.find((l) => chosen.has(l.id))!.title
-    : chapterGroups.filter((c) => c.topics.every((t) => chosen.has(t.id))).length && chapters.every((c) => c.topics.every((t) => chosen.has(t.id)) || c.topics.every((t) => !chosen.has(t.id)))
-      ? chapters.filter((c) => c.topics.every((t) => chosen.has(t.id))).map((c) => `Chapter ${10 - c.rank.num}`).join(" + ")
+    : chapterGroups.filter((c) => c.topics.every((t) => chosen.has(t.id))).length && chapterGroups.every((c) => c.topics.every((t) => chosen.has(t.id)) || c.topics.every((t) => !chosen.has(t.id)))
+      ? chapterGroups.filter((c) => c.topics.every((t) => chosen.has(t.id))).map((c) => `Chapter ${10 - c.rank.num}`).join(" + ")
       : `${chosen.size} topics`;
 
   function begin() {
@@ -81,7 +81,7 @@ function Setup({ currentLessonId, pathwayId, onStart }: { currentLessonId: strin
         </div>
 
         <div className="mt-4 max-h-[360px] space-y-3 overflow-y-auto rounded-2xl border border-gold/15 p-3">
-          {chapters.map((c) => {
+          {chapterGroups.map((c) => {
             const ids = c.topics.map((t) => t.id);
             const on = ids.filter((i) => chosen.has(i)).length;
             return (
