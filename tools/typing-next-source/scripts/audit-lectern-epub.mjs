@@ -423,7 +423,13 @@ try {
     assert.match(spineText, new RegExp('idref="chapter-' + (isChapterOne ? "one" : "two") + '"'));
     assert.doesNotMatch(packageText, isChapterOne ? /chapter-two\.xhtml|images\/two\.svg/ : /chapter-one\.xhtml|images\/one\.svg/, "unselected chapter resources are removed from the OPF manifest");
     const navText = await chapterPackage.file("OEBPS/nav.xhtml").async("string");
-    assert.equal((navText.match(/<a\b[^>]*href=/g) || []).length, 1, "each package navigation exposes only its selected chapter");
+    const navHrefs = Array.from(navText.matchAll(/href=["\']([^"\']+)["\']/g), match => match[1]);
+    if (isChapterOne) {
+      assert.deepEqual(navHrefs.sort(), ["chapter-one.xhtml", "chapter-one.xhtml#section-three", "chapter-one.xhtml#section-two"].sort(),
+        "the selected chapter keeps its nested subsection navigation");
+    } else {
+      assert.deepEqual(navHrefs, ["chapter-two.xhtml"], "unselected chapter and subsection links are removed");
+    }
     const ncxText = await chapterPackage.file("OEBPS/toc.ncx").async("string");
     assert.equal((ncxText.match(/<navPoint\b/g) || []).length, 1, "legacy NCX navigation exposes only its selected chapter");
     assert.ok(chapterPackage.file("OEBPS/styles/book.css"), "referenced chapter stylesheet is retained");
