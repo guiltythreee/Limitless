@@ -318,7 +318,7 @@ assert.ok(mt251Bundle.l4.sections.some((section) => section.body.includes("criti
 assert.ok(mt251Bundle.l5.sections.some((section) => section.body.includes("Knudsen diffusion") && section.body.includes("counter-current")), "MT251 must teach Knudsen diffusion and staged operations");
 assert.ok(mt251Bundle.l5.formulas.some((item) => item.name.includes("Kremser relation") && item.expr.includes("x_N/x₀") && item.expr.includes("E=mV/L")), "MT251 must expose the ideal counter-current extraction relation");
 assert.ok(mt251Bundle.l5.examples[1].title.includes("Minimum ideal stages") && mt251Bundle.l5.examples[1].steps.some((step) => step.includes("1/7=0.1429")) && mt251Bundle.l5.examples[1].steps.some((step) => step.includes("1/15=0.0667")), "MT251 must calculate and compare two- and three-stage extraction performance");
-assert.ok(mt251Bundle.l5.exercises[4].solution.includes("1/15=0.0667") && mt251Bundle.l5.exercises[4].solution.includes("three"), "MT251 practice must check minimum ideal stage count");
+assert.ok(mt251Bundle.l5.exercises[4].solution.includes("1/15=0.0667") && mt251Bundle.l5.exercises[4].solution.toLowerCase().includes("three"), "MT251 practice must check minimum ideal stage count");
 
 assert.ok(mt251Bundle.l3.examples[1].steps.some((step) => step.includes("67.5 Pa m⁻¹")) && mt251Bundle.l3.examples[1].steps.some((step) => step.includes("397.5 Pa")), "MT251 Ergun example must retain the corrected pressure-gradient and bed-drop values");
 assert.ok(mt251Bundle.l4.examples[0].title.includes("critical insulation radius"), "MT251 heat-transfer example must include the cylindrical insulation decision");
