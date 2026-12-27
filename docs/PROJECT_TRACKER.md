@@ -4321,3 +4321,6 @@ Branch `claude/probability-chapter-1`. All 15 sequence 09 lessons gained an open
 - Added the supplied-coefficient tube-bank pressure-drop relation ΔP = K_bank(ρU_max²/2), with explicit instruction that K_bank and its reference velocity must match the geometry. A general arrangement/Reynolds-dependent tube-bank pressure-drop correlation is still outstanding.
 - Clarification: the 12.0 kPa numerical worked example is Darcy–Weisbach pressure loss in a turbulent straight pipe using a supplied Darcy factor; it is not a tube-bank pressure-drop result. Added regression assertions to prevent this distinction from being lost.
 - Remaining MT251 flow gaps: measured/real vacuum gas load and outgassing, diffusion/ion pump selection, validated tube-bank pressure-drop correlations, participating-gas radiation and heat-exchanger design.
+
+
+- Final flow-scope regression checkpoint: source/bundle tests now assert the finite-line-conductance vacuum sizing values (S_eff = 0.01535 m³ s⁻¹, S_p = 0.0660 m³ s⁻¹), the supplied-coefficient tube-bank pressure-drop relation, and that the 12.0 kPa example is straight-pipe Darcy–Weisbach loss. Backup branch backup/mt251-flow-scope-checkpoint-before-trigger-20261227 preserves the pre-trigger state. Exact-head CI on the resulting commit is required.
