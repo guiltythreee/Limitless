@@ -211,15 +211,15 @@ export async function openViewer(host, { bookId, store, pdfjs, getProblems, getR
     }
   };
 
-  function updateContentsActive(page) {
+  function updateContentsActive(place) {
     if (!contentsEntryControls.length || !contentsCurrentLabel) return;
-    const { active, ambiguous } = findActiveContentsEntry(contentsEntryControls, page);
+    const { active, ambiguous } = findActiveContentsEntry(contentsEntryControls, place.n, place.frac);
     for (const candidate of contentsEntryControls) {
       if (candidate === active) candidate.entry.setAttribute('aria-current', 'location');
       else candidate.entry.removeAttribute('aria-current');
     }
     contentsCurrentLabel.textContent = ambiguous
-      ? 'Current section: Multiple sibling bookmarks begin on this page'
+      ? 'Current section: Multiple sibling bookmarks have indistinguishable positions on this page'
       : active
         ? `Current section: ${active.item.title} · Page ${active.item.p + 1}`
         : 'Current section: Before the first bookmark';
@@ -254,7 +254,7 @@ export async function openViewer(host, { bookId, store, pdfjs, getProblems, getR
       };
       appendEntries(contents);
       workspace.append(contentsCurrentLabel, list);
-      updateContentsActive(currentPlace().n);
+      updateContentsActive(currentPlace());
       return;
     }
     const items = workspaceItems(annotations, activeMode);
@@ -434,9 +434,10 @@ export async function openViewer(host, { bookId, store, pdfjs, getProblems, getR
     if (frame) return;
     frame = requestAnimationFrame(() => {
       frame = 0;
-      if (document.activeElement !== pageInput) pageInput.value = String(currentPlace().n);
-      syncPageNavigation(currentPlace().n);
-      updateContentsActive(currentPlace().n);
+      const place = currentPlace();
+      if (document.activeElement !== pageInput) pageInput.value = String(place.n);
+      syncPageNavigation(place.n);
+      updateContentsActive(place);
       if (!restoring && typeof saveReadingPosition === 'function') {
         clearTimeout(saveTimer);
         saveTimer = setTimeout(persistPlace, 450);
@@ -451,8 +452,9 @@ export async function openViewer(host, { bookId, store, pdfjs, getProblems, getR
     const page = Math.min(Math.max(Math.round(Number(n)) || 1, 1), total);
     pageInput.value = String(page);
     syncPageNavigation(page);
-    updateContentsActive(page);
-    scroller.scrollTop = pageEls[page - 1].offsetTop + Math.max(0, Math.min(1, Number(fraction) || 0)) * pageEls[page - 1].offsetHeight;
+    const pageFraction = Math.max(0, Math.min(1, Number(fraction) || 0));
+    updateContentsActive({ n: page, frac: pageFraction });
+    scroller.scrollTop = pageEls[page - 1].offsetTop + pageFraction * pageEls[page - 1].offsetHeight;
     const note = noteId && pageEls[page - 1].querySelector(`.lc-note[data-id="${CSS.escape(noteId)}"]`);
     if (note) {
       scroller.scrollTop = Math.max(0, pageEls[page - 1].offsetTop + note.offsetTop - 60);
