@@ -67,7 +67,7 @@ For a casting, latent heat released during solidification changes the energy bal
 - Semi-infinite solid surface-step solution: `(T−T_i)/(T_s−T_i)=erfc[x/(2√(α_t t))]`.
 - Explicit 1-D finite-difference Fourier number: `Fo=α_tΔt/(Δx)²` (simple scheme stable for `Fo≤1/2`).
 - Explicit interior-node update: `T_i^{n+1}=T_i^n+Fo(T_{i+1}^n−2T_i^n+T_{i−1}^n)`.
-- Insulated end-node update: `T_N^{n+1}=T_N^n+2Fo(T_{N−1}^n−T_N^n)` for a uniform one-dimensional grid.
+- Insulated end-node update: T_N^{n+1}=T_N^n+2Fo(T_{N−1}^n−T_N^n).
 - Heat-exchanger LMTD: `ΔT_lm=(ΔT_1−ΔT_2)/ln(ΔT_1/ΔT_2)`; `Q̇=UAΔT_lm`.
 - Chvorinov's rule: `t_s=B(V/A)^n`.
 
