@@ -465,9 +465,9 @@ A high-temperature alarm and a high-high temperature trip are both present. Expl
 
 ### MT256-P3 — Compare flow-measurement methods
 
-- **Aim:** Compare Venturi, orifice and Pitot measurements for one stated flow condition.
-- **Synthetic dataset:** Fluid density, pipe diameter, differential pressures, discharge coefficients and instrument uncertainty supplied.
-- **Tasks:** Calculate flow estimates; compare pressure loss and uncertainty; discuss installation and turndown; recommend a method.
+- **Aim:** Compare rate and quantity measurement using Venturi, orifice, Pitot and a totalising meter.
+- **Synthetic dataset:** Fluid density, pipe diameter, differential pressures, discharge coefficients, instrument uncertainty and a pulse-output totaliser factor/count/time are supplied.
+- **Tasks:** Calculate flow estimates; convert totaliser pulses to volume and average flow; compare pressure loss and uncertainty; discuss installation and turndown; recommend a method.
 - **Deliverables:** Calculation sheet, comparison table and selection rationale.
 - **Assessment:** Correct equations (25%), numerical work (25%), uncertainty (20%), engineering trade-offs (20%), presentation (10%).
 
