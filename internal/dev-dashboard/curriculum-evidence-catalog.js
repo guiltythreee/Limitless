@@ -468,7 +468,7 @@ globalThis.LIMITLESS_CURRICULUM_EVIDENCE = {
             "practice": 0,
             "assessment": 0
           },
-          "lessonCount": 68,
+          "lessonCount": 74,
           "lessonEvidence": {
             "teaching": 0,
             "demonstration": 0,
