@@ -5,6 +5,7 @@ import { DEGREE_COURSES, PROGRAMME_SEMESTER_PLAN } from "../app/degree-planner/c
 import { HUB_COURSES } from "../app/courses/hub-courses.ts";
 import { METALLURGY_STUDIES_REGISTRATION } from "../app/studies/registration.ts";
 import { METALLURGY_CURRICULUM_QUALITY_PROFILES } from "../app/studies/curriculum-quality-profiles.ts";
+import { validateCurriculumQualityConceptArchetypeEvidence } from "../../shared/studies/curriculum-quality-topic-archetypes.mjs";
 import { parseLessonFile } from "../app/platform/lesson-content.ts";
 import { readFileSync as readSource } from "node:fs";
 
@@ -97,6 +98,8 @@ for (const course of SEMESTER_FOUR_COURSES) {
     assert.equal(evidence.concepts.length, 1);
     const concept = evidence.concepts[0];
     assert.deepEqual(concept.workedExamples, [], "do not fabricate worked-example quality records before subject review");
+    const archetypeReport = validateCurriculumQualityConceptArchetypeEvidence(concept);
+    assert.equal(archetypeReport.findings.length, 0, course.code + " " + topic.id + " concept must satisfy the shared archetype vocabulary and required elements");
     assert.deepEqual(concept.canonicalElements.map((item) => item.evidence.map((reference) => reference.locator)), [["sections[0]"], ["sections[1]"], ["examples[0]", "examples[1]"], ["sections[3]"]]);
     const exampleEvidence = concept.canonicalElements.find((item) => item.kind === "canonical-example").evidence;
     assert.equal(exampleEvidence.length, 2);
