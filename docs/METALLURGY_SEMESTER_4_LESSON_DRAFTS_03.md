@@ -67,8 +67,8 @@ In a real plant, the measured pressure difference may include elevation head, ac
 - Pump hydraulic power: `P_h=ρgQH`.
 - Vacuum throughput: `Q_th=pS`; conductance: `C=Q_th/(p_1−p_2)`.
 - Tube-bank pressure-drop estimate (supplied geometry-specific coefficient): `ΔP=K_bank(ρU_max²/2)`.
-- Zukauskas inline tube-bank heat transfer (`10³≤Re_D≤2×10⁵`): `Nu_D=F(0.27)Re_D^0.63Pr^0.36(Pr/Pr_s)^0.25`.
-- Zukauskas staggered tube-bank heat transfer (`10³≤Re_D≤2×10⁵`): `Nu_D=F[0.35(S_T/S_L)^0.2]Re_D^0.60Pr^0.36(Pr/Pr_s)^0.25`.
+- Zukauskas inline tube-bank heat transfer: `Nu_D=F(0.27)Re_D^0.63Pr^0.36(Pr/Pr_s)^0.25` (for `10³≤Re_D≤2×10⁵`).
+- Zukauskas staggered tube-bank heat transfer: `Nu_D=F[0.35(S_T/S_L)^0.2]Re_D^0.60Pr^0.36(Pr/Pr_s)^0.25` (for `10³≤Re_D≤2×10⁵`).
 - Isentropic critical pressure ratio: `p*/p_0=[2/(γ+1)]^{γ/(γ−1)}`; throat temperature: `T*/T_0=2/(γ+1)`.
 - Choked ideal-gas nozzle mass flow: `ṁ=A_t p_0√(γ/(RT_0))[2/(γ+1)]^{(γ+1)/[2(γ−1)]}`.
 - Isentropic nozzle area–Mach relation: `A/A*=(1/M)[(2/(γ+1))(1+(γ−1)M²/2)]^{(γ+1)/[2(γ−1)]}`.
