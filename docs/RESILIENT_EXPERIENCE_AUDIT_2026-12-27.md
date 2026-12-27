@@ -80,6 +80,7 @@ Keep the mixed static/vanilla/React/Next architecture and current data owners. T
 ### PR #890 — static-export version skew
 - Remains a separate architecture/Cloudflare feasibility issue. The current production hostname is owned by the existing app Worker; a service-binding gateway that preserves the hostname requires a coordinated Worker identity/hostname transition and version-retention/rollback design.
 - No account-level configuration or production Worker changes were performed. Requires explicit approval and a non-production feasibility gate before implementation.
+- Preserved PR #895 was rechecked against current main `31166845825c4c01e9f5b421d795a6c66a8381c0`: 18 commits ahead / 781 behind, diverged from merge base `72acdc20a9258e723b3daf77fbc59d5843fea208`. It changes generated output across all five exports and is unsafe to merge/rebase wholesale. Its local two-Worker RSC pre-decode guard is a possible defense-in-depth component, but it does not pin subsequent JS/CSS/font/media requests or prove `workers.dev` propagation. Preserve as research only; any salvage must be a selective fresh-main extraction with all five exports regenerated.
 
 ## Remaining #699 acceptance gaps
 
