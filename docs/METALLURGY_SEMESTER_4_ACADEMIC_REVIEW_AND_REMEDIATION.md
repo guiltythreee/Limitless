@@ -261,21 +261,18 @@ The departmental outline specifies 52 teaching hours, 4 credits and outcomes cov
 
 ### 6.1 Coverage
 
-- Thermal analysis: TGA, DTA and DSC are taught; temperature-modulated DSC is present in Lessons 2 and 6. DMTA is included at introductory level.
-- Surface characterisation: XPS, AFM and STM are taught in Lesson 5; the comparison between electron microscopy and scanning-probe microscopy is not fully developed.
-- Spectroanalytical methods: Beer–Lambert, IR, UV–Vis and AAS are covered in Lessons 1, 3 and 4.
-- Lesson 6 now maps method combinations across five material families and clarifies identification versus exact-grade confirmation; a full evidence-based reverse-engineering case remains to be developed.
+- Thermal analysis: TGA, DTA, DSC, temperature-modulated DSC and introductory DMTA are taught. Lesson 2 now explains TGA–MS/TGA–FTIR/GC–MS coupling, transfer-line constraints, calibration and signal interpretation.
+- Surface characterisation: XPS, AFM and STM are taught in Lesson 5; AFM tip convolution/calibration/roughness reporting and STM operating modes are now explicit. Electron versus scanning-probe microscopy is compared.
+- Spectroanalytical methods: Beer–Lambert, IR, UV–Vis and AAS are covered. IR vibrational/electronic selection rules and AAS background correction/detection limits have been added.
+- Lesson 6 and project P6 now cover reverse engineering across metals, polymers, ceramics, fibre-reinforced composites and biomedical metallic components, with synthetic evidence cues.
 
 ### 6.2 Gaps
 
-- Hyphenated techniques such as TGA–MS and GC–MS are named but not taught at the level of coupling, instrumentation, signal interpretation, calibration and transfer-line limitations.
-- Thermal interpretation needs more treatment of overlapping events, heating-rate effects, thermal lag and kinetics.
-- Electron microscopy versus scanning-probe microscopy comparison needs an explicit method-selection treatment.
-- AFM metrology needs tip-convolution, calibration, scan-size, feedback and roughness-statistics limitations.
-- STM tunnelling-current and instrumentation depth is limited.
-- Selection rules are not systematic; the IR dipole-moment condition appears, but allowed/forbidden transitions need a structured explanation.
-- AAS background correction, spectral interference and detection limits need depth.
-- The reverse-engineering outcome was initially concentrated on an unknown alloy/coating. Lesson 6 now adds a comparative method-selection route across metal, polymer, ceramic, fibre-reinforced composite and biomedical metallic products. This is introductory coverage, not yet a complete worked reverse-engineering case with supplied multi-method data and independent review.
+- Thermal interpretation still needs a quantitative overlapping-event/heating-rate/thermal-lag/kinetics exercise; the theory now explains why these effects matter.
+- The hyphenated-method material needs a supplied TGA–MS or GC–MS dataset with calibration and transfer-response interpretation.
+- AFM/STM metrology is now taught conceptually; quantitative calibration and roughness-statistics exercises should be added when validated reference traces are available.
+- AAS background correction, spectral overlap, matrix-matched blanks and approximate LOD/LOQ are now taught; an interference dataset would strengthen assessment.
+- P6 now spans metal, polymer, oxide ceramic, fibre-reinforced composite and biomedical Ti-alloy case studies. The evidence cues are explicitly synthetic and do not claim exact grade or clinical suitability.
 
 ### 6.3 Numerical audit
 
@@ -293,12 +290,21 @@ No substantive arithmetic error was found in the checked examples:
 - **P1 TGA/DSC:** 0.60 J / 10 mg = 60 J g⁻¹; main mass-loss interval approximately 250–350 °C; final mass 89.3%.
 - **P3 FTIR:** supplied data support a nylon-family candidate, not unique identification of nylon 6,6. The caveat is scientifically appropriate; full reference spectra are needed.
 - **P5 XPS/AFM:** survey compositions sum to 100 at.% (cleaned Al 66/O 24/C 10; oxidised Al 48/O 45/C 7). AFM RMS roughness changes from 4 nm to 18 nm. The supplied Fe 2p peak at 710.8 eV conflicts with Fe being absent from the survey table; explain whether it is trace/below quantification, substrate, contamination or a separate high-resolution acquisition.
+- **P6:** replaced the single unknown-alloy task with five synthetic case studies spanning metal, polymer, oxide ceramic, fibre-reinforced composite and a Ti-alloy biomedical component. The brief requires a method matrix, sample preparation/calibration, uncertainty and evidence/limitations, and separates candidate identification from confirmation.
 
 Synthetic datasets are teaching inputs, not experimental measurements.
 
 ### 6.5 Bounded cross-material remediation — 27 December 2026
 
-Lesson 6 now introduces comparative measurement plans for metals, polymers, ceramics, fibre-reinforced composites and biomedical metallic components. It pairs each candidate material question with appropriate bulk, phase, surface, thermal, molecular and microscopy methods, and explicitly warns that a family-level match does not establish an exact commercial grade or processing history. The generated MT255 learner bundle has been updated and source/bundle regression assertions added. A complete worked case with linked multi-method measurements, uncertainty and independent review remains outstanding.
+Lesson 6 now introduces comparative measurement plans across the five material families. The new P6 brief and data pack supply five synthetic evidence cards and require five material dossiers, a cross-material method-selection matrix, sample-preparation/calibration plans, uncertainty and limitations, and a report that separates screening evidence from confirmation. The generated MT255 learner bundle has been regenerated and source/bundle regression assertions added. A complete independent subject review remains outstanding.
+
+### 6.6 MT255 syllabus-outcome remediation — 27 December 2026
+
+- Lesson 2 explains TGA–MS, TGA–FTIR and GC–MS interfaces, transfer-line temperature/delay, fragmentation/co-elution, standards and calibration.
+- Lesson 3 teaches harmonic vibrational selection (`Δv=±1`), the IR dipole-moment condition, spin conservation (`ΔS=0`) and the Laporte parity rule with the limitations of forbidden transitions.
+- Lesson 4 covers deuterium and Zeeman background correction, spectral overlap, matrix-matched blank considerations and approximate LOD/LOQ calculations.
+- Lesson 5 covers AFM tip convolution, lateral/vertical calibration, scan/feedback/processing effects, `Ra`/`Rq`, STM constant-current/constant-height modes and electron-versus-scanning-probe method selection.
+- Remaining release gates are actual validated quantitative datasets for hyphenated methods/AFM/AAS, resolution of the P5 Fe 2p versus survey-table inconsistency, exact-head CI and independent subject review.
 
 ## 7. MT256 — Measurements and Control
 
