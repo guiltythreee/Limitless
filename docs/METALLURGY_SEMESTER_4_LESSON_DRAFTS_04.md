@@ -113,8 +113,8 @@ The fourth-power law requires kelvin. The result assumes a large enclosure and a
 5. **Why must absolute temperature be used in the Stefan–Boltzmann equation?**  
    The fourth-power radiation law is defined on the absolute thermodynamic temperature scale; Celsius raised to the fourth power has no physical meaning here.
 
-6. **A body has `Bi=0.04`. What does this suggest about a lumped-capacitance approximation?**  
-   Since `Bi<0.1`, internal temperature gradients are likely small enough for a first lumped estimate, subject to the geometry and boundary assumptions.
+6. **A heat exchanger has terminal temperature differences of 100 K and 50 K, with `U=500 W m⁻² K⁻¹` and `A=2.0 m²`. Estimate heat duty using LMTD.**  
+   `ΔT_lm=(100−50)/ln(100/50)=72.1 K`; `Q̇=UAΔT_lm=500×2×72.1=72.1 kW`.
 
 ### Checkpoint
 
