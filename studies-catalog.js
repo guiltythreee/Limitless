@@ -1735,7 +1735,7 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
   {
     "id": "metallurgy",
     "title": "Metallurgy",
-    "description": "Metallurgical and materials engineering programme courses, including the five existing learning spaces and six Semester 4 lesson-based courses.",
+    "description": "Metallurgical and materials engineering programme courses, including five existing learning spaces and six Semester 4 lesson-and-practice courses.",
     "href": "metallurgy/",
     "status": "beta",
     "symbol": "⚗",
@@ -1844,7 +1844,8 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
         "capabilities": [
           "theory",
           "formulas",
-          "examples"
+          "examples",
+          "practice"
         ]
       },
       {
@@ -1854,7 +1855,8 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
         "capabilities": [
           "theory",
           "formulas",
-          "examples"
+          "examples",
+          "practice"
         ]
       },
       {
@@ -1864,7 +1866,8 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
         "capabilities": [
           "theory",
           "formulas",
-          "examples"
+          "examples",
+          "practice"
         ]
       },
       {
@@ -1874,7 +1877,8 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
         "capabilities": [
           "theory",
           "formulas",
-          "examples"
+          "examples",
+          "practice"
         ]
       },
       {
@@ -1884,7 +1888,8 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
         "capabilities": [
           "theory",
           "formulas",
-          "examples"
+          "examples",
+          "practice"
         ]
       },
       {
@@ -1894,7 +1899,8 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
         "capabilities": [
           "theory",
           "formulas",
-          "examples"
+          "examples",
+          "practice"
         ]
       }
     ],
@@ -2047,7 +2053,10 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
         "title": "Beam Statics and Diagrams",
         "parentId": "wo200:m1",
         "capabilities": [
-          "theory"
+          "theory",
+          "formulas",
+          "examples",
+          "practice"
         ]
       },
       {
@@ -2069,7 +2078,10 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
         "title": "Bending Stress and Section Properties",
         "parentId": "wo200:m2",
         "capabilities": [
-          "theory"
+          "theory",
+          "formulas",
+          "examples",
+          "practice"
         ]
       },
       {
@@ -2091,7 +2103,10 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
         "title": "Shear Stress in Beams",
         "parentId": "wo200:m3",
         "capabilities": [
-          "theory"
+          "theory",
+          "formulas",
+          "examples",
+          "practice"
         ]
       },
       {
@@ -2113,7 +2128,10 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
         "title": "Curvature and Deflection of Beams",
         "parentId": "wo200:m4",
         "capabilities": [
-          "theory"
+          "theory",
+          "formulas",
+          "examples",
+          "practice"
         ]
       },
       {
@@ -2135,7 +2153,10 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
         "title": "Torsion of Circular Shafts",
         "parentId": "wo200:m5",
         "capabilities": [
-          "theory"
+          "theory",
+          "formulas",
+          "examples",
+          "practice"
         ]
       },
       {
@@ -2157,7 +2178,10 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
         "title": "Stress Transformation and Principal Stresses",
         "parentId": "wo200:m6",
         "capabilities": [
-          "theory"
+          "theory",
+          "formulas",
+          "examples",
+          "practice"
         ]
       },
       {
@@ -2179,7 +2203,10 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
         "title": "Constant-Strength Beams",
         "parentId": "wo200:m7",
         "capabilities": [
-          "theory"
+          "theory",
+          "formulas",
+          "examples",
+          "practice"
         ]
       },
       {
@@ -2233,7 +2260,10 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
         "title": "Foundations & System Concepts",
         "parentId": "mt201:ch01",
         "capabilities": [
-          "theory"
+          "theory",
+          "formulas",
+          "examples",
+          "practice"
         ]
       },
       {
@@ -2264,7 +2294,10 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
         "title": "Zeroth Law & Temperature",
         "parentId": "mt201:ch02",
         "capabilities": [
-          "theory"
+          "theory",
+          "formulas",
+          "examples",
+          "practice"
         ]
       },
       {
@@ -2295,7 +2328,10 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
         "title": "First Law, Work & Internal Energy",
         "parentId": "mt201:ch03",
         "capabilities": [
-          "theory"
+          "theory",
+          "formulas",
+          "examples",
+          "practice"
         ]
       },
       {
@@ -2326,7 +2362,10 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
         "title": "Enthalpy & Heat Capacity",
         "parentId": "mt201:ch04",
         "capabilities": [
-          "theory"
+          "theory",
+          "formulas",
+          "examples",
+          "practice"
         ]
       },
       {
@@ -2357,7 +2396,10 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
         "title": "Thermochemistry & Hess's Law",
         "parentId": "mt201:ch05",
         "capabilities": [
-          "theory"
+          "theory",
+          "formulas",
+          "examples",
+          "practice"
         ]
       },
       {
@@ -2388,7 +2430,10 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
         "title": "Second Law & Entropy",
         "parentId": "mt201:ch06",
         "capabilities": [
-          "theory"
+          "theory",
+          "formulas",
+          "examples",
+          "practice"
         ]
       },
       {
@@ -2419,7 +2464,10 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
         "title": "Third Law & Absolute Entropy",
         "parentId": "mt201:ch07",
         "capabilities": [
-          "theory"
+          "theory",
+          "formulas",
+          "examples",
+          "practice"
         ]
       },
       {
@@ -2450,7 +2498,10 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
         "title": "Free Energy, Maxwell & Gibbs-Helmholtz",
         "parentId": "mt201:ch08",
         "capabilities": [
-          "theory"
+          "theory",
+          "formulas",
+          "examples",
+          "practice"
         ]
       },
       {
@@ -2675,7 +2726,10 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
         "title": "Atomic Structure and Interatomic Bonding",
         "parentId": "mt202:ch01",
         "capabilities": [
-          "theory"
+          "theory",
+          "formulas",
+          "examples",
+          "practice"
         ]
       },
       {
@@ -2706,7 +2760,10 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
         "title": "Structure of Metals",
         "parentId": "mt202:ch02",
         "capabilities": [
-          "theory"
+          "theory",
+          "formulas",
+          "examples",
+          "practice"
         ]
       },
       {
@@ -2737,7 +2794,10 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
         "title": "Solidification of Metals",
         "parentId": "mt202:ch03",
         "capabilities": [
-          "theory"
+          "theory",
+          "formulas",
+          "examples",
+          "practice"
         ]
       },
       {
@@ -2768,7 +2828,10 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
         "title": "Constitution of Alloys and Alloy Solidification",
         "parentId": "mt202:ch04",
         "capabilities": [
-          "theory"
+          "theory",
+          "formulas",
+          "examples",
+          "practice"
         ]
       },
       {
@@ -2799,7 +2862,10 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
         "title": "Crystal Defects",
         "parentId": "mt202:ch05",
         "capabilities": [
-          "theory"
+          "theory",
+          "formulas",
+          "examples",
+          "practice"
         ]
       },
       {
@@ -2830,7 +2896,10 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
         "title": "Plastic Deformation",
         "parentId": "mt202:ch06",
         "capabilities": [
-          "theory"
+          "theory",
+          "formulas",
+          "examples",
+          "practice"
         ]
       },
       {
@@ -2861,7 +2930,10 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
         "title": "Strengthening Mechanisms",
         "parentId": "mt202:ch07",
         "capabilities": [
-          "theory"
+          "theory",
+          "formulas",
+          "examples",
+          "practice"
         ]
       },
       {
@@ -2892,7 +2964,10 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
         "title": "Diffusion",
         "parentId": "mt202:ch08",
         "capabilities": [
-          "theory"
+          "theory",
+          "formulas",
+          "examples",
+          "practice"
         ]
       },
       {
@@ -2966,7 +3041,10 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
         "title": "Fundamentals, Classification & Architecture",
         "parentId": "mt203:t1",
         "capabilities": [
-          "theory"
+          "theory",
+          "formulas",
+          "examples",
+          "practice"
         ]
       },
       {
@@ -2996,7 +3074,10 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
         "title": "Polymerization Mechanisms",
         "parentId": "mt203:t2",
         "capabilities": [
-          "theory"
+          "theory",
+          "formulas",
+          "examples",
+          "practice"
         ]
       },
       {
@@ -3026,7 +3107,10 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
         "title": "Polymerization Techniques",
         "parentId": "mt203:t3",
         "capabilities": [
-          "theory"
+          "theory",
+          "formulas",
+          "examples",
+          "practice"
         ]
       },
       {
@@ -3056,7 +3140,10 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
         "title": "Molecular Weight & Distribution",
         "parentId": "mt203:t4",
         "capabilities": [
-          "theory"
+          "theory",
+          "formulas",
+          "examples",
+          "practice"
         ]
       },
       {
@@ -3086,7 +3173,10 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
         "title": "Polymer Crystallinity",
         "parentId": "mt203:t5",
         "capabilities": [
-          "theory"
+          "theory",
+          "formulas",
+          "examples",
+          "practice"
         ]
       },
       {
@@ -3116,7 +3206,10 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
         "title": "Thermal Transitions: Tg, Tm & HDT",
         "parentId": "mt203:t6",
         "capabilities": [
-          "theory"
+          "theory",
+          "formulas",
+          "examples",
+          "practice"
         ]
       },
       {
@@ -3146,7 +3239,10 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
         "title": "Polymer Chemistry of Proteins",
         "parentId": "mt203:t7",
         "capabilities": [
-          "theory"
+          "theory",
+          "formulas",
+          "examples",
+          "practice"
         ]
       },
       {
@@ -3176,7 +3272,10 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
         "title": "Industrial Polymers",
         "parentId": "mt203:t8",
         "capabilities": [
-          "theory"
+          "theory",
+          "formulas",
+          "examples",
+          "practice"
         ]
       },
       {
@@ -3206,7 +3305,10 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
         "title": "Blends, Composites, Modification & Degradation",
         "parentId": "mt203:t9",
         "capabilities": [
-          "theory"
+          "theory",
+          "formulas",
+          "examples",
+          "practice"
         ]
       },
       {
@@ -3236,7 +3338,10 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
         "title": "Mechanical, Viscoelastic & Physical Properties",
         "parentId": "mt203:t10",
         "capabilities": [
-          "theory"
+          "theory",
+          "formulas",
+          "examples",
+          "practice"
         ]
       },
       {
@@ -3266,7 +3371,10 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
         "title": "Compounding & Processing",
         "parentId": "mt203:t11",
         "capabilities": [
-          "theory"
+          "theory",
+          "formulas",
+          "examples",
+          "practice"
         ]
       },
       {
@@ -3277,7 +3385,8 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
         "capabilities": [
           "theory",
           "formulas",
-          "examples"
+          "examples",
+          "practice"
         ]
       },
       {
@@ -3420,7 +3529,8 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
         "capabilities": [
           "theory",
           "formulas",
-          "examples"
+          "examples",
+          "practice"
         ]
       },
       {
@@ -3563,7 +3673,8 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
         "capabilities": [
           "theory",
           "formulas",
-          "examples"
+          "examples",
+          "practice"
         ]
       },
       {
@@ -3706,7 +3817,8 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
         "capabilities": [
           "theory",
           "formulas",
-          "examples"
+          "examples",
+          "practice"
         ]
       },
       {
@@ -3849,7 +3961,8 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
         "capabilities": [
           "theory",
           "formulas",
-          "examples"
+          "examples",
+          "practice"
         ]
       },
       {
@@ -3992,7 +4105,8 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
         "capabilities": [
           "theory",
           "formulas",
-          "examples"
+          "examples",
+          "practice"
         ]
       },
       {
