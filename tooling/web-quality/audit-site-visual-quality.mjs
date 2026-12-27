@@ -1,5 +1,6 @@
 import { chromium } from "playwright";
 import axe from "axe-core";
+import { runNetworkRecoveryChecks } from "./test-network-recovery.mjs";
 import fs from "node:fs/promises";
 import path from "node:path";
 
@@ -387,6 +388,8 @@ try {
     }
   }
 
+  const networkRecoveryChecks = await runNetworkRecoveryChecks({ browser, baseUrl });
+
   await auditKeyboardThemeToggle();
 
   const report = {
@@ -398,7 +401,8 @@ try {
     themeCount: themes.length,
     caseCount: results.length,
     interactionChecks: interactionResults,
-    failedCases: results.filter((item) => item.status !== "passed" && item.status !== "serious-findings").length + interactionResults.filter((item) => item.status !== "passed").length,
+    networkRecoveryChecks,
+    failedCases: results.filter((item) => item.status !== "passed" && item.status !== "serious-findings").length + interactionResults.filter((item) => item.status !== "passed").length + networkRecoveryChecks.filter((item) => item.status !== "passed").length,
     seriousFindings: results.reduce((sum, item) => sum + (item.accessibility?.seriousCount ?? 0), 0),
     criticalFindings: results.reduce((sum, item) => sum + (item.accessibility?.criticalCount ?? 0), 0),
     results,
