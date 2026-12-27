@@ -65,7 +65,7 @@ Keep the mixed static/vanilla/React/Next architecture and current data owners. T
 ### PR #1633 — MT200/WO200 public paper recovery
 - Current head: `3a97efa162083146619c92bc149b23f7f5d7acb3`.
 - Adds a route-owned bounded public-text loader used by MT200/WO200 paired paper sources, MT200 exam paper loading and MT200 paper-total loading.
-- The new regression test's HTTP failure, manual retry, reconnect retry, fetch timeout, response-body timeout, stale-request cancellation and route-wiring step has passed on the current head. The full Metallurgy workflow is still running its static-export build and Chromium acceptance; exact-head five-export staging, visual quality, navigation, shared engine, tooling and Agent evidence remain pending.
+- Final exact-head Metallurgy regression, recovery tests, five-export staging, isolated asset tree, site visual acceptance, browser-quality, shared-engine, navigation, Python verifiers, workflow security, EPUB quality, JupyterLite, OSV differential scan, integration health, guidelines and Agent evidence all passed.
 - No generated export or production deployment is included. The existing source-SHA freshness gate must publish the Metallurgy export after merge.
 - Independent review remains outstanding.
 
@@ -75,12 +75,13 @@ Keep the mixed static/vanilla/React/Next architecture and current data owners. T
 
 ## Remaining #699 acceptance gaps
 
-1. Retain the final-head #1629 desktop/mobile Probability and Metallurgy recovery evidence; its latest browser and tooling runs have now completed successfully.
-2. Complete exact-head validation and independent review for #1633 before merging; refresh the Metallurgy export through the existing source-SHA gate after merge.
-3. Merge/release decisions for #1628, #1629 and #1630 still require independent review; this audit does not merge or deploy them.
-4. Extend the site-wide browser acceptance matrix to cover remaining mixed route/data classes: failed or delayed static JS/CSS/chunks, public content API timeout/oversize, route change while a request is pending, offline → reconnect without duplicate work, and storage read/write denial with preservation of the original record. Reuse existing Playwright workflows; do not add a parallel harness.
-5. Keep #890 separate. The smoke-test override is CI-only and does not establish browser-wide version affinity.
-6. No global resilience framework/dependency is justified until a concrete route pilot demonstrates shared lifecycle complexity that the current owners cannot handle.
+1. Retain the final-head #1629 desktop/mobile Probability and Metallurgy recovery evidence; all browser and tooling checks passed.
+2. Complete independent review for #1633 before merging; refresh the Metallurgy export through the existing source-SHA gate after merge.
+3. Complete exact-head validation and independent review for #1634; its unit tests and existing Chromium Downloads acceptance must pass before merge.
+4. Merge/release decisions for #1628, #1629 and #1630 still require independent review; this audit does not merge or deploy them.
+5. Extend the site-wide browser acceptance matrix to cover remaining mixed route/data classes: failed or delayed static JS/CSS/chunks, public content API timeout/oversize, route change while a request is pending, offline → reconnect without duplicate work, and storage read/write denial with preservation of the original record. Reuse existing Playwright workflows; do not add a parallel harness.
+6. Keep #890 separate. The smoke-test override is CI-only and does not establish browser-wide version affinity.
+7. No global resilience framework/dependency is justified until a concrete route pilot demonstrates shared lifecycle complexity that the current owners cannot handle.
 
 ## Validation limits and boundaries
 
