@@ -53,7 +53,6 @@ const mt202Profile: CurriculumQualityProfile = {
 
 const lessonEvidence = (courseId:string, topicId:string, title:string): CurriculumQualityTopicEvidence => {
  const contentId=courseId+":"+topicId+":lesson";
- const example=(index:number)=>({id:courseId+"-"+topicId+"-example-"+(index+1),contentId,locator:"examples["+index+"]",methodSelection:"Use the method and assumptions stated in this source-owned worked example.",setup:"Use the problem statement and supplied data at examples["+index+"].problem.",reasoningSteps:["Follow the source-owned solution sequence at examples["+index+"].steps."],interpretation:"Interpret the result using the explanation in the final source-owned step.",resultCheck:"Check the result against the governing relation, assumptions and units stated in the source."});
  return {
   topicId:courseId+":"+topicId,title,scopeClass:"planned",
   sourcePath:"metallurgy-source/public/data/semester-four/"+courseId+".json",
@@ -66,11 +65,10 @@ const lessonEvidence = (courseId:string, topicId:string, title:string): Curricul
    canonicalElements:[
     {kind:"definition",evidence:[{contentId,locator:"sections[0]"}]},
     {kind:"principle",evidence:[{contentId,locator:"sections[1]"}]},
-    {kind:"canonical-example",evidence:[{contentId,locator:"examples[0]"}]},
+    {kind:"canonical-example",evidence:[{contentId,locator:"examples[0]"},{contentId,locator:"examples[1]"}]},
     {kind:"interpretation",evidence:[{contentId,locator:"sections[3]"}]}
    ],
    illustration:{applicability:"recommended",reason:"No verified source-owned visual asset is mapped in this draft; a subject reviewer must decide which concepts require diagrams, micrographs or data plots and attach licensed/original assets with accessible alternatives."},
-   workedExamples:[example(0),example(1)],
    practiceFamilies:[{
     id:courseId+"-"+topicId+"-lesson-exercises",
     title:title+" lesson exercises",
@@ -122,6 +120,7 @@ const semesterFourProfiles: CurriculumQualityProfile[] = SEMESTER_FOUR_COURSES.m
   domainRequirements:[
    {id:"lesson-example-exercise-locators",description:"Deterministically verify all six registered lesson nodes, four theory sections, two worked-example locators and six solved exercise locators per topic against the source-owned JSON bundle.",applicability:"required",validationMode:"deterministic",evidenceContentIds:course.topics.map(topic=>courseId+":"+topic.id+":lesson")},
    {id:"formative-checkpoint-locators",description:"Map each authored open-response lesson checkpoint as formative assessment evidence; this does not claim a separate formal assessment or grading system.",applicability:"required",validationMode:"deterministic",evidenceContentIds:course.topics.map(topic=>courseId+":"+topic.id+":lesson")},
+   {id:"worked-example-completeness",description:"Subject reviewers inspect both source-owned worked examples per lesson for method selection, problem setup, meaningful intermediate reasoning, interpretation, units/conditions and result checks; locator presence alone is not a quality pass.",applicability:"required",validationMode:"human-approval",evidenceContentIds:course.topics.map(topic=>courseId+":"+topic.id+":lesson")},
    {id:"metallurgical-engineering-interpretation",description:"Independent subject review checks that models, mechanisms, process-property relationships, diagrams and engineering interpretations are technically correct and appropriate to the course.",applicability:"required",validationMode:"human-approval",evidenceContentIds:course.topics.map(topic=>courseId+":"+topic.id+":lesson")},
    {id:"quantitative-units-and-assumptions",description:"Review calculations for dimensional consistency, standard engineering units, stated assumptions, boundary conditions and result checks.",applicability:"required",validationMode:"human-approval",evidenceContentIds:course.topics.map(topic=>courseId+":"+topic.id+":lesson")},
    {id:"cold-solvability-and-practice-progression",description:"A reviewer solves a representative sample using only the taught lessons and declared prerequisites; confirm independent practice is fair and solutions are complete.",applicability:"required",validationMode:"human-approval",evidenceContentIds:course.topics.map(topic=>courseId+":"+topic.id+":lesson")}
@@ -129,7 +128,7 @@ const semesterFourProfiles: CurriculumQualityProfile[] = SEMESTER_FOUR_COURSES.m
   accessibilityReview:{status:"pending"},
   sourceEvidence:{sourcePaths:["metallurgy-source/app/semester-four-courses.ts","metallurgy-source/public/data/semester-four/"+courseId+".json","metallurgy-source/scripts/test-semester-four-content.mjs"]},
   review:{profileStatus:"draft",independentSampleStatus:"pending"},
-  evidenceGranularity:"Outcome teaching, demonstration, practice and formative-assessment evidence resolves to the existing registered lesson node; its checkpoint locator is `checkpoint`. Topic evidence uses source-owned JSON locators (sections[0..3], examples[0..1], exercises[0..5]); the source JSON has no separately authored stable IDs for nested examples or exercises. Lesson checkpoints are formative assessment evidence, not a separate formal assessment system. No question IDs, formal assessment IDs, reference claims or learner progress records are invented."
+  evidenceGranularity:"Outcome teaching, demonstration, practice and formative-assessment evidence resolves to the existing registered lesson node; its checkpoint locator is `checkpoint`. Topic evidence maps the two source-owned worked examples and six solved exercises by their actual JSON array locators; nested items have no separately authored stable IDs, so no synthetic IDs are invented. Example completeness and correctness remain human-review gates. Lesson checkpoints are formative assessment evidence, not a separate formal assessment system. No formal assessment IDs, reference claims or learner progress records are invented."
  } satisfies CurriculumQualityProfile;
 });
 
