@@ -4121,3 +4121,15 @@ Branch `claude/probability-chapter-1`. All 15 sequence 09 lessons gained an open
 - Regenerated `metallurgy-source/public/data/semester-four/mt255.json` from the six authored lesson tranches and added source/bundle/project regression assertions.
 - Backup branch `backup/mt255-before-remediation-20261227` preserves the pre-MT255-remediation head `9e0bc5bcaa9b3439895e5c757759e02bb2dc5963`.
 - Exact-head generator/content tests and full PR CI remain pending. The P5 Fe 2p versus survey-table inconsistency and independent subject review remain open. No merge or production deployment.
+
+
+## MT252 Phase Diagrams remediation — 27 December 2026
+
+- Checked the course against the official NITK MT252 outline: 48 hours split 18 h binary/solid-solution/invariant topics, 24 h ternary/isopleth/reaction/experimental-determination topics and 6 h Fe–Fe3C/commercial systems.
+- Extended Lesson 1 with Hume–Rothery criteria and limits, intermetallic/interstitial/electron compounds, line compounds and homogeneity ranges.
+- Extended Lesson 2 with congruent/incongruent melting of intermediate compounds and miscibility-gap context; Lesson 3 with multiple binary invariant points.
+- Extended Lesson 5 with ternary isopleths and four-phase invariant reactions; Lesson 6 with Cu–Zn and Al–Cu examples and experimental phase-diagram determination methods.
+- Expanded MT252-P5 and its synthetic data pack with a fixed-B:C isopleth dataset and an explicitly hypothetical ternary eutectic. These data are pedagogical surrogates, not real alloy assessments.
+- Regenerated `metallurgy-source/public/data/semester-four/mt252.json` from all six authored lesson tranches and added source/bundle/project regression assertions.
+- Backup branch `backup/mt252-before-remediation-20261227` preserves pre-MT252-remediation head `068ef31197f4cb44ac238c9d3449afaa37dcb65c`.
+- Remaining gates: source/version a real Cu–Ni reference or approved open thermodynamic database; independent review of the synthetic ternary exercise and phase-rule examples; exact-head generator/content regression and full PR CI. No merge or deployment.
