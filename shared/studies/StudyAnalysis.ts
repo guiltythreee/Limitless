@@ -9,7 +9,7 @@ interface LessonOption {
   quiz: readonly unknown[];
 }
 
-interface RankOption {
+interface ChapterOption {
   num: number;
 }
 
@@ -22,7 +22,7 @@ interface StudyAnalysisProps {
   disciplineLabel: string;
   containerClassName: string;
   lessons: readonly LessonOption[];
-  ranks: readonly RankOption[];
+  chapters: readonly ChapterOption[];
   questions: readonly QuestionScope[];
   GoalCard: (props: any) => any;
   StreakCard: (props: any) => any;
@@ -50,7 +50,7 @@ export function createStudyAnalysis(React: ReactRuntime) {
     disciplineLabel,
     containerClassName,
     lessons,
-    ranks,
+    chapters,
     questions,
     GoalCard,
     StreakCard,
@@ -68,7 +68,7 @@ export function createStudyAnalysis(React: ReactRuntime) {
       kind === "all" ||
       (kind === "rank" ? question.rank === rank : question.lessonId === lessonId),
     ).length;
-    const rankChoices = ranks.filter((chapter) =>
+    const chapterChoices = chapters.filter((chapter) =>
       questions.some((question) => question.rank === chapter.num),
     );
 
@@ -88,7 +88,7 @@ export function createStudyAnalysis(React: ReactRuntime) {
         onChange: (event: { target: { value: string } }) => setRank(Number(event.target.value)),
         className: "pill",
         "aria-label": "Chapter",
-      }, ...rankChoices.map((chapter) =>
+      }, ...chapterChoices.map((chapter) =>
         h("option", { key: chapter.num, value: chapter.num }, `Chapter ${10 - chapter.num}`),
       )) : null,
       kind === "lesson" ? h("select", {
