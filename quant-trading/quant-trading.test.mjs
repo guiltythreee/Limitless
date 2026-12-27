@@ -338,3 +338,8 @@ assert.match(QUANT_LAB_SOLUTIONS["monte-carlo-methods"].code, /weights = np\.exp
   "Monte Carlo lab solution must include the importance-sampling likelihood ratio");
 assert.match(QUANT_LAB_SOLUTIONS["monte-carlo-methods"].code, /deep OTM importance/,
   "Monte Carlo lab solution must report the deep out-of-the-money importance-sampling comparison");
+
+assert.match(QUANT_LAB_SOLUTIONS["monte-carlo-methods"].code, /weight_ess = weights\.sum\(\)\*\*2 \/ np\.sum\(weights\*\*2\)/,
+  "importance-sampling lab must report likelihood-weight effective sample size");
+assert.match(QUANT_LAB_SOLUTIONS["monte-carlo-methods"].code, /weights\.max\(\)/,
+  "importance-sampling lab must report maximum likelihood weight");
