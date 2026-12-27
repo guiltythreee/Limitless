@@ -1,4 +1,9 @@
-# Current checkpoint — 27 December 2026 (MT256 audit completed; first remediation underway)
+# Current checkpoint — 27 December 2026 (MT254 bounded syllabus remediation authored; validation pending)
+
+- Exact-head CI for MT253 remediation on `fe27d367867e429ddde89cb57e919161dfcc3faf` is terminal: 20 successful workflow runs, 2 intentionally skipped Agent PR evidence gates, 0 failed or pending. The Metallurgy Regression Tests, Metallurgy Content Regression Tests, Content Processing Engine, Open-source tooling validation and Site Visual Quality Acceptance all passed. This validates the current head before the MT254 edits below, not the new edits.
+- Created backup branch `backup/metallurgy-mt254-before-remediation-20261227` at that passing head.
+- Authored MT254 additions in the canonical lesson tranches and learner bundle: stereographic projections/pole figures, particle-size methods and D50, electron optics, FIM, STM and technique selection. Added source/bundle assertions and updated the consolidated academic audit. New exact-head CI and `build-semester-four-content.mjs --check` are required before calling this validated.
+
 
 - Completed and persisted the full MT256 module/outcome review, lesson coverage, numerical checks and project-data recalculations in docs/METALLURGY_SEMESTER_4_ACADEMIC_REVIEW_AND_REMEDIATION.md. Final MT256 decision: not ready for academic release.
 - MT256 confirmed gaps include second-order response/standard test inputs; acceleration and humidity; pyrometric indicators; quantity meters; gauge alloys and bonded/unbonded gauges; deeper density/viscosity and servomechanism treatment; P&ID fault diagnosis; and the named MATLAB/LABVIEW outcome not demonstrated by a GNU Octave-only brief.
