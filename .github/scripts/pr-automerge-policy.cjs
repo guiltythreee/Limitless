@@ -3,9 +3,30 @@
 const { validateDependabotUpdate } = require('./validate-dependabot-pr.cjs');
 
 const VALIDATION_RULES = Object.freeze([
-  // Exact authoring/maintenance paths owned by the consolidated Open-source tooling validator.
-  { prefix: 'tooling/math_verification/', workflow: 'Open-source tooling validation' },
-  { prefix: 'tooling/integrations/', workflow: 'Open-source tooling validation' },
+  // Exact files exercised by the consolidated Open-source tooling validator.
+  // Keep these path-scoped: an unlisted future script must remain fail-closed until
+  // its exact-head validation is added to the workflow and policy together.
+  { paths: new Set([
+    'tooling/math_verification/README.md',
+    'tooling/math_verification/requirements.txt',
+    'tooling/math_verification/fixtures/authoring-regression-cases.json',
+    'tooling/math_verification/test_validate_manifest.py',
+    'tooling/math_verification/test_validate_probability_bank.py',
+    'tooling/math_verification/test_verify_answer.py',
+    'tooling/math_verification/validate_manifest.py',
+    'tooling/math_verification/validate_probability_bank.py',
+    'tooling/math_verification/verify_answer.py',
+  ]), workflow: 'Open-source tooling validation' },
+  { paths: new Set([
+    'tooling/integrations/check_upstream_drift.py',
+    'tooling/integrations/publish_upstream_drift_issue.py',
+    'tooling/integrations/registry.json',
+    'tooling/integrations/test_health_report.py',
+    'tooling/integrations/test_registry.py',
+    'tooling/integrations/test_upstream_drift.py',
+    'tooling/integrations/validate_registry.py',
+    'tooling/integrations/write_health_report.py',
+  ]), workflow: 'Open-source tooling validation' },
   // Quant Trading registration and its exact contract test are curriculum metadata, not learner UI.
   { paths: new Set(['quant-trading/registration.ts', 'quant-trading/curriculum-quality-profile.ts', 'quant-trading/quant-trading.test.mjs']), workflow: 'Content Processing Engine' },
   // Probability source evidence scripts and curriculum metadata require the Content Engine in addition to the module build.
