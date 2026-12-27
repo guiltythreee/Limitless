@@ -230,4 +230,9 @@ test("Bayesian inference teaches the derivation and dependence in posterior pred
   assert.ok(lesson.formulas.some((f) => f.label === "Posterior predictive covariance"));
   assert.ok(lesson.formulas.some((f) => f.label === "Total-variance decomposition"));
   assert.ok(lesson.examples.some((e) => e.title === "Two future successes: integration versus plug-in"));
+  assert.ok(lesson.body.some((p) => p.includes("Gamma–Poisson conjugacy")));
+  assert.ok(lesson.body.some((p) => p.includes("negative-binomial predictive mass")));
+  assert.ok(lesson.formulas.some((f) => f.label === "Gamma–Poisson posterior"));
+  assert.ok(lesson.formulas.some((f) => f.label === "Gamma–Poisson predictive variance"));
+  assert.ok(lesson.examples.some((e) => e.title === "Gamma–Poisson posterior prediction"));
 });
