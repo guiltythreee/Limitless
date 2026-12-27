@@ -76,6 +76,7 @@ for (const course of SEMESTER_FOUR_COURSES) {
   assert.equal(profile.scope.scopeReviewStatus, "pending", course.code + " scope must remain pending academic review");
   assert.deepEqual(profile.references, [], course.code + " must not claim unverified references");
   assert.equal(profile.outcomes.length, 6, course.code + " must map all six authored lessons to outcomes");
+  assert.ok(profile.outcomes.every((outcome) => outcome.evidence.assessment?.length === 1), course.code + " must map each formative lesson checkpoint as assessment evidence");
   assert.equal(profile.topicEvidence?.length, 6, course.code + " must map all six topics to source evidence");
   const bundle = JSON.parse(readFileSync(new URL("../public/data/semester-four/" + courseId + ".json", import.meta.url), "utf8"));
   for (const topic of course.topics) {
@@ -84,7 +85,7 @@ for (const course of SEMESTER_FOUR_COURSES) {
     assert.equal(evidence.evidenceContentId, courseId + ":" + topic.id + ":lesson");
     assert.equal(evidence.concepts.length, 1);
     const concept = evidence.concepts[0];
-    assert.deepEqual(concept.canonicalElements.map((item) => item.evidence[0].locator), ["sections[0]", "sections[1]", "sections[3]"]);
+    assert.deepEqual(concept.canonicalElements.map((item) => item.evidence[0].locator), ["sections[0]", "sections[1]", "examples[0]", "sections[3]"]);
     assert.equal(concept.workedExamples.length, 2);
     for (const example of concept.workedExamples) {
       const index = Number(example.locator.match(/^examples\\[(\\d+)\\]$/)?.[1]);
@@ -95,6 +96,7 @@ for (const course of SEMESTER_FOUR_COURSES) {
     for (const item of practice) {
       const index = Number(item.locator.match(/^exercises\\[(\\d+)\\]$/)?.[1]);
       assert.ok(Number.isInteger(index) && bundle[topic.id].exercises[index], course.code + " " + topic.id + " exercise locator must resolve");
+    assert.ok(bundle[topic.id].checkpoint?.trim(), course.code + " " + topic.id + " formative assessment checkpoint must exist");
     }
   }
 }
