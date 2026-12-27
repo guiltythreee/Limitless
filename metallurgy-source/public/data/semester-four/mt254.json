@@ -32,7 +32,7 @@
       },
       {
         "name": "Reciprocal-vector magnitude under the crystallographic convention",
-        "expr": "|g_hkl| = 1/d_hkl` (some texts include `2π`; state convention)"
+        "expr": "`|g_hkl| = 1/d_hkl` (some texts include `2π`; state convention)"
       }
     ],
     "memorise": [],
@@ -120,7 +120,7 @@
       },
       {
         "name": "Powder diffractometer axis",
-        "expr": "detector angle commonly reported as `2θ"
+        "expr": "detector angle commonly reported as `2θ`"
       }
     ],
     "memorise": [],
@@ -196,7 +196,7 @@
     "formulas": [
       {
         "name": "Bragg law",
-        "expr": "nλ=2d sinθ` (usually use `n=1`)"
+        "expr": "`nλ=2d sinθ` (usually use `n=1`)"
       },
       {
         "name": "Cubic spacing",
@@ -216,11 +216,11 @@
       },
       {
         "name": "BCC reflection condition",
-        "expr": "h+k+l` even"
+        "expr": "`h+k+l` even"
       },
       {
         "name": "FCC reflection condition",
-        "expr": "h,k,l` all odd or all even"
+        "expr": "`h,k,l` all odd or all even"
       },
       {
         "name": "Structure factor",
@@ -420,7 +420,7 @@
       },
       {
         "name": "Approximate relativistic electron wavelength",
-        "expr": "λ(Å)≈12.27/√[V(1+0.978×10⁻⁶V)]`, with accelerating voltage `V` in volts"
+        "expr": "`λ(Å)≈12.27/√[V(1+0.978×10⁻⁶V)]`, with accelerating voltage `V` in volts"
       },
       {
         "name": "Secondary electrons",
@@ -522,7 +522,7 @@
     "formulas": [
       {
         "name": "Electron diffraction camera relation",
-        "expr": "Rd≈L_cλ=K_c` (for a calibrated geometry)"
+        "expr": "`Rd≈L_cλ=K_c` (for a calibrated geometry)"
       },
       {
         "name": "Bright-field imaging",
