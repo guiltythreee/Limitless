@@ -812,8 +812,7 @@ async function serveGuardedRscAsset(request, env, moduleName) {
     const pageResponse = await env.ASSETS.fetch(pageRequest);
     if (!pageResponse.ok) return rscGuardResponse(503);
 
-    const html = await pageResponse.text();
-    if (html.length > 2_000_000) return rscGuardResponse(503);
+    const html = await readBoundedText(pageResponse, 2_000_000);
     const currentDeploymentId = readHtmlDeploymentId(html);
 
     // A response from an older deployment without deploymentId, or from a
