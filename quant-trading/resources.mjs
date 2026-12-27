@@ -464,7 +464,7 @@ export const QUANT_TOPIC_RESOURCES = {
   },
   "numerical-methods": {
     "status": "partial",
-    "gap": "A quant-focused lab sequence that turns the theory into tested code is still to be written; the MIT course and FNC give the theory. See Labs.",
+    "gap": "The authored six-lesson finance-computation course now applies the theory to valuation, calibration, trees and PDEs; external resources remain the source for general numerical-analysis depth.",
     "items": [
       {
         "title": "Fundamentals of Numerical Computation",
@@ -698,7 +698,7 @@ export const QUANT_TOPIC_RESOURCES = {
   },
   "monte-carlo-methods": {
     "status": "partial",
-    "gap": "A workbook comparing stratification, control variates and quasi-Monte Carlo, with solutions, is still to be written; the CMU notes give the theory. See Labs.",
+    "gap": "The authored six-lesson course now covers stratification, control variates, importance sampling, quasi-Monte Carlo and MCMC diagnostics; external notes remain useful for deeper general theory.",
     "items": [
       {
         "title": "University of Edinburgh — Monte Carlo Methods",
