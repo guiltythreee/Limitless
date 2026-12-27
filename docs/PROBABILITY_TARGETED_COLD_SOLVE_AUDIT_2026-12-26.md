@@ -460,3 +460,30 @@ Both complete lesson banks were independently solved:
 | priority-negbin-04 | The sum of two independent Geom(p) waiting times is the waiting time to the second success, i.e. a negative-binomial variable. |
 
 **Updated targeted audit total: 271 questions across twenty-three complete lesson banks.** The priority-negbin-01 revision reduces repetition by testing the general binomial/negative-binomial event equivalence rather than another exact endpoint probability.
+
+
+## 23. Continuous random variables — 9/9
+
+The nine active items in the `continuous-rv` bank were solved directly from their stated densities and distributional assumptions. The derivations below do not use the stored answer index.
+
+| Source | Independent derivation / result |
+|---|---|
+| `new-R09` | Normalisation is already built into the density. \(E[X]=\int_0^1 2x(1-x)\,dx=2(1/2-1/3)=1/3\). |
+| `new-M05` | For a standard normal, integration by parts gives \(E[Z^{2k}]=(2k-1)E[Z^{2k-2}]\); hence \(E[Z^6]=5\cdot3\cdot1=15\). |
+| `new-M16` | For \(Y=X^2\), \(F_Y(y)=P(X\le\sqrt y)=\sqrt y\) on \((0,1)\), so \(f_Y(y)=1/(2\sqrt y)\) and \(f_Y(1/9)=3/2\). |
+| `new-G22` | Exponential survival gives \(P(X>1\mid X>1/2)=e^{-2(1-1/2)}=e^{-1}\approx0.3679\). |
+| `new-G23` | The median solves \(e^{-2m}=1/2\), hence \(m=(\log2)/2\approx0.3466\). |
+| `new-R10` | \(P(X>Y)=\int_0^\infty e^{-x}(1-e^{-3x})\,dx=1-1/4=3/4\), for independent rates 1 and 3 respectively. |
+| `legacy-401` | Normalisation gives \(c\int_0^2x\,dx=1\), so \(c=1/2\); then \(P(X>1)=\int_1^2x/2\,dx=3/4\). |
+| `new-G21` | \(E[(1+X)^{-1}]=\int_0^1(1+x)^{-1}\,dx=\log2\). Strict convexity also gives the check \(\log2>1/(1+E[X])=2/3\). |
+| `new-G24` | \(E[X]=3/4\), \(E[X^2]=3/5\), so \(\operatorname{Var}(X)=3/5-9/16=3/80=0.0375\). |
+
+**Result:** 9/9 answer keys and principal calculations agree with independent derivations.
+
+### Demand and distractor observations
+
+A provisional primary-demand classification for this nine-item bank is: 2 routine foundations, 5 multi-step/application calculations, 1 unfamiliar transfer (using convexity/Jensen as an independent check), and 1 conceptual distributional-moment identity. This is a local classification only; it must not be extrapolated to the full Probability bank.
+
+The four options in each item are numerically distinct. The distractors generally correspond to identifiable errors (wrong moment, omitted Jacobian, wrong tail, wrong rate, confusing density height with probability, plug-in expectation, or confusing second moment with variance). Several items nevertheless remain routine calculation checks rather than deep reasoning problems; correct keys and plausible distractors do not make them advanced. The bank still needs the course-wide demand audit and a decision about whether each routine item earns its place as a necessary scaffold.
+
+**Updated targeted audit total: 280 questions across twenty-four complete lesson banks.** This count is a targeted cold-solve record, not a full-bank verification: Probability still has 638 active questions across 63 lessons, and 358 active questions remain outside this audit.
