@@ -194,6 +194,53 @@ export async function runNetworkRecoveryChecks({ browser, baseUrl }) {
       }
       await partialTopics.first().waitFor({ state: "visible", timeout: 10000 });
     });
+    await runCheck("metallurgy-mt201-stale-chapter-response", viewport, async (page) => {
+      let releaseFirstChapter;
+      let firstChapterStartedResolve;
+      const firstChapterStarted = new Promise((resolve) => {
+        firstChapterStartedResolve = resolve;
+      });
+      const firstChapterGate = new Promise((resolve) => {
+        releaseFirstChapter = resolve;
+      });
+      let firstChapterRequests = 0;
+
+      await page.route("**/data/mt201/ch01.json", async (route) => {
+        firstChapterRequests += 1;
+        firstChapterStartedResolve();
+        await firstChapterGate;
+        await route.continue();
+      });
+
+      const response = await page.goto(new URL("/metallurgy/mt201/", baseUrl).toString(), {
+        waitUntil: "domcontentloaded",
+        timeout: 60000,
+      });
+      if (!response?.ok()) throw new Error("MT201 route failed to load: HTTP " + (response?.status() ?? "no response"));
+
+      await page.getByRole("button", { name: /Foundations & System Concepts/ }).click();
+      await firstChapterStarted;
+      await page.getByRole("button", { name: /Zeroth Law & Temperature/ }).click();
+      await page.getByRole("heading", { name: "Zeroth Law & Temperature", exact: true }).waitFor({
+        state: "visible",
+        timeout: 20000,
+      });
+
+      releaseFirstChapter();
+      await page.waitForTimeout(500);
+
+      const activeHeading = await page.locator(".main h2").first().textContent();
+      if (activeHeading?.trim() !== "Zeroth Law & Temperature") {
+        throw new Error("A late response for the previous chapter replaced the selected chapter: " + String(activeHeading));
+      }
+      if (firstChapterRequests !== 1) {
+        throw new Error("Expected exactly one delayed request for the previous chapter; observed " + firstChapterRequests);
+      }
+      if (await page.getByText("Opening the chamber…", { exact: true }).count()) {
+        throw new Error("The selected chapter returned to its loading state after the stale response completed.");
+      }
+    });
+
   }
 
   return checks;
