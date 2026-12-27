@@ -1,3 +1,12 @@
+# Current checkpoint — 27 December 2026 (MT251 engineering-flow design calculations)
+
+- Backed up the pre-MT251-edit head `ebe5c9c801154a5992bb2bb7ad7cbf52f91f69dc` as `backup/mt253-mass-balance-closure-wording-before-fix-20261227` before changing lesson content.
+- Expanded MT251 Lesson 3 with the correct maximum-gap-velocity convention and limitations for tube-bank correlations, isentropic choking criteria for a convergent nozzle, and vacuum chamber evacuation plus pump/line conductance relations.
+- Replaced three low-level pipe-loss practice items with design calculations: supplied-coefficient tube-bank pressure drop (12.0 Pa), choked nozzle critical state (264.2 kPa, 416.7 K), and vacuum pump sizing. Rechecked the last arithmetic: required effective speed is 0.01535 m³ s⁻¹; with 0.020 m³ s⁻¹ line conductance, nominal pump speed is **0.0660 m³ s⁻¹ (3.96 m³ min⁻¹)**. An initial draft value was too low and was corrected in both authored source and learner bundle before validation.
+- Added the five corresponding design relations to the formula sheet. Lesson structure remains four sections, two worked examples and six exercises; generated bundle updated alongside canonical authored source.
+- The prior exact-head workflow exposed a separate MT253 regression assertion: the learner-facing lesson omitted the literal phrase “mass-balance closure” even though it taught the equation. This was corrected in the authored lesson and bundle. Exact-head validation of these latest changes is pending; do not treat this increment as validated until CI is terminal.
+- Remaining MT251 depth: tube-bank correlation selection across arrangements, nozzle mass-flow/divergent expansion, real vacuum-system gas load/outgassing and diffusion/ion pump selection, full finite-difference and heat-exchanger design, participating-gas radiation, and quantitative counter-current stage count. PR #1597 remains draft; no merge/deployment.
+
 # Current checkpoint — 27 December 2026 (MT255-P5 audit reconciliation)
 
 - Follow-up scan found two stale MT255-P5 blocker references in the consolidated audit after the data-pack correction. Updated both so the audit now records the Fe 2p/survey contradiction as resolved and retains only XPS fitting/charge-reference validation as a remaining technical check.
