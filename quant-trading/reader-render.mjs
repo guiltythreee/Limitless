@@ -58,7 +58,16 @@ export function renderDocument(source, doc, { marked, katex }) {
       seen.set(base, count + 1);
       const id = count ? `${base}-${count}` : base;
       headings.push({ depth, id, text: plain });
-      return `<h${depth} id="${escapeHtml(id)}">${text}</h${depth}>\n`;
+      // The book's own contents links turn "14.1" into "14-1", which GitHub's rule does not; accept both.
+      // GitHub keeps a leading "-" where a heading starts with an emoji, and writes "14.1" as "141";
+      // the book's own contents links use other spellings, so accept those too.
+      const extra = [plain, plain.replace(/(\d)\.(?=\d)/g, "$1-")]
+        .flatMap((value) => [slugify(value), slugify(value).replace(/^-+/, "")])
+        .flatMap((value) => [value, value.slice(0, 50)])
+        .filter((alias) => alias && alias !== id && !seen.has(alias))
+        .map((alias) => { seen.set(alias, 1); return `<a id="${escapeHtml(alias)}"></a>`; })
+        .join("");
+      return `${extra}<h${depth} id="${escapeHtml(id)}">${text}</h${depth}>\n`;
     },
     html: (raw) => safeHtml(raw),
     link(href, title, text) { return `<a href="${escapeHtml(resolveLink(href, doc))}">${text}</a>`; },

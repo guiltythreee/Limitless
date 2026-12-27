@@ -12,9 +12,11 @@ a { color: var(--accent); }
 #contents { margin: 1rem 0; padding: .6rem .9rem; border: 1px solid var(--line); background: var(--panel); }
 #contents ul { list-style: none; padding: 0; }
 #contents .level-3 { padding-left: 1rem; font-size: .9rem; }
+code { overflow-wrap: anywhere; }
+.katex:not(.katex-display .katex) { display: inline-block; max-width: 100%; overflow-x: auto; overflow-y: hidden; vertical-align: bottom; }
 pre, .reader-scroll, .katex-display { overflow-x: auto; overflow-y: hidden; max-width: 100%; }
 pre { padding: .8rem; background: var(--panel); font-size: .8rem; line-height: 1.45; overflow-wrap: normal; }
-.katex { overflow-wrap: normal; }
+.katex { overflow-wrap: normal; position: relative; }
 table { border-collapse: collapse; font-size: .9rem; overflow-wrap: normal; }
 th, td { border: 1px solid var(--line); padding: .35rem .6rem; vertical-align: top; }
 blockquote { margin: 1rem 0; padding: .1rem 1rem; border-left: 3px solid var(--accent); background: var(--panel); }
