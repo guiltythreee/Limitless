@@ -104,7 +104,7 @@
     "sections": [
       {
         "heading": "2.1 Momentum moves through a fluid by bulk motion and molecular action",
-        "body": "Momentum transport describes how motion is transferred within a fluid and across boundaries. In a flowing melt, bulk motion carries momentum from one region to another, while viscous action transfers momentum between adjacent layers moving at different velocities. The velocity field is therefore central to fluid mechanics.\n\nA **Newtonian fluid** obeys a linear relation between shear stress and the velocity gradient. For simple shear, `τ_xy = μ(du_x/dy)`, where `μ` is dynamic viscosity. Viscosity has SI unit Pa s. A larger viscosity means a larger shear stress is required to maintain the same velocity gradient. Non-Newtonian fluids do not follow this simple proportionality over the full range of shear rates; their apparent viscosity can depend on shear rate or time.\n\nThe no-slip boundary condition states that a viscous fluid in contact with a stationary solid surface has zero fluid velocity relative to that surface. This condition is a continuum model supported by a large body of experimental evidence for ordinary engineering flows. It produces a velocity gradient near the wall, and that gradient is the origin of wall shear stress."
+        "body": "Momentum transport describes how motion is transferred within a fluid and across boundaries. In a flowing melt, bulk motion carries momentum from one region to another, while viscous action transfers momentum between adjacent layers moving at different velocities. The velocity field is therefore central to fluid mechanics.\n\nA **Newtonian fluid** obeys a linear relation between shear stress and the velocity gradient. For simple shear, `τ_xy = μ(du_x/dy)`, where `μ` is dynamic viscosity. Viscosity has SI unit Pa s. A larger viscosity means a larger shear stress is required to maintain the same velocity gradient. Non-Newtonian fluids do not follow this simple proportionality over the full range of shear rates; their apparent viscosity can depend on shear rate or time.\n\nThe momentum equation is the local conservation law for fluid motion. For an incompressible Newtonian fluid with constant viscosity, it can be written `ρ D𝐮/Dt = −∇p + μ∇²𝐮 + ρ𝐠`; the terms represent inertia, pressure force, viscous diffusion and body force. This is the Navier–Stokes equation in a common simplified form. It must be paired with continuity and boundary conditions. A full vector equation is not needed for every problem, but learners should recognise that Hagen–Poiseuille flow is a special solution under steady, fully developed, laminar, incompressible pipe-flow assumptions.\n\nTwo classic laminar geometries are useful beyond circular pipes. In Couette flow, one plate moves relative to another and the velocity profile is linear when pressure gradient is negligible. In plane Poiseuille flow, pressure drives flow between stationary parallel plates and the profile is parabolic; an inclined film also has a gravity component along the plane. For a particle moving slowly relative to a viscous fluid at particle Reynolds number much less than one, Stokes' drag is `F_D=3πμd_pu_rel`; do not use it when inertia or turbulence is important.\n\nFlow over a flat plate or submerged body creates a boundary layer in which velocity changes from zero at the wall to the external-flow value. For a smooth flat plate with zero pressure gradient and laminar boundary layer, the average skin-friction coefficient over length `L` is approximately `C_f,L=1.328/√Re_L`, where `Re_L=ρU∞L/μ`. The corresponding one-side skin-friction drag estimate is `D_f=(1/2)ρU∞²A C_f,L`. This correlation is not valid after transition or for strong pressure gradients, roughness and complex bodies; bluff-body pressure drag may dominate.\n\nThe no-slip boundary condition states that a viscous fluid in contact with a stationary solid surface has zero fluid velocity relative to that surface. This condition is a continuum model supported by a large body of experimental evidence for ordinary engineering flows. It produces a velocity gradient near the wall, and that gradient is the origin of wall shear stress."
       },
       {
         "heading": "2.2 Deriving the laminar pipe-flow profile",
@@ -139,6 +139,14 @@
       {
         "name": "Fully developed laminar pipe wall shear",
         "expr": "τ_w = ΔP D/(4L)"
+      },
+      {
+        "name": "Navier–Stokes (incompressible, constant-μ Newtonian)",
+        "expr": "ρD𝐮/Dt=−∇p+μ∇²𝐮+ρ𝐠"
+      },
+      {
+        "name": "Stokes drag on a sphere (`Re_p≪1`)",
+        "expr": "F_D=3πμd_pu_rel"
       }
     ],
     "memorise": [],
@@ -183,8 +191,8 @@
         "solution": "It supplies the wall boundary condition `u(R)=0`, which fixes the integration constant and produces the parabolic profile."
       },
       {
-        "prompt": "A fluid is shear-thinning. Why may Hagen–Poiseuille be unsuitable?",
-        "solution": "Its apparent viscosity changes with shear rate, so the Newtonian constitutive law used to derive the equation is invalid without an appropriate non-Newtonian model."
+        "prompt": "A sphere of diameter `100 μm` moves at `1.0×10⁻³ m s⁻¹` through a fluid with `μ=1.0×10⁻³ Pa s` and `ρ=1000 kg m⁻³`. Estimate Stokes drag and check particle Reynolds number.",
+        "solution": "`F_D=3πμd_pu_rel=9.42×10⁻¹⁰ N`; `Re_p=ρu_rel d_p/μ=0.10`, so the creeping-flow condition is plausible."
       }
     ],
     "checkpoint": "A pipe-flow problem gives a pressure drop, diameter and fluid viscosity. List the assumptions you must verify before using Hagen–Poiseuille, and explain why Reynolds number is checked first."
@@ -208,7 +216,7 @@
       },
       {
         "heading": "3.4 Metallurgical interpretation and equipment choices",
-        "body": "Packed beds appear in gas cleaning, filters, some reactors and heat-transfer equipment. Fluidised beds are used where particle–gas contact and mixing are valuable. A pressure-drop estimate helps select a blower or pump, size a line and detect operating changes such as plugging or loss of bed permeability. A rising pressure drop at fixed flow may indicate fouling, compaction or a change in particle distribution; it is not automatically evidence of a higher fluid viscosity.\n\nIn a real plant, the measured pressure difference may include elevation head, acceleration, taps and instrument-line effects. Separate the process model from the measurement model. Record whether the pressure is gauge, absolute or differential, and whether the reported friction factor is Darcy or Fanning. A calculation is only as defensible as its conventions and boundary conditions."
+        "body": "Packed beds appear in gas cleaning, filters, some reactors and heat-transfer equipment. Fluidised beds are used where particle–gas contact and mixing are valuable. A pressure-drop estimate helps select a blower or pump, size a line and detect operating changes such as plugging or loss of bed permeability. A rising pressure drop at fixed flow may indicate fouling, compaction or a change in particle distribution; it is not automatically evidence of a higher fluid viscosity.\n\nAt incipient fluidisation, the upward fluid pressure force balances the effective weight of solids per unit bed area. Thus `(ΔP/L)_mf≈(ρ_p−ρ_f)(1−ε_mf)g`; combine this force balance with the Ergun equation evaluated at minimum-fluidisation velocity to estimate `u_mf`. The particle density, fluid density and voidage at incipient fluidisation must be stated.\n\nFor flow through a porous medium at low Reynolds number, Darcy's law gives the superficial velocity `u=−(k_perm/μ)(dP/dx)`, where `k_perm` is intrinsic permeability in m². Do not confuse permeability with thermal conductivity or the Darcy friction factor. Flow across tube bundles is not a single-pipe problem: tube pitch, arrangement, number of rows, Reynolds number and bypass lanes affect pressure drop and heat transfer, so use a validated tube-bank correlation for the actual geometry.\n\nThe mechanical-energy balance for an incompressible fluid is often written `p/(ρg)+u²/(2g)+z+h_p = constant+h_L`; the pump head `h_p` supplies the elevation, velocity and loss terms. Venturi and orifice meters infer flow from differential pressure and a discharge coefficient; a Pitot-static tube estimates local velocity from stagnation-to-static pressure difference. A pump's hydraulic power is `P_h=ρgQH`, and shaft input is larger by the inverse efficiency.\n\nFor gases, density changes with pressure and temperature, so incompressible Bernoulli and constant-density pipe equations may fail. Check Mach number and use compressible-flow relations for nozzles and ducts. In a convergent nozzle, choking occurs when the throat reaches Mach 1; a convergent-divergent nozzle can accelerate the gas supersonically after the throat under the required pressure ratio. Vacuum systems are described by throughput `Q_th=pS` and conductance `C=Q_th/(p_1-p_2)`; the effective pumping speed is lower than the pump's nominal speed when connecting-line conductance is finite. A pressure-loss estimate must therefore include pipes, fittings and vacuum-line conductance as appropriate.\n\nIn a real plant, the measured pressure difference may include elevation head, acceleration, taps and instrument-line effects. Separate the process model from the measurement model. Record whether the pressure is gauge, absolute or differential, and whether the reported friction factor is Darcy or Fanning. A calculation is only as defensible as its conventions and boundary conditions."
       }
     ],
     "formulas": [
@@ -235,6 +243,22 @@
       {
         "name": "Superficial velocity",
         "expr": "u = Q/A_column"
+      },
+      {
+        "name": "Minimum-fluidisation force balance",
+        "expr": "(ΔP/L)_mf≈(ρ_p−ρ_f)(1−ε_mf)g"
+      },
+      {
+        "name": "Darcy porous-media law",
+        "expr": "u=−(k_perm/μ)(dP/dx)"
+      },
+      {
+        "name": "Pump hydraulic power",
+        "expr": "P_h=ρgQH"
+      },
+      {
+        "name": "Vacuum throughput",
+        "expr": "Q_th=pS`; conductance: `C=Q_th/(p_1−p_2)"
       }
     ],
     "memorise": [],
@@ -279,8 +303,8 @@
         "solution": "Its empirical coefficients are tied to the empty-column area convention. Interstitial velocity is higher by a void-fraction factor and cannot be substituted without reformulating the expression."
       },
       {
-        "prompt": "At fixed properties and bed structure, which Ergun contribution grows faster with velocity?",
-        "solution": "The inertial term grows as `u²`, while the viscous term grows as `u`; therefore the inertial contribution becomes relatively more important as velocity rises."
+        "prompt": "A bed has `ρ_p=2500 kg m⁻³`, `ρ_f=1.2 kg m⁻³` and `ε_mf=0.45`. Estimate the minimum-fluidisation pressure gradient.",
+        "solution": "`(ΔP/L)_mf≈(2500−1.2)(1−0.45)(9.81)=1.35×10⁴ Pa m⁻¹`. The estimate assumes a uniform bed and neglects wall/support effects."
       }
     ],
     "checkpoint": "A packed-bed filter shows a higher pressure drop than predicted at the same measured flow. Identify at least three physical or measurement causes, and state which additional observations would help distinguish plugging, compaction, channeling and a faulty pressure measurement."
@@ -300,11 +324,11 @@
       },
       {
         "heading": "4.3 Convection and radiation",
-        "body": "Convection transfers heat between a surface and a moving fluid. Newton's cooling law is `Q̇=hA(T_s-T_∞)`, where `h` is the convective heat-transfer coefficient. Its value depends on geometry, flow regime, fluid properties and boundary conditions; it is not a universal material constant. Correlations often use Nusselt, Reynolds and Prandtl numbers to estimate `h`.\n\nThermal radiation is electromagnetic energy emitted by matter. For a small grey surface exchanging radiation with a large isothermal enclosure,\n`Q̇=εσA(T_s⁴-T_sur⁴)`,\nwhere `ε` is emissivity and `σ=5.670×10⁻⁸ W m⁻² K⁻⁴`. Absolute temperature in kelvin is required. Radiation rises strongly with temperature because of the fourth-power dependence. A real furnace may involve view factors, participating gases and multiple surfaces; the simple enclosure model is an estimate, not a full furnace radiation network."
+        "body": "Convection transfers heat between a surface and a moving fluid. Newton's cooling law is `Q̇=hA(T_s-T_∞)`, where `h` is the convective heat-transfer coefficient. Its value depends on geometry, flow regime, fluid properties and boundary conditions; it is not a universal material constant. Correlations often use Nusselt, Reynolds and Prandtl numbers to estimate `h`.\n\nFor fully developed turbulent flow in a smooth circular tube, the Dittus–Boelter correlation is a common first estimate: `Nu=0.023Re^0.8Pr^n`, with `n≈0.4` when the fluid is heated and `n≈0.3` when it is cooled. It is not a universal formula; verify the Reynolds/Prandtl range, tube development length, property evaluation temperature and surface condition before use. Natural-convection correlations use Rayleigh and Prandtl numbers and depend on orientation and geometry; choose a correlation for the actual plate, cylinder or enclosure rather than reusing a forced-flow relation.\n\nThermal radiation is electromagnetic energy emitted by matter. For a small grey surface exchanging radiation with a large isothermal enclosure,\n`Q̇=εσA(T_s⁴-T_sur⁴)`,\nwhere `ε` is emissivity and `σ=5.670×10⁻⁸ W m⁻² K⁻⁴`. Absolute temperature in kelvin is required. Radiation rises strongly with temperature because of the fourth-power dependence. A real furnace may involve view factors, participating gases and multiple surfaces; the simple enclosure model is an estimate, not a full furnace radiation network."
       },
       {
         "heading": "4.4 Metallurgical applications and model selection",
-        "body": "Heat-transfer models support furnace sizing, refractory selection, casting cooling estimates, heat treatment and thermal protection. The dominant mechanism changes with the process: conduction through a refractory, convection to a cooling fluid and radiation across a hot furnace chamber can act simultaneously. Build a resistance network only when the physical paths and boundary conditions justify it.\n\nFor a casting, latent heat released during solidification changes the energy balance. A simple sensible-heat cooling calculation cannot predict a solidification plateau unless latent heat and phase-change behaviour are included. For refractory design, conductivity can vary with temperature and porosity; a constant-`k` model should be labelled as an approximation. Report whether temperatures are surface, bulk-fluid or furnace-gas values."
+        "body": "Heat-transfer models support furnace sizing, refractory selection, casting cooling estimates, heat treatment and thermal protection. The dominant mechanism changes with the process: conduction through a refractory, convection to a cooling fluid and radiation across a hot furnace chamber can act simultaneously. Build a resistance network only when the physical paths and boundary conditions justify it.\n\nTransient conduction in a semi-infinite solid with an imposed surface-temperature step has the error-function solution `[(T(x,t)−T_i)/(T_s−T_i)]=erfc[x/(2√(α_t t))]`. A finite slab or cylinder requires finite-body solutions, Heisler charts or a numerical method; a finite-difference scheme discretises the heat equation in space and time. For a one-dimensional explicit scheme, the Fourier number `Fo=α_tΔt/(Δx)²` must satisfy a stability restriction (for the simple uniform-grid scheme, `Fo≤1/2`). State the boundary conditions and whether latent heat is included.\n\nInsulation has a critical radius because adding insulation increases the outer heat-transfer area while increasing conduction resistance. For a long cylinder, `r_c=k_ins/h`; for a sphere, `r_c=2k_ins/h`. Adding insulation below the critical radius can initially increase heat loss; above it, heat loss decreases. This is a geometric effect and should not be confused with a recommendation to use less insulation in a real furnace, where other constraints dominate.\n\nA heat exchanger transfers energy between hot and cold streams. For an overall coefficient `U` and area `A`, `Q̇=UAΔT_lm`, where `ΔT_lm=(ΔT_1−ΔT_2)/ln(ΔT_1/ΔT_2)` is the logarithmic mean temperature difference; define terminal differences for parallel or counter-current flow consistently. Casting solidification time is often estimated with Chvorinov's rule `t_s=B(V/A)^n`, with `n` near 2 in a simple moulding context; `B` is empirical and depends on mould/alloy conditions.\n\nRadiation between real surfaces requires emissivity, view factors and surface resistances. A radiation shield reduces net exchange by adding radiative resistance; multiple shields can reduce transfer further if their emissivity and geometry are known. Participating furnace gases can absorb and emit radiation, so a surface-to-surface grey enclosure model is not sufficient for every furnace. Use a gas-radiation model or validated furnace correlation where required.\n\nFor a casting, latent heat released during solidification changes the energy balance. A simple sensible-heat cooling calculation cannot predict a solidification plateau unless latent heat and phase-change behaviour are included. For refractory design, conductivity can vary with temperature and porosity; a constant-`k` model should be labelled as an approximation. Report whether temperatures are surface, bulk-fluid or furnace-gas values."
       }
     ],
     "formulas": [
@@ -337,8 +361,32 @@
         "expr": "Q̇=hA(T_s-T_∞)"
       },
       {
+        "name": "Dittus–Boelter (turbulent internal flow)",
+        "expr": "Nu=0.023Re^0.8Pr^n` (`n≈0.4` heating, `0.3` cooling; check applicability)"
+      },
+      {
         "name": "Grey-surface radiation to a large enclosure",
         "expr": "Q̇=εσA(T_s⁴-T_sur⁴)"
+      },
+      {
+        "name": "Critical insulation radius, cylinder",
+        "expr": "r_c=k_ins/h`; sphere: `r_c=2k_ins/h"
+      },
+      {
+        "name": "Semi-infinite solid surface-step solution",
+        "expr": "(T−T_i)/(T_s−T_i)=erfc[x/(2√(α_t t))]"
+      },
+      {
+        "name": "Explicit 1-D finite-difference Fourier number",
+        "expr": "Fo=α_tΔt/(Δx)²` (simple scheme stable for `Fo≤1/2`)"
+      },
+      {
+        "name": "Heat-exchanger LMTD",
+        "expr": "ΔT_lm=(ΔT_1−ΔT_2)/ln(ΔT_1/ΔT_2)`; `Q̇=UAΔT_lm"
+      },
+      {
+        "name": "Chvorinov's rule",
+        "expr": "t_s=B(V/A)^n"
       }
     ],
     "memorise": [],
@@ -385,8 +433,8 @@
         "solution": "The fourth-power radiation law is defined on the absolute thermodynamic temperature scale; Celsius raised to the fourth power has no physical meaning here."
       },
       {
-        "prompt": "A body has `Bi=0.04`. What does this suggest about a lumped-capacitance approximation?",
-        "solution": "Since `Bi<0.1`, internal temperature gradients are likely small enough for a first lumped estimate, subject to the geometry and boundary assumptions."
+        "prompt": "A heat exchanger has terminal temperature differences of 100 K and 50 K, with `U=500 W m⁻² K⁻¹` and `A=2.0 m²`. Estimate heat duty using LMTD.",
+        "solution": "`ΔT_lm=(100−50)/ln(100/50)=72.1 K`; `Q̇=UAΔT_lm=500×2×72.1=72.1 kW`."
       }
     ],
     "checkpoint": "A steel casting cools in a mould while the mould loses heat to the surroundings. Draw the sequence of heat-transfer resistances and identify where latent heat enters the energy balance. State which data are needed before a cooling-time prediction can be trusted."
@@ -410,7 +458,7 @@
       },
       {
         "heading": "5.4 Metallurgical applications and coupled transport",
-        "body": "Diffusion controls processes such as carburising, decarburising, homogenisation, oxidation, reduction and solute redistribution during solidification. A diffusion calculation should identify the species, phase, temperature, boundary condition, diffusion distance and time. The diffusion coefficient can vary by orders of magnitude with temperature, so quoting a value without its temperature and phase is incomplete.\n\nAt a gas–liquid or liquid–solid interface, chemical reaction and transport may occur in series. A reaction can be fast while the overall rate is limited by transport to the interface; alternatively, slow surface kinetics may dominate. In casting, solute is redistributed by both diffusion and fluid flow. The appropriate model depends on whether the liquid is mixed, whether the solid can back-diffuse, and how quickly the interface advances."
+        "body": "Diffusion controls processes such as carburising, decarburising, homogenisation, oxidation, reduction and solute redistribution during solidification. A diffusion calculation should identify the species, phase, temperature, boundary condition, diffusion distance and time. The diffusion coefficient can vary by orders of magnitude with temperature, so quoting a value without its temperature and phase is incomplete.\n\nWhen a species diffuses through a moving mixture, total molar flux includes both molecular diffusion and bulk motion. For a binary mixture, `N_A=J_A+y_A(N_A+N_B)`; equimolar counterdiffusion has `N_A+N_B=0`, while diffusion of A through stagnant B has `N_B=0` and a non-zero bulk-flow contribution. The driving force for a finite concentration change may be expressed using a logarithmic mean concentration difference, `ΔC_lm=(ΔC_1−ΔC_2)/ln(ΔC_1/ΔC_2)`, when the end differences are positive and the chosen film model justifies it.\n\nIn very small pores, the molecular mean free path can become comparable to pore radius and molecule–wall collisions dominate. This is Knudsen diffusion. For a cylindrical pore of radius `r_p`, `D_K=(2/3)r_p√(8RT/(πM_A))`; when molecular and Knudsen resistances act in series, a common Bosanquet approximation is `1/D_eff=1/D_AB+1/D_K`. Use consistent SI units and distinguish pore diffusivity from effective diffusivity in a tortuous porous solid.\n\nMany metallurgical separations are staged. In a counter-current leaching or extraction cascade, fresh solvent contacts the most depleted solid/raffinate while the richest feed contacts the most loaded solvent, maintaining a driving force along the equipment. An ideal-stage calculation combines an equilibrium relation with an operating line; the number of theoretical stages is found by stepping between the two relations (the graphical McCabe–Thiele construction for suitable systems). Real stages have finite efficiency, so theoretical stage count is not automatically the number of physical vessels.\n\nAt a gas–liquid or liquid–solid interface, chemical reaction and transport may occur in series. A reaction can be fast while the overall rate is limited by transport to the interface; alternatively, slow surface kinetics may dominate. In casting, solute is redistributed by both diffusion and fluid flow. The appropriate model depends on whether the liquid is mixed, whether the solid can back-diffuse, and how quickly the interface advances."
       }
     ],
     "formulas": [
@@ -441,6 +489,22 @@
       {
         "name": "Schmidt number",
         "expr": "Sc=μ/(ρD_{AB})"
+      },
+      {
+        "name": "Binary total molar flux",
+        "expr": "N_A=J_A+y_A(N_A+N_B)"
+      },
+      {
+        "name": "Logarithmic mean concentration difference",
+        "expr": "ΔC_lm=(ΔC_1−ΔC_2)/ln(ΔC_1/ΔC_2)"
+      },
+      {
+        "name": "Knudsen diffusivity",
+        "expr": "D_K=(2/3)r_p√(8RT/(πM_A))"
+      },
+      {
+        "name": "Bosanquet approximation",
+        "expr": "1/D_eff=1/D_AB+1/D_K"
       }
     ],
     "memorise": [],
@@ -487,8 +551,8 @@
         "solution": "Stirring reduces fluid-side boundary-layer resistance, but it does not remove the slow diffusion resistance inside the solid."
       },
       {
-        "prompt": "What information is essential when selecting a diffusion coefficient for an alloy?",
-        "solution": "The diffusing species, host phase, temperature, composition range and units must match the process."
+        "prompt": "Estimate Knudsen diffusivity for a gas of molar mass `0.028 kg mol⁻¹` in a pore of radius `1.0 μm` at `1000 K`. Use `R=8.314 J mol⁻¹ K⁻¹`.",
+        "solution": "`D_K=(2/3)(1.0×10⁻⁶)√[8(8.314)(1000)/(π×0.028)]≈5.8×10⁻⁴ m² s⁻¹`. This is a pore-scale estimate; tortuosity and porosity affect effective diffusivity."
       }
     ],
     "checkpoint": "A carburising process is limited by carbon transfer from a gas to a steel surface and then by diffusion into the steel. Draw the two resistances in series, identify the relevant concentration gradients and explain how increasing gas flow differs from increasing temperature."
