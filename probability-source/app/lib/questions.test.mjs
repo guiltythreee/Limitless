@@ -178,14 +178,14 @@ test("Gamma-Poisson posterior prediction includes parameter uncertainty", () => 
 });
 
 test("the curated final bank covers every Probability lesson", () => {
-  assert.equal(activeQuestions.length, 617);
-  assert.equal(allQuestions.length, 651);
+  assert.equal(activeQuestions.length, 618);
+  assert.equal(allQuestions.length, 652);
   assert.equal(archivedQuestions.length, 34);
-  assert.equal(new Set(activeQuestions.map(({ item }) => item.source)).size, 617);
-  assert.equal(new Set(allQuestions.map(({ item }) => item.source)).size, 651);
-  assert.equal(activeQuestions.filter(({ item }) => !item.numericAnswer).length, 586);
+  assert.equal(new Set(activeQuestions.map(({ item }) => item.source)).size, 618);
+  assert.equal(new Set(allQuestions.map(({ item }) => item.source)).size, 652);
+  assert.equal(activeQuestions.filter(({ item }) => !item.numericAnswer).length, 587);
   assert.equal(activeQuestions.filter(({ item }) => !!item.numericAnswer).length, 31);
-  assert.equal(allQuestions.filter(({ item }) => !item.numericAnswer).length, 610);
+  assert.equal(allQuestions.filter(({ item }) => !item.numericAnswer).length, 611);
   assert.equal(allQuestions.filter(({ item }) => !!item.numericAnswer).length, 41);
 });
 
@@ -467,11 +467,11 @@ test("shrinking Uniform(0,1) intervals handle the initial support truncation", (
 
 
 test("the curated Probability bank has complete schemas and worked distractor rationales", () => {
-  assert.equal(activeQuestions.length, 617);
+  assert.equal(activeQuestions.length, 618);
   const numeric = activeQuestions.filter(({ item }) => item.numericAnswer);
   const multipleChoice = activeQuestions.filter(({ item }) => !item.numericAnswer);
   assert.equal(numeric.length, 31);
-  assert.equal(multipleChoice.length, 586);
+  assert.equal(multipleChoice.length, 587);
 
   for (const { item } of numeric) {
     assert.equal(item.options.length, 0, item.source);
@@ -569,7 +569,7 @@ test("bounded random-walk optional-stopping explanations justify the limiting st
 });
 
 
-test("martingale bank receives an independent nine-item answer and assumption audit", () => {
+test("martingale bank receives an independent ten-item answer and assumption audit", () => {
   const bySource = new Map(allQuestions.map(({ item }) => [item.source, item]));
   const expected = {
     "new-J16": 3,
@@ -581,6 +581,7 @@ test("martingale bank receives an independent nine-item answer and assumption au
     "new-J19": 0,
     "new-K24": 3,
     "new-MART-09": 1,
+    "new-MART-10": 0,
   };
   for (const [source, answer] of Object.entries(expected)) {
     assert.ok(bySource.has(source), source + " must remain active");
@@ -610,6 +611,14 @@ test("martingale bank receives an independent nine-item answer and assumption au
   const counterexample = bySource.get("new-MART-09");
   assert.match(counterexample.explanation, /constant expectations are necessary.*not sufficient/i);
   assert.match(counterexample.explanation, /E\[M₂\|F₁\]=0/);
+
+  const trading = bySource.get("new-MART-10");
+  assert.match(trading.question, /two-period trading desk/i);
+  assert.match(trading.explanation, /No independence between ξ₁ and ξ₂ is assumed/);
+  assert.match(trading.explanation, /Var\(Π\)=4\+20=24/);
+  assert.equal(trading.options[trading.answer], "E[Π]=0 and Var(Π)=24");
+  assert.ok(Math.abs(4 + 4 * ((3 ** 2 + 1 ** 2) / 2) - 24) < 1e-12);
+  assert.equal(4 * ((3 ** 2 + 1 ** 2) / 2), 20);
 });
 
 test("advanced Probability lessons include guided proof and counterexample practice", () => {
