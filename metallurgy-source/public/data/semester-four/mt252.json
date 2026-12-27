@@ -32,7 +32,7 @@
       },
       {
         "name": "Atomic-size mismatch screening",
-        "expr": "δ_r=|r_A-r_B|/r_A×100%` (state the chosen solvent radius `r_A`)"
+        "expr": "`δ_r=|r_A-r_B|/r_A×100%` (state the chosen solvent radius `r_A`)"
       },
       {
         "name": "Relation 4",
