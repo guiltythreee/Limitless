@@ -51,7 +51,8 @@ function parseTranche(markdown) {
           const raw = value.slice(2).replace(/\.$/, "");
           const colon = raw.indexOf(":");
           const name = colon > 0 ? raw.slice(0, colon).trim() : "Relation " + (formulas.length + 1);
-          const expr = (colon > 0 ? raw.slice(colon + 1) : raw).trim().replace(/^\x60|\x60$/g, "");
+          const exprRaw = (colon > 0 ? raw.slice(colon + 1) : raw).trim();
+          const expr = exprRaw.startsWith("`") && exprRaw.endsWith("`") ? exprRaw.slice(1, -1) : exprRaw;
           if (expr) formulas.push({ name, expr });
         }
       }
