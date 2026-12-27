@@ -591,3 +591,33 @@ The earlier 289-question total already included the nine `random-variables` item
 - No key mismatch was found in this nine-question slice. This is answer-key cold-solve verification, not a full distractor-quality or cognitive-demand certification.
 
 The cumulative unique cold-solve set is now **319 of 638 active questions across 28 complete lesson banks**, leaving **319 active questions outside this targeted cold-solve record**. The full-bank cold-solve and complete cognitive-demand/distractor audit remain open.
+
+
+## 28 December extension: conditional expectation and total variance (12/12)
+
+**Scope:** all 12 active questions in the `conditional-expectation` lesson bank. The answer checks below derive each result independently from the conditioning event or conditional law.
+
+| Stable key | Independent verification |
+|---|---|
+| `conditional-expectation:0` | Given the first die is \(N=n\), the expected sum of the next \(n\) dice is \(3.5n\). Thus \(E[S]=3.5E[N]=3.5^2=12.25\). |
+| `conditional-expectation:1` | The seven ordered outcomes with minimum 3 are \((3,3)\) and the six orders pairing 3 with 4, 5 or 6. The maximum totals \(3+2(4+5+6)=33\), so its mean is \(33/7\approx4.714\). |
+| `conditional-expectation:2` | With fixed envelope amounts \(x,2x\), each is selected with probability 1/2. Switching changes the amount by \(+x\) or \(-x\), so expected change is zero. |
+| `conditional-expectation:3` | Given the maximum is 6 there are 11 ordered outcomes. The first coordinate sums to \(6\cdot6+(1+2+3+4+5)=51\), giving \(51/11\approx4.636\). |
+| `conditional-expectation:4` | By total variance, \(\operatorname{Var}(Y)=E[1]+\operatorname{Var}(X)=1+4=5\). |
+| `conditional-expectation:5` | The group mean is 12, so between-group variance is \(((10-12)^2+(14-12)^2)/2=4\). Adding within-group variance 4 gives 8. |
+| `conditional-expectation:6` | \(P(X>Y^2)=\int_0^1(1-y^2)dy=2/3\). The truncated first moment is \(\int_0^1\int_{y^2}^1x\,dx\,dy=2/5\), hence the conditional mean is \((2/5)/(2/3)=3/5\). |
+| `conditional-expectation:7` | Since \(N=0\) contributes zero to the numerator, \(E[N\mid N\ge1]=E[N]/P(N\ge1)=2/(1-e^{-2})\approx2.313\). |
+| `conditional-expectation:8` | For a compound Poisson sum with rate 3, \(\operatorname{Var}(S)=3E[X^2]\). For \(X\sim U(0,20)\), \(E[X^2]=400/3\), so variance is 400. |
+| `conditional-expectation:9` | Given \(N\), \(\operatorname{Var}(S\mid N)=N(35/12)\) and \(E[S\mid N]=3.5N\). Total variance is \(3.5(35/12)+3.5^2(35/12)=45.9375\), which rounds to 45.94. |
+| `conditional-expectation:10` | Conditioning on every roll being even gives \(P(N=n\mid\text{all even})=(2/3)(1/3)^{n-1}\). This is geometric with mean \(3/2\). |
+| `conditional-expectation:11` | The conditional expectation \(Z=E[X\mid\mathcal G]\) is the \(L^2\) projection. Since \(X-Z\) is orthogonal to the \(\mathcal G\)-measurable variable \(Z-U\), expansion gives \(E[(X-U)^2]=E[(X-Z)^2]+E[(Z-U)^2]\). |
+
+### Quality observations
+
+- The bank meaningfully tests the tower property, conditioning on order-statistic events, the two-envelope symmetry issue, total variance, truncated expectations, zero-truncated Poisson means, compound Poisson variance, and the Hilbert-space projection property of conditional expectation.
+- Questions 0 and 9 are related random-sum examples, but test different moments: the first uses iterated expectation, while the latter requires both components of total variance.
+- Questions 4 and 5 both use total variance, but one is a conditional Gaussian model and the other is a two-group mixture. They are useful complementary settings rather than identical calculations.
+- The final (L^2) projection item is a proof-oriented advanced question and correctly states the square-integrability and measurability conditions needed for the orthogonality argument.
+- No answer-key mismatch was found in this 12-question slice. This is independent answer verification, not a complete distractor or cognitive-demand audit.
+
+The cumulative unique cold-solve set is now **331 of 638 active questions across 29 complete lesson banks**, leaving **307 active questions outside this targeted cold-solve record**. The full-bank cold-solve and complete cognitive-demand/distractor audit remain open.
