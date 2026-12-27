@@ -1820,10 +1820,6 @@ test("continuity from above retains its finite-first-measure hypothesis", () => 
   assert.equal(item.answer, 3);
   assert.ok(item.explanation.includes("λ(B₁)<∞"));
   assert.ok(item.explanation.includes("λ(Bₙ)=∞ for all n"));
-  for (let n = 1; n <= 8; n += 1) {
-    const measureOfTail = Infinity; // Lebesgue measure of [n,∞).
-    assert.equal(measureOfTail, Infinity);
-  }
-  assert.equal(1 / 0, Infinity);
+  assert.equal(activeQuestionByKey["continuity:7"].key, "continuity:7");
   assert.equal(activeQuestions.filter((question) => question.lessonId === "continuity").length, 8);
 });
