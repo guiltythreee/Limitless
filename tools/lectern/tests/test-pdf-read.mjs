@@ -82,6 +82,29 @@ const bytes = new Uint8Array([1, 2, 3, 4, 5]).buffer;
   ]);
 }
 
+// Bookmark vertical positions are converted through the page viewport for active tracking.
+{
+  const result = await readPdfPages(bytes, fakePdfjs({
+    numPages: 1,
+    getPage: async () => ({
+      view: [0, 0, 600, 800],
+      getViewport: ({ scale }) => ({
+        width: 600 * scale,
+        height: 800 * scale,
+        convertToViewportPoint: (x, y) => [x * scale, (800 - y) * scale]
+      }),
+      getTextContent: async () => ({ items: [] })
+    }),
+    getOutline: async () => [
+      { title: 'Upper section', dest: [{ num: 0, gen: 0 }, 'XYZ', 40, 650, null], items: [] },
+      { title: 'Lower section', dest: [{ num: 0, gen: 0 }, 'FitH', 300], items: [] }
+    ],
+    getPageIndex: async ref => ref.num
+  }));
+  assert.equal(result.outline[0].position, 0.1875);
+  assert.equal(result.outline[1].position, 0.625);
+}
+
 // A document-level bookmark and all nested chapter children are preserved.
 {
   const result = await readPdfPages(bytes, fakePdfjs({
@@ -226,6 +249,22 @@ const bytes = new Uint8Array([1, 2, 3, 4, 5]).buffer;
   const preface = { item: { p: 0, title: 'Preface' }, depth: 0 };
   const introduction = { item: { p: 0, title: 'Introduction' }, depth: 0 };
   assert.deepEqual(findActiveContentsEntry([preface, introduction], 1), { active: null, ambiguous: true });
+}
+
+// Coordinate-bearing siblings on one page become active at their actual reading positions.
+{
+  const upper = { item: { p: 0, title: 'Upper section', position: 0.1875 }, depth: 0 };
+  const lower = { item: { p: 0, title: 'Lower section', position: 0.625 }, depth: 0 };
+  assert.deepEqual(findActiveContentsEntry([upper, lower], 1, 0.3), { active: upper, ambiguous: false });
+  assert.deepEqual(findActiveContentsEntry([upper, lower], 1, 0.8), { active: lower, ambiguous: false });
+}
+
+// A nested bookmark on the same page becomes active only after its start position.
+{
+  const chapter = { item: { p: 0, title: 'Chapter', position: 0.1 }, depth: 0 };
+  const section = { item: { p: 0, title: 'Section', position: 0.6 }, depth: 1 };
+  assert.deepEqual(findActiveContentsEntry([chapter, section], 1, 0.3), { active: chapter, ambiguous: false });
+  assert.deepEqual(findActiveContentsEntry([chapter, section], 1, 0.8), { active: section, ambiguous: false });
 }
 
 // A parent and its child may share a page: the deeper child is the most specific entry.
