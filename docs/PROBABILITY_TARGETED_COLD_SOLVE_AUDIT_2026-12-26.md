@@ -1591,3 +1591,10 @@ All eight active `gamblers-ruin` items were independently checked.
 - The bank progresses from the first-step harmonic equation and boundary values to the matrix solution, almost-sure absorption condition, and expected absorption time.
 - The two numerical hitting-probability items use the same two-state recurrence with different transition probabilities. The asymmetric (3/5) case is more informative; the symmetric (1/3) case is a candidate for retirement as a parameter-only repetition.
 - No answer-key mismatch was found.
+
+
+## Seventh redundancy pass — repeated two-state absorption calculation
+
+`gamblers-ruin:1` (`gamblers-ruin-b05`) was retired without replacement. It uses a symmetric two-state first-step system and yields (1/3); the retained asymmetric two-state example at `gamblers-ruin:5` tests the same method with a less trivial system and yields (3/5). The retired key remains available for historical records.
+
+Current bank: **625 active questions** (593 MCQ, 32 numeric-response), with **24 archived** (15 MCQ, 9 numeric-response). All 638 questions active before the redundancy passes were independently cold-solved; all thirteen subsequently retired items were included in that verification, and all 625 remaining active questions have independently checked keys.
