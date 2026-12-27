@@ -529,8 +529,26 @@ try {
   const sectionTwoFrame = await frameContaining("#section-two");
   await sectionTwoFrame.locator("#section-two").scrollIntoViewIfNeeded();
   await sectionTwoFrame.locator("#section-three").scrollIntoViewIfNeeded();
-  await page.waitForFunction(() => document.querySelector('.lc-epub-contents-list [aria-current="location"]')?.textContent === "Section Three",
-    { timeout: 8_000 });
+  try {
+    await page.waitForFunction(() => document.querySelector('.lc-epub-contents-list [aria-current="location"]')?.textContent === "Section Three",
+      { timeout: 8_000 });
+  } catch (error) {
+    const snapshot = await sectionTwoFrame.evaluate(() => {
+      const two = document.querySelector("#section-two");
+      const three = document.querySelector("#section-three");
+      const page = document.querySelector(".epub-container");
+      return {
+        scrollTop: page?.scrollTop,
+        viewport: page?.getBoundingClientRect().toJSON(),
+        sectionTwo: two?.getBoundingClientRect().toJSON(),
+        sectionThree: three?.getBoundingClientRect().toJSON(),
+        activeContents: parent.document.querySelector('.lc-epub-contents-list [aria-current="location"]')?.textContent,
+        chapterTitle: parent.document.querySelector(".lc-epub-chapter-title")?.textContent
+      };
+    });
+    throw new Error("EPUB subsection relocation did not activate Section Three. Snapshot: " +
+      JSON.stringify(snapshot) + "; browser errors: " + pageErrors.join(" | ") + "; " + error.message);
+  }
 
   await page.locator('select[aria-label="Go to chapter"]').selectOption({ label: "Chapter Two" });
   await page.waitForFunction(() => document.querySelector(".lc-epub-chapter-title")?.textContent === "Chapter Two");
