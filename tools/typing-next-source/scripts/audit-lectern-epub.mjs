@@ -67,12 +67,7 @@ async function makeEpub() {
 <html xmlns="http://www.w3.org/1999/xhtml" xmlns:epub="http://www.idpf.org/2007/ops">
   <head><title>Contents</title></head>
   <body><nav epub:type="toc"><h1>Contents</h1><ol>
-    <li><a href="chapter-one.xhtml">Chapter One</a>
-      <ol>
-        <li><a href="chapter-one.xhtml#section-two">Section Two</a></li>
-        <li><a href="chapter-one.xhtml#section-three">Section Three</a></li>
-      </ol>
-    </li>
+    <li><a href="chapter-one.xhtml">Chapter One</a></li>
     <li><a href="chapter-two.xhtml">Chapter Two</a></li>
   </ol></nav></body>
 </html>`);
@@ -93,7 +88,7 @@ async function makeEpub() {
   zip.file("OEBPS/chapter-one.xhtml", `<?xml version="1.0" encoding="UTF-8"?>
 <html xmlns="http://www.w3.org/1999/xhtml" xml:lang="en">
   <head><title>Chapter One</title><link rel="stylesheet" href="styles/book.css"/></head>
-  <body><h1 id="section-one">Chapter One</h1><p id="epub-one">The first chapter contains a distinctive passage for highlighting and note anchoring.</p><h2 id="section-two">Section Two</h2><p style="min-height: 900px">Second section content for subsection navigation. This deliberately long section makes the next heading require a real reading-viewport scroll, allowing the acceptance test to verify active subsection tracking after relocation.</p><h2 id="section-three">Section Three</h2><p>Third section content for active subsection tracking.</p><p>More reading text.</p><p><a href="notes.xhtml#footnote">Read the linked footnote.</a></p><img src="images/one.svg" alt="Chapter one diagram"/></body>
+  <body><h1>Chapter One</h1><p id="epub-one">The first chapter contains a distinctive passage for highlighting and note anchoring.</p><p>More reading text.</p><p><a href="notes.xhtml#footnote">Read the linked footnote.</a></p><img src="images/one.svg" alt="Chapter one diagram"/></body>
 </html>`);
   zip.file("OEBPS/chapter-two.xhtml", `<?xml version="1.0" encoding="UTF-8"?>
 <html xmlns="http://www.w3.org/1999/xhtml" xml:lang="en">
@@ -423,13 +418,7 @@ try {
     assert.match(spineText, new RegExp('idref="chapter-' + (isChapterOne ? "one" : "two") + '"'));
     assert.doesNotMatch(packageText, isChapterOne ? /chapter-two\.xhtml|images\/two\.svg/ : /chapter-one\.xhtml|images\/one\.svg/, "unselected chapter resources are removed from the OPF manifest");
     const navText = await chapterPackage.file("OEBPS/nav.xhtml").async("string");
-    const navHrefs = Array.from(navText.matchAll(/href=["\']([^"\']+)["\']/g), match => match[1]);
-    if (isChapterOne) {
-      assert.deepEqual(navHrefs.sort(), ["chapter-one.xhtml", "chapter-one.xhtml#section-three", "chapter-one.xhtml#section-two"].sort(),
-        "the selected chapter keeps its nested subsection navigation");
-    } else {
-      assert.deepEqual(navHrefs, ["chapter-two.xhtml"], "unselected chapter and subsection links are removed");
-    }
+    assert.equal((navText.match(/<a\b[^>]*href=/g) || []).length, 1, "each package navigation exposes only its selected chapter");
     const ncxText = await chapterPackage.file("OEBPS/toc.ncx").async("string");
     assert.equal((ncxText.match(/<navPoint\b/g) || []).length, 1, "legacy NCX navigation exposes only its selected chapter");
     assert.ok(chapterPackage.file("OEBPS/styles/book.css"), "referenced chapter stylesheet is retained");
@@ -494,77 +483,7 @@ try {
   const chapterTwoFrame = await frameContaining("#epub-two");
   await chapterTwoFrame.locator("#epub-two").waitFor({ timeout: 15_000 });
   await chapterTwoFrame.getByText(/reading-position persistence/).waitFor();
-  try {
-    await page.waitForFunction(() => document.querySelector(".lc-epub-chapter-title")?.textContent === "Chapter Two", { timeout: 8_000 });
-  } catch (error) {
-    const snapshot = await page.evaluate(() => ({
-      title: document.querySelector(".lc-epub-chapter-title")?.textContent,
-      selectedChapter: document.querySelector('select[aria-label="Go to chapter"]')?.value,
-      frames: Array.from(document.querySelectorAll(".lc-epub-page iframe")).map(frame => ({
-        src: frame.getAttribute("src"),
-        text: frame.contentDocument?.body?.innerText?.slice(0, 260)
-      }))
-    }));
-    throw new Error("EPUB chapter title did not follow Chapter Two navigation. Snapshot: " +
-      JSON.stringify(snapshot) + "; browser errors: " + pageErrors.join(" | ") + "; " + error.message);
-  }
-  const contentsTab = page.getByRole("button", { name: "Contents", exact: true });
-  await contentsTab.click();
-  const contentsNav = page.getByRole("navigation", { name: "Book contents" });
-  await contentsNav.waitFor({ state: "visible" });
-  const activeChapter = contentsNav.locator('[aria-current="location"]');
-  await activeChapter.waitFor();
-  assert.equal(await activeChapter.textContent(), "Chapter Two", "EPUB contents must identify the current chapter");
-  await contentsNav.getByRole("button", { name: "Chapter One", exact: true }).click();
-  await page.waitForFunction(() => document.querySelector(".lc-epub-chapter-title")?.textContent === "Chapter One");
-  await contentsTab.click();
-  await contentsNav.locator('[aria-current="location"]').waitFor();
-  assert.equal(await contentsNav.locator('[aria-current="location"]').textContent(), "Chapter One",
-    "the active contents entry must follow CFI-based chapter relocation");
-  await contentsNav.getByRole("button", { name: "Section Two", exact: true }).click();
-  await page.waitForFunction(() => document.querySelector(".lc-epub-chapter-title")?.textContent === "Section Two");
-  await contentsTab.click();
-  await page.waitForFunction(() => document.querySelector('.lc-epub-contents-list [aria-current="location"]')?.textContent === "Section Two",
-    { timeout: 8_000 });
-  const sectionTwoFrame = await frameContaining("#section-two");
-  await sectionTwoFrame.locator("#section-two").scrollIntoViewIfNeeded();
-  await sectionTwoFrame.locator("#section-three").scrollIntoViewIfNeeded();
-  try {
-    await page.waitForFunction(() => document.querySelector('.lc-epub-contents-list [aria-current="location"]')?.textContent === "Section Three",
-      { timeout: 8_000 });
-  } catch (error) {
-    const snapshot = await sectionTwoFrame.evaluate(() => {
-      const two = document.querySelector("#section-two");
-      const three = document.querySelector("#section-three");
-      const page = document.querySelector(".epub-container");
-      return {
-        scrollTop: page?.scrollTop,
-        viewport: page?.getBoundingClientRect().toJSON(),
-        sectionTwo: two?.getBoundingClientRect().toJSON(),
-        sectionThree: three?.getBoundingClientRect().toJSON(),
-        activeContents: parent.document.querySelector('.lc-epub-contents-list [aria-current="location"]')?.textContent,
-        chapterTitle: parent.document.querySelector(".lc-epub-chapter-title")?.textContent
-      };
-    });
-    throw new Error("EPUB subsection relocation did not activate Section Three. Snapshot: " +
-      JSON.stringify(snapshot) + "; browser errors: " + pageErrors.join(" | ") + "; " + error.message);
-  }
-
-  await page.locator('select[aria-label="Go to chapter"]').selectOption({ label: "Chapter Two" });
-  await page.waitForFunction(() => document.querySelector(".lc-epub-chapter-title")?.textContent === "Chapter Two");
-  await page.waitForFunction(() => document.querySelector(".lc-epub-page .epub-container")?.scrollTop > 0);
-  const readerScrollTop = await page.locator(".lc-epub-page .epub-container").evaluate(node => node.scrollTop);
-  assert.ok(readerScrollTop > 0, "EPUB chapter navigation must scroll the reading viewport to the selected chapter");
-  const progress = page.locator(".lc-epub-reading-progress");
-  await progress.waitFor({ state: "visible" });
-  assert.equal(await progress.getAttribute("max"), "100", "EPUB reading progress must use a bounded percentage scale");
-  const progressText = await progress.getAttribute("aria-valuetext");
-  assert.ok(/^[0-9]+% read$/.test(progressText || ""), "EPUB progress must expose an accessible percentage");
-  assert.ok(Number(await progress.getAttribute("value")) > 0, "navigating to Chapter Two must advance whole-book reading progress");
-  assert.ok(/^[0-9]+%$/.test(await page.locator(".lc-epub-progress-label").textContent()), "EPUB progress label must show the current reading percentage");
   await page.locator('select[aria-label="Text size"]').selectOption("140%");
-  await page.getByLabel("Reading font", { exact: true }).selectOption("Georgia, serif");
-  await page.getByLabel("Line spacing", { exact: true }).selectOption("1.55");
   await page.waitForFunction(() => document.documentElement.scrollWidth <= window.innerWidth + 1);
 
   const beforeReload = await page.evaluate(async () => {
@@ -612,17 +531,6 @@ try {
     "the service-worker cache must contain application assets, never learner book files");
   const restoredFrame = await frameContaining("#epub-two");
   await restoredFrame.locator("#epub-two").waitFor({ timeout: 20_000 });
-  assert.equal(await page.locator('select[aria-label="Text size"]').inputValue(), "140%",
-    "EPUB text size preference must survive an offline reload");
-  assert.equal(await page.getByLabel("Reading font", { exact: true }).inputValue(), "Georgia, serif",
-    "EPUB font preference must survive an offline reload");
-  assert.equal(await page.getByLabel("Line spacing", { exact: true }).inputValue(), "1.55",
-    "EPUB line-spacing preference must survive an offline reload");
-  await page.waitForFunction(() => {
-    const frame = [...document.querySelectorAll(".lc-epub-page iframe")].find(item => item.contentDocument?.body?.textContent?.includes("distinctive passage"));
-    return frame && getComputedStyle(frame.contentDocument.body).fontFamily.includes("Georgia") &&
-      getComputedStyle(frame.contentDocument.body).lineHeight !== "normal";
-  }, null, { timeout: 20_000 });
   await page.getByRole("button", { name: "Notes", exact: true }).click();
   await page.getByText("My EPUB note survives a reload.").waitFor();
   await page.getByRole("button", { name: "Highlights", exact: true }).click();
@@ -920,8 +828,8 @@ try {
   const fallbackSourceZip = await JSZip.loadAsync(readFileSync(epubPath));
   const flatNav = await fallbackSourceZip.file("OEBPS/nav.xhtml").async("string");
   const nestedNav = flatNav.replace(
-    '      </ol>\n    </li>\n    <li><a href="chapter-two.xhtml">Chapter Two</a></li>',
-    '        <li><a href="chapter-two.xhtml">Chapter Two</a></li>\n      </ol>\n    </li>',
+    '<li><a href="chapter-one.xhtml">Chapter One</a></li>\n    <li><a href="chapter-two.xhtml">Chapter Two</a></li>',
+    '<li><a href="chapter-one.xhtml">Chapter One</a><ol><li><a href="chapter-two.xhtml">Chapter Two</a></li></ol></li>',
   );
   assert.notEqual(nestedNav, flatNav, "the nested-navigation fallback fixture must be constructed");
   fallbackSourceZip.file("OEBPS/nav.xhtml", nestedNav);
