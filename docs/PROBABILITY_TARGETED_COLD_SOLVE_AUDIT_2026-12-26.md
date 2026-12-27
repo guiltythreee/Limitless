@@ -1696,3 +1696,47 @@ All eight active items in `brownian-motion` were independently checked.
 - No answer-key mismatch was found.
 
 **Updated cumulative unique cold-solve total: 567 of 638 active questions across 58 complete lesson banks.** There are 71 active questions outside this targeted cold-solve record.
+
+
+## 59th lesson bank: Conditional independence and dependence (28/28)
+
+All 28 active items in `conditional-independence` were independently checked.
+
+| Stable source | Independent verification |
+|---|---|
+| `conditional-independence-q2` | Neither conditional independence nor marginal independence implies the other in general; conditioning can create or remove dependence. |
+| `conditional-independence-q3` | Given exactly one of two fair coins is heads, the event both are heads is impossible, so the conditional probability is 0. |
+| `independence-b03` | Independence of A and B implies independence of A with Bᶜ and Aᶜ with Bᶜ. A is not independent of itself for non-degenerate A; A∩B and A∪B are not generally independent. |
+| `independence-b05` | Exactly one of three independent Bernoulli(1/3) events has probability (3(1/3)(2/3)^2=4/9\approx0.4444). |
+| `independence-b06` | A and B (odd first/second die) are independent; C (odd sum) is their XOR. Every pair is independent, but the triple is not mutually independent. |
+| `repair-302` | Conditional on selecting the biased coin, two heads have probability (0.9^2=0.81). |
+| `repair-303` | After one head, posterior probability of the biased coin is (0.9/(0.9+0.5)=9/14\approx0.6429). |
+| `repair-304` | The unconditional probability of three heads is ((0.5^3+0.9^3)/2=0.427). |
+| `repair-305` | Tosses are independent conditional on the selected coin, but dependent after marginalising over the latent coin; a head raises the posterior probability of the biased coin. |
+| `bayes-foundations-b04` | With prevalence 0.02, sensitivity 1, and false-positive rate 0.05, (P(D\mid+)=0.02/(0.02+0.98\cdot0.05)\approx0.4082). |
+| `bayes-foundations-b05` | Third-machine posterior is (0.1(0.05)/(0.6(0.01)+0.3(0.02)+0.1(0.05))=5/17\approx0.2941). |
+| `bayes-foundations-b06` | After a head from a randomly selected fair or double-headed coin, the posterior probability of the double-headed coin is (1/(1+1/2)=2/3). |
+| `repair-315` | After two heads, posterior probability of the double-headed coin is (1/(1+1/4)=0.8). |
+| `repair-284` | Posterior biased-coin probability after the first head is (9/14); the predictive chance of a second head is ((9/14)(0.9)+(5/14)(0.5)=0.7571). |
+| `ch4-k-out-of-n` | A 2-of-3 system with component reliability 0.9 works with probability (3(0.9)^2(0.1)+(0.9)^3=0.972). |
+| `independence-b07` | System reliability is (0.9[1-(0.2)(0.3)]=0.846). |
+| `independence-b09` | The finite-subcollection product rule, null-event independence, and probability-one-event independence are true; pairwise independence does not imply mutual independence. |
+| `conditional-independence-b07` | Given an even sum, the dice have the same parity. Of the even-sum outcomes, one quarter are both even before conditioning and half have even sum, so the conditional probability is (1/2). |
+| `conditional-independence-b08` | Two conditionally independent tests give (P(D\mid++)=0.01(0.9)^2/[0.01(0.9)^2+0.99(0.1)^2]=0.45). |
+| `conditional-independence-b09` | Since the alarm is (B\cup E), (P(B\mid A)=0.1/(0.1+0.1-0.01)=10/19\approx0.5263). |
+| `bayes-foundations-b08` | Spam posterior after seeing “free” is (0.4(0.5)/[0.4(0.5)+0.6(0.05)]=20/23\approx0.8696). |
+| `bayes-foundations-b09` | After a negative search, posterior region-1 probability is (0.6(0.2)/[0.6(0.2)+0.4]=3/13\approx0.2308). |
+| `new-M01` | A positive first test gives disease posterior 0.5; conditional independence given status then gives second-positive probability (0.5(0.9)+0.5(0.1)=0.5). |
+| `ch2-independence-01` | The latent Bernoulli mixture has (E[X]=E[Y]=0.5), (E[XY]=0.41), so covariance is (0.41-0.25=0.16). |
+| `ch2-independence-02` | Conditioning on (X\ne Y) makes (P(X=1,Y=1\mid C)=0), while both conditional marginals are 1/2; the product is 1/4, proving conditional dependence. |
+| `ch2-independence-03` | The chain factorisation gives (P(X=1\mid Y=1)=0.75), hence (P(X=1,Z=1\mid Y=1)=0.75(0.8)=0.60). Marginally (P(X=1,Z=1)=0.5[0.75(0.8)+0.25(0.2)]=0.325). |
+| `ch2-independence-04` | Given C=1, (P(A=1,D=1)=0.8(0.8)=0.64), while (P(A=1)P(D=1)=0.8(0.68)=0.544). A and D are dependent; B remains independent of both because V is independent of (U,N) conditional on C. |
+| `ch2-independence-05` | Conditional independence within both strata gives (\operatorname{Cov}(1_A,1_B)=\operatorname{Cov}(E[1_A\mid C],E[1_B\mid C])=p(1-p)(a_1-a_0)(b_1-b_0)). |
+
+### Quality observations
+
+- This bank includes pairwise versus mutual independence, latent-variable mixtures, collider/selection effects, common-cause dependence, conditional independence within strata, and Bayes updates under conditionally independent evidence.
+- Several items are short Bayes calculations, but the XOR construction, latent mixture covariance, and stratum covariance identity test distinct structural reasoning.
+- No answer-key mismatch was found in this 28-item bank.
+
+**Updated cumulative unique cold-solve total: 595 of 638 active questions.** There are 43 active questions outside this targeted cold-solve record.
