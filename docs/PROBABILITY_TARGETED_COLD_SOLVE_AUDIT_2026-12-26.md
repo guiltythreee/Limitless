@@ -1513,3 +1513,10 @@ This is the beginning of the cognitive-demand pass, not its completion. See `doc
 The first cognitive-demand review also confirmed an earlier cold-solve observation: `random-variables:3` (`new-N37`) is a second direct finite-support expectation substitution, adding no distinct reasoning beyond the retained five-point weighted expectation at `random-variables:0`. It has been retired without replacement, with its stable key and historical record preserved.
 
 The current active bank is **634 questions** (595 MCQ, 39 numeric-response); the historical catalogue remains 649, with **15 archived** (13 MCQ, 2 numeric-response). All 638 questions that were active before this redundancy pass were cold-solved, including the four items now archived. All 634 remaining active questions are therefore answer-key verified.
+
+
+## Third redundancy pass — repeated base-rate posterior calculations
+
+The Simpson/evidential-reasoning bank contained four numerical false-positive/base-rate examples with the same likelihood-ratio update structure. The bank retains the five-million-person DNA example (`new-SP1`) as the representative rare-event application, plus the separate likelihood-ratio interpretation and multi-hypothesis false-discovery items. Three parameter-only variants were retired: `simpson-prosecutor:1` (`new-V04`), `simpson-prosecutor:12` (`simpson-prosecutor-b05`), and `simpson-prosecutor:14` (`simpson-prosecutor-b07`). Their historical keys remain resolvable.
+
+Current bank: **631 active questions** (594 MCQ, 37 numeric-response), with **18 archived** (14 MCQ, 4 numeric-response). All 638 questions active before the redundancy pass were cold-solved; the seven retired items are retained in the historical catalogue, and all 631 remaining active questions have independently checked answer keys.
