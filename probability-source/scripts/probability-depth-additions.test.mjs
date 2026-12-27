@@ -209,7 +209,8 @@ test("stochastic-process additions preserve theorem assumptions and boundary cas
   const poisson = byId.get("poisson-processes");
   const martingales = byId.get("martingales");
 
-  assert.ok(markov.body.some((p) => p.includes("periodic with period 2")));
+  assert.ok(markov.body.some((p) => p.includes("periodicity or reducibility")));
+  assert.ok(markov.examples.some((example) => example.steps.some((step) => step.includes("periodic with period 2"))));
   assert.ok(markov.body.some((p) => p.includes("Detailed balance is a useful sufficient condition")));
   assert.ok(poisson.body.some((p) => p.includes("successive inter-arrival times are IID exponential")));
   assert.ok(poisson.body.some((p) => p.includes("second raw moment")));
