@@ -965,9 +965,12 @@ main :where(input, select, textarea):focus-visible {
   color: var(--pa-blue) !important;
 }
 .probability-lesson-panel .measure {
-  width: min(100%, 72ch);
-  max-width: 72ch;
+  width: min(100%, 920px);
+  max-width: 920px;
   margin-inline: auto;
+}
+.probability-lesson-panel .measure .theory :is(p, li) {
+  max-width: 88ch;
 }
 .probability-lesson-panel .theory {
   font-size: 1.04rem;
@@ -1092,4 +1095,30 @@ main :where(input, select, textarea):focus-visible {
   .probability-lesson-panel [aria-label="Lesson sections"] button {
     flex: 1 1 auto;
   }
+}
+
+/* Keep question navigation fixed to the viewport while the question player
+   is open. Reserve room in the content so the dock never hides explanations
+   or attempt history at the bottom of the question. */
+.study-neon .probability-app .learning-player-frame .learning-player-content {
+  padding-bottom: calc(1.5rem + 5.5rem + env(safe-area-inset-bottom)) !important;
+}
+.study-neon .probability-app .learning-player-frame .learning-player-actions.actionbar {
+  position: fixed !important;
+  inset-block-start: auto !important;
+  inset-block-end: 0 !important;
+  inset-inline: auto !important;
+  left: 50% !important;
+  right: auto !important;
+  transform: translateX(-50%) !important;
+  z-index: 1000 !important;
+  box-sizing: border-box;
+  width: min(calc(100vw - 2rem), 1080px) !important;
+  margin: 0 !important;
+  padding: .75rem .25rem calc(.75rem + env(safe-area-inset-bottom)) !important;
+  border: 1px solid var(--pa-border) !important;
+  border-radius: 12px 12px 0 0;
+  background: var(--pa-surface) !important;
+  box-shadow: 0 -10px 28px rgba(0, 0, 0, .16);
+  backdrop-filter: blur(14px);
 }
