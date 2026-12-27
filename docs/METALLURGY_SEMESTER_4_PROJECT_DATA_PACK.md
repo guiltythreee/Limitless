@@ -329,7 +329,7 @@ Use these synthetic summary data:
 | Cleaned | 66 | 24 | 10 | 4 |
 | Oxidised | 48 | 45 | 7 | 18 |
 
-Synthetic high-resolution peak positions: Al 2p = 74.2 eV; O 1s = 531.0 eV; Fe 2p = 710.8 eV. Treat assignments as candidates requiring charge referencing and chemical-state fitting; the table is not a reference spectrum.
+Synthetic high-resolution peak positions from the same analysed surface regions: Al 2p = 74.2 eV; O 1s = 531.0 eV; C 1s = 284.8 eV. These elements are all present in the corresponding XPS survey table. Treat assignments as candidates requiring charge referencing, background selection and chemical-state fitting; the values are synthetic peak-position cues, not reference spectra.
 
 ### MT255-P6 — Multi-material reverse-engineering case set
 
