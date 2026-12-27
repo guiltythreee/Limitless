@@ -111,7 +111,9 @@ export async function runNetworkRecoveryChecks({ browser, baseUrl }) {
       await theory.waitFor({ state: "visible", timeout: 15000 });
       await theory.click();
 
-      const alert = page.getByRole("alert");
+      // Next.js keeps an empty route-announcer [role="alert"] in the DOM.
+      // Require non-empty alert text so the test waits for the actual lesson error.
+      const alert = page.getByRole("alert").filter({ hasText: /\\S/ });
       await alert.waitFor({ state: "visible", timeout: 20000 });
       const partialTopics = page.locator(".study-utility-toolbar button");
       await partialTopics.first().waitFor({ state: "visible", timeout: 10000 });
@@ -121,7 +123,11 @@ export async function runNetworkRecoveryChecks({ browser, baseUrl }) {
 
       await context.setOffline(true);
       await context.setOffline(false);
-      await page.waitForFunction(() => !document.querySelector('[role="alert"]'), null, { timeout: 20000 });
+      await page.waitForFunction(() =>
+        ![...document.querySelectorAll('[role="alert"]')].some((element) => element.textContent?.trim()),
+        null,
+        { timeout: 20000 },
+      );
       if (firstLessonAttempts < 2) {
         throw new Error("Reconnect did not retry the failed MT201 lesson request.");
       }
