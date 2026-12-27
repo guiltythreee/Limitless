@@ -277,3 +277,25 @@ assert.ok(mt256ProjectData.includes("Instructor validation — reference results
 for (const cue of ["ζ=0.50", "ω_n=10 rad s⁻¹", "16.3%", "0.80 s", "piezoelectric accelerometer", "capacitive MEMS accelerometer", "Relative humidity", "18.96 mA", "704 °C", "LabVIEW", "100 calibrated pulses per litre", "125,000 pulses", "50.7, 50.8, 50.7", "201.4, 201.5, 201.4"]) {
   assert.ok(mt256ProjectData.toLowerCase().includes(cue.toLowerCase()), "MT256-P6 data pack must include " + cue);
 }
+
+
+// MT251 transport-phenomena remediation: missing syllabus methods and corrected
+// Ergun example must be present in authored sources and learner-facing bundle.
+const mt251LessonSources = [1, 2, 3, 4, 5, 6].map((n) => readSource(new URL(`../../docs/METALLURGY_SEMESTER_4_LESSON_DRAFTS${n === 1 ? "" : "_" + String(n).padStart(2, "0")}.md`, import.meta.url), "utf8"));
+const mt251SourceText = mt251LessonSources.map((source) => {
+  const start = source.indexOf("# MT251 —");
+  if (start < 0) return "";
+  const end = source.indexOf("\n# MT252 —", start);
+  return source.slice(start, end < 0 ? source.length : end);
+}).join("\n");
+const mt251Bundle = JSON.parse(readSource(new URL("../public/data/semester-four/mt251.json", import.meta.url), "utf8"));
+const mt251BundleText = JSON.stringify(mt251Bundle).toLowerCase();
+for (const topic of ["Navier–Stokes equation", "Couette flow", "plane Poiseuille flow", "Stokes' drag", "flat plate", "minimum-fluidisation", "Darcy porous-media law", "tube bundles", "Pitot", "vacuum throughput", "Dittus–Boelter", "critical radius", "erfc", "logarithmic mean temperature difference", "Chvorinov", "radiation shield", "Knudsen diffusion", "Bosanquet", "counter-current cascade"]) {
+  assert.ok(mt251SourceText.toLowerCase().includes(topic.toLowerCase()), "MT251 source must teach " + topic);
+  assert.ok(mt251BundleText.includes(topic.toLowerCase()), "MT251 learner bundle must include " + topic);
+}
+assert.ok(mt251Bundle.l2.sections.some((section) => section.body.includes("Navier–Stokes equation") && section.body.includes("Stokes' drag") && section.body.includes("flat plate")), "MT251 must teach momentum equations and external-flow cases");
+assert.ok(mt251Bundle.l3.sections.some((section) => section.body.includes("minimum fluidisation") && section.body.includes("Darcy's law") && section.body.includes("vacuum systems")), "MT251 must teach packed-bed, porous-media and vacuum-system methods");
+assert.ok(mt251Bundle.l4.sections.some((section) => section.body.includes("critical radius") && section.body.includes("erfc") && section.body.includes("Chvorinov's rule")), "MT251 must teach transient conduction, insulation and casting heat transfer");
+assert.ok(mt251Bundle.l5.sections.some((section) => section.body.includes("Knudsen diffusion") && section.body.includes("counter-current")), "MT251 must teach Knudsen diffusion and staged operations");
+assert.ok(mt251Bundle.l3.examples[1].steps.some((step) => step.includes("67.5 Pa m⁻¹")) && mt251Bundle.l3.examples[1].steps.some((step) => step.includes("397.5 Pa")), "MT251 Ergun example must retain the corrected pressure-gradient and bed-drop values");
