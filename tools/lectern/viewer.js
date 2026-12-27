@@ -476,6 +476,8 @@ export async function openViewer(host, { bookId, store, pdfjs, getProblems, getR
     try {
       const page = await doc.getPage(pageNumber);
       const base = page.getViewport({ scale: 1 });
+      sizes[pageNumber - 1] = { w: base.width, h: base.height };
+      sizePage(pageNumber);
       const pageView = Array.isArray(page.view) ? page.view : [0, 0, base.width, base.height];
       const [left, top, requestedScale] = destination.args || [];
       if (Number.isFinite(requestedScale) && requestedScale > 0) {
