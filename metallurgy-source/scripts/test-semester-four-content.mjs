@@ -250,6 +250,7 @@ const mt252ProjectData = readSource(new URL("../../docs/METALLURGY_SEMESTER_4_PR
 assert.ok(mt252ProjectBriefs.includes("MT252-P5 — Ternary sections, isopleths and invariant reactions"), "MT252-P5 must assess ternary isopleths and invariant reactions");
 assert.ok(mt252ProjectData.includes("Synthetic vertical isopleth dataset (fixed B:C = 1:1)"), "MT252-P5 must have a matching synthetic isopleth dataset");
 assert.ok(mt252ProjectData.includes("L → α + β + γ") && mt252ProjectData.toLowerCase().includes("four phases coexist"), "MT252-P5 must explicitly identify the ternary invariant reaction");
+assert.ok(mt252ProjectData.includes("Instructor validation — reference results, not part of the student handout") && mt252ProjectData.includes("| B1 | 0.30 | 0.40 | 0.30 | 1.00 |"), "MT252-P5 must preserve a separate validated instructor key");
 
 
 // MT256 syllabus outcomes: second-order response, specialised measurands,
@@ -279,6 +280,7 @@ assert.ok(mt256Bundle.l6.sections.some((section) => section.body.includes("fault
 const mt256ProjectBriefs = readSource(new URL("../../docs/METALLURGY_SEMESTER_4_ASSESSMENT_AND_PROJECT_BRIEFS.md", import.meta.url), "utf8");
 const mt256ProjectData = readSource(new URL("../../docs/METALLURGY_SEMESTER_4_PROJECT_DATA_PACK.md", import.meta.url), "utf8");
 assert.ok(mt256ProjectBriefs.includes("MT256-P6 — Instrumentation, software and fault-isolation laboratory"), "MT256-P6 must assess software and fault-isolation outcomes");
+assert.ok(mt256ProjectData.includes("Instructor validation — reference results, not part of the student handout") && mt256ProjectData.includes("maximum observed hysteresis is 0.30 °C"), "MT256-P1 must preserve a separate validated instructor key");
 for (const cue of ["ζ=0.50", "ω_n=10 rad s⁻¹", "16.3%", "0.80 s", "piezoelectric accelerometer", "capacitive MEMS accelerometer", "Relative humidity", "18.96 mA", "704 °C", "LabVIEW", "100 calibrated pulses per litre", "125,000 pulses"]) {
   assert.ok(mt256ProjectData.toLowerCase().includes(cue.toLowerCase()), "MT256-P6 data pack must include " + cue);
 }
