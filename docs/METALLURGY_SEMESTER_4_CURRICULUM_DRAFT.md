@@ -7,17 +7,17 @@
 
 ## 1. Purpose and status
 
-**Authoring progress (26 December 2026):** all six original lessons have now been drafted for each of the six courses in the six companion lesson-draft files. That is 36 of 36 planned lessons, 72 worked examples, 216 solved practice items and 36 lesson checkpoint sets. The companion assessment/project brief contains the four additional cumulative checkpoints per course and all 36 detailed project/lab briefs. These remain review documents, not learner-facing course content or independently certified instruction.
+**Authoring and integration status (27 December 2026):** all six courses have six authored lessons each: 36 lessons, 144 teaching sections, 72 worked examples, 216 solved practice items and 36 formative lesson checkpoints. The six generated lesson bundles are integrated into native static course routes through the existing lesson loader, parser and LessonView. Each course also exposes a shared practice workspace using its authored exercises and local drafts. The companion assessment/project brief contains four additional cumulative checkpoints per course and 36 detailed project/lab briefs. All materials remain academic-review drafts, not independently certified instruction.
 
 This draft turns the six Semester 4 course entries into a coherent undergraduate curriculum plan. It uses the published NITK course descriptions as the scope authority and triangulates them with established university teaching material, standard textbooks, professional/discipline references and appropriate scientific tools.
 
-It is a **curriculum blueprint**, not yet the six fully authored courses. The remaining authoring work is independent academic review, cold-solvability validation, course-specific coverage evidence and native implementation through the existing course engine. A topic heading or resource link is not counted as taught content.
+It is a **curriculum blueprint with authored lesson content now integrated into the existing course engine**. The remaining gates are independent subject-matter review, admission-batch-specific syllabus confirmation, authoritative reference verification, structured worked-example quality review, visual-asset licensing/accessibility review and exact-head validation. The 216-item cold-solve exercise is an author self-audit, not independent certification. A topic heading or resource link is not counted as taught content.
 
-The semester list in `metallurgy-source/app/semester-four-courses.ts` is currently a presentation list, not a course-content registry. The existing live course engine contains MT200, WO200, MT201, MT202 and MT203; the six MT251–MT256 sections do not yet have native course manifests/routes or lesson/question banks. This draft deliberately does not create a competing registry, alter learner progress, or claim those six routes are already implemented.
+The semester list in `metallurgy-source/app/semester-four-courses.ts` remains the canonical Semester 4 outline/presentation source, not a second course-content registry. MT251–MT256 now have native static lesson routes and source-owned JSON lesson bundles, registered in the existing Metallurgy Studies registration. They reuse the existing lesson loader, parser, LessonView and shared practice workspace; no parallel manifests, question bank, grading system or learner-progress store were introduced. The registration advertises theory, formulas, examples and practice; lesson checkpoints are formative prompts, not a separate formal assessment capability. Existing learner progress is untouched.
 
 ## 2. Design contract and target depth
 
-Each course is planned as six substantial teaching lessons, organised from first principles to engineering interpretation.
+Each course is organised as six substantial teaching lessons, progressing from first principles to engineering interpretation. The six lesson bundles are authored and integrated; academic approval remains pending.
 
 | Deliverable per course | Draft target |
 | --- | ---: |
@@ -30,7 +30,7 @@ Each course is planned as six substantial teaching lessons, organised from first
 | Cumulative checkpoint questions | 10 |
 | Curated primary and supplementary resources | 1 course library |
 
-Across six courses this yields 36 lessons, approximately 144 teaching blocks, 72 worked examples, 216 solved exercises, 36 project/lab briefs and 60 checkpoint questions. This is the intended authoring scale, not a claim that those materials already exist.
+Across six courses the current draft contains 36 lessons, 144 teaching sections, 72 worked examples, 216 solved exercises, 36 project/lab briefs and 60 checkpoint prompts (36 lesson checkpoints plus 24 cumulative questions). These are authored draft materials; their presence does not establish independent academic approval or certification.
 
 ### Lesson construction standard
 
@@ -69,7 +69,7 @@ The applicable curriculum-design references have been translated into the follow
 | MT255: select analytical methods; interpret thermal, spectroscopic, elemental and surface measurements; quantify uncertainty | Lessons 1–6 from calibration foundations through integrated method selection | 36 solved lesson exercises; MT255-P1 to P6 | Six lesson checkpoints plus four additional cumulative questions 7–10 |
 | MT256: specify sensors; quantify measurement uncertainty; analyse and validate feedback loops | Lessons 1–6 from metrology through integrated process instrumentation | 36 solved lesson exercises; MT256-P1 to P6 | Six lesson checkpoints plus four additional cumulative questions 7–10 |
 
-**Review boundary:** the authored examples and solutions have received arithmetic, unit and internal-consistency checks. That is not an independent subject-matter review or a cold-solvability audit. Before native publication, an independent metallurgical engineering reviewer must test that a learner can solve the core problems using only prior course content, confirm the relevant NITK admission-batch syllabus and review all instrument/laboratory assumptions. Any diagrams, micrographs and experimental datasets used in native lessons must be sourced or created with appropriate rights and clearly labelled; synthetic datasets remain synthetic.
+**Review boundary:** the authored examples and solutions have received arithmetic, unit and internal-consistency checks, and the 216 lesson-end practice prompts have undergone an author cold-solve self-audit. Neither is independent subject-matter certification. Before publication, an independent metallurgical engineering reviewer must test that a learner can solve core problems using only taught or declared prerequisite content, confirm the relevant NITK admission-batch syllabus and review all instrument/laboratory assumptions. Any diagrams, micrographs and experimental datasets used in native lessons must be sourced or created with appropriate rights and clearly labelled; synthetic datasets remain synthetic.
 
 ### Scope labels
 
