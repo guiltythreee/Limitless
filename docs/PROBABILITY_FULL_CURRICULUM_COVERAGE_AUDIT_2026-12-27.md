@@ -16,16 +16,16 @@ The following checks were performed directly against the branch source files:
 - Every final-bank lesson key appears in exactly one coverage area; there are no duplicate coverage mappings, unmapped bank lessons, or coverage lesson IDs missing from the final bank.
 - The final bank contains **649 historical entries**, of which **24 are archived** and **625 are active**.
 - The active bank contains **593 multiple-choice** and **32 numeric-response** questions; the historical catalogue contains **608 multiple-choice** and **41 numeric-response** entries, as recorded in the canonical source header and README.
-- The 10 archived Chapter 2 questions remain in the historical catalogue; they are not part of active practice.
+- The 11 archived Chapter 2 questions remain in the historical catalogue; they are not part of active practice.
 
-This establishes structural reconciliation only. It does not establish that the 638 active questions are all mathematically correct, pedagogically distinct, well-distracted, or appropriately demanding.
+This establishes structural reconciliation only. It does not establish that the 625 active questions are all pedagogically distinct, well-distracted, or appropriately demanding; answer-key verification is recorded separately.
 
 ## Scope inventory
 
 | Coverage scope | Areas | Published lessons | Active questions |
 |---|---:|---:|---:|
-| Core | 10 | 32 | 366 |
-| Elective | 17 | 24 | 229 |
+| Core | 10 | 32 | 358 |
+| Elective | 17 | 24 | 224 |
 | Enrichment | 7 | 7 | 43 |
 | Planned | 1 | 0 | 0 |
 | **Total** | **35** | **63** | **625** |
