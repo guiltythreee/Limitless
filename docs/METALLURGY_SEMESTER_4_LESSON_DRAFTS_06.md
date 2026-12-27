@@ -196,7 +196,7 @@ Use an Al–Si phase diagram to explain the difference between primary silicon a
 
 # MT253 — Principles of Extractive Metallurgy
 
-## Lesson 6: Nickel extraction, process selection and sustainable flowsheets
+## Lesson 6: Nickel extraction, stoichiometric calculations and sustainable flowsheets
 
 ### 6.1 Nickel resources require mineralogy-led route selection
 
@@ -220,17 +220,31 @@ Extractive flowsheets consume energy for comminution, heating, drying, smelting,
 
 Useful indicators include energy per unit metal, water withdrawal and consumption, greenhouse-gas emissions, acid/reagent use, metal recovery, residue stability and land/tailings requirements. These indicators should be calculated from supplied or cited data. Do not invent environmental performance values for an illustrative flowsheet.
 
-### 6.4 Process selection and flowsheet optimisation
+### 6.4 Stoichiometric calculations, material balances and flowsheet optimisation
 
-A defensible flowsheet begins with feed characterisation, route selection and a material balance. Next identify the key separation and reaction stages, estimate recoveries and reagent/energy demands, and check product quality. Sensitivity analysis can show whether grade, recovery, acid consumption, energy price or by-product credit dominates the decision.
+A defensible process calculation follows a fixed sequence. First choose a basis (for example, 1,000 kg of dry concentrate) and state whether the assay is on a dry or as-received basis. Convert each assayed component to mass and then to amount of substance using its molar mass. Write and balance every independent reaction before calculating reagent demand or product yield. Keep the reaction coefficients as mole ratios; they are not mass ratios.
 
-A flowsheet should identify recycle streams, purge streams, waste treatment and off-gas capture. Optimisation is constrained: maximising extraction may increase reagent use or impurity dissolution; maximising throughput may reduce residence time and recovery. Engineering judgement balances recovery, cost, product quality, safety and environmental performance.
+For a reaction with coefficients `ν_i`, the reaction extent allowed by a reactant is `n_i/ν_i`. The smallest value identifies the limiting reactant for the stated reaction set. Calculate the theoretical reagent requirement and theoretical product from the balanced equation, then apply conversion, selectivity, recovery or current efficiency at the stage where each is defined. Do not multiply an overall recovery by a conversion that already includes the same loss. If a reagent is supplied in excess, report the basis explicitly:
+`% excess = 100(n_{supplied}−n_{stoichiometric})/n_{stoichiometric}`.
+For gases, convert mole fractions to mole flows before calculating mass; an air mass fraction must not be substituted for a mole fraction.
+
+A multi-component feed may undergo several simultaneous reactions. Calculate each reaction's oxygen or reductant demand separately, sum the demands, and then account for the products and unreacted excess reagent. In a roast, the calcine, sulphur-bearing off-gas, excess oxygen and nitrogen must all be included. In a leach, the residue and solution streams must both be included. In an electrolytic step, charge determines the theoretical metal deposition, but current efficiency and side reactions determine the actual amount.
+
+Close both total-mass and valuable-element balances. For a steady, non-accumulating system, `Σm_{in}=Σm_{out}`; for a component, sum that element across every product, residue, gas, recycle and purge stream. A useful diagnostic is `closure(%)=100Σm_{out}/Σm_{in}`. A result that does not close is not repaired by silently assigning the difference to an unspecified loss: identify the missing stream, inconsistent basis, unbalanced reaction, moisture term or rounding effect.
+
+A defensible flowsheet then identifies recycle streams, purge streams, waste treatment and off-gas capture. Sensitivity analysis can show whether grade, recovery, reagent consumption, energy price or by-product credit dominates the decision. Optimisation is constrained: maximising extraction may increase reagent use or impurity dissolution; maximising throughput may reduce residence time and recovery. Engineering judgement balances recovery, cost, product quality, safety and environmental performance.
 
 ### Formula sheet
 
 - Metal in feed: `m_M=m_{feed}w_M`.
 - Stage recovery: `R_i=m_{M,out,i}/m_{M,in,i}`.
 - Overall recovery: `R_{overall}=Π_i R_i` when stages are sequential and consistently defined.
+- Moles from mass: `n=m/M` (with kg and kg kmol⁻¹, n is in kmol).
+- Stoichiometric reagent demand: `n_{B,stoich}=n_A(ν_B/ν_A)`.
+- Limiting-reagent extent: `ξ_{max}=min(n_i/ν_i)` over reactants.
+- Percentage excess reagent: `100(n_{supplied}−n_{stoichiometric})/n_{stoichiometric}`.
+- Theoretical product: `n_{P,theoretical}=n_A(ν_P/ν_A)` for a single limiting reactant.
+- Mass-balance closure: `closure(%)=100Σm_{out}/Σm_{in}`.
 - Energy intensity: `E_s=E_{process}/m_{metal,product}`.
 - Reagent intensity: `r=m_{reagent}/m_{metal,product}`.
 - Mass-balance closure: `closure(%)=100×(inputs accounted for)/(total inputs)`.
@@ -249,35 +263,49 @@ Convert each recovery to a fraction:
 
 The overall recovery is lower than each individual stage recovery because losses compound. The result assumes that each stage recovery is defined on the nickel entering that stage and that no recycle changes the boundary.
 
-### Worked example 2 — Energy intensity of metal production
+### Worked example 2 — Multi-component sulphide roasting balance
 
-**Problem.** A plant uses `18 GJ` of process energy to produce `2.0 t` of nickel product. Calculate energy intensity in `GJ t⁻¹`.
+**Problem.** A dry concentrate contains `1000 kg`: `80 wt%` ZnS, `10 wt%` FeS₂ and `10 wt%` inert gangue. Assume complete roasting by
+
+`2ZnS+3O₂→2ZnO+2SO₂`
+
+and
+
+`4FeS₂+11O₂→2Fe₂O₃+8SO₂`.
+
+Assume all ZnS becomes ZnO, all FeS₂ becomes Fe₂O₃, all sulphur leaves as SO₂, no SO₃ or sulphate forms, and the inert gangue remains in the calcine. Dry air contains `21 mol%` O₂ and `79 mol%` N₂. Supply `20%` excess air relative to the stoichiometric oxygen requirement. Calculate the theoretical oxygen demand, dry-air mass, calcine, SO₂ and excess oxygen, then check the total mass balance. Use molar masses in `kg kmol⁻¹`: ZnS 97.44, ZnO 81.38, FeS₂ 119.965, Fe₂O₃ 159.69, SO₂ 64.06, O₂ 32.00 and N₂ 28.014.
 
 **Solution.**
 
-`E_s=E/m=18/2.0=9.0 GJ t⁻¹`.
+1. Feed basis: ZnS = `800 kg`, FeS₂ = `100 kg`, inert = `100 kg`.
+2. Amounts: `n_{ZnS}=800/97.44=8.2102 kmol`; `n_{FeS₂}=100/119.965=0.8336 kmol`.
+3. Oxygen for ZnS: `1.5×8.2102=12.3153 kmol O₂`. Oxygen for FeS₂: `(11/4)×0.8336=2.2923 kmol O₂`. Total theoretical oxygen = `14.6076 kmol = 467.44 kg`.
+4. With 20% excess, oxygen supplied = `1.20×14.6076=17.5291 kmol = 560.93 kg`. Nitrogen supplied = `17.5291×(79/21)=65.9429 kmol = 1847.32 kg`. Total dry air = `2408.26 kg`.
+5. Calcine products: ZnO = `8.2102×81.38=668.14 kg`; Fe₂O₃ = `(0.8336/2)×159.69=66.56 kg`; inert = `100.00 kg`. Total calcine = `834.70 kg`.
+6. Sulphur dioxide = `(8.2102+2×0.8336)×64.06=632.74 kg`. Excess oxygen in the off-gas = `(17.5291−14.6076)×32.00=93.49 kg`. Nitrogen in the off-gas = `1847.32 kg`.
+7. Inputs = concentrate `1000.00 kg` + dry air `2408.26 kg` = `3408.26 kg`. Outputs = calcine `834.70 kg` + SO₂ `632.74 kg` + excess O₂ `93.49 kg` + N₂ `1847.32 kg` = `3408.25 kg` using displayed rounded values. Before rounding, both sides are `3408.2567 kg`; closure is `100.00%`.
 
-This is an illustrative process-energy intensity. Comparison with another route requires the same energy boundary, product specification and accounting method.
+The small `0.01 kg` displayed difference is rounding, not an unassigned process loss. The example is a simplified teaching balance: real concentrates contain additional sulphides and gangue, and industrial roasters may form minor sulphate/SO₃ or carry dust into the gas-cleaning circuit.
 
 ### Solved practice
 
 1. **Why do nickel sulfide and laterite ores often use different extraction routes?**  
    Their mineralogy, iron/magnesium content, moisture and beneficiation behaviour differ, changing the suitable reaction and separation sequence.
 
-2. **A process stage receives 100 kg Ni and sends 85 kg Ni to the next stage. Find stage recovery.**  
-   `R=85/100=85%`.
+2. **For `2ZnS+3O₂→2ZnO+2SO₂`, how many kmol of O₂ are required for `250 kg` pure ZnS? Use `M_{ZnS}=97.44 kg kmol⁻¹`.**  
+   `n_{ZnS}=250/97.44=2.5657 kmol`; `n_{O₂}=1.5×2.5657=3.8485 kmol`.
 
-3. **Two sequential stages recover 90% and 95%. Find combined recovery.**  
-   `R=0.90×0.95=0.855=85.5%`.
+3. **A roast requires `100 kmol` O₂ stoichiometrically and receives `115 kmol`. Find percentage excess oxygen.**  
+   `% excess=100(115−100)/100=15%`.
 
-4. **Why should nickel recovery be tracked through slag and residue?**  
-   These streams can contain valuable unrecovered nickel and may determine both economics and environmental risk.
+4. **A feed contains `100 kmol` ZnS and `120 kmol` O₂. For `2ZnS+3O₂→2ZnO+2SO₂`, identify the limiting reactant and maximum ZnO formed.**  
+   `100 kmol` ZnS requires `150 kmol` O₂, so O₂ is limiting. It reacts with `(2/3)×120=80 kmol` ZnS and forms `80 kmol ZnO`; `20 kmol ZnS` remains.
 
-5. **Name three factors, besides metal grade, that influence route selection.**  
-   Mineralogy, reagent/energy demand, water availability, impurity limits, emissions and residue management are examples.
+5. **Why must a roast balance include nitrogen as well as excess oxygen in the off-gas?**  
+   Nitrogen enters with air and leaves the process; omitting it prevents total-mass closure even though it does not react.
 
-6. **Why must two route energy-intensity figures use the same system boundary?**  
-   Otherwise one route may omit upstream or downstream energy and appear artificially favourable.
+6. **A total balance gives 100% closure but the copper component balance gives only 92% recovery. Is the result necessarily inconsistent? Explain.**  
+   No. Total mass can close while valuable copper reports to slag, residue, dust or another non-product stream. Recovery requires a separate copper component balance.
 
 ### Checkpoint
 
