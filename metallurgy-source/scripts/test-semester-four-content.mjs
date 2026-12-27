@@ -160,7 +160,7 @@ console.log("Semester 4 lessons: 36 lessons, 72 worked examples, 216 solved prac
 
 
 // MT254 syllabus-critical coverage added during the 2026-12-27 remediation.
-const mt254LessonSources = [4, 5, 6].map((n) => readSource(new URL(`../../docs/METALLURGY_SEMESTER_4_LESSON_DRAFTS_${String(n).padStart(2, "0")}.md`, import.meta.url), "utf8"));
+const mt254LessonSources = [2, 3, 4, 5, 6].map((n) => readSource(new URL(`../../docs/METALLURGY_SEMESTER_4_LESSON_DRAFTS_${String(n).padStart(2, "0")}.md`, import.meta.url), "utf8"));
 const mt254SourceText = mt254LessonSources.join("\\n");
 for (const topic of ["stereographic projection", "pole figure", "D50", "field-ion microscopy (FIM)", "electron optics", "scanning tunnelling microscopy (STM)"]) {
   assert.ok(mt254SourceText.toLowerCase().includes(topic.toLowerCase()), "MT254 source must explicitly teach " + topic);
