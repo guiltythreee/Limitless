@@ -4023,6 +4023,60 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
         ]
       },
       {
+        "id": "portfolio-optimization:lesson:lesson-1-portfolio-returns-covariance-and-diversification",
+        "kind": "lesson",
+        "title": "Lesson 1. Portfolio returns, covariance and diversification",
+        "parentId": "portfolio-optimization",
+        "capabilities": [
+          "theory"
+        ]
+      },
+      {
+        "id": "portfolio-optimization:lesson:lesson-2-mean-variance-objectives-and-feasible-portfolios",
+        "kind": "lesson",
+        "title": "Lesson 2. Mean–variance objectives and feasible portfolios",
+        "parentId": "portfolio-optimization",
+        "capabilities": [
+          "theory"
+        ]
+      },
+      {
+        "id": "portfolio-optimization:lesson:lesson-3-covariance-estimation-and-estimation-error",
+        "kind": "lesson",
+        "title": "Lesson 3. Covariance estimation and estimation error",
+        "parentId": "portfolio-optimization",
+        "capabilities": [
+          "theory"
+        ]
+      },
+      {
+        "id": "portfolio-optimization:lesson:lesson-4-robust-allocation-constraints-and-turnover",
+        "kind": "lesson",
+        "title": "Lesson 4. Robust allocation, constraints and turnover",
+        "parentId": "portfolio-optimization",
+        "capabilities": [
+          "theory"
+        ]
+      },
+      {
+        "id": "portfolio-optimization:lesson:lesson-5-portfolio-risk-measures-and-tail-behaviour",
+        "kind": "lesson",
+        "title": "Lesson 5. Portfolio risk measures and tail behaviour",
+        "parentId": "portfolio-optimization",
+        "capabilities": [
+          "theory"
+        ]
+      },
+      {
+        "id": "portfolio-optimization:lesson:lesson-6-factor-risk-stress-testing-and-risk-attribution",
+        "kind": "lesson",
+        "title": "Lesson 6. Factor risk, stress testing and risk attribution",
+        "parentId": "portfolio-optimization",
+        "capabilities": [
+          "theory"
+        ]
+      },
+      {
         "id": "position-sizing-kelly",
         "kind": "topic",
         "title": "Position Sizing & Kelly Criterion",
