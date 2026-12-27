@@ -1484,7 +1484,7 @@ test("Chapter 2 additions preserve every pre-existing question index", () => {
     conditional: 21,
     "conditional-independence": 25,
     "total-probability": 10,
-    bayes: 12,
+    bayes: 11,
   };
   for (const [lessonId, count] of Object.entries(expectedCounts)) {
     assert.equal(activeQuestions.filter((question) => question.lessonId === lessonId).length, count);
@@ -1497,7 +1497,7 @@ test("Chapter 2 additions preserve every pre-existing question index", () => {
   assert.equal(archivedChapter2.filter((question) => question.item.numericAnswer).length, 2);
   assert.equal(archivedChapter2.filter((question) => !question.item.numericAnswer).length, 9);
   assert.equal(archivedQuestions.filter((question) => question.item.numericAnswer).length, 8);
-  assert.equal(archivedQuestions.filter((question) => !question.item.numericAnswer).length, 14);
+  assert.equal(archivedQuestions.filter((question) => !question.item.numericAnswer).length, 15);
   assert.equal(new Set(chapter2.map((question) => question.item.source)).size, 67);
   const expectedKeys = {
     "ch2-conditional-01": "conditional:19",
