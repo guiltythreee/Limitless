@@ -678,3 +678,34 @@ All eleven active items in `order-statistics` were independently solved from the
 - No answer-key mismatch was found in this 11-item bank.
 
 **Updated cumulative unique cold-solve total: 351 of 638 active questions across 31 complete lesson banks.** There are 287 active questions outside this targeted cold-solve record.
+
+
+## 32nd lesson bank: Generating functions and characteristic functions (15/15)
+
+All fifteen active items in `generating-functions` were independently checked.
+
+| Stable source | Independent verification |
+|---|---|
+| `new-K02` | (M(t)=(1-t)^{-2}) gives (M''(0)=6=E[X^2]); (E[X]=2), so variance is 2. |
+| `new-H07` | (G(s)=(1/3+2s/3)^3) is Binomial(3,2/3); coefficient of (s^2) is (3(2/3)^2(1/3)=4/9). |
+| `new-H08` | The MGF is Poisson(2); (M'(0)=2), (M''(0)=6), hence variance (6-4=2). |
+| `new-V16` | (s/(2-s)=\sum_{k\ge1}2^{-k}s^k); the coefficient of (s^3) is (1/8). |
+| `new-V17` | (G'(1)=5/2), the mean of equal mass at 2 and 3. |
+| `legacy-422` | Independent Poisson rates add: (X+Y\sim\operatorname{Poisson}(5)). |
+| `new-H09` | For (Y=2X), (M_Y(t)=M_X(2t)=1/(1-2t)); at (t=1/4), this is 2. |
+| `new-V18` | Poisson thinning gives buyer count Poisson(1), so zero buyers has probability (e^{-1}\approx0.368). |
+| `priority-gf-01` | (G(-1)=P(X\text{ even})-P(X\text{ odd})), hence (P(X\text{ even})=(1+G(-1))/2). |
+| `priority-gf-02` | Thinning Poisson(3) at probability 0.2 gives Poisson(0.6). |
+| `priority-gf-03` | Independence gives (G_{X+Y}(s)=E[s^{X+Y}]=G_X(s)G_Y(s)). |
+| `priority-gf-04` | (G(s)=(1+s)^4/16) has (G(-1)=0), so even and odd probabilities are both (1/2). |
+| `new-CF-01` | (|e^{itX}|=1) for real (t); boundedness guarantees the characteristic function exists for every real (t), even if no MGF exists near zero. |
+| `new-CF-02` | Independence gives (\phi_{X+Y}(t)=\phi_X(t)\phi_Y(t)). |
+| `new-CF-03` | Lévy's continuity theorem gives convergence in distribution when characteristic functions converge pointwise to a limit continuous at zero. It does not imply almost-sure or in-probability convergence, or convergence of expectations. |
+
+### Quality observations
+
+- The bank covers coefficient extraction, moments from derivatives, transforms of scaled and independent sums, Poisson thinning, parity extraction, and characteristic-function convergence.
+- Several PGF/MGF items are direct transform-recognition exercises; the characteristic-function items add conceptual content about boundedness and weak convergence.
+- No answer-key mismatch was found in this 15-item bank.
+
+**Updated cumulative unique cold-solve total: 366 of 638 active questions across 32 complete lesson banks.** There are 272 active questions outside this targeted cold-solve record.
