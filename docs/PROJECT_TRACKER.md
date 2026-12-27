@@ -9,6 +9,15 @@
 
 # Current checkpoint — 26 December 2026 (Semester 4 Metallurgy native course experience)
 
+## Visual consistency follow-up — 27 December 2026
+
+- Semester 3 and Semester 4 course cards now share the same `semester-course-card` markup, shared typography/surface/accent/hover/focus treatment and `semester-course-grid` layout.
+- Both grids use three columns on desktop, two on tablet and one on mobile. Semester 3's real progress indicator and Semester 4's contact-hours/lesson/practice metadata remain specific to their courses.
+- The dedicated Semester 4 card CSS was removed rather than maintained as a second visual system. No course data, lesson content, learner progress, routes or storage formats changed.
+- Added regression assertions that Semester 4 uses the shared card class and that Semesters 3 and 4 use the same grid.
+- Commit: `2c66285fccc777a7e211dfba7121dc5e39c8ec31` on PR #1597. Exact-head validation is still running; visual guidelines check is in progress and general Metallurgy regression is running. Do not treat the head as fully validated yet.
+- Draft PR only; no merge or production deployment.
+
 - The Semester 4 curriculum draft covers MT251–MT256: 36 lessons, 144 teaching sections, 72 worked examples, 216 solved practice items and 36 lesson checkpoints. The separate assessment/project brief and synthetic project data pack remain draft material pending academic review.
 - Added a native course route for each Semester 4 course, using the existing lesson loader, parser, LessonView, course metadata and canonical Metallurgy Studies registration. No parallel question bank or learner-progress store was introduced.
 - Lesson schema now supports optional solved exercises and a retrieval checkpoint; solutions are collapsed by default. Six generated course bundles are reproducible from the authored Markdown tranches.
