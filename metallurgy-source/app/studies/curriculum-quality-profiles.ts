@@ -97,8 +97,7 @@ const lessonEvidence = (courseId:string, topicId:string, title:string): Curricul
    canonicalElements:[
     {kind:"definition",evidence:[{contentId,locator:"sections[0]"}]},
     {kind:"principle",evidence:[{contentId,locator:"sections[1]"}]},
-    {kind:"canonical-example",evidence:[{contentId,locator:"examples[0]"},{contentId,locator:"examples[1]"}]},
-    {kind:"interpretation",evidence:[{contentId,locator:"sections[3]"}]}
+    {kind:"canonical-example",evidence:[{contentId,locator:"examples[0]"},{contentId,locator:"examples[1]"}]}
    ],
    workedExamples:[],
    illustration:{applicability:"recommended",reason:"No verified source-owned visual asset is mapped in this draft; a subject reviewer must decide which concepts require diagrams, micrographs or data plots and attach licensed/original assets with accessible alternatives."},
