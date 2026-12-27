@@ -25,7 +25,7 @@ for (const app of ["probability-source", "linear-algebra-source", "logical-reaso
   assert.ok(!types.includes("export const ranks:"), `${app} no longer exports rank-based chapter metadata`);
   for (const component of ["Practice.tsx", "Test.tsx", "Analysis.tsx", "TopicTree.tsx"]) {
     const source = readFileSync(resolve(root, app, "app/components", component), "utf8");
-    assert.ok(!/Sequence\\s+\\d+/i.test(source), `${app}/${component} has no learner-facing sequence labels`);
+    assert.ok(!/Sequence\s+\d+/i.test(source), `${app}/${component} has no learner-facing sequence labels`);
   }
 }
 const sharedTree = readFileSync(resolve(root, "shared/studies/ChapterNavigation.ts"), "utf8");
