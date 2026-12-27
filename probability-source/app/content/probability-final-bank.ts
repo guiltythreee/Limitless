@@ -6578,7 +6578,7 @@ export const finalQuizBank: Record<string, QuizItem[]> =
   ],
   "likelihood-estimation": [
     {
-      "question": "X₁, X₂, X₃, X₄ are independent with variance 8. The quantity S² = (1/4) Σ (Xᵢ − X̄)² divides by 4 instead of 3. What is E[S²]?",
+      "question": "X₁, X₂, X₃, X₄ are IID with variance 8. The quantity S² = (1/4) Σ (Xᵢ − X̄)² divides by 4 instead of 3. What is E[S²]?",
       "options": [
         "2.00",
         "6.00",
