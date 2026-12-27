@@ -99,6 +99,20 @@ test("a legacy HTML document without data-dpl-id cannot supply RSC to the Flight
   assert.equal(payloadRequests, 0);
 });
 
+test("oversized current HTML fails closed before the RSC payload is fetched", async () => {
+  let payloadRequests = 0;
+  const result = await worker.fetch(request(), envFor(async (input) => {
+    const pathname = new URL(input.url || String(input)).pathname;
+    if (pathname.endsWith("/index.html")) {
+      return response("x".repeat(2_000_001), 200, { "Content-Type": "text/html" });
+    }
+    payloadRequests += 1;
+    return response("must not be fetched");
+  }));
+  assert.equal(result.status, 503);
+  assert.equal(await result.text(), "");
+  assert.equal(payloadRequests, 0);
+});
 test("a missing current HTML asset fails closed with a non-OK navigation response", async () => {
   const result = await worker.fetch(request(), envFor(async () => response("", 404)));
   assert.equal(result.status, 503);
