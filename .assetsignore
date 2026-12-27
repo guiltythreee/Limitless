@@ -57,3 +57,6 @@ tooling/web-quality/audit-codeforces-wasm-prototype.mjs
 
 # The browser extension is installed by hand, not served by the site.
 extensions/
+
+# Editor sources; the built file is codeforces-red/codeforces-editor.js.
+tools/codeforces-editor/
