@@ -127,6 +127,8 @@ A peritectic reaction occurs when liquid and one solid phase react to form a dif
 
 A monotectic reaction has one liquid transforming into another liquid plus a solid, commonly written `L₁ → L₂ + α`. Liquid immiscibility is central to this reaction. A syntectic reaction combines two liquids to form one solid, `L₁ + L₂ → α`. These reactions are less common in introductory alloy examples than eutectic and peritectic reactions, but their notation and phase relationships must be recognised. The exact reaction direction is determined by the diagram and cooling/heating path.
 
+A binary diagram can contain more than one invariant point. An intermediate compound may split the composition range into two subsidiary diagrams, so each side can contain its own eutectic or peritectic reaction; additional liquid immiscibility can introduce monotectic features. Read every invariant isotherm from its phase fields and reaction direction rather than assuming a diagram has only one eutectic. The order in which invariant reactions are encountered depends on the alloy composition and thermal path.
+
 ### 3.4 Tie lines, phase fractions and microconstituents
 
 At a temperature inside a two-phase field, a horizontal tie line gives the equilibrium composition of each phase at its boundary. The lever rule follows from conservation of total composition. For an `α+β` field with bulk composition `C₀`, phase compositions `C_α` and `C_β`, and mass fractions `f_α`, `f_β`:
