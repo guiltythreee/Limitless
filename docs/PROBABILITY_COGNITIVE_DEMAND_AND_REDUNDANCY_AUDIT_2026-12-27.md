@@ -704,18 +704,22 @@ The positive- and negative-covariance continuous examples use different support 
 
 Two parameter-only negative-binomial PMF examples were already retired. The active bank still has a relatively high routine share; the conditional waiting-time and convolution questions are its stronger reasoning items.
 
-### Generating functions and characteristic functions — 15 active items
+### Generating functions and characteristic functions — revised active bank
 
 | Demand category | Count | Evidence/examples |
 |---|---:|---|
-| Conceptual understanding | 5 | Parity extraction from (G(-1)), PGF products under independence, characteristic-function existence, characteristic-function products, and Lévy continuity. |
-| Routine foundations | 10 | MGF derivatives, PGF coefficient extraction, Poisson moments, scaling, Poisson superposition, and thinning. |
-| Multi-step reasoning | 0 | No current item requires a substantial multi-step derivation. |
-| Unfamiliar applications | 0 | No distinct unfamiliar application. |
-| Proofs/counterexamples | 0 | No standalone proof/counterexample item. |
-| Mixed advanced | 0 | No mixed advanced item. |
+| Conceptual understanding | 5 | General parity extraction, independence behind PGF products, characteristic-function existence and products, and Lévy continuity. |
+| Routine foundations | 3 | One MGF moment-derivative example, one PGF coefficient-recovery example, and the explicit Poisson-thinning identity. |
+| Multi-step reasoning | 1 | A geometric random count with Bernoulli marks, requiring PGF composition, coefficient extraction and a mean check. |
+| Unfamiliar applications | 1 | A compound-Poisson batch-arrival model requiring mean, variance and zero-total probability. |
+| Proofs/counterexamples | 1 | Two couplings with identical Bernoulli marginals but different sum laws. |
+| Mixed advanced | 1 | A Poisson characteristic-function derivation of the normal limit, followed by Lévy's theorem. |
 
-**Quality concern:** this bank is too routine-heavy for the stated target distribution. The characteristic-function items are valuable, but several MGF/PGF questions ask only for a derivative, coefficient, or one-line substitution. A focused redundancy pass is warranted; the bank should retain representative transform foundations and favour problems that use transforms to derive distributions, tail probabilities, or limit results.
+Seven repetitive items were retired without replacements: a second Poisson MGF variance derivative, a geometric coefficient plug-in duplicating coefficient recovery, a finite-support PGF mean derivative, Poisson superposition duplicating the generic independent-product rule, a one-line MGF scaling substitution, a second Poisson-thinning application, and a numerical parity substitution duplicating the general parity identity. Their historical positions and stable keys remain resolvable.
+
+The four additions test distinct reasoning demands: compound-Poisson moments use Var(S)=λE[Y²], not λVar(Y); random-sum PGF composition requires the IID-mark and independence structure; the dependence counterexample shows why marginal transforms do not identify a sum law; and the Poisson CLT item links a second-order characteristic-function expansion to distributional convergence.
+
+This is a targeted bank improvement, not a claim that the 12-item bank alone meets the global target distribution or that the full Probability curriculum is study-ready.
 
 ### Limit theorems and normal approximation — 9 active items
 
@@ -997,3 +1001,12 @@ For ξ₁ equally likely to be −1 or +1, (q_1=2), (q_2=3) after ξ₁=+1 and (
 - Thus (Var(Π)=24), without requiring independence between the innovations.
 
 The martingale bank now has **10 active questions**, provisionally classified as 2 conceptual, 0 routine, 5 multi-step, 1 unfamiliar application, 1 proof/counterexample, and 1 mixed advanced. The stochastic-process extension now has **38 active questions** with first-pass counts 2 conceptual, 9 routine, 19 multi-step, 3 unfamiliar applications, 1 proof/counterexample, and 4 mixed advanced. The full catalogue now contains **652 historical questions**, **618 active** (587 MCQ, 31 numeric-response), and **34 archived** (24 MCQ, 10 numeric-response). A regression test checks the new key, conditional-moment derivation and variance calculation; exact-head CI remains pending.
+
+
+### Generating-functions assessment revision — 27 December
+- The 15-item bank was re-audited against its expanded PGF/MGF/characteristic-function exposition. Seven repetitive routine items were archived without replacements; all remain in the historical catalogue under their original stable keys.
+- Added four distinct tasks: compound-Poisson batch-arrival moments/probability, a geometric random-sum PGF composition, a coupling counterexample showing marginals do not determine a sum law, and a characteristic-function proof of the Poisson-to-normal limit.
+- Independently checked the new results: compound-Poisson mean 3, variance 5 and zero-total probability e⁻²; random-sum PGF 3/(4−s), mean 1/3 and P(S=2)=3/64; coupling sums supported on {0,2} versus constant 1; and the Poisson characteristic-function exponent converges to −t²/2.
+- Revised active-bank demand profile (12 items): 5 conceptual, 3 routine, 1 multi-step, 1 unfamiliar application, 1 proof/counterexample, 1 mixed advanced.
+- Catalogue after this revision: **656 historical**, **615 active** (584 MCQ, 31 numeric-response), **41 archived** (31 MCQ, 10 numeric-response). The seven new archives are generating-functions:2,3,4,5,6,7,11; new items occupy stable keys generating-functions:15–18.
+- Added regression checks for stable-key archival, source IDs, independent arithmetic, random-sum coefficients, and the limit-theorem conclusion. These checks are committed but are not claimed as passing until exact-head CI completes.
