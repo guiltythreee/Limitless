@@ -7870,6 +7870,19 @@ export const finalQuizBank: Record<string, QuizItem[]> =
       "explanation": "Answer (D). The expected waiting time is Σ 2^k over every length k for which the first k tosses of the pattern equal its last k tosses. For HTHT: k = 4 (the whole pattern) and k = 2 (HT matches HT). So E = 2⁴ + 2² = 20. Why the others are wrong: (A) Uses 2⁴, the expected wait for a pattern with no self-overlap. HTHT overlaps itself, which delays the first arrival. (B) Adds 2¹ for an overlap of length 1. HTHT overlaps itself by 2 tosses (HT), not by 1. (C) Adds 2^k for every length k from 1 to 4. Only lengths where the start of the pattern equals its end count.",
       "difficulty": "hard",
       "source": "new-K24"
+    },
+    {
+      "question": "Let ε take values −1 and +1 with equal probability, let F₀ be trivial and F₁=F₂=σ(ε), and define M₀=0, M₁=ε, M₂=0. Which statement correctly diagnoses the claim that E[Mₙ]=E[M₀] for every n is sufficient for (Mₙ) to be a martingale?",
+      "options": [
+        "The claim is correct because all three expectations are zero.",
+        "The claim is false: E[M₂|F₁]=0 while M₁=ε, so the martingale identity fails.",
+        "The claim is correct because the process is integrable and adapted.",
+        "The claim fails only because M₁ and M₂ are not independent."
+      ],
+      "answer": 1,
+      "explanation": "This is an adapted, integrable process and E[M₀]=E[M₁]=E[M₂]=0. But a martingale must satisfy E[M₂|F₁]=M₁ almost surely. Since F₁ reveals ε and M₂ is identically zero, E[M₂|F₁]=0, whereas M₁=ε∈{−1,+1}; the identity fails on every outcome. Thus constant expectations are necessary for an integrable martingale, but they are not sufficient. Why the other options are wrong: (A) Equality of unconditional means does not imply the required conditional-mean identity. (C) Adaptedness and integrability are also necessary, but do not replace the martingale condition. (D) Independence is not required; the counterexample fails because the conditional expectation is not the current value.",
+      "difficulty": "hard",
+      "source": "new-MART-09"
     }
   ],
   "mcmc": [
