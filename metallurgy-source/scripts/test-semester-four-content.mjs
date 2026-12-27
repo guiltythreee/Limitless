@@ -295,6 +295,7 @@ const mt256ProjectData = readSource(new URL("../../docs/METALLURGY_SEMESTER_4_PR
 assert.ok(mt256ProjectBriefs.includes("MT256-P6 — Instrumentation, software and fault-isolation laboratory"), "MT256-P6 must assess software and fault-isolation outcomes");
 assert.ok(mt256ProjectData.includes("Venturi estimate is `Q≈7.949 L s⁻¹`") && mt256ProjectData.includes("orifice estimate is `Q≈7.952 L s⁻¹`"), "MT256-P3 Venturi/orifice data must close to a common nominal flow");
 assert.ok(mt256ProjectData.includes("Instructor validation — reference results, not part of the student handout") && mt256ProjectData.includes("maximum observed hysteresis is 0.30 °C"), "MT256-P1 must preserve a separate validated instructor key");
+assert.ok(mt256ProjectData.includes("E_ref=41.2756 mV") && mt256ProjectData.includes("38.981 μV °C⁻¹") && mt256ProjectData.includes("±7.5 °C") && mt256ProjectData.includes("±4.0 °C") && mt256ProjectData.includes("does **not** certify a used probe"), "MT256-P1 must include the NIST/ASTM high-temperature Type K extension and its used-probe limitation");
 for (const cue of ["ζ=0.50", "ω_n=10 rad s⁻¹", "16.3%", "0.80 s", "piezoelectric accelerometer", "capacitive MEMS accelerometer", "Relative humidity", "18.96 mA", "704 °C", "LabVIEW", "100 calibrated pulses per litre", "125,000 pulses", "50.7, 50.8, 50.7", "201.4, 201.5, 201.4"]) {
   assert.ok(mt256ProjectData.toLowerCase().includes(cue.toLowerCase()), "MT256-P6 data pack must include " + cue);
 }
