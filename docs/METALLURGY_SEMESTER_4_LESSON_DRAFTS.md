@@ -496,11 +496,13 @@ For independent standard uncertainties, a simple propagation rule for a result `
 
 For a linear instrument, calibration data may be modelled as `y = mx + b`. The slope gives sensitivity and the intercept represents offset. Least-squares fitting selects the line that minimises the sum of squared residuals in the dependent variable under the ordinary least-squares assumptions. Inspect residuals rather than relying only on the fitted line or correlation coefficient.
 
-A useful calibration report includes the reference values, instrument indications, fitted model, residuals, range, environmental conditions and uncertainty. Do not extrapolate beyond the calibrated range without additional evidence. Recalibration intervals should consider drift, usage, environment and consequences of an incorrect measurement.
+A useful calibration report includes the reference values, instrument indications, fitted model, residuals, range, environmental conditions and uncertainty. For ordinary least squares with one independent variable, `m=Σ[(x_i−x̄)(y_i−ȳ)]/Σ[(x_i−x̄)²]` and `b=ȳ−mx̄`; residuals are `e_i=y_i−(mx_i+b)`. Plot residuals against the reference value and inspect curvature, changing variance and outliers before accepting a straight-line model. Ordinary least squares assumes the reference `x` values are effectively exact relative to the response uncertainty; if both axes have material uncertainty, use an appropriate errors-in-variables method. Do not extrapolate beyond the calibrated range without additional evidence. Recalibration intervals should consider drift, usage, environment and consequences of an incorrect measurement.
 
 ### Formula sheet
 
 - Linear calibration: `y = mx + b`.
+- Least-squares slope: `m=Σ[(x_i−x̄)(y_i−ȳ)]/Σ[(x_i−x̄)²]`.
+- Least-squares intercept: `b=ȳ−mx̄`; residual: `e_i=y_i−(mx_i+b)`. 
 - Sensitivity: `m = Δy/Δx`.
 - First-order step response: `y(t)=Kx₀[1−exp(−t/τ)]` for zero initial output.
 - Second-order transfer function: `G(s)=Kω_n²/(s²+2ζω_ns+ω_n²)`.
@@ -548,8 +550,8 @@ Report `ΔP = 70.0 kPa` with standard uncertainty `1.4 kPa` (subject to the stat
 4. **Two independent length measurements have standard uncertainties 0.2 mm and 0.3 mm. Find the uncertainty of their sum.**  
    `u=√(0.2²+0.3²)=0.361 mm`.
 
-5. **A calibration is `V=0.015T+0.20`, with V in volts and T in °C. Find T for 1.10 V.**  
-   `T=(1.10−0.20)/0.015=60.0 °C`.
+5. **Three calibration pairs are `(0,0.10)`, `(10,1.08)` and `(20,2.12)`. Find the ordinary least-squares slope and intercept.**  
+   `x̄=10`, `ȳ=1.10`, `m=[(−10)(−1.00)+(10)(1.02)]/[100+100]=0.101`, and `b=1.10−0.101×10=0.090`. The fitted line is `y=0.101x+0.090`; residuals are `+0.010, −0.020, +0.010`.
 
 6. **A second-order instrument has `ζ=0.50` and `ω_n=10 rad s⁻¹`. Estimate percent overshoot and 2% settling time.**  
    `M_p=100exp[−π(0.50)/√(1−0.50²)]≈16.3%`; `t_s≈4/(0.50×10)=0.80 s`. These are underdamped approximations.
