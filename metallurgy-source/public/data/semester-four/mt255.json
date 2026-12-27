@@ -111,7 +111,7 @@
       },
       {
         "name": "DSC transition enthalpy",
-        "expr": "ΔH = (integrated heat flow)/(sample mass)` after calibration and baseline correction"
+        "expr": "`ΔH = (integrated heat flow)/(sample mass)` after calibration and baseline correction"
       },
       {
         "name": "Heating rate",
@@ -195,7 +195,7 @@
       },
       {
         "name": "Wavenumber",
-        "expr": "ṽ=1/λ` (use consistent length units)"
+        "expr": "`ṽ=1/λ` (use consistent length units)"
       },
       {
         "name": "Approximate diatomic vibration",
@@ -203,11 +203,11 @@
       },
       {
         "name": "Harmonic vibrational selection rule",
-        "expr": "Δv=±1`; IR activity requires a non-zero dipole-moment derivative"
+        "expr": "`Δv=±1`; IR activity requires a non-zero dipole-moment derivative"
       },
       {
         "name": "Electric-dipole electronic transitions",
-        "expr": "ΔS=0`; centrosymmetric systems follow the Laporte parity rule"
+        "expr": "`ΔS=0`; centrosymmetric systems follow the Laporte parity rule"
       },
       {
         "name": "Beer–Lambert",
