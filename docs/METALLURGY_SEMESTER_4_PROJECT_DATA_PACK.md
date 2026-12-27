@@ -428,6 +428,13 @@ Calculate the increasing-run calibration by ordinary least squares, inspect resi
 
 **Instructor validation — reference results, not part of the student handout:** the increasing-run means are 50.733, 100.833, 151.133 and 201.433 °C. Ordinary least squares gives approximately `T_indicated=1.0048 T_reference+0.4333 °C`. The residuals at the four reference points are +0.06, −0.08, −0.02 and +0.04 °C. The within-level sample standard deviation is approximately 0.0577 °C at each level for these triplicates. The increasing-minus-decreasing mean differences are 0.20, 0.20, 0.30 and 0.30 °C; the maximum observed hysteresis is 0.30 °C. These are calculations from the synthetic table, not a claim of traceable instrument performance.
 
+**High-temperature Type K extension (published reference plus synthetic measurement):** use a Type K thermocouple with `0 °C` reference junction. NIST Monograph 175, Table 7.3.3, gives `E_ref=41.2756 mV` and local `S=38.981 μV °C⁻¹` at `1000 °C`. For this exercise, the synthetic measured emf is `41.2000 mV`.
+
+- Local emf deviation: `ΔE=41.2000−41.2756=−0.0756 mV=−75.6 μV`.
+- Local temperature estimate: `ΔT≈ΔE/S=−75.6/38.981=−1.94 °C`, giving approximately `998.1 °C`. Use the NIST inverse reference function for the exact conversion.
+- ASTM E230/E230M-23a Table 1 lists Type K/Type N initial standard tolerance over `0–1260 °C` as the greater of `±2.2 °C` or `±0.75 %` of temperature; at `1000 °C` this is `±7.5 °C`. The special tolerance is the greater of `±1.1 °C` or `±0.4 %`, which is `±4.0 °C` at `1000 °C`.
+- The `1.94 °C` local deviation is inside both initial tolerance bands, but this does **not** certify a used probe. The table tolerances apply to new, essentially homogeneous wire under the stated conditions; use can change thermoelectric behaviour. Check the actual wire grade, size, sheath/construction, Table 6 recommended upper-temperature limit, reference-junction compensation and the individual probe's calibration certificate. Do not infer in-service accuracy from the initial-wire tolerance.
+
 
 ### MT256-P2 — Pressure measurement arrangement
 
