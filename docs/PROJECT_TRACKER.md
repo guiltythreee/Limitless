@@ -4041,3 +4041,5 @@ Branch `claude/probability-chapter-1`. All 15 sequence 09 lessons gained an open
 - PR #1629 final exact-head validation completed on `f383dab967a95e6e0f0d8c7eab98e424c0b7c34b`: all required checks passed; 22 routes / 132 visual cases, zero failures/serious/critical findings, four Probability/Metallurgy desktop/mobile recovery journeys passed. Independent review remains outstanding.
 
 - PR #1633 final exact-head validation completed on `3a97efa162083146619c92bc149b23f7f5d7acb3`: Metallurgy regression, five exact-source exports, isolated asset tree, visual acceptance, tooling and Agent evidence passed. Independent review and post-merge Metallurgy export freshness remain outstanding; no deployment occurred.
+
+- PR #1634 addresses a separate #699 resilience gap in the central Downloads inventory: the adapter registry previously allowed a never-settling section read or synchronous throw to block the entire inventory. It adds a per-adapter 8-second default deadline and synchronous-failure isolation; exact-head CI is queued. This is metadata discovery only and does not change package lifecycle or learner data.
