@@ -414,3 +414,4 @@ A post-remediation comparison of the authored MT251 exercise prompts against `do
 
 
 - MT253 numerical-audit clarification: the Lesson 4 Hall–Héroult result `3017 g` is `3.017 kg`, which correctly rounds to `3.02 kg` at three significant figures. The earlier audit label “small discrepancy” was incorrect; no calculation correction is required.
+- MT254 Lesson 4's solved practice now includes a stereographic-coordinate calculation for [101] and [111], using the same explicit projection convention as the worked example. The former texture-identification prompt remains supported by the lesson's worked texture-coefficient calculation and explanatory section. The course still has six solved exercises; no lesson/question count or IDs changed.
