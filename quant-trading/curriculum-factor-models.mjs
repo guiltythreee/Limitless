@@ -284,18 +284,18 @@ export const QUANT_CURRICULUM_FACTOR_MODELS = {
             ],
             "commonWrong": "A portfolio return calculation does not establish that its weights were historically available or implementable."
           },
-          {
-            "id": "factor-2-exercise-6",
-            "level": "hard",
-            "q": "A cross-section contains 50 firms. One firm has characteristic value 100 and the other 49 have values between 0 and 10. A monotone transformation maps values to ranks, then sector demeaning is applied. Explain which influence of the extreme magnitude is removed, which information can still change, and why the final signal depends on the order of operations.",
-            "a": "Ranking removes sensitivity to the numerical distance of 100 from the rest, provided its rank remains unchanged; it does not remove the fact that this firm occupies an extreme rank. Sector demeaning then changes the signal relative to sector composition. Ranking before demeaning is generally not equivalent to demeaning raw values before ranking because the transformations are nonlinear and do not commute. The chosen sequence defines the estimand and must be fixed and documented.",
-            "hints": [
-              "Distinguish magnitude from ordering.",
-              "Write the two possible transformation sequences.",
-              "Explain why ranking and demeaning need not commute."
-            ],
-            "commonWrong": "Rank robustness to magnitude does not make the entire preprocessing pipeline order-invariant."
-          },
+                  {
+          "id": "factor-2-exercise-6",
+          "level": "hard",
+          "q": "Six firms have characteristic values: Sector A = (100, 9, 8) and Sector B = (7, 6, 5). Using ascending global ranks with no ties, compute the final signal under two pipelines: (I) rank the raw values globally, then demean ranks within sector; (II) demean raw values within sector, rank the demeaned values globally, then demean those ranks within sector. Explain precisely how the extreme value affects each pipeline and why the operations do not commute.",
+          "a": "Pipeline I: global ranks are A=(6,5,4), B=(3,2,1). Sector-demeaned ranks are A=(1,0,−1), B=(1,0,−1). The magnitude 100 has no influence beyond assigning the highest rank. Pipeline II: raw sector means are 39 and 6, so demeaned values are A=(61,−30,−31), B=(1,0,−1). Their global ascending ranks are A=(6,2,1), B=(5,4,3); sector-demeaned ranks are therefore A=(3,−1,−2), B=(1,0,−1). Here the extreme value shifts Sector A's raw mean and changes the relative ordering of demeaned observations across sectors. The pipelines differ because ranking is nonlinear: sector demeaning before ranking changes the values being ordered, while ranking first discards magnitude information before demeaning.",
+          "hints": [
+            "For Pipeline I, rank all six raw values from smallest to largest, then subtract each sector's mean rank.",
+            "For Pipeline II, first calculate each sector's raw mean and demean each observation; rank all six demeaned values globally.",
+            "Compare the two final within-sector rank vectors and identify where the value 100 enters the calculations."
+          ],
+          "commonWrong": "Assuming ranking and demeaning commute; a monotone rank transform removes magnitude information only if it is applied before raw-value demeaning."
+        },
           {
             "id": "factor-2-exercise-7",
             "level": "hard",
