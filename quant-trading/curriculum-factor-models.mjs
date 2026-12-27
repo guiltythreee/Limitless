@@ -115,26 +115,26 @@ export const QUANT_CURRICULUM_FACTOR_MODELS = {
           {
             "id": "factor-1-exercise-5",
             "level": "hard",
-            "q": "Why can two rotated latent factor solutions fit the same covariance matrix?",
-            "a": "If F is transformed by an invertible rotation A and loadings by the corresponding inverse transformation, BB' style covariance representation can remain unchanged. Additional restrictions are needed to interpret individual factors.",
+            "q": "Two latent-factor decompositions produce the same fitted covariance matrix, but one reports loadings B and factor covariance Σ while the other reports B*=BA⁻¹ and Σ*=AΣA′ for invertible A. Verify that B*Σ*B*′=BΣB′ and explain why the individual latent factors are not uniquely identified.",
+            "a": "B*Σ*B*′=BA⁻¹(AΣA′)(A⁻¹)′B′=BΣB′ because A⁻¹A=I and A′(A⁻¹)′=I. The fitted covariance is invariant, but the factor coordinates and loadings change. Economic interpretation requires normalisations or identifying restrictions beyond covariance fit.",
             "hints": [
-              "Think of a change of basis.",
-              "Transform factors and loadings consistently.",
-              "Fitted covariance can be invariant under rotation."
+              "Substitute B*, Σ* and B*′ into the transformed covariance.",
+              "Cancel adjacent inverse matrices carefully.",
+              "Separate invariant fitted covariance from factor-coordinate interpretation."
             ],
-            "commonWrong": "A label assigned to a latent factor is not identification."
+            "commonWrong": "Equal fitted covariance does not identify a unique latent factor basis."
           },
           {
             "id": "factor-1-exercise-6",
             "level": "hard",
-            "q": "A residual series is correlated across assets. What does this challenge?",
-            "a": "The claim that residuals are purely asset-specific or cross-sectionally independent; omitted common drivers or asynchronous data may remain.",
+            "q": "Suppose a two-factor model has residual covariance matrix with nonzero off-diagonal entries. Which part of the usual diagonal-specific-risk interpretation fails, and how does the full return covariance decompose?",
+            "a": "The residuals are not cross-sectionally independent, so residual risk is not purely asset-specific. The full covariance is BΣfB′+Σε (assuming residuals are uncorrelated with factors); off-diagonal entries of Σε contribute to cross-asset covariance. Ignoring them understates or misattributes shared residual structure.",
             "hints": [
-              "Inspect cross-sectional residual covariance.",
-              "Consider omitted common shocks.",
-              "Revisit the factor specification and data alignment."
+              "Write the matrix covariance decomposition.",
+              "Identify which assumptions set cross-residual covariances to zero.",
+              "Explain how nonzero off-diagonal Σε changes the interpretation."
             ],
-            "commonWrong": "Residual does not automatically mean idiosyncratic."
+            "commonWrong": "A factor model does not imply residual cross-sectional independence unless it is assumed or established."
           },
           {
             "id": "factor-1-exercise-7",
@@ -226,14 +226,14 @@ export const QUANT_CURRICULUM_FACTOR_MODELS = {
           {
             "id": "factor-2-exercise-2",
             "level": "interview",
-            "q": "Why should a research universe include delisted assets when appropriate?",
-            "a": "Excluding them creates survivorship bias because the sample conditions on remaining listed and omits failed or acquired firms.",
+            "q": "A historical equity universe contains 120 firms at the start of a year. Twelve later delist, and their final returns are missing from the vendor's current snapshot. Explain the direction of survivorship bias if the researcher drops them, and specify the minimum point-in-time universe information needed to avoid it.",
+            "a": "Dropping delisted firms conditions the sample on survival and can overstate historical performance if delistings are associated with poor outcomes. Preserve dated membership, entry/exit events, delisting dates and delisting-return treatment, with source vintages and availability timestamps. The exact bias magnitude depends on the omitted outcomes and portfolio rule.",
             "hints": [
-              "Ask what happens to failed firms.",
-              "Compare historical membership with today's constituents.",
-              "Use point-in-time membership and delisting treatment."
+              "Compare the target historical universe with the surviving snapshot.",
+              "Explain why survival is related to the outcome being measured.",
+              "List membership and delisting records needed at each date."
             ],
-            "commonWrong": "Today's surviving universe is not the historical opportunity set."
+            "commonWrong": "A present-day constituent list is not a valid historical universe."
           },
           {
             "id": "factor-2-exercise-3",
@@ -286,14 +286,14 @@ export const QUANT_CURRICULUM_FACTOR_MODELS = {
           {
             "id": "factor-2-exercise-7",
             "level": "hard",
-            "q": "A signal is computed from revised macro data unavailable at the time. What bias arises?",
-            "a": "Look-ahead or revision bias; the historical signal uses information that was not available to decision-makers then.",
+            "q": "A macro characteristic for month t is revised twice after its first release. A backtest uses the latest revised series for every historical month and reports a stronger signal than a first-release-only version. Identify the bias, explain why the comparison is informative, and specify a valid data-vintage test.",
+            "a": "The latest-vintage series introduces revision/look-ahead bias because later information is assigned to earlier decision dates. The stronger result is evidence that revisions may materially affect the apparent relationship, not proof of predictability. Rebuild each date's feature from the vintage actually available then, preserve release/revision timestamps, and compare results under a prespecified point-in-time protocol.",
             "hints": [
-              "Check vintage timestamps.",
-              "Compare first-release and revised values.",
-              "Use point-in-time vintages."
+              "Distinguish first release from later revisions.",
+              "Identify which information was unavailable at the historical decision date.",
+              "Describe a vintage-aware reconstruction and a fair comparison."
             ],
-            "commonWrong": "Corrected historical data are not necessarily historically available."
+            "commonWrong": "A stronger result from revised data may reflect hindsight rather than a better historical signal."
           },
           {
             "id": "factor-2-exercise-8",
@@ -373,14 +373,14 @@ export const QUANT_CURRICULUM_FACTOR_MODELS = {
           {
             "id": "factor-3-exercise-2",
             "level": "interview",
-            "q": "Why can a quantile portfolio profile be more informative than a single long-short spread?",
-            "a": "It reveals monotonicity, nonlinearity, concentration and whether the result is driven only by extreme buckets.",
+            "q": "A signal's five quantile portfolios have mean forward returns (−0.2%, 0.0%, 0.1%, 0.1%, 0.4%), while the long-short spread is 0.6%. Explain what the full profile reveals that the spread hides, and identify two checks needed before interpreting the monotonicity.",
+            "a": "The profile is broadly increasing but has a flat middle, so the spread alone hides where the relationship is concentrated and whether it is smoothly monotonic. Check uncertainty for each quantile and the spread, portfolio counts/weights, turnover and costs, and whether the pattern persists across prespecified periods. A single sample profile is descriptive, not proof of a stable relation.",
             "hints": [
-              "Inspect all bucket returns.",
-              "Compare adjacent quantiles.",
-              "Do not report only the best spread."
+              "Read all five portfolio returns in order, not only the endpoints.",
+              "Identify the flat segment and concentration of the spread.",
+              "Separate descriptive shape from uncertainty and implementation checks."
             ],
-            "commonWrong": "A single spread hides the shape of the relationship."
+            "commonWrong": "A positive top-minus-bottom spread does not establish a smooth or stable dose-response profile."
           },
           {
             "id": "factor-3-exercise-3",
@@ -409,14 +409,14 @@ export const QUANT_CURRICULUM_FACTOR_MODELS = {
           {
             "id": "factor-3-exercise-5",
             "level": "hard",
-            "q": "A researcher tests 30 holding periods and reports the highest IC. What must be considered?",
-            "a": "The reported statistic is selected from multiple trials, inflating apparent strength; maintain the full trial record and use appropriate validation/multiplicity methods.",
+            "q": "A researcher evaluates 30 holding periods and reports the horizon with the highest IC. Explain the selection problem and propose an evaluation that preserves an honest estimate of performance at the selected horizon.",
+            "a": "The reported maximum is selected from 30 noisy estimates, so its apparent IC is upward biased relative to a prespecified horizon. Treat horizon choice as model selection inside training/validation data, record the full search, apply a suitable multiple-testing/selection adjustment, and evaluate the frozen horizon once on an untouched chronological holdout. Account for dependence across horizons when estimating uncertainty.",
             "hints": [
-              "Count the tested horizons.",
-              "Consider selection of the maximum.",
-              "Use a prespecified or corrected evaluation."
+              "Recognise the maximum as a selected statistic.",
+              "Move horizon choice into the training/validation stage.",
+              "Preserve an untouched final evaluation and account for correlated tests."
             ],
-            "commonWrong": "A nominal p-value ignores the search process."
+            "commonWrong": "The best observed horizon is not an unbiased estimate of the best horizon's future performance."
           },
           {
             "id": "factor-3-exercise-6",
@@ -520,14 +520,14 @@ export const QUANT_CURRICULUM_FACTOR_MODELS = {
           {
             "id": "factor-4-exercise-2",
             "level": "interview",
-            "q": "In Fama–MacBeth, what is averaged across time?",
-            "a": "The period-by-period cross-sectional slope estimates, not the asset-level residuals.",
+            "q": "In a three-period Fama–MacBeth procedure, estimated cross-sectional slopes are 0.20, 0.10 and −0.10. Compute the average slope and explain why pooling all asset-period observations into one regression generally estimates a different object.",
+            "a": "The average is (0.20+0.10−0.10)/3=0.0667. Fama–MacBeth first estimates a separate cross-sectional slope each period, then averages the time series of slopes. A pooled regression combines observations under a common pooled fit and may weight periods differently or impose common coefficients; it does not reproduce the same sequence of period-specific relationships.",
             "hints": [
-              "Identify the first-stage output.",
-              "Track the coefficient sequence.",
-              "Average the slopes over periods."
+              "Average the period-specific estimates equally.",
+              "Describe the two-stage Fama–MacBeth construction.",
+              "Identify the restrictions/weighting implicit in a pooled regression."
             ],
-            "commonWrong": "Fama–MacBeth is not simply a pooled regression."
+            "commonWrong": "A pooled panel coefficient is not automatically the average of period-specific cross-sectional slopes."
           },
           {
             "id": "factor-4-exercise-3",
@@ -556,14 +556,14 @@ export const QUANT_CURRICULUM_FACTOR_MODELS = {
           {
             "id": "factor-4-exercise-5",
             "level": "hard",
-            "q": "What extra issue arises when regressors are estimated factors or generated characteristics?",
-            "a": "Their estimation uncertainty may not be fully reflected by treating them as observed without error; inference may need to account for generated-regressor uncertainty.",
+            "q": "A factor regression uses an estimated factor constructed from the same sample of asset returns. Explain why treating that factor as observed without error can understate uncertainty or alter coefficient properties, and name two robustness checks.",
+            "a": "The factor is a generated regressor, so its estimation error and dependence on the asset sample can affect the second-stage coefficient distribution. Conventional inference conditional on the estimated factor may omit this uncertainty. Possible checks include joint/bootstrapped re-estimation of the factor and regression in each resample, sample splitting where justified, alternative factor constructions and sensitivity to the estimation universe.",
             "hints": [
-              "Ask whether regressors are measured exactly.",
-              "Trace their estimation step.",
-              "State the additional uncertainty source."
+              "Identify that the factor is estimated rather than directly observed.",
+              "Trace how first-stage estimation uncertainty enters the second stage.",
+              "Choose checks that repeat or vary the factor-construction step."
             ],
-            "commonWrong": "Standard OLS formulas do not automatically cover every generated-regressor design."
+            "commonWrong": "Treating a generated factor as fixed can ignore first-stage estimation uncertainty."
           },
           {
             "id": "factor-4-exercise-6",
@@ -715,26 +715,26 @@ export const QUANT_CURRICULUM_FACTOR_MODELS = {
           {
             "id": "factor-5-exercise-6",
             "level": "hard",
-            "q": "Why can correlated tests still create a factor-zoo problem?",
-            "a": "Correlation changes the distribution of discoveries but does not remove selection, repeated testing or publication bias; the full search process still matters.",
+            "q": "A research team tests 80 highly correlated signal variants and reports the best result. Explain why correlation among tests does not eliminate selection bias, and describe what a defensible report should preserve.",
+            "a": "Correlation changes the joint distribution and effective number of independent tests, but selecting the maximum still conditions on an extreme outcome. Report the full candidate family and dependence structure, preserve the search/selection record, use an adjustment or resampling method appropriate to the dependence, and evaluate the selected frozen specification on untouched data.",
             "hints": [
-              "Count the number of tried variants.",
-              "Consider dependence among tests.",
-              "Use methods and validation suited to the search."
+              "Identify the maximum as selected after searching.",
+              "Explain how dependence changes calibration without erasing selection.",
+              "Record the complete candidate family and use a dependence-aware evaluation."
             ],
-            "commonWrong": "Correlation does not make multiple testing disappear."
+            "commonWrong": "Highly correlated tests are not equivalent to one prespecified test."
           },
           {
             "id": "factor-5-exercise-7",
             "level": "hard",
-            "q": "A signal works only in one of eight subperiods. What should a stability report show?",
-            "a": "The full subperiod distribution, uncertainty, regime definitions and whether the favourable period was selected post hoc; the result appears unstable.",
+            "q": "A signal has positive estimated returns in one of eight prespecified subperiods and non-positive returns in the other seven. The favourable period was highlighted only after inspection. Explain the stability and selection concerns, and state what evidence would be needed before claiming a regime-specific effect.",
+            "a": "The pooled result may be driven by one interval, and selecting that interval after inspection adds another multiple-testing layer. Report all eight estimates with uncertainty, document whether boundaries were prespecified, test regime definitions on independent data, and account for the search over periods/regimes. The observed pattern alone does not establish a genuine regime effect.",
             "hints": [
-              "Show all eight estimates.",
-              "Check regime selection.",
-              "Avoid reporting only the favourable segment."
+              "Inspect all eight periods, not only the positive one.",
+              "Distinguish prespecified regimes from post-hoc segmentation.",
+              "Require uncertainty and independent confirmation."
             ],
-            "commonWrong": "Subperiod selection can create another multiple-testing layer."
+            "commonWrong": "A favourable post-hoc subperiod is not independent evidence of a regime effect."
           },
           {
             "id": "factor-5-exercise-8",
@@ -850,26 +850,26 @@ export const QUANT_CURRICULUM_FACTOR_MODELS = {
           {
             "id": "factor-6-exercise-5",
             "level": "hard",
-            "q": "A block bootstrap is used on serially dependent returns. What must be justified?",
-            "a": "The block scheme, block length, stationarity/dependence assumptions and sensitivity; resampling does not fix structural breaks or leakage.",
+            "q": "A researcher applies a moving-block bootstrap to a return series with serial dependence. Explain what block resampling preserves, how block length affects the bias-variance trade-off, and why the method does not solve structural breaks.",
+            "a": "Blocks preserve some local serial dependence within sampled segments. Very short blocks break longer dependence; very long blocks yield fewer effectively distinct resampled segments and higher Monte Carlo variability. Block length should be justified and sensitivity reported. A stationary or stable dependence structure is still needed; resampling across structural breaks can mix different regimes and does not repair leakage or misspecification.",
             "hints": [
-              "Identify what dependence is preserved.",
-              "State block length choice.",
-              "Run sensitivity and disclose assumptions."
+              "Explain what is retained within a sampled block.",
+              "Compare too-short and too-long block choices.",
+              "State assumptions that resampling cannot repair."
             ],
-            "commonWrong": "Bootstrap output is not assumption-free."
+            "commonWrong": "A bootstrap is not assumption-free and does not automatically accommodate structural change."
           },
           {
             "id": "factor-6-exercise-6",
             "level": "hard",
-            "q": "A model's factor loading changes sign after a regime break. What should be reported?",
-            "a": "The instability and regime definition, with sensitivity and possible structural-break analysis; do not average away a meaningful change without justification.",
+            "q": "A factor loading is 0.8 before a prespecified regime break and −0.3 afterward. Explain why a pooled loading may mislead, identify the evidence needed to assess the break, and state how the conclusion should be reported.",
+            "a": "A pooled coefficient averages across different relationships and may obscure a sign reversal; its value depends on sample composition and weighting. Report period-specific estimates with uncertainty, test a prespecified break or use an appropriate stability procedure, check sensitivity to break dating and alternative specifications, and limit claims to the regimes supported by the data.",
             "hints": [
-              "Compare pre/post estimates.",
-              "Check break timing and uncertainty.",
-              "Limit claims to supported periods."
+              "Compare the two regime-specific estimates before considering a pooled value.",
+              "Identify uncertainty and break-date sensitivity.",
+              "Explain how a pooled average can conceal opposing effects."
             ],
-            "commonWrong": "A pooled coefficient can conceal structural instability."
+            "commonWrong": "A single pooled loading can conceal economically and statistically meaningful instability."
           },
           {
             "id": "factor-6-exercise-7",
