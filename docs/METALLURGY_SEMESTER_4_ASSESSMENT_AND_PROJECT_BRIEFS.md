@@ -487,13 +487,13 @@ A high-temperature alarm and a high-high temperature trip are both present. Expl
 - **Deliverables:** Response plots, parameter estimates, control-loop diagram and tuning rationale.
 - **Assessment:** Dynamic analysis (25%), loop interpretation (25%), tuning rationale (20%), safety boundary (20%), clarity (10%).
 
-### MT256-P6 — Virtual measurement-and-control experiment
+### MT256-P6 — Instrumentation, software and fault-isolation laboratory
 
-- **Aim:** Build a reproducible local simulation of a measurement and feedback loop.
-- **Synthetic dataset:** First-order process gain `K=4 °C per % output`, time constant `τ=30 s`, sensor time constant `10 s`, actuator limits `0–100%` and a step disturbance.
-- **Tasks:** Implement the process/sensor model in GNU Octave or an approved local tool; simulate open- and closed-loop response; compare controller settings; document stability, saturation and model limitations.
-- **Deliverables:** Source file, plots, parameter table and short technical report.
-- **Assessment:** Correct model (25%), reproducibility (20%), response analysis (20%), controller/safety reasoning (20%), documentation (15%).
+- **Aim:** Demonstrate dynamic-instrument analysis, software-based measurement, process-loop evaluation and systematic fault isolation.
+- **Synthetic dataset:** An underdamped second-order sensor response (`ζ=0.50`, `ω_n=10 rad s⁻¹`); a first-order furnace process (`K=4 °C per percentage point`, `τ=30 s`); acceleration and humidity sensor-selection cases; and a P&ID fault scenario with a local temperature indication, transmitter current and control-room mismatch.
+- **Tasks:** Analyse step/ramp/impulse/sinusoidal test inputs; estimate overshoot and settling; implement and plot the second-order response in MATLAB; build a LabVIEW VI for simulated or approved DAQ acquisition, calibration scaling, display, logging and alarm indication; compare acceleration and humidity measurement technologies; trace the P&ID signal chain and isolate the measurement/control fault. GNU Octave is not automatically equivalent to MATLAB, and a text-only script is not a LabVIEW VI; any substitute requires explicit academic approval.
+- **Deliverables:** MATLAB source and plots; LabVIEW VI/block diagram and front-panel evidence; calibration and verification table; sensor-selection matrix; P&ID fault tree and corrective-action report.
+- **Assessment:** Dynamic-response analysis (20%), MATLAB implementation (15%), LabVIEW VI and measurement chain (20%), sensor selection/calibration (15%), fault isolation/P&ID reasoning (20%), safety and documentation (10%).
 
 ---
 
