@@ -4253,3 +4253,12 @@ Branch `claude/probability-chapter-1`. All 15 sequence 09 lessons gained an open
 - Replaced one qualitative practice prompt with a quantitative stage-count check and updated regression/cold-solve evidence.
 - Physical stage count still depends on stage efficiency; graphical McCabe–Thiele construction and plant-specific design remain open.
 - The source preserves the six-lesson/four-section/two-example/six-exercise structure.
+
+
+## MT251 choked-nozzle mass-flow extension — 27 December 2026
+
+- Extended the existing Lesson 3 choked convergent-nozzle exercise with throat area and air gas constant, so it now calculates ideal mass flow as well as the critical throat state.
+- Results: critical pressure 264.2 kPa, critical temperature 416.7 K, ideal choked mass flow 0.1808 kg s⁻¹. Discharge coefficient, boundary-layer and real-gas effects are explicitly excluded.
+- Added the mass-flow relation to the formula sheet, regenerated the MT251 learner bundle and added regression assertions. Existing six-lesson/four-section/two-example/six-exercise contracts are unchanged.
+- A preceding exact-head regression exposed a case-sensitive assertion defect: the solution correctly began “Three”, while the test searched for lowercase “three”. The assertion now normalises case. Backup branch backup/mt251-kremser-assertion-before-fix-20261227 preserves the pre-fix head.
+- Exact-head CI for the corrected assertion and nozzle extension is pending. No merge or production deployment.
