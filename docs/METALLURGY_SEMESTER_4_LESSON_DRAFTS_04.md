@@ -372,7 +372,7 @@ The diffraction method samples a near-surface volume whose depth depends on radi
 - Stereographic radial coordinate: `r=R tan(θ/2)`.
 - Solvus: equilibrium boundary between one- and two-solid-phase fields.
 - Order–disorder: long-range order can produce superlattice reflections.
-- Particle-size median: `D50` is the size below which 50% of the stated distribution basis lies.
+- Particle-size median: the D50 value is the size below which 50% of the stated distribution basis lies.
 - Small lattice strain: `ε_d≈Δd/d`.
 - Stress measurement: use a validated multi-tilt `sin²ψ` model with suitable diffraction elastic constants; do not infer stress from one uncorrected peak shift.
 
