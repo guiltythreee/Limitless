@@ -736,3 +736,75 @@ All eleven active items in `expectation-variance` were independently re-solved.
 - No answer-key mismatch was found in this 11-item bank.
 
 **Updated cumulative unique cold-solve total: 377 of 638 active questions across 33 complete lesson banks.** There are 261 active questions outside this targeted cold-solve record.
+
+
+## 34th lesson bank: Joint transformations (9/9)
+
+All nine active items in `joint-transformations` were independently checked.
+
+| Stable source | Independent verification |
+|---|---|
+| `new-R19` | (Y=-\ln X>2) iff (X<e^{-2}); for (X\sim U(0,1)), probability is (e^{-2}\approx0.1353). |
+| `legacy-415` | From (U=X+Y), (V=X/U), inversion gives (X=UV), (Y=U(1-V)). |
+| `new-K04` | The region (x>2y) in the unit square has area (\int_0^1 x/2\,dx=1/4). |
+| `new-H15` | For iid-rate exponentials, (P(X>cY)=1/(1+c)); at (c=3), this is (1/4). |
+| `new-R20` | The map ((x,y)\mapsto(x+y,x-y)) has determinant (-2). The inverse Jacobian is (1/2); at ((u,v)=(1,0)), density is (1/2). |
+| `legacy-416` | The change-of-variables rule multiplies the original density by the absolute inverse-Jacobian determinant, giving (ue^{-u}). |
+| `new-K05` | (X^2+Y^2\sim\chi^2_2), so (P(X^2+Y^2\le2)=1-e^{-1}\approx0.6321). |
+| `new-H16` | The radius of two independent standard normals is Rayleigh(1); (E[R]=\sqrt{\pi/2}\approx1.2533). |
+| `new-H17` | (P(XY>c)=\int_c^1(1-c/x)dx=1-c+c\ln c). At (c=1/2), this is (0.1534\approx0.153). |
+
+### Quality observations
+
+- The bank covers monotone transformations, inverse mappings, Jacobians, geometric probability regions, and radial distributions.
+- The inverse-map item and the generic Jacobian-factor item test different parts of the change-of-variables method; the normal-radius questions test both a distribution function and an expectation.
+- No answer-key mismatch was found.
+
+**Updated cumulative unique cold-solve total: 386 of 638 active questions across 34 complete lesson banks.** There are 252 active questions outside this targeted cold-solve record.
+
+
+## 35th lesson bank: Sums and convolution (8/8)
+
+All eight active items in `sums-convolution` were independently checked.
+
+| Stable source | Independent verification |
+|---|---|
+| `new-H22` | The simplex (x_1+x_2+x_3<1) in the unit cube has volume (1/3!=1/6). |
+| `new-V13` | Counting ordered triples of die faces with sum 12 gives 25 outcomes out of 216, hence (25/216\approx0.1157). |
+| `new-V14` | Convolution of two Uniform(0,1) densities gives triangular density (f_S(s)=2-s) for (1<s<2); at 1.5 it is 0.5. |
+| `new-V15` | The independent normal sum has mean 3 and variance 13. Thus (P(S>5)=1-\Phi(2/\sqrt{13})\approx0.290). |
+| `legacy-419` | Convolution gives (f_{X+Y}(s)=\int_0^s e^{-x}e^{-(s-x)}dx=se^{-s}), (s>0). |
+| `new-K01` | Given (X+Y=5), Poisson splitting gives (X\mid(X+Y=5)\sim\operatorname{Binomial}(5,2/5)). Therefore (P(X=2\mid X+Y=5)=10(2/5)^2(3/5)^3=0.3456\approx0.346). |
+| `new-K03` | The sum of two iid Exp(1) variables is Gamma(2,1). Its survival at 2 is (e^{-2}(1+2)=3e^{-2}\approx0.4060). |
+| `new-K34` | (P(N>n)=P(S_n\le1)=1/n!) for sums of (n\) iid Uniform(0,1) variables. Hence (E[N]=\sum_{n\ge0}P(N>n)=\sum_{n\ge0}1/n!=e\approx2.7183). |
+
+### Quality observations
+
+- The bank moves from geometric simplex probabilities to discrete convolution, continuous convolution, Gaussian closure, conditional Poisson splitting, and a stopping-time expectation.
+- The two exponential-sum questions are complementary: one asks for the density, the other for a tail probability; the random-uniform stopping problem uses the same simplex volume in a different way.
+- No answer-key mismatch was found.
+
+**Updated cumulative unique cold-solve total: 394 of 638 active questions across 35 complete lesson banks.** There are 244 active questions outside this targeted cold-solve record.
+
+
+## 36th lesson bank: Borel–Cantelli and infinitely-often events (6/6)
+
+All six active items in `borel-cantelli` were independently checked.
+
+| Stable source | Independent verification |
+|---|---|
+| `legacy-439` | The second Borel–Cantelli lemma applies when events are mutually independent and (\sum_nP(A_n)=\infty), yielding probability one for infinitely many occurrences. |
+| `new-W29` | (E[\sum_{n\ge2}1_{A_n}]=\sum_{n\ge2}1/n^2=\pi^2/6-1\approx0.645). The first lemma also gives finitely many occurrences almost surely. |
+| `new-M06` | Since (\sum1/n=\infty) and the (A_n) are independent, (A_n) occur infinitely often almost surely. Since (\sum1/n^2<\infty), the (B_n) occur only finitely often almost surely. |
+| `new-V27` | Disjoint blocks of ten fair tosses are independent, each all-heads with probability (2^{-10}). Their probability sum diverges, so infinitely many all-heads blocks occur almost surely. |
+| `new-V28` | If (\sum P(A_n)<\infty), then (P(A_n\text{ i.o.})\le\sum_{n\ge N}P(A_n)\to0). No independence is required. |
+| `new-W28` | The integral test gives (\sum_{n\ge2}1/(n\ln n)=\infty). With independence, the second Borel–Cantelli lemma gives infinitely many occurrences almost surely. |
+
+### Quality observations
+
+- The bank distinguishes the two Borel–Cantelli directions and makes the independence requirement explicit only for the divergent-sum conclusion.
+- It includes a nontrivial application to infinitely recurring runs in an infinite coin sequence and a slowly divergent logarithmic series.
+- The expected-count problem uses linearity for a countable sum of indicators; finite expectation and the first Borel–Cantelli conclusion are consistent.
+- No answer-key mismatch was found.
+
+**Updated cumulative unique cold-solve total: 400 of 638 active questions across 36 complete lesson banks.** There are 238 active questions outside this targeted cold-solve record.
