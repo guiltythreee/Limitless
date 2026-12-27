@@ -63,7 +63,7 @@ At a gas–liquid or liquid–solid interface, chemical reaction and transport m
 - Logarithmic mean concentration difference: `ΔC_lm=(ΔC_1−ΔC_2)/ln(ΔC_1/ΔC_2)`.
 - Knudsen diffusivity: `D_K=(2/3)r_p√(8RT/(πM_A))`.
 - Bosanquet approximation: `1/D_eff=1/D_AB+1/D_K`.
-- Kremser relation for ideal counter-current extraction stages with linear equilibrium: `x_N/x₀=(E−1)/(E^{N+1}−1)=1/(1+E+⋯+E^N)`, where `E=mV/L`.
+- Kremser relation for ideal counter-current extraction stages with linear equilibrium: `x_N/x₀=(E−1)/(E^{N+1}−1)=1/(1+E+⋯+E^N)`, where E=mV/L.
 
 ### Worked example 1 — Steady diffusion through a solid layer
 
