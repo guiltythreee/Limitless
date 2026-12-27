@@ -65,12 +65,10 @@ export async function readPdfOutline(doc) {
       }
     }
 
-    // Some PDFs wrap all chapters in one document-level bookmark. Keep the
-    // existing chapter-level convention, but retain deeper sections beneath it.
-    let level = tree;
-    if (tree.length === 1 && Array.isArray(tree[0]?.items) && tree[0].items.length > 1) {
-      level = tree[0].items;
-    }
+    // Preserve the publisher's complete outline hierarchy. A single top-level
+    // bookmark with several children may be a genuine chapter, not a wrapper;
+    // flattening it here would irreversibly discard that chapter from Contents.
+    const level = tree;
 
     async function readLevel(items) {
       const resolved = [];
