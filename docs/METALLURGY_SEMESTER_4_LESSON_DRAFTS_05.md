@@ -64,7 +64,7 @@ At a gas–liquid or liquid–solid interface, chemical reaction and transport m
 - Knudsen diffusivity: `D_K=(2/3)r_p√(8RT/(πM_A))`.
 - Bosanquet approximation: `1/D_eff=1/D_AB+1/D_K`.
 - Kremser relation for ideal counter-current extraction stages with linear equilibrium: `x_N/x₀=(E−1)/(E^{N+1}−1)=1/(1+E+⋯+E^N)`, where E=mV/L.
-- Counter-current extraction operating line: `y_{n+1}=(L/V)(x_n−x_N)` for constant flow rates and solute-free fresh solvent.
+- Counter-current extraction operating line: y_{n+1}=(L/V)(x_n−x_N).
 
 ### Worked example 1 — Steady diffusion through a solid layer
 
