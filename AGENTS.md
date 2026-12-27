@@ -52,6 +52,7 @@ Never restart a project merely because its branch is behind `main`. Never assume
 
 - Work from a branch based on current `main`; do not push directly to `main`.
 - Preserve a known-good compiling/tested checkpoint before extending it.
+- A checkpoint is a commit pushed to the working branch. Do not create new `backup/` branches; use `git log` to find and restore earlier states. Deleted branch names and commit IDs are listed in `docs/branch-archive/` (restore with `git push origin <commit>:refs/heads/<branch>`).
 - Protect localStorage, IndexedDB books and annotations, study progress, account state, Supabase records, and migrations.
 - Edit source files, not generated exports or registries; regenerate through documented workflows.
 - Keep unrelated changes out of a PR. Avoid browser automation for repository work.
