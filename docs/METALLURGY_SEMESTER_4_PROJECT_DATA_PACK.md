@@ -429,6 +429,8 @@ Use water with `ρ=1000 kg m⁻³` in a 0.10 m pipe:
 
 For Venturi/orifice, state the incompressible, steady-flow and installation assumptions. For Pitot, use `u=√(2ΔP/ρ)` for the ideal estimate and discuss coefficient/calibration effects.
 
+**Quantity-meter totaliser:** a positive-displacement meter/totaliser produces 100 calibrated pulses per litre. During a 60.0 s interval, the counter records 125,000 pulses. Calculate the accumulated volume and average volumetric flow; state that pulse factor and meter calibration must be valid for the fluid and operating range.
+
 ### MT256-P4 — Strain-gauge/load-cell calibration
 
 Use a 10 kN load cell with 5 V excitation and nominal full-scale output 3 mV V⁻¹. Synthetic readings:
