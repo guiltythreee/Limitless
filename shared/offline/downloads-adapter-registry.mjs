@@ -1,4 +1,18 @@
 const ADAPTER_ID = /^[a-z0-9][a-z0-9._-]*$/;
+const DEFAULT_LIST_TIMEOUT_MS = 8000;
+
+function listWithTimeout(adapter) {
+  let timeoutId;
+  const timeout = new Promise((_, reject) => {
+    timeoutId = setTimeout(() => {
+      reject(new Error("Offline inventory check timed out after " + adapter.timeoutMs + " ms."));
+    }, adapter.timeoutMs);
+  });
+  return Promise.race([
+    Promise.resolve().then(() => adapter.list()),
+    timeout,
+  ]).finally(() => clearTimeout(timeoutId));
+}
 
 function normalizeAdapter(adapter) {
   if (!adapter || typeof adapter !== "object" || Array.isArray(adapter)) {
@@ -24,7 +38,7 @@ function normalizeAdapter(adapter) {
     section: adapter.section.trim(),
     list: adapter.list,
     remove: adapter.remove ?? null,
-    ignoreError: adapter.ignoreError ?? null,
+    ignoreError: adapter.ignoreError ?? null,\n    timeoutMs,
   });
 }
 
@@ -62,7 +76,7 @@ export function createDownloadsAdapterRegistry() {
 
     async listAll() {
       const entries = [...adapters.values()];
-      const results = await Promise.allSettled(entries.map(adapter => adapter.list()));
+      // A single stalled section must not hold the whole inventory open. Each\n      // owner remains responsible for its own store and may set a narrower bound.\n      const results = await Promise.allSettled(entries.map(listWithTimeout));
       const packages = [];
       const errors = [];
       results.forEach((result, index) => {
