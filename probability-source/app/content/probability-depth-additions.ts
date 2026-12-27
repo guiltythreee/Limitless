@@ -711,11 +711,19 @@ export const probabilityDepthAdditions: Record<string, Partial<Lesson>> = {
       }
     ]
   },
+
+
+
+
+
+
+
+
+
 };
 
-
 const probabilityChapter2DepthAdditions: Record<string, Partial<Lesson>> = {
-"conditional": {
+  "conditional": {
     body: [
       "Conditioning on B with P(B)>0 defines a new probability measure P_B(A)=P(A∩B)/P(B). Nonnegativity and normalization are immediate. If A₁,A₂,… are pairwise disjoint, then Aᵢ∩B remain disjoint and their union is (⋃ᵢAᵢ)∩B; countable additivity of P therefore gives countable additivity of P_B. Every probability identity can consequently be reused inside the conditioned model.",
       "The chain rule is repeated application of the definition, not an independence assumption: P(A₁∩⋯∩Aₙ)=P(A₁)P(A₂|A₁)⋯P(Aₙ|A₁∩⋯∩Aₙ₋₁), whenever the conditional terms are defined. Changing the order changes the conditioning sets. Replacing a conditional factor by a marginal probability requires a separately established independence condition.",
@@ -740,7 +748,6 @@ const probabilityChapter2DepthAdditions: Record<string, Partial<Lesson>> = {
       }
     ]
   },
-
   "conditional-independence": {
     body: [
       "For events A and B and C with P(C)>0, conditional independence means P(A∩B|C)=P(A|C)P(B|C). Equivalently, A and B are independent under the conditional probability measure P_C. For random variables, the corresponding statement is factorisation of their conditional joint law into conditional marginals.",
@@ -765,7 +772,6 @@ const probabilityChapter2DepthAdditions: Record<string, Partial<Lesson>> = {
       }
     ]
   },
-
   "total-probability": {
     body: [
       "For a finite or countable partition {Bᵢ}, the sets A∩Bᵢ are disjoint and their union is A. Countable additivity gives P(A)=ΣᵢP(A∩Bᵢ)=ΣᵢP(A|Bᵢ)P(Bᵢ). The weights P(Bᵢ) sum to one; an unweighted average is valid only for equal-probability partition cells.",
@@ -791,7 +797,6 @@ const probabilityChapter2DepthAdditions: Record<string, Partial<Lesson>> = {
       }
     ]
   },
-
   "bayes": {
     body: [
       "For a finite or countable hypothesis partition {Hᵢ}, Bayes' theorem gives P(Hⱼ|E)=P(E|Hⱼ)P(Hⱼ)/ΣᵢP(E|Hᵢ)P(Hᵢ), provided P(E)>0. The prior is the probability before the evidence, the likelihood describes the evidence under a hypothesis, and the denominator normalizes across all hypotheses.",
@@ -815,7 +820,7 @@ const probabilityChapter2DepthAdditions: Record<string, Partial<Lesson>> = {
         ]
       }
     ]
-  },
+  }
 };
 
 for (const [lessonId, addition] of Object.entries(probabilityChapter2DepthAdditions)) {
