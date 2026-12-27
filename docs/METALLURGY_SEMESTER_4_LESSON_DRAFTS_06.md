@@ -396,6 +396,8 @@ Analytical method selection begins with the question: what quantity is required,
 
 The same specimen may require several methods because bulk composition, surface chemistry, phase constitution and morphology are different measurands. A method should be chosen for its validated capability, not because it is available or produces an attractive spectrum.
 
+Reverse engineering must also transfer across material classes. For a metal component, combine bulk elemental analysis (for example AAS after validated digestion), XRD phase identification, SEM/EDS microstructure and XPS surface chemistry where needed. For a polymer, use FTIR for molecular-family evidence and DSC/TGA for transitions and thermal stability; do not assign a unique grade from one spectrum. For a ceramic, use XRD for crystalline phases and SEM/EDS for morphology and elemental distribution. For a fibre-reinforced composite, combine cross-sectional SEM, FTIR of the matrix and TGA residue while accounting for fibre/matrix sampling. For a biomedical metallic component, assess alloy composition and phase constitution separately from surface oxide/contamination (XPS), roughness (AFM) and any extractable-ion test. These are synthetic case-study routes, not a claim that every listed instrument is required for every product.
+
 ### 6.2 Calibration and traceability across instruments
 
 Calibration links an instrument response to reference standards. A calibration model may be linear or nonlinear; residuals and range determine whether it is adequate. A blank measures background, replicate standards assess repeatability, check standards monitor drift and reference materials test accuracy against an independent value. Sample preparation must be included in the calibration or recovery assessment when it can introduce losses.
@@ -413,6 +415,8 @@ Hyphenated techniques combine separation or thermal methods with an additional d
 A report should state sample identity and preparation, instrument and operating conditions, calibration, blank, replicate count, data processing, result with units and uncertainty, detection/quantification limits where relevant, and limitations. A spectrum should be interpreted using reference data and multiple features rather than one peak. A concentration should be linked to the original sample basis after all dilutions and recoveries.
 
 A method comparison should use the same sample and measurand where possible. For example, bulk elemental composition by AAS may be compared with surface composition by XPS, but disagreement can be physically meaningful rather than an instrument failure. The conclusion should distinguish bulk from surface, crystalline from amorphous, and chemical-state evidence from elemental identity.
+
+A reverse-engineering report should state the candidate material family, the evidence supporting and contradicting it, the method-specific sampling volume, calibration/reference provenance, uncertainty and what remains unresolved. Distinguish identification from confirmation: a polymer-family FTIR match, a ceramic phase match or an alloy composition estimate may narrow candidates without proving the exact commercial grade, processing history or service performance.
 
 ### Formula sheet
 
