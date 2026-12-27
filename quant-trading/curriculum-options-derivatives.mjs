@@ -2,11 +2,12 @@
 // curriculum.mjs spreads it into QUANT_CURRICULUM. Every number below was checked by computation.
 // Source cross-check: shreejitverma/The-Quant-Prep, pinned commit 2df12ba64e4a280e75793216a9dc883a783a9355, files 05-Derivatives-and-Volatility/07-Implied-Volatility-and-the-Smile.md and 08-Volatility-Surface-Construction.md (MIT). This lesson is independently authored; no source prose, code, figures or exercises are copied.
 // Lesson 8 cross-check: zcoderz/quant-finance-practice-and-theory, commit 2e3d11fb055d67411d49db2c3a5eb2e355d4afdb, chapters/ch14_change_of_measure_girsanov.md (MIT, Copyright (c) 2025 zcoderz). Independently authored; no source prose, code, figures or exercises are copied.
+// Lesson 9 cross-check: same zcoderz commit, chapters/ch15_risk_neutral_pricing_fundamental_theorems.md and ch16_feynman_kac_computational_pricing.md (MIT). Independently authored; no source prose, code, figures or exercises are copied.
 export const QUANT_CURRICULUM_OPTIONS_DERIVATIVES = {
   "options-derivatives": {
     title: "Options & Derivatives: a complete course",
     level: "Needs probability (expectation, the normal distribution) and Calculus Lessons 2 to 4 (derivatives, optimisation and linearisation, Taylor approximation)",
-    hours: "About 66 hours over 8 lessons, a project and a checkpoint",
+    hours: "About 74 hours over 9 lessons, a project and a checkpoint",
     intro: "A derivative is a contract whose value depends on something else, usually the price of an asset. The central idea of this course is that many derivatives can be priced without any opinion about where the asset is going, because a trader can copy the contract with a portfolio of the asset and cash. From that single idea come put-call parity, binomial trees, the Black–Scholes formula, the Greeks and the whole practice of trading volatility. Work the lessons in order and do the exercises before you open the answers.",
     outcomes: [
       "Draw and compute the payoff and profit of forwards, options and common option structures.",
@@ -412,6 +413,220 @@ export const QUANT_CURRICULUM_OPTIONS_DERIVATIVES = {
               "Compare M across states."
             ],
             "commonWrong": "Expecting M to be larger where probability is higher."
+          }
+        ]
+      },
+      {
+        "title": "Lesson 9. When is there a price? Fundamental theorems, Feynman–Kac and Monte Carlo",
+        "time": "8 hours",
+        "openingProblem": {
+          "q": "A stock is at 100 and will be 120, 100 or 90 next period. The interest rate is zero. What must a 100-strike call cost?",
+          "solution": "No-arbitrage does not give one number. Pricing probabilities must add to 1 and price the stock at 100, so q_down = 2 q_up and q_mid = 1 - 3 q_up, with q_up anywhere strictly between 0 and 1/3. The call pays 20 only in the up state, so its price can be any value strictly between 0 and 6.67. Two traded assets cannot copy three different outcomes."
+        },
+        "teach": [
+          "Start with states. A state price is what you pay today for 1 unit of money if that state happens and nothing otherwise. A price for every payoff is then the sum of state price times payment. Divide each state price by the discount factor and they become probabilities that add to 1: the pricing measure Q of Lesson 8.",
+          "An arbitrage is a trade that costs nothing, can never lose and sometimes pays. The first fundamental theorem of asset pricing says that in a finite model there is no arbitrage exactly when some Q, equivalent to P, makes every traded price divided by the money-market account a martingale. In continuous time the statement needs a stronger condition (no free lunch with vanishing risk) and allows local or sigma-martingales, and trading strategies must be restricted so that doubling schemes are not allowed.",
+          "The second fundamental theorem says that, in an arbitrage-free market, every payoff can be replicated exactly when Q is unique. The binomial tree and Black-Scholes models are complete. The three-state model above is not, and neither are models with jumps of random size or with volatility driven by a source of risk you cannot trade.",
+          "In an incomplete market the model gives an interval. Its upper end is the cheapest portfolio that pays at least the claim in every state (super-replication), and its lower end is the dearest portfolio that pays at most the claim. A quoted price inside the interval comes from extra information, such as traded options, or from a choice about which risk to carry. Calibration is that choice made explicit, and it is why two desks can both be arbitrage-free and disagree.",
+          "Now suppose Q is fixed and the underlying X follows dX = a(t,X) dt + b(t,X) dW under Q. The value of a payment g(X_T) is V(t,x) = E_Q[exp(-r(T-t)) g(X_T) given X_t = x]. Feynman-Kac says that this expectation and the partial differential equation V_t + a V_x + (b^2/2) V_xx - r V = 0, with final condition V(T,x) = g(x), describe the same function.",
+          "The reason is short. Apply Ito's formula to exp(-rt) V(t,X_t). The result is exp(-rt) (V_t + a V_x + (b^2/2) V_xx - r V) dt plus a dW term. A price in units of the money-market account is a martingale, so the dt part must vanish. Conversely, if V solves the equation and the dW term is a true martingale (a growth condition on V takes care of this), taking expectations gives the formula. With a = rS and b = sigma S you get the Black-Scholes equation.",
+          "This gives two numerical routes. A grid solves the equation backwards from the payoff and suits one or two underlyings and early exercise. Monte Carlo simulates the Q dynamics forwards and suits many underlyings and path-dependent payoffs. In Black-Scholes a payoff that depends only on S_T needs no time steps: S_T = S_0 exp((r - sigma^2/2) T + sigma sqrt(T) Z) with Z standard normal.",
+          "A Monte Carlo price is an estimate, so report its standard error: the sample standard deviation of the discounted payoffs divided by sqrt(N). For the at-the-money call with S = K = 100, r = 5%, sigma = 20% and T = 1, that deviation is about 14.72. With 10,000 paths the standard error is about 0.147; halving it takes 40,000 paths.",
+          "Variance reduction buys accuracy without more paths. Antithetic sampling averages the payoffs from Z and -Z. A control variate subtracts a related quantity whose mean you know, such as the discounted stock, whose Q expectation is S_0. Measure the improvement in your own run: it depends on the payoff."
+        ],
+        "workflow": [
+          "List the traded instruments and check that they admit some pricing measure.",
+          "Ask whether the claim can be replicated. If not, report a range or state which calibration picks the price.",
+          "Write the Q dynamics, the payoff and the discounting before choosing a numerical method.",
+          "Choose a formula, a grid or simulation, and test it on a case whose answer you know.",
+          "Report the numerical error next to the price."
+        ],
+        "failureCase": {
+          "title": "Failure case: pricing an American put as a discounted expectation at expiry",
+          "text": "With S = K = 100, r = 5%, sigma = 20% and T = 1, simulating S_T and discounting the put payoff gives about 5.57. That is the European price. A binomial tree that allows early exercise gives about 6.09. The simple Feynman-Kac formula values a payment at a fixed date; when the holder chooses the date, the value is the best over exercise times and the equation becomes an inequality with a boundary to be found."
+        },
+        "worked": [
+          {
+            "id": "options-pricing-worked-interval",
+            "level": "warm-up",
+            "q": "Warm-up: in the opening model, find a portfolio of stock and cash that pays at least the 100-strike call in every state at least cost.",
+            "a": "Hold 2/3 of a share and borrow 60. It pays 20, 6.67 and 0 in the states 120, 100 and 90, which is never less than the call's 20, 0 and 0. It costs 2/3 x 100 - 60 = 6.67, the top of the price range.",
+            "hints": [
+              "You need at least 20 up and at least 0 elsewhere.",
+              "Make the portfolio exact in two of the states.",
+              "Try the states 120 and 90."
+            ],
+            "commonWrong": "Matching the up and middle states, which gives a portfolio that loses money in the down state."
+          },
+          {
+            "id": "options-pricing-worked-square",
+            "level": "interview",
+            "q": "Interview: price a claim paying S_T^2 in Black-Scholes and check the answer in the pricing equation. Use S = 100, r = 5%, sigma = 20%, T = 1.",
+            "a": "ln S_T is normal under Q, so E_Q[S_T^2] = S^2 exp((2r + sigma^2) T) and V = S^2 exp((r + sigma^2)(T - t)), about 10,941.74 today. Check: V_t = -(r + sigma^2) V, r S V_S = 2r V, sigma^2 S^2 V_SS / 2 = sigma^2 V, and subtracting r V leaves zero.",
+            "hints": [
+              "Use the mean of a lognormal variable.",
+              "Discount once.",
+              "Differentiate with respect to t and S separately."
+            ],
+            "commonWrong": "Squaring the expected stock price, which drops the variance."
+          },
+          {
+            "id": "options-pricing-worked-mc",
+            "level": "hard",
+            "q": "Hard: you want the standard error of the call above to be 0.01. How many plain paths are needed, and what does a control variate with correlation 0.925 change?",
+            "a": "N = (14.72 / 0.01)^2, about 2.17 million. With the best coefficient the variance is multiplied by 1 - 0.925^2, about 0.145, so roughly 313,000 paths give the same error. The exact saving depends on the correlation estimate.",
+            "hints": [
+              "Standard error is deviation over sqrt(N).",
+              "Solve for N.",
+              "A control variate multiplies variance by 1 - rho^2."
+            ],
+            "commonWrong": "Multiplying the variance by 1 - rho instead of 1 - rho^2."
+          }
+        ],
+        "exercises": [
+          {
+            "id": "options-pricing-state-price",
+            "level": "warm-up",
+            "q": "In a two-state market the state prices are 0.55 (up) and 0.40 (down). What are the riskless gross return and the Q-probability of up?",
+            "a": "The bond paying 1 in both states costs 0.95, so the gross return is 1/0.95 = 1.0526. q_up = 0.55/0.95 = 0.579.",
+            "hints": [
+              "Add the state prices.",
+              "That sum is the discount factor.",
+              "Divide the up state price by it."
+            ],
+            "commonWrong": "Treating the state price as the probability."
+          },
+          {
+            "id": "options-pricing-complete-count",
+            "level": "warm-up",
+            "q": "A one-period model has four states and three independent traded assets. Can every payoff be replicated?",
+            "a": "No. Three assets span at most a three-dimensional set of payoffs, and there are four states. Some payoffs have only a price range.",
+            "hints": [
+              "A payoff is a vector with one entry per state.",
+              "Count independent assets.",
+              "Compare the two numbers."
+            ],
+            "commonWrong": "Saying no-arbitrage alone makes the market complete."
+          },
+          {
+            "id": "options-pricing-negative-state",
+            "level": "warm-up",
+            "q": "Solving a market for its state prices gives 0.7 and -0.1. What follows?",
+            "a": "A negative state price means an arbitrage: the portfolio paying 1 in that state has a negative cost, so you are paid to hold something that never loses.",
+            "hints": [
+              "Recall what a state price buys.",
+              "Think about its cost.",
+              "Apply the definition of arbitrage."
+            ],
+            "commonWrong": "Calling it a very unlikely state."
+          },
+          {
+            "id": "options-pricing-lower-bound",
+            "level": "interview",
+            "q": "In the opening model, find the price range of a put with strike 100 and check put-call parity.",
+            "a": "The put pays 10 only in the down state and q_down = 2 q_up, so it is worth 20 q_up, between 0 and 6.67. It equals the call for every admissible Q, as parity requires when S = K and r = 0.",
+            "hints": [
+              "Use the same family of Q.",
+              "Only one state pays.",
+              "Compare with the call."
+            ],
+            "commonWrong": "Choosing different Q for the call and the put."
+          },
+          {
+            "id": "options-pricing-extra-asset",
+            "level": "interview",
+            "q": "In the opening model a 100-strike call now trades at 4. Find Q and the price of a claim paying 1 in the middle state.",
+            "a": "20 q_up = 4 gives q_up = 0.2, q_down = 0.4 and q_mid = 0.4. The claim is worth 0.4. Adding the call completes the market.",
+            "hints": [
+              "The call fixes q_up.",
+              "Use q_down = 2 q_up.",
+              "Probabilities add to 1."
+            ],
+            "commonWrong": "Leaving a free parameter after using the call price."
+          },
+          {
+            "id": "options-pricing-linear-claim",
+            "level": "interview",
+            "q": "Show that V(t,S) = S - K exp(-r(T-t)) solves the Black-Scholes equation, and name the contract.",
+            "a": "V_t = -r K exp(-r(T-t)), r S V_S = r S, V_SS = 0 and -r V = -r S + r K exp(-r(T-t)). The sum is zero and V(T,S) = S - K: a forward with delivery price K.",
+            "hints": [
+              "Compute the three derivatives.",
+              "The second derivative is zero.",
+              "Check the value at expiry."
+            ],
+            "commonWrong": "Forgetting the -r V term."
+          },
+          {
+            "id": "options-pricing-standard-error",
+            "level": "interview",
+            "q": "A simulation with 2,500 paths has payoff standard deviation 30. Give the standard error and the paths needed to reach 0.2.",
+            "a": "30/sqrt(2500) = 0.6. Reaching 0.2 needs (30/0.2)^2 = 22,500 paths, nine times as many.",
+            "hints": [
+              "Divide by sqrt(N).",
+              "A third of the error is wanted.",
+              "Error falls with the square root."
+            ],
+            "commonWrong": "Using three times as many paths."
+          },
+          {
+            "id": "options-pricing-antithetic-square",
+            "level": "interview",
+            "q": "Antithetic sampling is applied to the payoff Z^2. What happens?",
+            "a": "Nothing is gained: Z^2 and (-Z)^2 are equal, so each pair holds one piece of information. Per payoff evaluated the variance doubles. The method helps when the two payoffs are negatively correlated.",
+            "hints": [
+              "Evaluate the payoff at -Z.",
+              "Compare the pair.",
+              "Think about their correlation."
+            ],
+            "commonWrong": "Assuming antithetic sampling always helps."
+          },
+          {
+            "id": "options-pricing-digital",
+            "level": "interview",
+            "q": "Price a claim paying 1 if S_T > 100, with S = 100, r = 5%, sigma = 20%, T = 1.",
+            "a": "It is exp(-r T) N(d2) with d2 = (0.05 - 0.02)/0.2 = 0.15, so 0.9512 x 0.5596 = 0.5323.",
+            "hints": [
+              "Write it as a discounted Q-probability.",
+              "Use the drift r - sigma^2/2 for ln S.",
+              "Discount the probability."
+            ],
+            "commonWrong": "Using N(d1)."
+          },
+          {
+            "id": "options-pricing-bounds",
+            "level": "hard",
+            "q": "In the opening model, find the most expensive portfolio that pays no more than the call in every state.",
+            "a": "The lower bound is 0, reached by holding nothing. Any portfolio with a positive cost would have to pay at most 0 in the middle and down states and at most 20 up. Every admissible Q gives it cost equal to its Q-expected payoff, at most 20 q_up, and q_up can be taken close to 0.",
+            "hints": [
+              "Cost equals the Q-expectation under every admissible Q.",
+              "Look for the Q that makes it smallest.",
+              "Let q_up go to 0."
+            ],
+            "commonWrong": "Quoting the midpoint of the range as a bound."
+          },
+          {
+            "id": "options-pricing-source-term",
+            "level": "hard",
+            "q": "A contract also pays a continuous cash flow c per year until T, with constant c and r > 0. How do the value formula and the equation change?",
+            "a": "The value gains the discounted cash flows, c (1 - exp(-r(T-t)))/r, and the equation gains a source term: V_t + a V_x + (b^2/2) V_xx - r V + c = 0.",
+            "hints": [
+              "Discount each instant's payment.",
+              "Integrate from t to T.",
+              "The holder earns c dt, which changes the dt balance."
+            ],
+            "commonWrong": "Adding c (T - t) without discounting."
+          },
+          {
+            "id": "options-pricing-beta",
+            "level": "hard",
+            "q": "For a control variate Y with known mean, the estimator averages X - beta (Y - E[Y]). Derive the best beta and the variance left.",
+            "a": "The variance is Var X - 2 beta Cov(X,Y) + beta^2 Var Y. It is smallest at beta = Cov(X,Y)/Var Y, leaving Var X (1 - rho^2). The mean is unchanged for any fixed beta.",
+            "hints": [
+              "Expand the variance.",
+              "Differentiate in beta.",
+              "Write the result with the correlation rho."
+            ],
+            "commonWrong": "Fixing beta at 1 and assuming it must help."
           }
         ]
       }

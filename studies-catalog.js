@@ -4037,6 +4037,15 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
         ]
       },
       {
+        "id": "options-derivatives:lesson:lesson-9-when-is-there-a-price-fundamental-theorems-feynman-kac-and-monte-carlo",
+        "kind": "lesson",
+        "title": "Lesson 9. When is there a price? Fundamental theorems, Feynman–Kac and Monte Carlo",
+        "parentId": "options-derivatives",
+        "capabilities": [
+          "theory"
+        ]
+      },
+      {
         "id": "fixed-income",
         "kind": "topic",
         "title": "Fixed Income & Interest Rates",
