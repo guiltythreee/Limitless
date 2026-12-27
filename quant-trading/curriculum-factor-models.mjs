@@ -426,18 +426,18 @@ export const QUANT_CURRICULUM_FACTOR_MODELS = {
             ],
             "commonWrong": "A statistically negative endpoint contrast does not prove monotone decay across intermediate horizons."
           },
-          {
-            "id": "factor-3-exercise-5",
-            "level": "hard",
-            "q": "A researcher evaluates 30 holding periods and reports the horizon with the highest IC. Explain the selection problem and propose an evaluation that preserves an honest estimate of performance at the selected horizon.",
-            "a": "The reported maximum is selected from 30 noisy estimates, so its apparent IC is upward biased relative to a prespecified horizon. Treat horizon choice as model selection inside training/validation data, record the full search, apply a suitable multiple-testing/selection adjustment, and evaluate the frozen horizon once on an untouched chronological holdout. Account for dependence across horizons when estimating uncertainty.",
-            "hints": [
-              "Recognise the maximum as a selected statistic.",
-              "Move horizon choice into the training/validation stage.",
-              "Preserve an untouched final evaluation and account for correlated tests."
-            ],
-            "commonWrong": "The best observed horizon is not an unbiased estimate of the best horizon's future performance."
-          },
+                  {
+          "id": "factor-3-exercise-5",
+          "level": "hard",
+          "q": "A researcher tests 30 prespecified holding periods and selects the one with the largest estimated IC. At the selected horizon, IC=0.060 with standard error 0.025. Using a two-sided normal approximation, calculate the unadjusted z-statistic and p-value, then calculate the Bonferroni-adjusted p-value and compare it with a 5% family-wise threshold. Explain how dependence among horizons affects the correction and why a frozen chronological holdout is still useful.",
+          "a": "The selected-horizon z-statistic is 0.060/0.025=2.40, giving an unadjusted two-sided normal p-value of approximately 0.0164. The Bonferroni-adjusted p-value is min(1,30×0.0164)=0.492, which is far above 0.05; equivalently, the per-horizon threshold is 0.05/30≈0.00167. Bonferroni controls family-wise error without requiring independence, so correlation among horizons does not invalidate the bound, although it can make it conservative. The calculation treats the reported standard error and normal approximation as valid; it does not repair leakage, unrecorded variants or misspecified dependence. A frozen chronological holdout evaluates the selected horizon after all choices are fixed, without reusing the selection sample.",
+          "hints": [
+            "Compute the selected estimate divided by its standard error.",
+            "Convert z=2.40 to a two-sided normal p-value, then multiply by 30 and cap at 1.",
+            "Bonferroni uses the number of tested horizons and does not assume independent tests; distinguish this correction from an untouched holdout."
+          ],
+          "commonWrong": "Comparing the unadjusted p-value with 0.05 ignores that the reported horizon was selected as the maximum among 30 candidates."
+        },
           {
             "id": "factor-3-exercise-6",
             "level": "hard",
@@ -900,18 +900,18 @@ export const QUANT_CURRICULUM_FACTOR_MODELS = {
             ],
             "commonWrong": "A bootstrap is not assumption-free and does not automatically accommodate structural change."
           },
-          {
-            "id": "factor-6-exercise-6",
-            "level": "hard",
-            "q": "A factor loading is 0.8 before a prespecified regime break and −0.3 afterward. Explain why a pooled loading may mislead, identify the evidence needed to assess the break, and state how the conclusion should be reported.",
-            "a": "A pooled coefficient averages across different relationships and may obscure a sign reversal; its value depends on sample composition and weighting. Report period-specific estimates with uncertainty, test a prespecified break or use an appropriate stability procedure, check sensitivity to break dating and alternative specifications, and limit claims to the regimes supported by the data.",
-            "hints": [
-              "Compare the two regime-specific estimates before considering a pooled value.",
-              "Identify uncertainty and break-date sensitivity.",
-              "Explain how a pooled average can conceal opposing effects."
-            ],
-            "commonWrong": "A single pooled loading can conceal economically and statistically meaningful instability."
-          },
+                  {
+          "id": "factor-6-exercise-6",
+          "level": "hard",
+          "q": "A factor loading is estimated as 0.8 over 80 pre-break observations and −0.3 over 20 post-break observations. Assume the regressor has the same second moment in both periods and each period's regression includes an intercept, so the pooled slope is the observation-count-weighted average of the two slopes. Compute the pooled slope. Explain how its sign can conceal the post-break relationship, and identify the evidence needed to assess the prespecified break.",
+          "a": "Under the stated equal-second-moment condition, the pooled slope is (80×0.8+20×(−0.3))/100=(64−6)/100=0.58. The pooled estimate remains positive even though the post-break slope is negative, because the longer pre-break sample dominates the weighted average. A pooled positive loading therefore does not establish a stable positive relationship. Report both period-specific estimates with uncertainty, test the prespecified break using an appropriate stability procedure, inspect sensitivity to break dating and alternative specifications, and limit conclusions to the regimes supported by the data.",
+          "hints": [
+            "Use the stated weighting condition to form the observation-count-weighted average.",
+            "Calculate the pre-break and post-break contributions separately before dividing by 100.",
+            "Distinguish the pooled average from the sign and uncertainty of the post-break coefficient."
+          ],
+          "commonWrong": "A positive pooled slope does not imply that the slope is positive in every regime; the longer regime can dominate the average."
+        },
           {
             "id": "factor-6-exercise-7",
             "level": "hard",
