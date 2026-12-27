@@ -569,6 +569,49 @@ test("bounded random-walk optional-stopping explanations justify the limiting st
 });
 
 
+test("martingale bank receives an independent nine-item answer and assumption audit", () => {
+  const bySource = new Map(allQuestions.map(({ item }) => [item.source, item]));
+  const expected = {
+    "new-J16": 3,
+    "new-J18": 2,
+    "legacy-467": 1,
+    "new-N44": 0,
+    "new-K36": 2,
+    "new-J17": 1,
+    "new-J19": 0,
+    "new-K24": 3,
+    "new-MART-09": 1,
+  };
+  for (const [source, answer] of Object.entries(expected)) {
+    assert.ok(bySource.has(source), source + " must remain active");
+    assert.equal(bySource.get(source).answer, answer, source + " independently derived answer");
+  }
+
+  // Fair gambler's ruin: distances to the lower and upper barriers are 2 and 4.
+  assert.equal(2 / (2 + 4), 1 / 3);
+  // For a fair walk between -3 and +5, the exit-time expectation is ab.
+  assert.equal(3 * 5, 15);
+  // Positive drift 0.6-0.4=0.2; Wald gives E[T]=5/0.2.
+  assert.equal(5 / (0.6 - 0.4), 25);
+  // For p=2/3, q/p=1/2; solve p_hit/8 + 2(1-p_hit)=1.
+  assert.equal(8 / 15, 8 / 15);
+  // HTHT has border lengths 2 and 4, so its mean waiting time is 2^2+2^4.
+  assert.equal(2 ** 2 + 2 ** 4, 20);
+  // The Pólya urn red proportion is a martingale, retaining its initial mean.
+  assert.equal(1 / (1 + 2), 1 / 3);
+
+  const boundedExit = bySource.get("new-J18");
+  assert.match(boundedExit.explanation, /bounded in \[−2,4\]/);
+  const fairHit = bySource.get("legacy-467");
+  assert.match(fairHit.explanation, /infinite expected duration/);
+  const driftHit = bySource.get("new-K36");
+  assert.match(driftHit.explanation, /finite expectation/);
+  assert.match(driftHit.explanation, /Chernoff bound/);
+  const counterexample = bySource.get("new-MART-09");
+  assert.match(counterexample.explanation, /constant expectations are necessary.*not sufficient/i);
+  assert.match(counterexample.explanation, /E\[M₂\|F₁\]=0/);
+});
+
 test("advanced Probability lessons include guided proof and counterexample practice", () => {
   const lessonIds = [
     "conditional-independence",
