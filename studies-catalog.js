@@ -3629,6 +3629,60 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
         ]
       },
       {
+        "id": "econometrics:lesson:lesson-1-financial-regression-specification-and-identification",
+        "kind": "lesson",
+        "title": "Lesson 1. Financial regression, specification and identification",
+        "parentId": "econometrics",
+        "capabilities": [
+          "theory"
+        ]
+      },
+      {
+        "id": "econometrics:lesson:lesson-2-heteroskedasticity-serial-dependence-and-hac-inference",
+        "kind": "lesson",
+        "title": "Lesson 2. Heteroskedasticity, serial dependence and HAC inference",
+        "parentId": "econometrics",
+        "capabilities": [
+          "theory"
+        ]
+      },
+      {
+        "id": "econometrics:lesson:lesson-3-unit-roots-cointegration-and-error-correction",
+        "kind": "lesson",
+        "title": "Lesson 3. Unit roots, cointegration and error correction",
+        "parentId": "econometrics",
+        "capabilities": [
+          "theory"
+        ]
+      },
+      {
+        "id": "econometrics:lesson:lesson-4-conditional-volatility-and-arch-garch-models",
+        "kind": "lesson",
+        "title": "Lesson 4. Conditional volatility and ARCH/GARCH models",
+        "parentId": "econometrics",
+        "capabilities": [
+          "theory"
+        ]
+      },
+      {
+        "id": "econometrics:lesson:lesson-5-panel-data-factor-regressions-and-repeated-observations",
+        "kind": "lesson",
+        "title": "Lesson 5. Panel data, factor regressions and repeated observations",
+        "parentId": "econometrics",
+        "capabilities": [
+          "theory"
+        ]
+      },
+      {
+        "id": "econometrics:lesson:lesson-6-identification-event-studies-and-forecast-evaluation",
+        "kind": "lesson",
+        "title": "Lesson 6. Identification, event studies and forecast evaluation",
+        "parentId": "econometrics",
+        "capabilities": [
+          "theory"
+        ]
+      },
+      {
         "id": "stochastic-modelling",
         "kind": "topic",
         "title": "Stochastic Modelling",
