@@ -85,9 +85,10 @@ for (const course of SEMESTER_FOUR_COURSES) {
     assert.equal(evidence.evidenceContentId, courseId + ":" + topic.id + ":lesson");
     assert.equal(evidence.concepts.length, 1);
     const concept = evidence.concepts[0];
-    assert.deepEqual(concept.canonicalElements.map((item) => item.evidence[0].locator), ["sections[0]", "sections[1]", "examples[0]", "sections[3]"]);
-    assert.equal(concept.workedExamples.length, 2);
-    for (const example of concept.workedExamples) {
+    assert.deepEqual(concept.canonicalElements.map((item) => item.evidence.map((reference) => reference.locator)), [["sections[0]"], ["sections[1]"], ["examples[0]", "examples[1]"], ["sections[3]"]]);
+    const exampleEvidence = concept.canonicalElements.find((item) => item.kind === "canonical-example").evidence;
+    assert.equal(exampleEvidence.length, 2);
+    for (const example of exampleEvidence) {
       const index = Number(example.locator.match(/^examples\\[(\\d+)\\]$/)?.[1]);
       assert.ok(Number.isInteger(index) && bundle[topic.id].examples[index], course.code + " " + topic.id + " worked-example locator must resolve");
     }
