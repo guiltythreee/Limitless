@@ -992,7 +992,7 @@ const probabilityTailBoundDepthAdditions: Record<string, Partial<Lesson>> = {
       { label: "Chernoff via the MGF", text: "P(S≥a)≤infₜ>₀ exp(−ta)M_S(t)" },
       { label: "Independent sum MGF", text: "M_{ΣXᵢ}(t)=∏ᵢM_{Xᵢ}(t)" },
       { label: "Binomial relative-entropy bound", text: "P(Bin(n,p)≥nq)≤exp(−nD(q∥p)), q>p" },
-      { label: "Bernoulli multiplicative upper tail", text: "P(S≥(1+δ)μ)≤[eᵟ/(1+δ)^(1+δ)]^μ, δ>0" }
+      { label: "Bernoulli multiplicative upper tail", text: "P(S≥(1+δ)μ)≤[e^δ/(1+δ)^(1+δ)]^μ, δ>0" }
     ],
     examples: [
       {
