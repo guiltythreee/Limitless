@@ -113,7 +113,7 @@ export async function runNetworkRecoveryChecks({ browser, baseUrl }) {
 
       // Next.js keeps an empty route-announcer [role="alert"] in the DOM.
       // Require non-empty alert text so the test waits for the actual lesson error.
-      const alert = page.getByRole("alert").filter({ hasText: /\\S/ });
+      const alert = page.getByRole("alert").filter({ hasText: /\S/ });
       await alert.waitFor({ state: "visible", timeout: 20000 });
       const partialTopics = page.locator(".study-utility-toolbar button");
       await partialTopics.first().waitFor({ state: "visible", timeout: 10000 });
