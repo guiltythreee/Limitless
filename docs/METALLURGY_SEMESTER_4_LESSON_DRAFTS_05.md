@@ -63,6 +63,7 @@ At a gas–liquid or liquid–solid interface, chemical reaction and transport m
 - Logarithmic mean concentration difference: `ΔC_lm=(ΔC_1−ΔC_2)/ln(ΔC_1/ΔC_2)`.
 - Knudsen diffusivity: `D_K=(2/3)r_p√(8RT/(πM_A))`.
 - Bosanquet approximation: `1/D_eff=1/D_AB+1/D_K`.
+- Kremser relation for ideal counter-current extraction stages with linear equilibrium: `x_N/x₀=(E−1)/(E^{N+1}−1)=1/(1+E+⋯+E^N)`, where `E=mV/L`.
 
 ### Worked example 1 — Steady diffusion through a solid layer
 
@@ -78,17 +79,24 @@ Convert thickness: `L=1.0×10⁻³ m`. The concentration difference is `0.80 kg 
 
 The result assumes steady one-dimensional diffusion, constant diffusivity and no reaction or accumulation within the layer.
 
-### Worked example 2 — Diffusion distance over a process hold
+### Worked example 2 — Minimum ideal stages in counter-current solvent extraction
 
-**Problem.** During a thermal hold, take the diffusion coefficient as `D=1.0×10⁻¹⁰ m² s⁻¹` and the hold time as `t=3600 s`. Estimate the characteristic diffusion distance.
+**Problem.** A dilute solute is extracted from a metallurgical aqueous feed into an immiscible solvent in an ideal counter-current cascade. Assume a linear equilibrium relation `y*=mx`, constant carrier and solvent flow rates, negligible mutual solubility, dilute solute and no reaction. The extraction factor is `E=mV/L=2.0`. The feed concentration is `x₀=10.0 kg m⁻³`; fresh solvent enters solute-free. Determine the minimum number of ideal stages required to reduce the raffinate concentration to at most `1.0 kg m⁻³`.
 
 **Solution.**
 
-`ℓ≈√(Dt)=√[(1.0×10⁻¹⁰)(3600)]`.
+For the stated ideal-stage assumptions, the Kremser relation is
+`x_N/x₀=(E−1)/(E^{N+1}−1)=1/(1+E+⋯+E^N)`.
 
-`ℓ=√(3.6×10⁻⁷)=6.0×10⁻⁴ m=0.60 mm`.
+The target ratio is `x_N/x₀≤1.0/10.0=0.10`.
 
-This is a scaling length, not a sharp diffusion front. A concentration profile requires the appropriate initial and boundary conditions.
+For two stages,
+`x₂/x₀=1/(1+2+2²)=1/7=0.1429`, so `x₂=1.429 kg m⁻³`. Two stages do not meet the target.
+
+For three stages,
+`x₃/x₀=1/(1+2+2²+2³)=1/15=0.0667`, so `x₃=0.667 kg m⁻³`. Three stages meet the target.
+
+The minimum is therefore **three ideal equilibrium stages**. A real plant may require more physical stages because stage efficiency is below 100%; the Kremser result is not a direct vessel count without an efficiency/design allowance.
 
 ### Solved practice
 
@@ -104,8 +112,8 @@ This is a scaling length, not a sharp diffusion front. A concentration profile r
 4. **If diffusivity increases by a factor of four at fixed time, how does the characteristic diffusion distance change?**  
    It doubles because `ℓ∝√D`.
 
-5. **Why can stronger stirring fail to eliminate a solid-state diffusion limitation?**  
-   Stirring reduces fluid-side boundary-layer resistance, but it does not remove the slow diffusion resistance inside the solid.
+5. **For a counter-current extraction cascade with `E=2.0`, fresh solute-free solvent and a linear equilibrium relation, does a target raffinate ratio `x_N/x₀≤0.10` require two or three ideal stages?**  
+   Two stages give `x₂/x₀=1/7=0.1429`, which fails. Three give `x₃/x₀=1/15=0.0667`, which meets the target.
 
 6. **Estimate Knudsen diffusivity for a gas of molar mass `0.028 kg mol⁻¹` in a pore of radius `1.0 μm` at `1000 K`. Use `R=8.314 J mol⁻¹ K⁻¹`.**  
    `D_K=(2/3)(1.0×10⁻⁶)√[8(8.314)(1000)/(π×0.028)]≈5.8×10⁻⁴ m² s⁻¹`. This is a pore-scale estimate; tortuosity and porosity affect effective diffusivity.
