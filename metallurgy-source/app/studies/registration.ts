@@ -118,7 +118,7 @@ for (const course of SEMESTER_FOUR_COURSES) {
       kind: "topic",
       title: topic.title,
       parentId: courseId,
-      capabilities: ["theory", "formulas", "examples"],
+      capabilities: ["theory", "formulas", "examples", "practice"],
     });
     content.push({
       id: `${topicId}:lesson`,
@@ -126,7 +126,7 @@ for (const course of SEMESTER_FOUR_COURSES) {
       kind: "lesson",
       title: topic.title,
       parentId: topicId,
-      capabilities: ["theory"],
+      capabilities: ["theory", "practice"],
     });
   }
 }
