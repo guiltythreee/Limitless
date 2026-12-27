@@ -80,7 +80,8 @@ assert.ok(mt253Bundle.l4.formulas.some((item) => item.expr === "2MgO+2CaO+Si→2
 assert.ok(mt253Bundle.l5.sections[1].body.includes("Cadmium") && mt253Bundle.l5.sections[1].body.includes("Cd²⁺+Zn→Cd+Zn²⁺"), "MT253 must teach cadmium by-product cementation");
 assert.ok(mt253Bundle.l6.sections[1].body.includes("Nickel carbonyl refining") && mt253Bundle.l6.sections[1].body.includes("Nickel carbonyl is acutely toxic"), "MT253 must explain nickel carbonyl refining and its industrial safety boundary");
 assert.ok(mt253Bundle.l6.sections[1].body.includes("electrolytic nickel refining"), "MT253 must distinguish nickel electrorefining from electrowinning");
-assert.ok(mt253Bundle.l6.sections[3].body.includes("limiting reactant") && mt253Bundle.l6.sections[3].body.includes("mass-balance closure"), "MT253 must teach a repeatable stoichiometric and balance-closure workflow");
+const mt253StoichiometrySection = mt253Bundle.l6.sections.find((section) => section.heading.startsWith("6.4 "));
+assert.ok(mt253StoichiometrySection?.body.includes("limiting reactant") && mt253StoichiometrySection.body.includes("mass-balance closure"), "MT253 must teach a repeatable stoichiometric and balance-closure workflow");
 assert.ok(mt253Bundle.l6.formulas.some((item) => item.name === "Moles from mass" && item.expr === "n=m/M"), "MT253 must expose the mass-to-moles conversion");
 assert.ok(mt253Bundle.l6.formulas.some((item) => item.name === "Limiting-reagent extent" && item.expr.includes("min(n_i/ν_i)")), "MT253 must expose limiting-reagent analysis");
 assert.ok(mt253Bundle.l6.examples[1].title.includes("Multi-component sulphide roasting balance"), "MT253 must include a multi-component roasting worked example");
