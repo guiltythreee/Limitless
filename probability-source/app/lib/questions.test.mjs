@@ -167,12 +167,12 @@ test("every bank question that requests decimal places accepts its rounded targe
 
 
 test("the curated final bank covers every Probability lesson", () => {
-  assert.equal(activeQuestions.length, 638);
+  assert.equal(activeQuestions.length, 635);
   assert.equal(allQuestions.length, 649);
-  assert.equal(archivedQuestions.length, 11);
-  assert.equal(new Set(activeQuestions.map(({ item }) => item.source)).size, 638);
+  assert.equal(archivedQuestions.length, 14);
+  assert.equal(new Set(activeQuestions.map(({ item }) => item.source)).size, 635);
   assert.equal(new Set(allQuestions.map(({ item }) => item.source)).size, 649);
-  assert.equal(activeQuestions.filter(({ item }) => !item.numericAnswer).length, 599);
+  assert.equal(activeQuestions.filter(({ item }) => !item.numericAnswer).length, 596);
   assert.equal(activeQuestions.filter(({ item }) => !!item.numericAnswer).length, 39);
   assert.equal(allQuestions.filter(({ item }) => !item.numericAnswer).length, 608);
   assert.equal(allQuestions.filter(({ item }) => !!item.numericAnswer).length, 41);
@@ -460,7 +460,7 @@ test("the curated Probability bank has complete schemas and worked distractor ra
   const numeric = activeQuestions.filter(({ item }) => item.numericAnswer);
   const multipleChoice = activeQuestions.filter(({ item }) => !item.numericAnswer);
   assert.equal(numeric.length, 39);
-  assert.equal(multipleChoice.length, 599);
+  assert.equal(multipleChoice.length, 596);
 
   for (const { item } of numeric) {
     assert.equal(item.options.length, 0, item.source);
@@ -1503,7 +1503,7 @@ test("Chapter 2 additions preserve every pre-existing question index", () => {
   assert.equal(archivedChapter2.filter((question) => question.item.numericAnswer).length, 2);
   assert.equal(archivedChapter2.filter((question) => !question.item.numericAnswer).length, 8);
   assert.equal(archivedQuestions.filter((question) => question.item.numericAnswer).length, 2);
-  assert.equal(archivedQuestions.filter((question) => !question.item.numericAnswer).length, 9);
+  assert.equal(archivedQuestions.filter((question) => !question.item.numericAnswer).length, 12);
   assert.equal(new Set(chapter2.map((question) => question.item.source)).size, 68);
   const expectedKeys = {
     "ch2-conditional-01": "conditional:19",
@@ -1531,7 +1531,7 @@ test("Chapter 2 additions preserve every pre-existing question index", () => {
   assert.equal(bySource.get("ch2-conditional-04"), "conditional:22");
   assert.equal(bySource.get("repair-348"), "bayes:0");
   assert.equal(bySource.get("bayes-foundations-b06"), "conditional-independence:11");
-  for (const key of ["conditional:15", "conditional:16", "conditional-independence:9", "conditional-independence:10", "conditional-independence:11", "total-probability:2", "total-probability:6", "total-probability:7", "total-probability:9", "bayes:5", "distributions:9"]) {
+  for (const key of ["conditional:15", "conditional:16", "conditional-independence:9", "conditional-independence:10", "conditional-independence:11", "total-probability:2", "total-probability:6", "total-probability:7", "total-probability:9", "bayes:5", "distributions:9", "gamma-beta-distributions:1", "negative-binomial:3", "negative-binomial:5"]) {
     assert.ok(retiredQuestionKeys.has(key));
     assert.equal(activeQuestions.some((question) => question.key === key), false);
     assert.equal(activeQuestionByKey[key], undefined);
@@ -1548,6 +1548,9 @@ test("Chapter 2 additions preserve every pre-existing question index", () => {
   assert.equal(questionByKey["bayes:5"].item.source, "new-N02");
   assert.equal(questionByKey["distributions:9"].item.source, "priority-dist-02");
   assert.equal(questionByKey["distributions:9"].item.question.includes("P(G>m+n"), true);
+  assert.equal(questionByKey["gamma-beta-distributions:1"].item.source, "new-V11");
+  assert.equal(questionByKey["negative-binomial:3"].item.source, "new-V09");
+  assert.equal(questionByKey["negative-binomial:5"].item.source, "legacy-395");
   const oneHeadCoin = questionByKey["bayes:0"].item;
   assert.ok(oneHeadCoin.explanation.includes("joint probability of choosing the fair coin"));
   const sequentialSignals = questionByKey["bayes:10"].item;
