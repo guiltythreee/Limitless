@@ -23,7 +23,8 @@ export async function runNetworkRecoveryChecks({ browser, baseUrl }) {
     }
     checks.push(result);
     console.log(result.status.toUpperCase() + " " + id + " | " + viewport.id +
-      " | failures: " + result.failures.length);
+      " | failures: " + result.failures.length +
+      (result.failures.length ? " | " + result.failures.join(" ; ") : ""));
   }
 
   for (const viewport of viewports) {
@@ -43,12 +44,13 @@ export async function runNetworkRecoveryChecks({ browser, baseUrl }) {
         }
         await route.continue();
       });
-      await page.addInitScript(() => {
-        localStorage.setItem(
-          "limitless.probability.book-01.interactive.v2",
-          JSON.stringify({ completed: [], revealed: {} }),
-        );
+      const seededProgress = JSON.stringify({
+        completed: ["1"],
+        revealed: { "1": true },
       });
+      await page.addInitScript((progress) => {
+        localStorage.setItem("limitless.probability.book-01.interactive.v2", progress);
+      }, seededProgress);
 
       const response = await page.goto(new URL("/probability/book-01/", baseUrl).toString(), {
         waitUntil: "domcontentloaded",
@@ -56,7 +58,7 @@ export async function runNetworkRecoveryChecks({ browser, baseUrl }) {
       });
       if (!response?.ok()) throw new Error("Book 01 route failed to load: HTTP " + (response?.status() ?? "no response"));
 
-      const alert = page.getByRole("alert");
+      const alert = page.getByRole("alert").filter({ hasText: "The chapter question source" });
       await alert.waitFor({ state: "visible", timeout: 15000 });
       if (!(await alert.textContent())?.includes("could not be loaded")) {
         throw new Error("The failed chapter sources did not produce an actionable reader warning.");
@@ -74,11 +76,11 @@ export async function runNetworkRecoveryChecks({ browser, baseUrl }) {
         const entry = [...attempts.entries()].find(([url]) => url.endsWith(suffix));
         if (!entry || entry[1] < 2) throw new Error("Reconnect did not retry " + suffix);
       }
-      const progress = await page.evaluate(() => JSON.parse(
-        localStorage.getItem("limitless.probability.book-01.interactive.v2") || "null",
-      ));
-      if (!progress || !Array.isArray(progress.completed) || typeof progress.revealed !== "object") {
-        throw new Error("The existing Book 01 progress record was not preserved through recovery.");
+      const progress = await page.evaluate(() =>
+        localStorage.getItem("limitless.probability.book-01.interactive.v2"),
+      );
+      if (progress !== seededProgress) {
+        throw new Error("The existing Book 01 progress record changed during recovery: " + String(progress));
       }
     });
 
