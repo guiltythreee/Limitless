@@ -42,7 +42,8 @@ function normalizeAdapter(adapter) {
     section: adapter.section.trim(),
     list: adapter.list,
     remove: adapter.remove ?? null,
-    ignoreError: adapter.ignoreError ?? null,\n    timeoutMs,
+    ignoreError: adapter.ignoreError ?? null,
+    timeoutMs,
   });
 }
 
@@ -81,7 +82,9 @@ export function createDownloadsAdapterRegistry() {
 
     async listAll() {
       const entries = [...adapters.values()];
-      // A single stalled section must not hold the whole inventory open. Each\n      // owner remains responsible for its own store and may set a narrower bound.\n      const results = await Promise.allSettled(entries.map(listWithTimeout));
+      // A single stalled section must not hold the whole inventory open. Each
+      // owner remains responsible for its own store and may set a narrower bound.
+      const results = await Promise.allSettled(entries.map(listWithTimeout));
       const packages = [];
       const errors = [];
       results.forEach((result, index) => {
