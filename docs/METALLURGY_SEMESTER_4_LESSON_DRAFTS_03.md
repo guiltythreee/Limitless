@@ -411,6 +411,8 @@ where `k` is the effective force constant and `μ_r` is reduced mass. Stronger b
 
 An IR spectrum is often plotted as absorbance or transmittance versus wavenumber. Functional-group regions provide useful clues, while the fingerprint region contains many coupled vibrations that can help distinguish compounds. A peak should not be assigned from one number alone: compare the full pattern, sample state, reference spectrum and possible overlap. FTIR instruments use an interferometer and Fourier transformation to recover the spectrum; the transformation is a measurement-processing step, not a different molecular selection rule.
 
+For an ideal harmonic vibrational oscillator, the principal IR transition obeys `Δv=±1`. Real molecular potentials are anharmonic, so weak overtones and combination bands can also appear. A normal mode is IR-active only when vibration changes the molecular dipole moment; mathematically, the dipole moment derivative along the normal coordinate must be non-zero. Symmetry can therefore make some modes weak or inactive. Do not interpret every absent band as proof that a bond or functional group is absent: concentration, sample geometry, overlap and selection rules also affect intensity.
+
 ### 3.3 UV–Visible absorption and Beer–Lambert law
 
 UV–Vis absorption is useful for species with electronic transitions in the measured spectral range. For a dilute absorbing solution under suitable conditions, the Beer–Lambert law is
@@ -418,6 +420,8 @@ UV–Vis absorption is useful for species with electronic transitions in the mea
 where `A` is absorbance, `ε` is molar absorptivity, `b` is optical path length and `c` is concentration. Absorbance is dimensionless; if `ε` is in `L mol⁻¹ cm⁻¹` and `b` is in cm, concentration is in `mol L⁻¹`.
 
 The law assumes a suitable monochromatic beam, a stable chemical species, a clear sample and a concentration range where the response is linear. Stray light, scattering, chemical equilibria, high concentration and dirty cuvettes can cause departures. Quantitative work should use a blank and a calibration curve over the relevant range. If a sample lies outside the calibrated range, dilute it and account for the dilution factor.
+
+Electronic transitions also obey selection rules. For an electric-dipole transition, spin is normally conserved (`ΔS=0`); transitions that change total spin are spin-forbidden and are often weak. In centrosymmetric complexes, the Laporte rule allows transitions that change parity (`g↔u`) and forbids `g↔g` or `u↔u` electric-dipole transitions. Many transition-metal `d–d` bands are therefore weak, although vibronic coupling, distortion and loss of inversion symmetry can relax the rule. These rules guide interpretation; they do not replace comparison with the full spectrum and chemical environment.
 
 ### 3.4 Calibration, sample preparation and interpretation
 
@@ -430,6 +434,8 @@ Sample preparation can dominate analytical uncertainty. Solids may need dissolut
 - Photon energy: `E=hν=hc/λ`.
 - Wavenumber: `ṽ=1/λ` (use consistent length units).
 - Approximate diatomic vibration: `ν=(1/2π)√(k/μ_r)`.
+- Harmonic vibrational selection rule: `Δv=±1`; IR activity requires a non-zero dipole-moment derivative.
+- Electric-dipole electronic transitions: `ΔS=0`; centrosymmetric systems follow the Laporte parity rule.
 - Beer–Lambert: `A=εbc`.
 - Linear calibration: `A=mc+b_0`.
 - Dilution: `C_1V_1=C_2V_2`.
