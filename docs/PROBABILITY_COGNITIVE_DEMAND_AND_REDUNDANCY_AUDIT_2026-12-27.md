@@ -4,9 +4,9 @@
 
 ## Current bank status
 
-- Historical catalogue: **649 questions** across 63 published lessons.
+- Historical catalogue: **650 questions** across 63 published lessons.
 - Current active bank: **616 questions** — 585 multiple-choice and 31 numeric-response.
-- Archived for historical resolution: **33 questions** — 23 multiple-choice and 10 numeric-response.
+- Archived for historical resolution: **34 questions** — 23 multiple-choice and 10 numeric-response.
 - All 638 questions that were active immediately before the redundancy retirements were independently cold-solved. All twenty-two subsequently retired questions were included in that verification; all remaining 616 active questions therefore have independently checked answer keys.
 - Correct answer keys are necessary but not sufficient for study readiness. This audit does not yet certify every explanation, distractor, lesson exposition, accessibility path, or cognitive-demand classification.
 
@@ -312,8 +312,8 @@ The numeric item `random-permutations:7` (`random-permutations-b09`) was retired
 
 ### Current counts after this audit extension
 
-- Historical catalogue: **649 questions**.
-- Archived: **33 questions** (23 multiple-choice, 10 numeric-response).
+- Historical catalogue: **650 questions**.
+- Archived: **34 questions** (24 multiple-choice, 10 numeric-response).
 - Active: **616 questions** (585 multiple-choice, 31 numeric-response).
 - The 638 questions active before the redundancy passes were all independently cold-solved; the 22 subsequently retired items were included in that check. All 616 remaining active questions therefore have independently checked answer keys.
 - These three banks add item-level cognitive-demand evidence, but the global 63-lesson classification and full lesson-exposition review remain incomplete.
@@ -923,3 +923,22 @@ The ten-item Bayesian inference bank was independently cold-solved. All ten orig
 ### Expectation and variance lesson depth correction
 
 The previously cold-solved 11-question expectation/variance bank was paired with a lesson exposition that stated linearity and the two-variable variance identity but did not develop covariance geometry. The lesson now derives positive semidefiniteness of covariance matrices from (a^T\Sigma a=\operatorname{Var}(a^TX)\ge0), states the covariance Cauchy–Schwarz bound and its equality condition, gives the variance of a linear form, and derives the variance of a sum of event indicators from pairwise overlaps. Two worked examples calculate a quadratic form and exhibit dependent-but-uncorrelated variables. A lesson-assembly regression test protects these additions. This closes an exposition gap; it does not change the question-bank demand classification.
+
+### Generating-functions lesson depth correction — 27 December
+
+The first-pass classification identifies the 15-question Generating Functions and Characteristic Functions bank as unusually routine-heavy (10 routine, 5 conceptual, and no multi-step, unfamiliar-application, proof/counterexample, or mixed-advanced items). The lesson previously gave most of its additional exposition to characteristic functions and the CLT, leaving the PGF/MGF side comparatively procedural.
+
+The lesson now adds:
+
+- PGF coefficient recovery and the distinction between ordinary and factorial moments, including the left-limit/finite-moment condition at s=1.
+- The domain condition for an MGF, the role of a neighbourhood of zero in moment recovery and uniqueness, and the distinction from the always-existing characteristic function.
+- The independence hypothesis behind transform products, with an explicit warning that marginal transforms do not determine a dependent sum.
+- Random-sum PGF composition for IID nonnegative integer-valued marks independent of the count.
+- The separate substitution rule for independent thinning, including the Poisson special case.
+- A worked compound-Poisson batch-size example: PGF exp(2(s−1)+1.2(s²−1)), mean 4.4, and variance 6.8. The variance uses E[Y²], not Var(Y) alone.
+
+A lesson-assembly regression test now checks the support and moment caveats, random-sum/thinning identities, formula entries, and worked-example results. This improves the theory and application bridge but does not change the 15-question bank's demand classification; a separate assessment redesign is still required.
+
+### Audit reconciliation note
+
+The canonical source currently contains **650 historical questions**, **616 active questions**, and **34 archived questions** (609 historical MCQs plus 41 numeric-response items; 585 active MCQs plus 31 active numeric-response items). The retired-key set and questions.test.mjs both assert 34 archived keys. Earlier 649/33 figures in this audit were stale and have been corrected. The full cognitive-demand ledger still needs a reconciliation pass where repeated bank headings contain competing first-pass classifications; those snapshots must not be silently combined or treated as a single validated classification.
