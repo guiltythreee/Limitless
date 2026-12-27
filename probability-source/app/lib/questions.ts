@@ -41,6 +41,9 @@ export const retiredQuestionKeys: ReadonlySet<string> = new Set([
   "occupancy-coupon:3", // repeats the standard coupon-collector expectation already represented by the six-face die problem.
   "bayes:2", // repeats the factory-source posterior template retained in Total Probability and Conditional Probability.
   "gamblers-ruin:1", // symmetric two-state hitting-probability plug-in duplicates the retained asymmetric two-state system.
+  "axioms:8", // repeats the Fréchet lower-bound impossibility calculation at axioms:7 with changed numbers.
+  "axioms:11", // repeats the nonempty probability-zero event distinction already demonstrated by the infinite null event at axioms:2.
+  "random-permutations:7", // repeats the choose-k-fixed-points times derangement calculation at random-permutations:1 with different n and k.
 ]);
 
 export const allQuestions: Q[] = lessons.flatMap((l) =>
