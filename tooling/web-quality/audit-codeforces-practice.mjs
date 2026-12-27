@@ -100,9 +100,55 @@ function fail(message) {
   throw new Error("[Codeforces practice browser acceptance] " + message);
 }
 
+async function confirmOnlineRun(expectedRequestCount) {
+  try {
+    await page.waitForFunction(() => window.LimitlessCodeforcesExecution?.getJudge0Availability?.().available === true, null, { timeout: 10000 });
+  } catch {
+    const diagnostics = await page.evaluate(async () => {
+      const sessionResult = await window.limitlessSupabase?.auth?.getSession?.().catch(() => null);
+      return {
+        hasSupabaseClient: Boolean(window.limitlessSupabase?.auth),
+        sessionUserId: sessionResult?.data?.session?.user?.id || null,
+        sessionAccessToken: Boolean(sessionResult?.data?.session?.access_token),
+        storageKeyPresent: Boolean(localStorage.getItem("sb-notieqsfakkrqgusnthb-auth-token")),
+        availability: window.LimitlessCodeforcesExecution?.getJudge0Availability?.() || null
+      };
+    });
+    fail("the signed-in online provider did not become available: " + JSON.stringify(diagnostics));
+  }
+  const implicitProvider = await page.evaluate(() => window.LimitlessCodeforcesExecution?.selectProvider({
+    language: "cpp17", sourceCode: document.getElementById("cf-practice-code")?.value || ""
+  })?.id || null);
+  if (implicitProvider === "judge0-compatible") fail("the configured online provider was selected without explicit learner consent");
+  const button = page.locator("#cf-practice-results button").filter({ hasText: "Run with online runner" }).last();
+  await button.waitFor({ state: "visible", timeout: 10000 });
+  const notices = await page.locator("#cf-practice-results small").allTextContents();
+  if (!notices.some(text => text.includes("Do not continue if you do not want to share them"))) {
+    fail("the online-run consent action did not disclose source/input transfer");
+  }
+  if (judgeRequests.length !== expectedRequestCount) {
+    fail("the remote runner received source/input before the learner consented");
+  }
+  await button.click();
+}
+
 try {
   page.on("pageerror", (error) => pageErrors.push(error.message));
   await page.context().addInitScript(() => {
+    const now = Math.floor(Date.now() / 1000);
+    localStorage.setItem("sb-notieqsfakkrqgusnthb-auth-token", JSON.stringify({
+      access_token: "audit-access-token",
+      token_type: "bearer",
+      expires_in: 3600,
+      expires_at: now + 3600,
+      refresh_token: "audit-refresh-token",
+      user: {
+        id: "00000000-0000-4000-8000-000000000123",
+        aud: "authenticated",
+        role: "authenticated",
+        email: "practice-audit@limitless.test"
+      }
+    }));
     window.__openedUrls = [];
     window.open = (url) => {
       window.__openedUrls.push(String(url));
@@ -262,28 +308,19 @@ try {
     return route.fulfill({ status: 404, contentType: "application/json", body: JSON.stringify({ error: "Unknown audit problem" }) });
   });
 
-  // The site has no remote runner. This audit-only provider keeps the network-dependent
-  // paths (held results, problem switching, disconnect) testable without one.
-  await page.addInitScript(() => {
-    document.addEventListener("DOMContentLoaded", () => {
-      window.LimitlessCodeforcesExecution?.registerProvider({
-        id: "audit-remote-provider",
-        label: "Audit remote provider",
-        priority: 100,
-        requiresNetwork: true,
-        canExecute: (context) => context.language === "cpp17",
-        execute: async (context) => {
-          const url = "/api/code-execution/submissions";
-          const created = await (await fetch(url, { method: "POST", body: JSON.stringify({ stdin: String(context.stdin ?? "") }), signal: context.signal })).json();
-          const result = await (await fetch(url + "/" + created.token, { signal: context.signal })).json();
-          return { status: result.status.description, stdout: result.stdout, stderr: result.stderr, compileOutput: result.compile_output, time: result.time, memory: result.memory };
-        }
-      });
-    });
-  });
+  // Simulate an owner-configured endpoint. The UI must still require a separate
+  // learner action before any source code or test input is sent.
+  await page.route("**/api/code-execution/config", async (route) => route.fulfill({
+    status: 200,
+    contentType: "application/json",
+    body: JSON.stringify({ available: true }),
+  }));
 
   await page.route("**/api/code-execution/submissions**", async (route) => {
     const request = route.request();
+    if (request.headers()["authorization"] !== "Bearer audit-access-token") {
+      fail("the online runner did not send the signed-in learner's Supabase access token");
+    }
     if (request.method() === "POST") {
       judgeRequests.push(JSON.parse(request.postData() || "{}"));
       return route.fulfill({
@@ -664,6 +701,7 @@ try {
   await page.waitForFunction(async (expected) => (await window.LimitlessCodeforcesOffline.getDraft({ contestId: 2000, index: "A" }))?.sourceCode === expected, quotaCode, { timeout: 15000 });
 
   await page.locator("#cf-practice-run").click();
+  await confirmOnlineRun(0);
   try {
     await page.waitForFunction(
       () => document.getElementById("cf-practice-run-status")?.textContent?.includes("All 1 sample tests passed"),
@@ -731,6 +769,7 @@ try {
       && tests[0].input === "10 20" && tests[0].expectedOutput === "30";
   }, null, { timeout: 10000 });
   await page.locator("#cf-practice-custom-run").click();
+  await confirmOnlineRun(1);
   try {
     await page.waitForFunction(() => document.getElementById("cf-practice-run-status")?.textContent?.includes("All 1 custom tests executed"), null, { timeout: 25000 });
   } catch (error) {
@@ -748,6 +787,7 @@ try {
     fail("custom test execution did not finish: " + JSON.stringify(state) + "; " + error.message);
   }
   if (judgeRequests.length !== 2 || judgeRequests[1].stdin !== "10 20") fail("custom test input was not sent through the existing remote-provider execution path");
+  await page.waitForFunction(() => document.getElementById("cf-practice-custom-status")?.textContent?.includes("Custom test run finished"), null, { timeout: 10000 });
 
   if (!(await page.locator("#cf-stress-run").isDisabled())) fail("stress execution was enabled without a compatible local provider");
   await page.evaluate(() => {
@@ -924,6 +964,7 @@ try {
 
   holdNextPoll = true;
   await page.locator("#cf-practice-run").click();
+  await confirmOnlineRun(2);
   await Promise.race([
     heldPollSeen,
     new Promise((_, reject) => setTimeout(() => reject(new Error("remote-provider poll was not reached")), 15000)),
@@ -959,7 +1000,7 @@ try {
   if (judgeRequests.length !== 3) fail("the problem-switch test did not issue exactly one additional sample execution after the custom test run");
 
   // Provider contract: a registered local provider wins when it supports the source;
-  // unsupported source syntax falls back to the existing remote remote-provider provider.
+  // unsupported source syntax requires an explicit online-run consent action.
   await page.evaluate((problem) => window.LimitlessCodeforcesPractice.open(problem), standardProblem);
   await page.waitForFunction(() => document.getElementById("cf-practice-sample-count")?.textContent?.includes("1 sample"), null, { timeout: 15000 });
   await page.evaluate(() => {
@@ -1041,14 +1082,16 @@ try {
   await page.evaluate(() => { window.__localProviderCalls.length = 0; });
   await page.locator("#cf-practice-code").fill(code + "\n// __force_remote__");
   await page.locator("#cf-practice-run").click();
+  await confirmOnlineRun(3);
   await page.waitForFunction(() => document.getElementById("cf-practice-run-status")?.textContent?.includes("All 1 sample tests passed"), null, { timeout: 10000 });
-  if (judgeRequests.length !== 4) fail("an unsupported local source did not fall back to the remote remote-provider provider");
+  if (judgeRequests.length !== 4) fail("an unsupported local source did not run after explicit online consent");
   const localCallsAfterFallback = await page.evaluate(() => window.__localProviderCalls.length);
   if (localCallsAfterFallback !== 0) fail("the local provider was invoked for a source it declared unsupported");
 
   // A remote execution is cancelled on disconnect; it must not publish a late result.
   holdNextPollForDisconnect = true;
   await page.locator("#cf-practice-run").click();
+  await confirmOnlineRun(4);
   await Promise.race([
     disconnectPollSeen,
     new Promise((_, reject) => setTimeout(() => reject(new Error("remote disconnect poll was not reached")), 15000)),
