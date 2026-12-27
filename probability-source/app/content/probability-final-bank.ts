@@ -6697,7 +6697,7 @@ export const finalQuizBank: Record<string, QuizItem[]> =
       "source": "new-H37"
     },
     {
-      "question": "Observations have mean μ and standard deviation 3. For the average X̄ of 36 independent observations, approximately what is P(|X̄ − μ| < 0.5)?",
+      "question": "IID observations have mean μ and standard deviation 3. Using the central limit theorem, approximately what is P(|X̄ − μ| < 0.5) for the average X̄ of 36 observations?",
       "options": [
         "0.317",
         "0.383",
@@ -6710,7 +6710,7 @@ export const finalQuizBank: Record<string, QuizItem[]> =
       "source": "new-H38"
     },
     {
-      "question": "X₁, …, X₄₉ are independent with mean 2 and variance 9. Approximately, what is P(X₁ + … + X₄₉ > 110)?",
+      "question": "X₁, …, X₄₉ are IID with mean 2 and variance 9. Using the central limit theorem, approximately what is P(X₁ + … + X₄₉ > 110)?",
       "options": [
         "0.000",
         "0.500",
