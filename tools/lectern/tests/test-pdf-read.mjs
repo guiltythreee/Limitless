@@ -4,6 +4,7 @@
 */
 import assert from 'node:assert/strict';
 import { readPdfPages, linesFromItems } from '../pdf-read.mjs';
+import { findActiveContentsEntry } from '../contents-active.mjs';
 
 const fakePdfjs = (docOverrides = {}) => ({
   getDocument: () => ({
@@ -48,7 +49,7 @@ const bytes = new Uint8Array([1, 2, 3, 4, 5]).buffer;
   ]);
 }
 
-// A single document-level bookmark with nested chapter children uses the chapter level.
+// A document-level bookmark and all nested chapter children are preserved.
 {
   const result = await readPdfPages(bytes, fakePdfjs({
     numPages: 4,
@@ -168,6 +169,37 @@ const bytes = new Uint8Array([1, 2, 3, 4, 5]).buffer;
   ], 600);
   assert.equal(lines.length, 1);
   assert.equal(lines[0].text, 'Hello world');
+}
+
+
+// Active-section selection uses the latest starting page and deepest applicable level.
+{
+  const chapter = { item: { p: 0, title: 'Chapter One' }, depth: 0 };
+  const section = { item: { p: 1, title: 'Section 1.1' }, depth: 1 };
+  const subsection = { item: { p: 1, title: 'Example 1.1.1' }, depth: 2 };
+  const nextChapter = { item: { p: 4, title: 'Chapter Two' }, depth: 0 };
+  const entries = [chapter, section, subsection, nextChapter];
+  assert.deepEqual(findActiveContentsEntry(entries, 1), { active: chapter, ambiguous: false });
+  assert.deepEqual(findActiveContentsEntry(entries, 2), { active: subsection, ambiguous: false });
+  assert.deepEqual(findActiveContentsEntry(entries, 4), { active: subsection, ambiguous: false });
+  assert.deepEqual(findActiveContentsEntry(entries, 5), { active: nextChapter, ambiguous: false });
+  assert.deepEqual(findActiveContentsEntry(entries, 1), { active: chapter, ambiguous: false }); // returning to an earlier page
+  assert.deepEqual(findActiveContentsEntry(entries, 0), { active: null, ambiguous: false });
+}
+
+// Equal-page sibling bookmarks at the same depth are ambiguous without a
+// within-page destination position; do not falsely mark one as current.
+{
+  const preface = { item: { p: 0, title: 'Preface' }, depth: 0 };
+  const introduction = { item: { p: 0, title: 'Introduction' }, depth: 0 };
+  assert.deepEqual(findActiveContentsEntry([preface, introduction], 1), { active: null, ambiguous: true });
+}
+
+// A parent and its child may share a page: the deeper child is the most specific entry.
+{
+  const wrapper = { item: { p: 0, title: 'Document' }, depth: 0 };
+  const genuineChapter = { item: { p: 0, title: 'Chapter One' }, depth: 1 };
+  assert.deepEqual(findActiveContentsEntry([wrapper, genuineChapter], 1), { active: genuineChapter, ambiguous: false });
 }
 
 console.log('pdf-read: all tests passed');
