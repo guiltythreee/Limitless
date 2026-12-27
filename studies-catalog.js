@@ -4028,6 +4028,15 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
         ]
       },
       {
+        "id": "options-derivatives:lesson:lesson-8-changing-measure-real-world-odds-pricing-odds-and-girsanov",
+        "kind": "lesson",
+        "title": "Lesson 8. Changing measure: real-world odds, pricing odds and Girsanov",
+        "parentId": "options-derivatives",
+        "capabilities": [
+          "theory"
+        ]
+      },
+      {
         "id": "fixed-income",
         "kind": "topic",
         "title": "Fixed Income & Interest Rates",

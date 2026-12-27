@@ -1,11 +1,12 @@
 // Options & Derivatives curriculum module. Kept in its own file so it merges cleanly with other curriculum work;
 // curriculum.mjs spreads it into QUANT_CURRICULUM. Every number below was checked by computation.
 // Source cross-check: shreejitverma/The-Quant-Prep, pinned commit 2df12ba64e4a280e75793216a9dc883a783a9355, files 05-Derivatives-and-Volatility/07-Implied-Volatility-and-the-Smile.md and 08-Volatility-Surface-Construction.md (MIT). This lesson is independently authored; no source prose, code, figures or exercises are copied.
+// Lesson 8 cross-check: zcoderz/quant-finance-practice-and-theory, commit 2e3d11fb055d67411d49db2c3a5eb2e355d4afdb, chapters/ch14_change_of_measure_girsanov.md (MIT, Copyright (c) 2025 zcoderz). Independently authored; no source prose, code, figures or exercises are copied.
 export const QUANT_CURRICULUM_OPTIONS_DERIVATIVES = {
   "options-derivatives": {
     title: "Options & Derivatives: a complete course",
     level: "Needs probability (expectation, the normal distribution) and Calculus Lessons 2 to 4 (derivatives, optimisation and linearisation, Taylor approximation)",
-    hours: "About 58 hours over 7 lessons, a project and a checkpoint",
+    hours: "About 66 hours over 8 lessons, a project and a checkpoint",
     intro: "A derivative is a contract whose value depends on something else, usually the price of an asset. The central idea of this course is that many derivatives can be priced without any opinion about where the asset is going, because a trader can copy the contract with a portfolio of the asset and cash. From that single idea come put-call parity, binomial trees, the Black–Scholes formula, the Greeks and the whole practice of trading volatility. Work the lessons in order and do the exercises before you open the answers.",
     outcomes: [
       "Draw and compute the payoff and profit of forwards, options and common option structures.",
@@ -198,6 +199,220 @@ export const QUANT_CURRICULUM_OPTIONS_DERIVATIVES = {
           { id: "options-surface-durrleman", level: "hard", q: "A raw-SVI slice passes non-negative total variance and Lee wing-slope checks. Why must calibration still evaluate Durrleman's g(k), and what does g(k)<0 mean?", a: "Those checks do not guarantee convex call prices. Durrleman's factor tests the implied risk-neutral density; a negative value means the slice fails the butterfly-arbitrage condition.", hints: ["Separate variance positivity and wing bounds from strike convexity.", "Call-price convexity is equivalent to non-negative risk-neutral density.", "g(k) is the density factor."], commonWrong: "Assuming the Lee wing bound controls the entire interior of the smile." },
           { id: "options-surface-local-vol", level: "hard", q: "A trader extracts local volatility from a surface with negative calendar slope at one point. Explain why local variance can become invalid and what must be fixed first.", a: "The total-variance Dupire relation divides the maturity derivative by the butterfly-density factor. If the numerator is negative while the denominator is positive, local variance is negative. Repair and revalidate the surface; do not simply clip the output.", hints: ["Recall sigma_loc^2=partial_T w/g(k).", "Check numerator and denominator signs.", "A negative numerator with positive g gives negative local variance."], commonWrong: "Clipping negative local variance without repairing the underlying surface." },
           { id: "options-surface-production-gate", level: "hard", q: "Candidate A has the lowest RMSE but prices outside bid-ask and fails butterfly checks. Candidate B has slightly higher RMSE, residuals inside bid-ask, stable parameters and passes calendar and butterfly checks. Which should the desk prefer, and what evidence should it retain?", a: "Prefer B. Lower RMSE does not compensate for prices outside executable quotes or static-arbitrage violations. Retain quote cleaning, forwards/discount inputs, bid-ask residuals, parameter moves, calendar/butterfly diagnostics, rejected quotes and calibration version.", hints: ["RMSE is only one fit statistic.", "Production fit must respect executable quotes and no-arbitrage.", "Choose the candidate passing both arbitrage and quote-quality gates."], commonWrong: "Selecting the lowest-RMSE fit while ignoring arbitrage and market quote quality." }
+        ]
+      },
+      {
+        "title": "Lesson 8. Changing measure: real-world odds, pricing odds and Girsanov",
+        "time": "8 hours",
+        "openingProblem": {
+          "q": "A stock is at 100 and will be 120 or 90 next period. You believe up has probability 60%. The interest rate is zero. Is a 100-strike call worth 0.6 x 20 = 12?",
+          "solution": "No. Holding 2/3 of a share and borrowing 60 pays 20 up and 0 down, exactly what the call pays. That portfolio costs 2/3 x 100 - 60 = 6.67, so the call must cost 6.67. The same number is the expected payoff under up probability q = (100 - 90)/(120 - 90) = 1/3. Your 60% is a belief about what will happen; q is the weighting that reproduces the cost of copying the payoff."
+        },
+        "teach": [
+          "Two sets of probabilities live side by side. The real-world measure P describes how often you think outcomes happen and is what you use for forecasting and risk. The pricing (risk-neutral) measure Q is the weighting under which every traded asset, divided by the money-market account, has no expected drift. You price with Q. You never need to believe that investors are indifferent to risk.",
+          "The two measures must agree on what is possible: an outcome has zero probability under P exactly when it has zero probability under Q. Such measures are called equivalent. They may disagree freely on how likely each possible outcome is.",
+          "The conversion rate from one to the other is the likelihood ratio L = dQ/dP, also called the Radon-Nikodym derivative. With finitely many outcomes it is just Q-probability divided by P-probability. Then E_Q[X] = E_P[L X] for any payoff X, and E_P[L] = 1. In the opening example L is (1/3)/0.6 = 5/9 in the up state and (2/3)/0.4 = 5/3 in the down state. Pricing under P is correct if you carry this weight: 0.6 x 5/9 x 20 = 6.67.",
+          "Read L as the price of a state per unit of real-world probability. It is above 1 in bad states, where a payment is worth more, and below 1 in good states. Multiplying L by the discount factor gives the stochastic discount factor.",
+          "In the Black-Scholes model the real-world dynamics are dS = mu S dt + sigma S dW. Set theta = (mu - r)/sigma, the market price of risk: the excess drift earned per unit of volatility. Girsanov's theorem says that if Q is defined by L_T = exp(-theta W_T - theta^2 T/2), then W_Q(t) = W(t) + theta t is a Brownian motion under Q. Substituting dW = dW_Q - theta dt gives dS = r S dt + sigma S dW_Q. The drift becomes r and the volatility does not change.",
+          "The term -theta^2 T/2 is there so that E_P[L_T] = 1: the average of exp(-theta W_T) alone is exp(theta^2 T/2). When theta is a process instead of a constant, L must still be a true martingale. Novikov's condition, E_P[exp(half the integral of theta^2 over [0,T])] finite, is sufficient for this. A constant theta always satisfies it on a finite horizon.",
+          "Only the drift can be changed this way. Quadratic variation is a property of the path, so two equivalent measures cannot disagree about sigma in this model. That is why volatility matters to an option price and the expected return does not: if you can watch the path closely, sigma is pinned down, while mu is absorbed into L.",
+          "The measure depends on the unit you count in. Using the money-market account as the unit (numeraire) gives Q. Using the stock as the unit gives another measure Q_S with dQ_S/dQ = exp(-rT) S_T / S_0, under which W_Q gains drift sigma. This explains the two terms of Black-Scholes: N(d2) is the Q-probability of finishing in the money, N(d1) is the same event's probability under Q_S.",
+          "Change of measure is also a computing tool. To estimate the price of a deep out-of-the-money option, sample from a shifted distribution where the payoff happens often, then multiply each sample by the likelihood ratio. Always inspect the weights: a shift that is too large leaves a few samples carrying nearly all the weight. For the general measure theory and stochastic calculus, use the Mathematics section; this lesson covers only what pricing needs."
+        ],
+        "workflow": [
+          "Say which question you are answering: a forecast or risk number (P), or a price of a replicable payoff (Q).",
+          "Name the numeraire and write every traded asset in units of it.",
+          "Find the drift change that removes the drift of those ratios; in Black-Scholes it is theta = (mu - r)/sigma.",
+          "Price as a discounted Q expectation. Do not mix the real-world drift into it.",
+          "Check the result: discounted stock is a martingale, the weights average to 1, and put-call parity holds."
+        ],
+        "failureCase": {
+          "title": "Failure case: using the desk's return forecast as the pricing drift",
+          "text": "A model values a one-year at-the-money call by simulating the stock with a 12% forecast drift and discounting at 5%. With S = K = 100 and volatility 20% it reports about 15.53 instead of 10.45. Selling at 10.45 while believing 15.53 is not a mistake by the market: anyone quoting 15.53 can be sold the call and hedged with the replicating portfolio. The forecast belongs in the decision to hold an unhedged position, not in the price."
+        },
+        "worked": [
+          {
+            "id": "options-measure-worked-ratio",
+            "level": "warm-up",
+            "q": "Warm-up: in the opening example, find L in each state, check that it averages to 1 under P, and price a claim paying 30 in the down state only.",
+            "a": "L_up = (1/3)/0.6 = 5/9 and L_down = (2/3)/0.4 = 5/3. E_P[L] = 0.6 x 5/9 + 0.4 x 5/3 = 1/3 + 2/3 = 1. The price is 0.4 x 5/3 x 30 = 20, equal to q_down x 30.",
+            "hints": [
+              "L is Q-probability over P-probability.",
+              "Average L using the P-probabilities.",
+              "Price is E_P[L X]."
+            ],
+            "commonWrong": "Averaging L with the Q-probabilities."
+          },
+          {
+            "id": "options-measure-worked-probabilities",
+            "level": "interview",
+            "q": "Interview: S = K = 100, mu = 12%, r = 5%, sigma = 20%, T = 1. Give the market price of risk and the probability of finishing above the strike under P, under Q and under the stock measure.",
+            "a": "theta = 0.07/0.20 = 0.35. ln S_T is normal with variance 0.04 and mean ln 100 + drift - 0.02. P: N((0.12 - 0.02)/0.2) = N(0.50) = 0.6915. Q: N((0.05 - 0.02)/0.2) = N(0.15) = 0.5596. Stock measure: N((0.05 + 0.02)/0.2) = N(0.35) = 0.6368, which is the call delta.",
+            "hints": [
+              "Only the drift differs between the three.",
+              "Under Q_S the drift of ln S is r + sigma^2/2.",
+              "Standardise ln(S_T/K)."
+            ],
+            "commonWrong": "Using N(d1) as the real-world or risk-neutral exercise probability."
+          },
+          {
+            "id": "options-measure-worked-girsanov",
+            "level": "hard",
+            "q": "Hard: show that the discounted stock is a Q-martingale after the Girsanov change, and state where the volatility went.",
+            "a": "Let X = exp(-rt) S. Under P, dX = (mu - r) X dt + sigma X dW. With dW = dW_Q - theta dt and theta = (mu - r)/sigma, the drift is (mu - r) X - sigma theta X = 0, so dX = sigma X dW_Q. With constant sigma this stochastic exponential is a true martingale. The diffusion coefficient sigma X is the same under both measures.",
+            "hints": [
+              "Apply the product rule to exp(-rt) S.",
+              "Replace dW using the new Brownian motion.",
+              "Zero drift gives a local martingale; say why it is a true one."
+            ],
+            "commonWrong": "Changing sigma along with the drift."
+          }
+        ],
+        "exercises": [
+          {
+            "id": "options-measure-expectation",
+            "level": "warm-up",
+            "q": "A state has P-probability 0.25 and Q-probability 0.40. What is L there, and what is the zero-rate price of 1 paid in that state?",
+            "a": "L = 0.40/0.25 = 1.6. The price is 0.25 x 1.6 = 0.40.",
+            "hints": [
+              "Divide Q by P.",
+              "Price with E_P[L X].",
+              "X is 1 in that state and 0 elsewhere."
+            ],
+            "commonWrong": "Quoting 0.25 as the price."
+          },
+          {
+            "id": "options-measure-theta",
+            "level": "warm-up",
+            "q": "mu = 11%, r = 3%, sigma = 32%. Find the market price of risk.",
+            "a": "theta = (0.11 - 0.03)/0.32 = 0.25.",
+            "hints": [
+              "Take the excess drift.",
+              "Divide by volatility.",
+              "Do not divide by variance."
+            ],
+            "commonWrong": "Dividing by sigma squared."
+          },
+          {
+            "id": "options-measure-equivalence",
+            "level": "warm-up",
+            "q": "P gives an outcome zero probability and Q gives it 1%. Can Q be a pricing measure equivalent to P?",
+            "a": "No. Equivalent measures share the same impossible events. A positive price for a claim that pays only in an impossible state would let you sell it for money and never pay.",
+            "hints": [
+              "Recall the definition of equivalent.",
+              "Think of a claim paying only there.",
+              "Ask who could be exploited."
+            ],
+            "commonWrong": "Treating equivalent as approximately equal."
+          },
+          {
+            "id": "options-measure-discrete-q",
+            "level": "interview",
+            "q": "A stock at 50 moves to 60 or 45 and the period rate is 2%. Real-world up probability is 0.7. Find q, L in both states and the price of a 50-strike put.",
+            "a": "q = (50 x 1.02 - 45)/(60 - 45) = 0.4. L_up = 0.4/0.7 = 4/7 and L_down = 0.6/0.3 = 2. The put pays 5 down, so the price is 0.6 x 5/1.02 = 2.94.",
+            "hints": [
+              "q makes the expected stock equal to 50 x 1.02.",
+              "L is q over p, state by state.",
+              "Discount the Q expectation."
+            ],
+            "commonWrong": "Using 0.7 in the price."
+          },
+          {
+            "id": "options-measure-weight-mean",
+            "level": "interview",
+            "q": "Why does E_P[exp(-theta W_T - theta^2 T/2)] equal 1 for constant theta?",
+            "a": "W_T is normal with variance T, so E[exp(-theta W_T)] = exp(theta^2 T/2). The second term cancels it exactly.",
+            "hints": [
+              "Use the normal moment generating function.",
+              "The variance of W_T is T.",
+              "Multiply by the constant factor."
+            ],
+            "commonWrong": "Assuming the expectation of an exponential is the exponential of the expectation."
+          },
+          {
+            "id": "options-measure-drift-irrelevant",
+            "level": "interview",
+            "q": "Two analysts agree on sigma but one expects 20% return and the other 0%. Why do they agree on the Black-Scholes price?",
+            "a": "The call can be replicated by trading stock and cash, and the replication cost depends on r and sigma, not on mu. Their different views enter L, which converts each of their P measures to the same Q.",
+            "hints": [
+              "Ask what the hedger needs to know.",
+              "The hedge ratio does not use mu.",
+              "Different P, same Q."
+            ],
+            "commonWrong": "Saying both must believe the stock grows at r."
+          },
+          {
+            "id": "options-measure-numeraire",
+            "level": "interview",
+            "q": "Using the stock as numeraire, price a claim that pays S_T when S_T > K and nothing otherwise, with S = K = 100, r = 5%, sigma = 20%, T = 1.",
+            "a": "Its value is S_0 x Q_S(S_T > K) = 100 x N(0.35) = 63.68. It is the first term of the Black-Scholes call.",
+            "hints": [
+              "Divide the payoff by the numeraire.",
+              "The ratio is an indicator.",
+              "Multiply the Q_S probability by S_0."
+            ],
+            "commonWrong": "Discounting the answer again."
+          },
+          {
+            "id": "options-measure-digital",
+            "level": "interview",
+            "q": "With the same numbers, price a claim paying 1 when S_T > K, and combine it with the previous claim to recover the call.",
+            "a": "The digital is exp(-0.05) x N(0.15) = 0.5323. Call = 63.68 - 100 x 0.5323 = 10.45.",
+            "hints": [
+              "Use Q and discount.",
+              "Call payoff is S_T 1 - K 1.",
+              "Use the same event for both."
+            ],
+            "commonWrong": "Using the P-probability 0.6915."
+          },
+          {
+            "id": "options-measure-importance",
+            "level": "interview",
+            "q": "You sample Z from N(m,1) instead of N(0,1) to estimate E[f(Z)]. What weight multiplies each f(Z)?",
+            "a": "The density ratio phi(z)/phi(z - m) = exp(-m z + m^2/2).",
+            "hints": [
+              "Divide the target density by the sampling density.",
+              "Expand both exponents.",
+              "Check that m = 0 gives weight 1."
+            ],
+            "commonWrong": "Inverting the ratio."
+          },
+          {
+            "id": "options-measure-vol-change",
+            "level": "hard",
+            "q": "Why can no equivalent change of measure turn a Brownian model with 20% volatility into one with 30% volatility on [0,T]?",
+            "a": "Realised quadratic variation of log price over [0,T] equals sigma^2 T with probability 1. It is 0.04 T under one model and 0.09 T under the other, so an event certain under one is impossible under the other. The measures are not equivalent.",
+            "hints": [
+              "Look at quadratic variation.",
+              "It is known from a single path.",
+              "Find an event with probability 1 in one and 0 in the other."
+            ],
+            "commonWrong": "Claiming Girsanov can change any parameter."
+          },
+          {
+            "id": "options-measure-incomplete",
+            "level": "hard",
+            "q": "A three-outcome stock at 100 moves to 130, 100 or 80 with a zero rate. Is Q unique? What happens to the price of a 100-strike call?",
+            "a": "Q must satisfy q1 + q2 + q3 = 1 and 130 q1 + 100 q2 + 80 q3 = 100, so q3 = 1.5 q1 and q2 = 1 - 2.5 q1 with 0 < q1 < 0.4. Q is not unique. The call is worth 30 q1, anywhere strictly between 0 and 12: stock and cash cannot replicate it.",
+            "hints": [
+              "Two equations, three unknowns.",
+              "Require all probabilities positive.",
+              "Price as a function of q1."
+            ],
+            "commonWrong": "Picking one Q and calling its price the price."
+          },
+          {
+            "id": "options-measure-sdf",
+            "level": "hard",
+            "q": "Using the opening example, show that the stock is priced by E_P[M S_1] with M the stochastic discount factor, and say in which state M is larger.",
+            "a": "With r = 0, M = L. 0.6 x 5/9 x 120 + 0.4 x 5/3 x 90 = 40 + 60 = 100. M is larger in the down state, 5/3 against 5/9: a payment in bad times costs more per unit of probability.",
+            "hints": [
+              "M is the discount factor times L.",
+              "Evaluate both states.",
+              "Compare M across states."
+            ],
+            "commonWrong": "Expecting M to be larger where probability is higher."
+          }
         ]
       }
     ],

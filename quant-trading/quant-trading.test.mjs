@@ -405,3 +405,14 @@ assert.equal(registeredQuantLessons.filter((item) => item.parentId === "factor-m
 assert.match(factorCourse.lessons[1].teach.join(" "), /publication time/);
 assert.match(factorCourse.lessons[3].teach.join(" "), /Fama–MacBeth/);
 assert.match(factorCourse.lessons[4].teach.join(" "), /multiple testing/i);
+
+{
+  const lesson = QUANT_CURRICULUM["options-derivatives"].lessons.find((item) => item.title.includes("Changing measure"));
+  assert.ok(lesson, "Options course must include the change-of-measure lesson");
+  assert.deepEqual(
+    ["warm-up", "interview", "hard"].map((level) => lesson.exercises.filter((problem) => problem.level === level).length),
+    [3, 6, 3],
+  );
+  assert.equal(new Set([...lesson.worked, ...lesson.exercises].map((problem) => problem.id)).size, 15);
+  assert.ok([...lesson.worked, ...lesson.exercises].every((problem) => problem.a && problem.hints.length === 3 && problem.commonWrong));
+}
