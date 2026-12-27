@@ -214,3 +214,41 @@ The positive-part expectation and conditional tail mean are not duplicates: one 
 | Mixed advanced | 1 | Importance sampling with a shifted-normal proposal and likelihood-ratio weight. |
 
 The bank moves beyond simple standard-error substitution into rare-event precision, proposal weighting, and variance reduction. The antithetic example is a useful limiting case, not a generic claim that antithetic variates always produce zero variance.
+
+
+### Random variables and expectation — 8 active items
+
+| Demand category | Count | Evidence/examples |
+|---|---:|---|
+| Conceptual understanding | 0 | No standalone conceptual item. |
+| Routine foundations | 3 | Weighted finite-support expectation, expected portfolio defaults by indicator linearity, and variance of a finite-support variable. |
+| Multi-step reasoning | 4 | Capped geometric payoff, expected matching pairs, expected record count, and a threshold-hitting recurrence for a running die sum. |
+| Unfamiliar applications | 0 | No distinct unfamiliar context. |
+| Proofs/counterexamples | 0 | No standalone proof/counterexample item. |
+| Mixed advanced | 1 | Three-stage optimal stopping with backward induction. |
+
+The retired three-point expectation was a second direct finite-support substitution; the retained five-point weighted expectation adds a non-uniform weighting calculation.
+
+### Distributions — 12 active items
+
+| Demand category | Count | Evidence/examples |
+|---|---:|---|
+| Conceptual understanding | 2 | Exact hypergeometric versus binomial modelling, and what two moments do not determine. |
+| Routine foundations | 3 | Binomial tail, Poisson approximation, and geometric tail probability. |
+| Multi-step reasoning | 6 | Conditional geometric memorylessness, hypergeometric variance, Poisson mixture, equality of geometric variables, minimum of geometric variables, and mixture variance. |
+| Unfamiliar applications | 0 | No separate unfamiliar application. |
+| Proofs/counterexamples | 0 | No standalone proof/counterexample item. |
+| Mixed advanced | 1 | Predictive probability under a persistent latent event regime. |
+
+The unconditional geometric tail and conditional memorylessness application are related but serve different purposes: the latter explicitly conditions on a past failure history. The Poisson-mixture variance question tests the between-regime variance term, not merely a Poisson parameter substitution.
+
+### Discrete distributions and stochastic order — 9 active items
+
+| Demand category | Count | Evidence/examples |
+|---|---:|---|
+| Conceptual understanding | 2 | First-order stochastic dominance and uniform-residue invariance under modular addition. |
+| Routine foundations | 3 | Many-to-one transformation probability, discrete hazard calculation, and a discrete VaR quantile. |
+| Multi-step reasoning | 4 | Binomial symmetry for strict majority, record-count distribution in a permutation, exactly two distinct die faces, and a comparison of unequal coin counts. |
+| Unfamiliar applications | 0 | No separate unfamiliar application. |
+| Proofs/counterexamples | 0 | No standalone proof/counterexample item. |
+| Mixed advanced | 0 | No item integrates multiple advanced frameworks. |
