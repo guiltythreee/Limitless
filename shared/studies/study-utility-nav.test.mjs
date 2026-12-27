@@ -128,7 +128,7 @@ const chapterNav = createChapterNavigation(h, {
   pathwayId: "all",
   pathways: [],
   lessons: [{ id: "sample", rank: 9, title: "Sample spaces", minutes: 12 }],
-  ranks: [{ num: 9 }],
+  chapters: [{ num: 9 }],
   activeId: "sample",
   completed: [],
   unitOf: { sample: "1.1" },
