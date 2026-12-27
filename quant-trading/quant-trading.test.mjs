@@ -20,7 +20,7 @@ assert.equal(QUANT_TRADING_STUDIES_REGISTRATION.content.filter((item)=>item.kind
 const registeredQuantLessons = QUANT_TRADING_STUDIES_REGISTRATION.content.filter((item) => item.kind === "lesson");
 const quantLessonModuleIds = new Set([
   "python", "market-microstructure", "market-making", "options-derivatives",
-  "position-sizing-kelly", "quant-interview-prep", "numerical-methods", "monte-carlo-methods", "portfolio-optimization",
+  "position-sizing-kelly", "quant-interview-prep", "numerical-methods", "monte-carlo-methods", "portfolio-optimization", "econometrics",
 ]);
 const expectedQuantLessons = QUANT_TRADING_TOPICS.reduce((sum, topic) =>
   sum + (quantLessonModuleIds.has(topic.id) ? (QUANT_CURRICULUM[topic.id]?.lessons?.length ?? 0) : 0), 0);
@@ -361,3 +361,16 @@ assert.ok(portfolioProblems.every((problem) => problem.hints.length === 3 && pro
 assert.ok(portfolioProblems.filter((problem) => problem.level === "interview").length >= 6);
 assert.ok(portfolioProblems.filter((problem) => problem.level === "hard").length >= 3);
 assert.equal(registeredQuantLessons.filter((item) => item.parentId === "portfolio-optimization").length, 6);
+
+const econometricsCourse = QUANT_CURRICULUM["econometrics"];
+assert.ok(econometricsCourse, "Financial Econometrics course must be registered");
+assert.equal(econometricsCourse.lessons.length, 6);
+assert.ok(econometricsCourse.lessons.every((lesson) => lesson.worked.length === 3 && lesson.exercises.length === 6));
+const econometricsProblems = econometricsCourse.lessons.flatMap((lesson) => lesson.exercises);
+assert.equal(new Set(econometricsProblems.map((problem) => problem.id)).size, econometricsProblems.length);
+assert.ok(econometricsProblems.every((problem) => problem.hints.length === 3 && problem.commonWrong));
+assert.ok(econometricsProblems.filter((problem) => problem.level === "interview").length >= 6);
+assert.ok(econometricsProblems.filter((problem) => problem.level === "hard").length >= 3);
+assert.equal(registeredQuantLessons.filter((item) => item.parentId === "econometrics").length, 6);
+assert.match(econometricsCourse.lessons[2].teach.join(" "), /residual-based critical values/);
+assert.match(econometricsCourse.lessons[3].teach.join(" "), /α\+β<1/);
