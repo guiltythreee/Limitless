@@ -608,7 +608,7 @@ The item is retained at its original historical key and excluded from new practi
 - Historical Probability catalogue: **649 entries** across 63 lessons.
 - Active Probability bank: **626 questions** — 593 MCQ and 33 numeric-response.
 - Archived Probability questions: **11** — 9 MCQ and 2 numeric-response.
-- Active Chapter 2: **68 questions** — 21 Conditional, 25 Conditional Independence, 10 Total Probability, 12 Bayes.
+- Active Chapter 2: **67 questions** — 21 Conditional, 25 Conditional Independence, 10 Total Probability, 11 Bayes.
 - Historical Chapter 2: **78 entries**, including 10 archived questions.
 
 A regression test now confirms that `total-probability:9` remains resolvable through historical lookup but is excluded from active practice and progress counts. This retirement is a quality-driven reduction; no replacement was added merely to preserve a target count.
@@ -622,7 +622,7 @@ A distractor audit found that two incorrect options in `conditional:20` (`ch2-co
 
 Option D now gives the ordinary probability (P(igcup_i A_i)) without the conditional normalisation, while option A still tests the separate error of replacing each intersection (A_i\cap B) with (A_i). The explanation distinguishes those errors. The correct answer, proof, key, and learner history are unchanged. A regression assertion pins the corrected option and rationale.
 
-This is a distractor-quality correction, not a new question or archive. It does not change the 626 active / 649 historical Probability counts or the 68 active Chapter 2 count.
+This is a distractor-quality correction, not a new question or archive. It does not change the 626 active / 649 historical Probability counts or the 67 active Chapter 2 count.
 
 
 ## Phase 21: make independence quantifiers and nondegeneracy conditions explicit
@@ -637,7 +637,7 @@ Both changes clarify assumptions without changing the keyed answers or mathemati
 
 ## Phase 22: independent cold-solve of the current active Chapter 2 bank
 
-The post-retirement Chapter 2 bank was re-solved from the question statements and stated protocols, rather than treating the stored answer key or previous explanation as proof. The 68 active items are recorded below. Numeric values are shown at the requested precision or as exact values where convenient.
+The post-retirement Chapter 2 bank was re-solved from the question statements and stated protocols, rather than treating the stored answer key or previous explanation as proof. The 67 currently active items are recorded below. Numeric values are shown at the requested precision or as exact values where convenient.
 
 ### Conditional Probability — 21/21
 
@@ -727,7 +727,7 @@ The post-retirement Chapter 2 bank was re-solved from the question statements an
 | `ch2-bayes-02` | Joint likelihoods (0.25) and (0.4) with equal priors give posterior (0.25/0.65=5/13). |
 | `ch2-bayes-03` | Beta(2,3) prior plus 3 successes and 1 failure gives Beta(5,4); next-trial predictive mean (5/9). |
 
-**Cold-solve result:** 68/68 active Chapter 2 answer keys independently reproduce from the prompts and stated assumptions. This verifies the keyed answers and principal calculations; it does not by itself certify every distractor as pedagogically optimal or establish the desired six-category cognitive-demand distribution. The full Probability bank outside these 68 questions remains outside this cold-solve scope.
+**Cold-solve result:** 67/67 current active Chapter 2 answer keys independently reproduce from the prompts and stated assumptions. This verifies the keyed answers and principal calculations; it does not by itself certify every distractor as pedagogically optimal or establish the desired six-category cognitive-demand distribution. The full Probability bank outside these 68 questions remains outside this cold-solve scope.
 
 
 ## Phase 22: discrete-distribution mixture contrast and archive-safe replacement
@@ -740,6 +740,6 @@ It was replaced by `distributions:12` (`priority-dist-05`), a two-regime mixture
 
 This distinguishes a geometric waiting time conditional on a known success probability from a mixture over an unobserved persistent probability, which is generally not memoryless after marginalising over the regime. A regression assertion independently checks the posterior and predictive arithmetic.
 
-The replacement preserves stable indices: the old `distributions:9` remains in the historical catalogue and the new question is appended at `distributions:12`. The historical catalogue now has 649 entries (608 MCQ, 41 numeric-response), with 23 archived (15 MCQ, 8 numeric-response); the active bank now has 626 (593 MCQ, 33 numeric-response). Chapter 2's 68 active questions are unchanged.
+The replacement preserves stable indices: the old `distributions:9` remains in the historical catalogue and the new question is appended at `distributions:12`. The historical catalogue now has 649 entries (608 MCQ, 41 numeric-response), with 23 archived (15 MCQ, 8 numeric-response); the active bank now has 626 (593 MCQ, 33 numeric-response). Chapter 2 now has 67 active questions after retiring one redundant factory-source posterior item from Bayes.
 
 This is a targeted redundancy correction, not a full audit of the 30 questions in the random-variable/distribution lesson cluster or of the complete Probability bank.
