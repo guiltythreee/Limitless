@@ -1101,3 +1101,54 @@ Three complete four-item banks were independently checked.
 - No answer-key mismatch was found in these twelve items.
 
 **Updated cumulative unique cold-solve total: 495 of 638 active questions across 49 complete lesson banks.** There are 143 active questions outside this targeted cold-solve record.
+
+
+## 50th–52nd lesson banks: Change of measure, Monte Carlo, and MCMC (22/22)
+
+Three complete banks were independently checked.
+
+### Change of measure (4/4)
+
+| Stable source | Independent verification |
+|---|---|
+| `new-MEASURECHANGE-01` | If (L=dQ/dP), then (E_Q[X]=E_P[XL]), subject to integrability. |
+| `new-MEASURECHANGE-02` | Sampling under (Q) to estimate a (P)-expectation requires weight (dP/dQ): (E_P[h]=E_Q[h(dP/dQ)]). |
+| `new-MEASURECHANGE-03` | A risk-neutral measure makes discounted traded asset prices martingales for pricing; it is not generally the physical forecasting measure. |
+| `new-MEASURECHANGE-04` | The two (Q)-state probabilities are (1/4\cdot2=1/2) and (3/4\cdot2/3=1/2). Thus (E_Q[X]=(10+4)/2=7); the likelihood ratio also satisfies (E_P[L]=1). |
+
+### Monte Carlo (9/9)
+
+| Stable source | Independent verification |
+|---|---|
+| `legacy-472` | Bernoulli-proportion standard error is (\sqrt{0.25(0.75)/10000}\approx0.00433). |
+| `new-J22` | For (4I\) with (P(I=1)=\pi/4), the single-sample variance is (16p(1-p)); dividing its standard deviation by 100 gives SE about 0.0164. |
+| `new-V38` | The antithetic pair satisfies ((U+(1-U))/2=1/2) identically, so variance is zero. |
+| `new-R29` | Standard error of the mean is (0.492/\sqrt{10000}=0.00492). |
+| `new-R31` | (1.96\sqrt{0.3(0.7)/2500}\approx0.01796), so the 95% half-width is 0.0180. |
+| `new-J23` | Relative SE is (\sqrt{(1-p)/(np)}\approx0.0272), or 2.7%. |
+| `new-V37` | Setting relative SE to 0.1 gives (n=(1-p)/(p(0.1)^2)\approx73,974), consistent with the listed 73,980 after rounding. |
+| `new-K14` | For target (N(0,1)) and proposal (N(4,1)), (p(y)/q(y)=e^{8-4y}). Multiplying this weight by (1_{y>4}) gives an unbiased tail estimator. |
+| `new-R30` | (E[Ue^U]=1), (E[e^U]=e-1), and (E[U]=1/2). Thus (operatorname{Cov}(e^U,U)=1-(e-1)/2\approx0.14086). Dividing by (operatorname{Var}(U)=1/12) gives optimal control coefficient about 1.69. |
+
+### Markov chain Monte Carlo (9/9)
+
+| Stable source | Independent verification |
+|---|---|
+| `new-J20` | Symmetric random-walk Metropolis acceptance from 0 to 1 under a standard normal target is (\min(1,e^{-1/2})\approx0.607). |
+| `new-J21` | From state 2 to state 1, the Metropolis acceptance probability is ((1/4)/(3/4)=1/3). |
+| `new-V39` | Stationary flow balance gives (0.2\pi_1=0.4\pi_2), hence (pi_1=2/3). |
+| `new-V40` | Given (y=0.4), the triangular support makes (X\mid Y=y\sim U(0,0.6)), with mean 0.3. |
+| `new-W19` | Solve (10(0.9)^t<0.1): (t>\ln(0.01)/\ln(0.9)\approx43.7), so the first integer is 44. |
+| `new-W21` | Detailed balance ((1/3)(0.4)=(2/3)P(2\to1)) gives transition probability 0.2. |
+| `new-K13` | From state 2, proposal probability for state 1 is 1/2 and acceptance probability is 1/2; total move probability is 1/4. |
+| `new-W20` | One full Gibbs cycle transmits dependence twice: (Y=\rho X+\epsilon_1), then (X'=\rho Y+\epsilon_2). The lag-1 coefficient is (\rho^2=0.81). |
+| `new-W18` | The asymmetric Metropolis–Hastings acceptance from 2 to 1 is ((0.2\cdot1)/(0.8\cdot0.5)=0.5). Multiplying by proposal probability 0.5 gives 0.25. |
+
+### Quality observations
+
+- The change-of-measure bank distinguishes the Radon–Nikodym identity, importance-sampling direction, and pricing-measure interpretation.
+- Monte Carlo includes rare-event relative error, antithetic and control variates, and a concrete importance-sampling likelihood ratio rather than only standard-error substitutions.
+- MCMC covers Metropolis and Metropolis–Hastings acceptance, detailed balance, Gibbs conditionals, and autocorrelation under strong dependence.
+- No answer-key mismatch was found in these 22 items.
+
+**Updated cumulative unique cold-solve total: 517 of 638 active questions across 52 complete lesson banks.** There are 121 active questions outside this targeted cold-solve record.
