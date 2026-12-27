@@ -33,6 +33,9 @@ const keepPanelInline = () => window.addEventListener("DOMContentLoaded", () => 
 const browser = await chromium.launch({ headless: true });
 const context = await browser.newContext({ viewport: { width: 1365, height: 900 } });
 await context.addInitScript(keepPanelInline);
+// It types into the textarea, which is also the fallback if the editor fails to load.
+// The editor itself is covered by audit-codeforces-code-editor.mjs.
+await context.route("**/codeforces-editor.js", route => route.fulfill({ contentType: "text/javascript", body: "" }));
 const katexBase = "https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/";
 const handleKatexFixture = async route => {
   const url = new URL(route.request().url());
@@ -1821,6 +1824,8 @@ try {
   try {
     restartContext = await chromium.launchPersistentContext(restartProfile, { headless: true, viewport: { width: 1365, height: 900 } });
     await restartContext.route(katexBase + "**", handleKatexFixture);
+    await restartContext.addInitScript(keepPanelInline);
+    await restartContext.route("**/codeforces-editor.js", route => route.fulfill({ contentType: "text/javascript", body: "" }));
     await restartContext.route("https://codeforces.com/api/**", async route => {
       const url = new URL(route.request().url());
       if (url.pathname.endsWith("/problemset.problems")) {
