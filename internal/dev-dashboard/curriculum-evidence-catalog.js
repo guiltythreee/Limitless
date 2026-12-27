@@ -390,12 +390,12 @@ globalThis.LIMITLESS_CURRICULUM_EVIDENCE =
           "referenceCount": 0,
           "verifiedReferenceCount": 0,
           "pendingReferenceCount": 0,
-          "outcomeCount": 6,
+          "outcomeCount": 3,
           "outcomeEvidence": {
-            "teaching": 6,
-            "demonstration": 6,
-            "practice": 6,
-            "assessment": 6
+            "teaching": 3,
+            "demonstration": 3,
+            "practice": 3,
+            "assessment": 3
           },
           "lessonCount": 6,
           "lessonEvidence": {
@@ -428,12 +428,12 @@ globalThis.LIMITLESS_CURRICULUM_EVIDENCE =
           "referenceCount": 0,
           "verifiedReferenceCount": 0,
           "pendingReferenceCount": 0,
-          "outcomeCount": 6,
+          "outcomeCount": 3,
           "outcomeEvidence": {
-            "teaching": 6,
-            "demonstration": 6,
-            "practice": 6,
-            "assessment": 6
+            "teaching": 3,
+            "demonstration": 3,
+            "practice": 3,
+            "assessment": 3
           },
           "lessonCount": 6,
           "lessonEvidence": {
@@ -466,12 +466,12 @@ globalThis.LIMITLESS_CURRICULUM_EVIDENCE =
           "referenceCount": 0,
           "verifiedReferenceCount": 0,
           "pendingReferenceCount": 0,
-          "outcomeCount": 6,
+          "outcomeCount": 3,
           "outcomeEvidence": {
-            "teaching": 6,
-            "demonstration": 6,
-            "practice": 6,
-            "assessment": 6
+            "teaching": 3,
+            "demonstration": 3,
+            "practice": 3,
+            "assessment": 3
           },
           "lessonCount": 6,
           "lessonEvidence": {
@@ -504,12 +504,12 @@ globalThis.LIMITLESS_CURRICULUM_EVIDENCE =
           "referenceCount": 0,
           "verifiedReferenceCount": 0,
           "pendingReferenceCount": 0,
-          "outcomeCount": 6,
+          "outcomeCount": 2,
           "outcomeEvidence": {
-            "teaching": 6,
-            "demonstration": 6,
-            "practice": 6,
-            "assessment": 6
+            "teaching": 2,
+            "demonstration": 2,
+            "practice": 2,
+            "assessment": 2
           },
           "lessonCount": 6,
           "lessonEvidence": {
@@ -542,12 +542,12 @@ globalThis.LIMITLESS_CURRICULUM_EVIDENCE =
           "referenceCount": 0,
           "verifiedReferenceCount": 0,
           "pendingReferenceCount": 0,
-          "outcomeCount": 6,
+          "outcomeCount": 3,
           "outcomeEvidence": {
-            "teaching": 6,
-            "demonstration": 6,
-            "practice": 6,
-            "assessment": 6
+            "teaching": 3,
+            "demonstration": 3,
+            "practice": 3,
+            "assessment": 3
           },
           "lessonCount": 6,
           "lessonEvidence": {
@@ -580,12 +580,12 @@ globalThis.LIMITLESS_CURRICULUM_EVIDENCE =
           "referenceCount": 0,
           "verifiedReferenceCount": 0,
           "pendingReferenceCount": 0,
-          "outcomeCount": 6,
+          "outcomeCount": 3,
           "outcomeEvidence": {
-            "teaching": 6,
-            "demonstration": 6,
-            "practice": 6,
-            "assessment": 6
+            "teaching": 3,
+            "demonstration": 3,
+            "practice": 3,
+            "assessment": 3
           },
           "lessonCount": 6,
           "lessonEvidence": {
