@@ -122,6 +122,7 @@ test("only App Router route payloads in the five registered module roots use the
   const bypassPaths = [
     "/probability/manifest.json",
     "/probability/_next/static/chunks/route.txt",
+    "/probability/_next/static/chunks/index.txt",
     "/probability/__next..txt",
     "/quant-trading/index.txt",
     "/metallurgy/mt200/index.html",
