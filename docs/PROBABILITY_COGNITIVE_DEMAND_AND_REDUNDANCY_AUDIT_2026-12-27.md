@@ -918,3 +918,8 @@ The Markov-chain cold-solve exposed a teaching gap: three active questions used 
 ### Bayesian inference review and replacement
 
 The ten-item Bayesian inference bank was independently cold-solved. All ten original answer keys were correct. One routine Beta posterior-mean plug-in (`bayesian-inference:1`) repeated the same update pattern as the retained zero-success boundary case at `:2`; it was archived. A Gamma-Poisson posterior-predictive variance problem was added at `:9`, requiring conjugate updating, future exposure scaling, and total-variance decomposition. The replacement is classified as multi-step reasoning; the retired item was routine. The Core profile therefore changes from 55 conceptual / 124 routine / 137 multi-step / 12 unfamiliar / 6 proof-counterexample / 16 mixed-advanced to **55 / 123 / 138 / 12 / 6 / 16**, still totaling 350. This is a targeted improvement, not a claim that the overall demand profile now meets its targets.
+
+
+### Expectation and variance lesson depth correction
+
+The previously cold-solved 11-question expectation/variance bank was paired with a lesson exposition that stated linearity and the two-variable variance identity but did not develop covariance geometry. The lesson now derives positive semidefiniteness of covariance matrices from (a^T\Sigma a=\operatorname{Var}(a^TX)\ge0), states the covariance Cauchy–Schwarz bound and its equality condition, gives the variance of a linear form, and derives the variance of a sum of event indicators from pairwise overlaps. Two worked examples calculate a quadratic form and exhibit dependent-but-uncorrelated variables. A lesson-assembly regression test protects these additions. This closes an exposition gap; it does not change the question-bank demand classification.
