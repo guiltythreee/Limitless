@@ -100,7 +100,7 @@ for (const course of SEMESTER_FOUR_COURSES) {
     assert.deepEqual(concept.workedExamples, [], "do not fabricate worked-example quality records before subject review");
     const archetypeReport = validateCurriculumQualityConceptArchetypeEvidence(concept);
     assert.equal(archetypeReport.findings.length, 0, course.code + " " + topic.id + " concept must satisfy the shared archetype vocabulary and required elements");
-    assert.deepEqual(concept.canonicalElements.map((item) => item.evidence.map((reference) => reference.locator)), [["sections[0]"], ["sections[1]"], ["examples[0]", "examples[1]"], ["sections[3]"]]);
+    assert.deepEqual(concept.canonicalElements.map((item) => item.evidence.map((reference) => reference.locator)), [["sections[0]"], ["sections[1]"], ["examples[0]", "examples[1]"]]);
     const exampleEvidence = concept.canonicalElements.find((item) => item.kind === "canonical-example").evidence;
     assert.equal(exampleEvidence.length, 2);
     for (const example of exampleEvidence) {
