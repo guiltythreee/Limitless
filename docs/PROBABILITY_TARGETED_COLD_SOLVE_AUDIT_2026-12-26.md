@@ -1538,3 +1538,10 @@ All three keys remain resolvable in the historical catalogue. Current bank: **62
 `occupancy-coupon:3` (`coupon-collector-b04`), the expected number of boxes to collect five equally likely coupon types, was retired. It is a direct (nH_n) substitution already represented by the canonical six-face die coupon-collector problem. The bank retains the partial-collection expectation, non-uniform coupon collector, tail bound, and distinct occupancy/matching problems. The original key remains resolvable.
 
 Current bank: **627 active questions** (594 MCQ, 33 numeric-response), with **22 archived** (14 MCQ, 8 numeric-response). All 638 questions active before the redundancy pass were cold-solved; all eleven retired items were included in that verification, and all 627 remaining active questions have independently checked keys.
+
+
+## Sixth redundancy pass — cross-bank factory-source posterior
+
+`bayes:2` (`bayes-foundations-q1`) was retired because it repeated a factory-source posterior calculation already represented by the retained two-supplier example in Conditional Probability and three-supplier example in Total Probability. The Bayes bank retains distinct coin, diagnostic, witness, spam, likelihood-ratio, and continuous-parameter updates. Its original key remains resolvable.
+
+Current bank: **626 active questions** (593 MCQ, 33 numeric-response), with **23 archived** (15 MCQ, 8 numeric-response). Chapter 2 now has **67 active questions** (21 Conditional, 25 Conditional Independence, 10 Total Probability, 11 Bayes). All 638 questions active before the redundancy passes were independently cold-solved; all 12 newly retired items were included in that verification, and all 626 remaining active questions have independently checked keys.
