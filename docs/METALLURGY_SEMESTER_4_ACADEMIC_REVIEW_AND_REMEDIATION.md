@@ -135,11 +135,11 @@ The official departmental outline specifies 52 teaching hours, 4 credits and nin
 
 ### 4.1 Specific omissions and depth gaps
 
-- Halide metallurgy is not actually taught, despite being explicit in the course module.
-- Magnesium extraction lacks feed preparation, reaction chemistry, process stages, balances and energy considerations for thermal/electrolytic routes.
-- Zinc lacks cadmium by-product recovery and the Imperial Smelting Process.
-- Lead extraction, blast-furnace operation, bullion refining and modern smelting are not meaningfully developed.
-- Nickel carbonyl refining is named but its chemistry and process are not taught; electrolytic refining is also underdeveloped.
+- Halide metallurgy now has an introductory TiCl₄ purification/Kroll reduction route; detailed halide purification and reduction conditions still need subject review.
+- Magnesium now has Pidgeon silicothermy, vacuum magnesium-vapour condensation and anhydrous MgCl₂ electrolysis introductions; quantitative feed, recovery and energy balances remain missing.
+- Zinc now has ISP and cadmium cementation introductions; a complete ISP material balance and cadmium by-product balance remain missing.
+- Lead now has a simplified lead blast-furnace reduction, flux/slag and bullion-refining overview; modern smelting developments and detailed refining sequences remain underdeveloped.
+- Nickel carbonyl formation/decomposition and electrolytic refining are now explained; oxide-ore extraction depth and quantitative process data remain open.
 - Sources/distribution of metals and country-wise resource coverage need greater depth.
 - Copper refining and newer copper extraction processes need greater depth.
 - Leaching, solution purification, metal recovery and refining need to be distinguished through quantitative process examples.
@@ -167,8 +167,8 @@ The official departmental outline specifies 52 teaching hours, 4 credits and nin
 - **P2 Aluminium:** Bayer and electrolysis inputs are consistent with lesson calculations. Distinguish alumina recovery from subsequent electrolysis yield. A more complete cell balance should include anode consumption and energy.
 - **P3 Copper matte:** the earlier draft was incomplete because the 5% Cu remainder, silica flux and air carrier gas were unspecified. The project data pack now fixes those assumptions: 95% Cu to matte and 5% Cu-equivalent entrained loss to slag; 90% Fe oxidised to FeO; 95% S oxidised to SO₂; all FeO converted to fayalite using stoichiometric SiO₂; inert gangue to slag; dry-air N₂/O₂ = 3.76 mol/mol. The resulting synthetic balance gives 237.50 kg Cu to matte, 12.50 kg Cu-equivalent slag loss, 289.46 kg FeO, 569.40 kg SO₂, 121.04 kg SiO₂ flux and 348.86 kg O₂. Including 1,148.41 kg N₂, inputs and outputs both total 2,618.31 kg. These are instructor validation values under an intentionally simplified elemental model, not plant data; exact-head validation remains pending.
 - **P4 Copper hydrometallurgy:** 17 kg Cu enters solution; 95% downstream recovery gives 16.15 kg cathode Cu. Consistent. Quantitative purification and impurity-rejection balances are still needed.
-- **P5 Zinc:** 95% roasting conversion of 900 kg ZnS gives approximately 714.1 kg ZnO and 562.2 kg SO₂ before downstream losses. These are conversion-based theoretical products, not final recovered metal. Add cadmium recovery and ISP treatment.
-- **P6 Nickel:** route screening is useful, but it needs actual carbonyl/electrolytic refining chemistry and more defensible process data.
+- **P5 Zinc:** 95% roasting conversion of 900 kg ZnS gives approximately 714.1 kg ZnO and 562.2 kg SO₂ before downstream losses. These are conversion-based theoretical products, not final recovered metal. The lesson now introduces ISP and cadmium cementation, but project-specific ISP/Cd partition and recovery data remain to be authored.
+- **P6 Nickel:** the lesson now explains nickel carbonyl and electrolytic refining. Route screening still needs process-specific mass/energy data, impurity deportment and a deeper oxide-ore route treatment.
 
 Synthetic datasets are labelled illustrative and must not be presented as NITK laboratory or plant measurements.
 
