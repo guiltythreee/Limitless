@@ -913,3 +913,28 @@ All ten active items in `limit-theorems-deep` were independently checked.
 - No answer-key mismatch was found in this ten-item bank.
 
 **Updated cumulative unique cold-solve total: 435 of 638 active questions across 40 complete lesson banks.** There are 203 active questions outside this targeted cold-solve record.
+
+
+## 41st lesson bank: Martingales and optional stopping (8/8)
+
+All eight active items in `martingales` were independently checked from the filtration, stopping rule, and transition assumptions.
+
+| Stable source | Independent verification |
+|---|---|
+| `new-J16` | For (M_n=E[X\mid\mathcal F_n]), the tower property gives (E[M_{n+1}\mid\mathcal F_n]=E[E[X\mid\mathcal F_{n+1}]\mid\mathcal F_n]=M_n). |
+| `new-J18` | The fair walk exits ([-2,4]) almost surely. The stopped walk is bounded, so optional stopping by truncation and dominated convergence gives (E[S_T]=0). If (p=P(S_T=4)), then (4p-2(1-p)=0), so (p=1/3). |
+| `legacy-467` | The first hitting time of +1 is almost surely finite but has infinite expectation. The terminal value is integrable, but the hypotheses needed to pass optional stopping to this unbounded time are not satisfied. |
+| `new-N44` | For barriers (-3,+5), the upper-exit probability is (3/8). Since (S_n^2-n) is a martingale and the exit time has finite mean, (E[T]=E[S_T^2]=(3/8)25+(5/8)9=15). |
+| `new-K36` | The walk has drift (0.6-0.4=0.2). Its first passage to +5 has finite expectation; Wald's identity gives (5=E[S_T]=0.2E[T]), hence (E[T]=25). |
+| `new-J17` | In the Pólya urn, the red proportion is a martingale: conditioning on the next colour and adding one ball preserves its current conditional expectation. Thus the expected red fraction after 100 draws remains (1/3). |
+| `new-J19` | The process ((q/p)^{S_n}=(1/2)^{S_n}) is a martingale. It is bounded when stopped at (-1) or (+3); optional stopping gives (p/8+2(1-p)=1), hence upper-exit probability (8/15). |
+| `new-K24` | The pattern HTHT has proper self-overlap of length 2 (HT) and full length 4. The pattern waiting-time identity gives (2^2+2^4=20) expected tosses. |
+
+### Quality observations
+
+- The bank distinguishes the martingale definition, bounded optional stopping, failure of optional-stopping hypotheses, Wald's identity, and nontrivial martingales arising from urns and exponential transforms.
+- The fair-walk examples explicitly justify optional stopping through bounded stopped processes; the unbounded hitting-time counterexample correctly separates integrability of the terminal value from sufficient stopping conditions.
+- The pattern-waiting-time problem tests overlap structure rather than treating all length-four patterns as equivalent.
+- No answer-key mismatch was found in this eight-item bank.
+
+**Updated cumulative unique cold-solve total: 443 of 638 active questions across 41 complete lesson banks.** There are 195 active questions outside this targeted cold-solve record.
