@@ -151,14 +151,14 @@ export const QUANT_CURRICULUM_FACTOR_MODELS = {
           {
             "id": "factor-1-exercise-8",
             "level": "hard",
-            "q": "A factor model has high R² but unstable loadings across subperiods. What is the right interpretation?",
-            "a": "The model explains sample variation but its exposure estimates are unstable; investigate regimes, specification and residuals before claiming robust structure.",
+            "q": "A two-factor model has R²=0.92 in the full sample. In two chronological subperiods, the estimated loading vectors are (1.1,0.2) and (−0.3,1.4), while residual variance falls in the second period. Explain why the full-sample R² does not settle whether the factor representation is stable, and specify a defensible diagnostic comparison.",
+            "a": "The high pooled R² measures in-sample variation explained by the pooled specification; it does not establish stable exposures. The loading vector changes materially, possibly indicating a structural break, changing factor definitions, collinearity or estimation noise. Compare uncertainty intervals and factor covariance by period, test prespecified stability/break hypotheses, inspect residual structure and report whether the pooled model masks distinct regimes. Lower residual variance in one period does not by itself resolve loading instability.",
             "hints": [
-              "Separate fit from stability.",
-              "Compare loadings by window.",
-              "Report instability as model uncertainty."
+              "Separate pooled fit from parameter stability.",
+              "Compare the two loading vectors and their uncertainty, not only residual variance.",
+              "Consider break tests, factor covariance and residual diagnostics."
             ],
-            "commonWrong": "High R² does not certify stable factors."
+            "commonWrong": "A high pooled R² can coexist with unstable or regime-dependent loadings."
           }
         ]
       },
@@ -274,14 +274,14 @@ export const QUANT_CURRICULUM_FACTOR_MODELS = {
           {
             "id": "factor-2-exercise-6",
             "level": "hard",
-            "q": "Why is a rank transform less sensitive to extreme magnitude than a raw z-score?",
-            "a": "Ranks depend on ordering rather than distance, so an extreme value cannot dominate through its magnitude, though it can still affect ordering and ties.",
+            "q": "A cross-section contains 50 firms. One firm has characteristic value 100 and the other 49 have values between 0 and 10. A monotone transformation maps values to ranks, then sector demeaning is applied. Explain which influence of the extreme magnitude is removed, which information can still change, and why the final signal depends on the order of operations.",
+            "a": "Ranking removes sensitivity to the numerical distance of 100 from the rest, provided its rank remains unchanged; it does not remove the fact that this firm occupies an extreme rank. Sector demeaning then changes the signal relative to sector composition. Ranking before demeaning is generally not equivalent to demeaning raw values before ranking because the transformations are nonlinear and do not commute. The chosen sequence defines the estimand and must be fixed and documented.",
             "hints": [
-              "Compare rank with standardisation.",
-              "Change the largest value while preserving order.",
-              "Ranks remain unchanged absent order changes."
+              "Distinguish magnitude from ordering.",
+              "Write the two possible transformation sequences.",
+              "Explain why ranking and demeaning need not commute."
             ],
-            "commonWrong": "Rank transforms do not eliminate every data-quality issue."
+            "commonWrong": "Rank robustness to magnitude does not make the entire preprocessing pipeline order-invariant."
           },
           {
             "id": "factor-2-exercise-7",
@@ -298,14 +298,14 @@ export const QUANT_CURRICULUM_FACTOR_MODELS = {
           {
             "id": "factor-2-exercise-8",
             "level": "hard",
-            "q": "A signal sort has 10 portfolios but the top decile contains only 4 assets after missing-data filtering. What should be reported?",
-            "a": "The realised constituent count, missing-data policy, concentration and uncertainty; a nominal decile label does not ensure adequate breadth.",
+            "q": "A date's intended top decile contains 20 firms before filtering. Missing-data rules remove 16 firms, leaving four, and one firm receives 70% of the resulting portfolio weight. Explain why the nominal decile label is inadequate and give the minimum diagnostics needed before comparing this portfolio with other dates.",
+            "a": "The realised portfolio is a four-name, highly concentrated group, not a representative 10% bucket with comparable breadth. Report pre/post-filter counts, missingness by characteristic and outcome, realised weights and concentration, eligibility rules, sector/universe composition and uncertainty. Compare dates only under a consistent point-in-time filtering rule; sensitivity to the missingness policy is essential because filtering may be non-random.",
             "hints": [
-              "Inspect post-filter membership.",
-              "Check concentration and weights.",
-              "Report the actual portfolio construction."
+              "Compare intended and realised membership.",
+              "Quantify concentration from the supplied 70% weight.",
+              "Check whether missingness is related to characteristics or outcomes."
             ],
-            "commonWrong": "Quantile labels do not guarantee balanced or diversified portfolios."
+            "commonWrong": "A bucket name does not describe its realised membership, weighting or effective breadth."
           }
         ]
       },
@@ -421,38 +421,38 @@ export const QUANT_CURRICULUM_FACTOR_MODELS = {
           {
             "id": "factor-3-exercise-6",
             "level": "hard",
-            "q": "A rank IC is high but quantile portfolio returns are non-monotonic. Give one explanation.",
-            "a": "The relationship may be nonlinear, concentrated in a subset, affected by ties/outliers or sensitive to portfolio construction; inspect the full cross-section.",
+            "q": "A signal has rank IC=0.12, but five quantile portfolio returns are (−0.1%, 0.2%, 0.1%, 0.5%, 0.0%). Identify the contradiction between the rank statistic and portfolio profile, give two mechanisms that could produce it, and specify the next diagnostics.",
+            "a": "The rank statistic indicates a positive average ordering association, but portfolio returns are non-monotonic and the top bucket underperforms the fourth. Possible mechanisms include tail concentration, outliers/ties, changing portfolio weights, nonlinear payoffs or sampling noise. Inspect date-by-date quantile profiles, constituent counts, weights, winsorisation/rank definitions, uncertainty and whether the profile survives prespecified subperiods. Neither statistic alone settles the economic shape.",
             "hints": [
-              "Compare each quantile.",
-              "Look for tail concentration.",
-              "Report both rank and portfolio diagnostics."
+              "Read the entire quantile sequence and compare the top with the fourth bucket.",
+              "Separate rank association from bucketed portfolio outcomes.",
+              "Check construction, concentration and uncertainty."
             ],
-            "commonWrong": "A single correlation does not describe the entire payoff shape."
+            "commonWrong": "A positive rank IC does not imply monotonic realised returns across quantile portfolios."
           },
           {
             "id": "factor-3-exercise-7",
             "level": "hard",
-            "q": "Why is IC×√breadth only an idealised guide to information ratio?",
-            "a": "It assumes sufficiently independent opportunities and a stable mapping from forecasts to positions; correlated assets, costs, constraints and estimation error reduce effective breadth.",
+            "q": "A signal is tested on 400 assets, but average pairwise return correlation is 0.65 and the strategy holds overlapping positions across adjacent dates. Explain why √400 is not a defensible breadth adjustment, identify the two dependence channels, and describe what a more defensible uncertainty analysis must respect.",
+            "a": "The 400 names are not 400 independent opportunities: cross-sectional correlation reduces effective breadth, while overlapping positions induce serial dependence across dates. An IC×√N heuristic assumes much stronger independence and stability than this setting provides. Estimate uncertainty with methods that preserve relevant cross-sectional and temporal dependence, such as appropriately designed clustered or block procedures, and report sensitivity to effective breadth assumptions. The exact method depends on the sampling design.",
             "hints": [
-              "Identify the independence assumption.",
-              "Replace raw count with effective breadth conceptually.",
-              "Treat the relation as an upper-bound heuristic."
+              "Identify cross-sectional dependence among assets.",
+              "Identify serial dependence from overlapping positions.",
+              "Choose inference that preserves both dimensions of dependence."
             ],
-            "commonWrong": "Raw asset count is not independent breadth."
+            "commonWrong": "Raw asset count is not effective breadth when observations share common shocks and overlapping positions."
           },
           {
             "id": "factor-3-exercise-8",
             "level": "hard",
-            "q": "Gross long-short spread is 80 bps and estimated costs are 95 bps. What follows under that cost assumption?",
-            "a": "The arithmetic net spread is −15 bps; uncertainty and cost-model sensitivity still need reporting.",
+            "q": "A synthetic signal has gross long-short spread 80 bps, estimated costs 95 bps, and a cost-model uncertainty range of 70–120 bps. Compute the net-spread range and explain what conclusion is robust across the range.",
+            "a": "Net spread ranges from 80−120=−40 bps to 80−70=10 bps; at the central 95-bps estimate it is −15 bps. The sign is not robust to the stated cost uncertainty. Report gross and net estimates separately, the cost range and its assumptions, turnover normalisation, and uncertainty in both spread and costs; do not present a single central estimate as decisive.",
             "hints": [
-              "Subtract costs from gross spread.",
-              "Keep units aligned.",
-              "State dependence on the assumed cost estimate."
+              "Subtract the high and low cost estimates from gross spread.",
+              "Check whether zero lies inside the resulting net range.",
+              "Distinguish a central estimate from a robust sign conclusion."
             ],
-            "commonWrong": "Gross predictive association is not net performance."
+            "commonWrong": "A negative central net estimate is not a robust negative conclusion if plausible costs make the range cross zero."
           }
         ]
       },
@@ -568,38 +568,38 @@ export const QUANT_CURRICULUM_FACTOR_MODELS = {
           {
             "id": "factor-4-exercise-6",
             "level": "hard",
-            "q": "Two factor returns are highly correlated. What happens to individual loading interpretation?",
-            "a": "Loadings can become unstable and imprecise because the regressors are collinear, even if fitted values remain relatively stable.",
+            "q": "Two regressors have correlation 0.98. Their estimated coefficients change from (0.7,0.2) to (0.1,0.8) after a small sample revision, while their joint fitted values barely change. Explain this pattern using collinearity and identify what should be reported instead of over-interpreting either coefficient.",
+            "a": "Near-collinearity makes the design matrix poorly conditioned: many coefficient combinations produce similar fitted values, so individual coefficients can be imprecise and sensitive while their joint contribution is more stable. Report the design/condition diagnostics, coefficient uncertainty and covariance, joint tests or combined fitted contribution, and sensitivity to specification/sample. Do not assign a distinct economic interpretation to each loading without additional identification.",
             "hints": [
-              "Inspect the design matrix.",
-              "Consider its condition number.",
-              "Separate joint fit from individual attribution."
+              "Connect high regressor correlation to the design matrix condition.",
+              "Compare coefficient instability with fitted-value stability.",
+              "Use joint uncertainty and sensitivity rather than isolated point estimates."
             ],
-            "commonWrong": "A good fitted return does not guarantee precise individual betas."
+            "commonWrong": "Stable fitted values do not imply separately identified coefficients under severe collinearity."
           },
           {
             "id": "factor-4-exercise-7",
             "level": "hard",
-            "q": "A regression residual has strong autocorrelation. Name one diagnostic implication.",
-            "a": "The model may omit time-series structure or dynamics; conventional independent-error inference is suspect and residual diagnostics should be revisited.",
+            "q": "A factor regression has residual autocorrelation at lags 1–4 and a visible mean shift after a sample break. Explain why simply replacing conventional standard errors with HAC errors is insufficient, and outline the separate specification and inference questions.",
+            "a": "HAC may adjust covariance estimates for certain heteroskedasticity and serial dependence, but it does not repair a changed conditional mean, omitted dynamics or a structural break. First investigate the mean shift and residual dynamics, assess stability and alternative specifications, and define the estimand across regimes. Only then choose an inference procedure appropriate to the remaining dependence and sampling assumptions.",
             "hints": [
-              "Inspect residual autocorrelation.",
-              "Check specification and dependence.",
-              "Use appropriate inference only after diagnosing the model."
+              "Separate conditional-mean misspecification from covariance estimation.",
+              "Interpret the mean shift as possible instability, not merely autocorrelation.",
+              "State what HAC can and cannot change."
             ],
-            "commonWrong": "HAC errors do not repair a misspecified conditional mean."
+            "commonWrong": "Robust standard errors do not convert a misspecified or unstable model into a valid one."
           },
           {
             "id": "factor-4-exercise-8",
             "level": "hard",
-            "q": "Why does a significant factor premium regression not establish causality?",
-            "a": "The association may reflect omitted variables, endogenous factor construction or other identification failures; causal claims require additional assumptions or design.",
+            "q": "A factor premium is statistically significant in a regression, but the factor is constructed from the same assets whose returns are explained and its construction weights respond to those returns. Identify two possible endogeneity channels and explain what evidence would be needed before making a causal claim.",
+            "a": "The factor may be mechanically related to the dependent returns through shared construction, and contemporaneous feedback or omitted common causes may affect both factor and returns. Statistical significance establishes conditional association under the fitted model, not causal identification. A causal claim needs a defensible exogenous variation/design or explicit structural assumptions, plus robustness to alternative construction and timing. Without these, describe the result as an empirical premium association.",
             "hints": [
-              "Identify possible confounding.",
-              "Separate predictive association from intervention.",
-              "State the identification assumptions."
+              "Trace mechanical overlap between factor construction and dependent returns.",
+              "Consider feedback and omitted common causes.",
+              "Distinguish regression significance from an identified causal effect."
             ],
-            "commonWrong": "Statistical significance alone is not causal identification."
+            "commonWrong": "A factor's statistical premium is not causal merely because its regression coefficient is significant."
           }
         ]
       },
@@ -739,14 +739,14 @@ export const QUANT_CURRICULUM_FACTOR_MODELS = {
           {
             "id": "factor-5-exercise-8",
             "level": "hard",
-            "q": "A signal is neutral to market and sector factors but highly correlated with liquidity. What conclusion is justified?",
-            "a": "It retains liquidity exposure; the neutralisation claim must be limited to the market and sector factors included.",
+            "q": "A signal is neutralised against market and sector exposures using an unweighted cross-sectional projection, but the final portfolio is value-weighted and has strong liquidity exposure. Explain why the neutrality claim may fail under the portfolio's relevant weighting scheme and identify the remaining exposure.",
+            "a": "Unweighted residual orthogonality is defined under the ordinary cross-sectional inner product. A value-weighted portfolio uses a different weighting geometry, so the residual need not have zero weighted market or sector exposure. Liquidity was not included in the projection and remains an exposure. Recompute/check neutrality under the portfolio's actual weights and report the full residual exposure vector; neutrality is always relative to the chosen factor set and metric.",
             "hints": [
-              "Identify omitted liquidity factor.",
-              "Measure residual correlation.",
-              "Report the remaining exposure."
+              "Write the unweighted and weighted orthogonality conditions.",
+              "Check whether the projection metric matches portfolio weights.",
+              "Include liquidity when describing remaining exposures."
             ],
-            "commonWrong": "Neutralisation is always relative to a specified factor set."
+            "commonWrong": "Orthogonality under one inner product does not guarantee neutrality under another."
           }
         ]
       },
@@ -874,26 +874,26 @@ export const QUANT_CURRICULUM_FACTOR_MODELS = {
           {
             "id": "factor-6-exercise-7",
             "level": "hard",
-            "q": "A synthetic test uses the same random seed for two competing methods. Why can this help?",
-            "a": "Common random numbers reduce comparison noise by exposing both methods to matched exogenous paths, though multiple seeds are still needed.",
+            "q": "Two simulation methods are compared on 20 matched random paths. The paired differences have mean 0.3 and sample standard deviation 0.2; an unpaired comparison has standard error 0.09. Compute the paired standard error and explain what the comparison establishes and does not establish.",
+            "a": "The paired standard error is 0.2/√20≈0.0447, smaller than 0.09 in this example. Matched paths reduce comparison noise by controlling shared path variation. This is evidence of greater precision for this paired experiment, not proof of general superiority; repeat over independent seed sets and verify that the path pairing is valid for both methods.",
             "hints": [
-              "Match the simulated paths.",
-              "Compare paired outcomes.",
-              "Repeat across seeds."
+              "Use s_d/√n for the paired differences.",
+              "Compare the result with the supplied unpaired standard error.",
+              "Limit the conclusion to the matched simulation design."
             ],
-            "commonWrong": "One matched seed is not a robustness study."
+            "commonWrong": "Common random numbers improve precision only relative to the paired outcome variability and do not replace replication."
           },
           {
             "id": "factor-6-exercise-8",
             "level": "hard",
-            "q": "What is the minimum reproducibility record for a systematic research result?",
-            "a": "Data source/version and timestamps, universe, transformations, code and configuration, random seeds, model choices, benchmark/cost assumptions and evaluation splits.",
+            "q": "A reported research result has a code commit and a random seed, but no data vintage, universe history, feature availability timestamps, configuration, cost assumptions or record of tried variants. Explain why it is not reproducible enough to audit and construct a minimum evidence record grouped by data, method and selection.",
+            "a": "A commit and seed cannot reconstruct the information set, sample or research path. Data record: source, immutable version/vintage, point-in-time availability, universe membership and delistings. Method record: transformations, missing-data rules, code commit, environment/configuration, random seeds, portfolio/benchmark and cost units. Selection record: all variants tried, train/validation/holdout boundaries, inspection history, metrics and uncertainty. Preserve outputs and hashes so the exact result can be replayed.",
             "hints": [
-              "List data and timing.",
-              "Record code and parameters.",
-              "Preserve the complete experiment ledger."
+              "Separate data lineage, computational method and research selection.",
+              "Include timestamps and universe history, not just a download date.",
+              "Record unsuccessful variants and every holdout inspection."
             ],
-            "commonWrong": "A code commit alone does not document the research design."
+            "commonWrong": "Reproducibility includes the data and selection process, not only code and a random seed."
           }
         ]
       }
