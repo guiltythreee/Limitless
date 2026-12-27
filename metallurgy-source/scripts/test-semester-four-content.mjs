@@ -62,7 +62,6 @@ for (const course of SEMESTER_FOUR_COURSES) {
 assert.equal(lessonCount, 36);
 assert.equal(exampleCount, 72);
 assert.equal(exerciseCount, 216);
-assert.equal(exerciseCount, 216);
 
 // The existing curriculum-quality profile system must cover every S4 course
 // and resolve every evidence locator to its source-owned lesson bundle.
@@ -89,6 +88,7 @@ for (const course of SEMESTER_FOUR_COURSES) {
     assert.equal(evidence.concepts[0].id, courseId + ":" + topic.id, "concept evidence must reuse the stable registered topic ID");
     assert.equal(evidence.concepts.length, 1);
     const concept = evidence.concepts[0];
+    assert.deepEqual(concept.workedExamples, [], "do not fabricate worked-example quality records before subject review");
     assert.deepEqual(concept.canonicalElements.map((item) => item.evidence.map((reference) => reference.locator)), [["sections[0]"], ["sections[1]"], ["examples[0]", "examples[1]"], ["sections[3]"]]);
     const exampleEvidence = concept.canonicalElements.find((item) => item.kind === "canonical-example").evidence;
     assert.equal(exampleEvidence.length, 2);
