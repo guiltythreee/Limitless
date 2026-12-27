@@ -300,6 +300,8 @@ Here `θ` is the angle between the incident beam and the diffracting planes. In 
 
 A powder contains many crystallites with a range of orientations. For a given plane spacing, some crystallites satisfy the diffraction condition and contribute to a cone of diffracted radiation. The instrument records intensity as a function of 2θ, producing peaks at positions related to interplanar spacings.
 
+Single-crystal X-ray methods preserve orientation information rather than averaging over a powder. In the Laue method, a stationary single crystal is illuminated by a polychromatic beam; different wavelengths satisfy the diffraction condition for different plane families, producing a spot pattern used to determine crystal orientation and symmetry. In the rotating-crystal method, a single crystal is rotated in a monochromatic beam so successive reciprocal-lattice points satisfy the diffraction condition. The Laue method is useful for rapid orientation checks, while rotating-crystal methods provide systematic single-crystal diffraction data. Select powder, Laue or rotating-crystal geometry according to specimen form and the information required.
+
 ### 2.4 Instrument geometry and specimen effects
 
 Peak position depends on wavelength, lattice spacing and geometry. A specimen-height error or zero offset can shift peaks; transparency and displacement can affect low-angle measurements. Preferred orientation changes relative intensities because the powder is not a statistically random orientation distribution. Surface roughness, particle size, packing and sample thickness also matter.
