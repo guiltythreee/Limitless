@@ -96,3 +96,41 @@ test("foundational additions preserve measure-theoretic and dependence caveats",
   assert.ok(permutations.body.some((p) => p.includes("not (1/n)²")));
   assert.ok(permutations.body.some((p) => p.includes("Poisson(1) law")));
 });
+
+
+const tailBoundRequirements = {
+  "concentration-inequalities": {
+    body: "Cantelli's inequality is the one-sided variance bound",
+    formula: "Cantelli",
+    example: "A sharp one-sided variance bound",
+  },
+  "chernoff-hoeffding": {
+    body: "For any t>0 for which the moment-generating function",
+    formula: "Chernoff via the MGF",
+    example: "Optimising a Poisson Chernoff bound",
+  },
+};
+
+test("concentration and Chernoff depth additions survive lesson assembly", () => {
+  for (const [lessonId, expected] of Object.entries(tailBoundRequirements)) {
+    const lesson = byId.get(lessonId);
+    assert.ok(lesson, `missing lesson ${lessonId}`);
+    assert.ok(lesson.body.some((paragraph) => paragraph.includes(expected.body)),
+      `${lessonId}: theorem assumptions or derivation missing`);
+    assert.ok(lesson.formulas.some((formula) => formula.label === expected.formula),
+      `${lessonId}: expected bound missing`);
+    assert.ok(lesson.examples.some((example) => example.title === expected.example),
+      `${lessonId}: worked derivation missing`);
+  }
+});
+
+test("tail-bound additions distinguish assumptions and one-sided events", () => {
+  const concentration = byId.get("concentration-inequalities");
+  const chernoff = byId.get("chernoff-hoeffding");
+
+  assert.ok(concentration.body.some((p) => p.includes("Cantelli's inequality")));
+  assert.ok(concentration.body.some((p) => p.includes("independent variables")));
+  assert.ok(chernoff.body.some((p) => p.includes("MGF is infinite")));
+  assert.ok(chernoff.body.some((p) => p.includes("For a lower tail, use t<0")));
+  assert.ok(chernoff.body.some((p) => p.includes("without independence")));
+});
