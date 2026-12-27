@@ -18,9 +18,9 @@ Other preserved work represented in the existing audit/handoff records includes 
 |---|---:|
 | `conditional` | 21 |
 | `conditional-independence` | 25 |
-| `total-probability` | 11 |
+| `total-probability` | 10 |
 | `bayes` | 12 |
-| **Total** | **69** |
+| **Total** | **68** |
 
 ## Confirmed structural overlaps and candidates
 
