@@ -1523,7 +1523,7 @@ test("Chapter 2 additions preserve every pre-existing question index", () => {
   assert.equal(bySource.get("ch2-conditional-04"), "conditional:22");
   assert.equal(bySource.get("repair-348"), "bayes:0");
   assert.equal(bySource.get("bayes-foundations-b06"), "conditional-independence:11");
-  for (const key of ["conditional:15", "conditional:16", "conditional-independence:9", "conditional-independence:10", "conditional-independence:11", "total-probability:2", "total-probability:6", "total-probability:7", "total-probability:9", "bayes:5", "distributions:9", "gamma-beta-distributions:1", "negative-binomial:3", "negative-binomial:5", "random-variables:3", "simpson-prosecutor:1", "simpson-prosecutor:12", "simpson-prosecutor:14", "occupancy-coupon:1", "occupancy-coupon:11", "occupancy-coupon:14", "occupancy-coupon:3", "bayes:2", "gamblers-ruin:1"]) {
+  for (const key of ["conditional:15", "conditional:16", "conditional-independence:9", "conditional-independence:10", "conditional-independence:11", "total-probability:2", "total-probability:6", "total-probability:7", "total-probability:9", "bayes:5", "distributions:9", "gamma-beta-distributions:1", "negative-binomial:3", "negative-binomial:5", "random-variables:3", "simpson-prosecutor:1", "simpson-prosecutor:12", "simpson-prosecutor:14", "occupancy-coupon:1", "occupancy-coupon:11", "occupancy-coupon:14", "occupancy-coupon:3", "bayes:2", "gamblers-ruin:1", "events-operations:6", "probability-counting:5", "de-morgan:11", "de-morgan:4", "probability-counting:0", "exhaustive-partitions:5"]) {
     assert.ok(retiredQuestionKeys.has(key));
     assert.equal(activeQuestions.some((question) => question.key === key), false);
     assert.equal(activeQuestionByKey[key], undefined);
@@ -1555,6 +1555,12 @@ test("Chapter 2 additions preserve every pre-existing question index", () => {
   assert.equal(questionByKey["occupancy-coupon:3"].item.source, "coupon-collector-b04");
   assert.equal(questionByKey["bayes:2"].item.source, "bayes-foundations-q1");
   assert.equal(questionByKey["gamblers-ruin:1"].item.source, "gamblers-ruin-b05");
+  assert.equal(questionByKey["events-operations:6"].item.source, "priority-event-01");
+  assert.equal(questionByKey["probability-counting:5"].item.source, "new-F32");
+  assert.equal(questionByKey["de-morgan:11"].item.source, "priority-demorgan-05");
+  assert.equal(questionByKey["de-morgan:4"].item.source, "new-W16");
+  assert.equal(questionByKey["probability-counting:0"].item.source, "E40");
+  assert.equal(questionByKey["exhaustive-partitions:5"].item.source, "priority-part-01");
   const oneHeadCoin = questionByKey["bayes:0"].item;
   assert.ok(oneHeadCoin.explanation.includes("joint probability of choosing the fair coin"));
   const sequentialSignals = questionByKey["bayes:10"].item;
