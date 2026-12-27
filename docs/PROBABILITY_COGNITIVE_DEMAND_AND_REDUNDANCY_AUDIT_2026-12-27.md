@@ -813,8 +813,8 @@ The 32 Core lesson banks contain **350 active questions**. Assigning each questi
 | Demand category | Current count | Current share | Target share |
 |---|---:|---:|---:|
 | Conceptual understanding | 55 | 15.7% | 10% |
-| Routine foundations | 124 | 35.4% | 10% |
-| Multi-step reasoning | 137 | 39.1% | 25% |
+| Routine foundations | 123 | 35.1% | 10% |
+| Multi-step reasoning | 138 | 39.4% | 25% |
 | Unfamiliar applications | 12 | 3.4% | 25% |
 | Proofs and counterexamples | 6 | 1.7% | 15% |
 | Mixed advanced problems | 16 | 4.6% | 15% |
@@ -913,3 +913,8 @@ The first distractor pass found one non-diagnostic rationale in `markov:4`: opti
 ### Markov lesson gap closed: mean return time
 
 The Markov-chain cold-solve exposed a teaching gap: three active questions used (E_i[T_i^+]=1/\pi_i), but the assembled Markov lesson did not state or derive that return-time identity. Added its finite-irreducible-chain assumptions, clarified that periodicity does not invalidate the expected-return formula, distinguished a positive return time from a hit from another starting state, and added a stationary-mass worked example with a first-step verification. A regression test now protects the body, formula and example.
+
+
+### Bayesian inference review and replacement
+
+The ten-item Bayesian inference bank was independently cold-solved. All ten original answer keys were correct. One routine Beta posterior-mean plug-in (`bayesian-inference:1`) repeated the same update pattern as the retained zero-success boundary case at `:2`; it was archived. A Gamma-Poisson posterior-predictive variance problem was added at `:9`, requiring conjugate updating, future exposure scaling, and total-variance decomposition. The replacement is classified as multi-step reasoning; the retired item was routine. The Core profile therefore changes from 55 conceptual / 124 routine / 137 multi-step / 12 unfamiliar / 6 proof-counterexample / 16 mixed-advanced to **55 / 123 / 138 / 12 / 6 / 16**, still totaling 350. This is a targeted improvement, not a claim that the overall demand profile now meets its targets.
