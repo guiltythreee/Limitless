@@ -27,9 +27,9 @@ import { referencesForQuantTopic } from "./math-links.mjs";
 import type { StudyDisciplineRegistration } from "../shared/studies/contracts";
 
 /**
- * Quant Trading registration. The workspace provides topic outlines, learning
- * objectives and curated external learning resources; question banks,
- * assessments and progress tracking remain future work.
+ * Quant Trading registration. Full authored modules expose lesson content and
+ * assessments through curriculum.mjs; remaining topic outlines provide discovery
+ * and references. Shared Studies owns navigation and progress contracts.
  */
 export const QUANT_TRADING_STUDIES_REGISTRATION = {
   descriptor: {
