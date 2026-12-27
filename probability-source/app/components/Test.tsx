@@ -1,7 +1,7 @@
 "use client";
 
 import { createElement, useEffect, useMemo, useRef, useState } from "react";
-import { lessons, pathways, ranks, type Difficulty } from "../content";
+import { lessons, pathways, chapters, type Difficulty } from "../content";
 import { Rich } from "../lib/rich";
 import { allQuestions, isMulti, questionByKey, type Q, type Status } from "../lib/questions";
 import { recordTestWithAttempts, useStore, type TestRecord } from "../lib/store";
@@ -34,7 +34,7 @@ function Setup({ currentLessonId, pathwayId, onStart }: { currentLessonId: strin
     const pathway = pathways.find((item) => item.id === pathwayId);
     return pathway ? pathway.lessonIds.map((id) => lessons.find((lesson) => lesson.id === id)).filter((lesson) => lesson !== undefined) : lessons;
   }, [pathwayId]);
-  const chapters = useMemo(() => ranks
+  const chapterGroups = useMemo(() => chapters
     .map((r) => ({ rank: r, topics: scopedLessons.filter((l) => l.rank === r.num && l.quiz.length > 0) }))
     .filter((c) => c.topics.length > 0), [scopedLessons]);
   const [chosen, setChosen] = useState<Set<string>>(() => new Set([currentLessonId]));
@@ -47,7 +47,7 @@ function Setup({ currentLessonId, pathwayId, onStart }: { currentLessonId: strin
   useEffect(() => { setChosen(new Set([currentLessonId])); }, [currentLessonId, pathwayId]);
 
   const pool = useMemo(() => allQuestions.filter((q) => chosen.has(q.lessonId) && (diff === "all" || q.difficulty === diff)), [chosen, diff]);
-  const allIds = chapters.flatMap((c) => c.topics.map((t) => t.id));
+  const allIds = chapterGroups.flatMap((c) => c.topics.map((t) => t.id));
   const toggle = (ids: string[]) => {
     const next = new Set(chosen);
     const every = ids.every((i) => next.has(i));
@@ -57,7 +57,7 @@ function Setup({ currentLessonId, pathwayId, onStart }: { currentLessonId: strin
   const sizes = [5, 10, 20, 30, 50].filter((n) => n < pool.length);
   const label = chosen.size === allIds.length ? (pathways.find((item) => item.id === pathwayId)?.shortLabel ? `All of ${pathways.find((item) => item.id === pathwayId)!.shortLabel}` : "All of probability")
     : chosen.size === 1 ? lessons.find((l) => chosen.has(l.id))!.title
-    : chapters.filter((c) => c.topics.every((t) => chosen.has(t.id))).length && chapters.every((c) => c.topics.every((t) => chosen.has(t.id)) || c.topics.every((t) => !chosen.has(t.id)))
+    : chapterGroups.filter((c) => c.topics.every((t) => chosen.has(t.id))).length && chapters.every((c) => c.topics.every((t) => chosen.has(t.id)) || c.topics.every((t) => !chosen.has(t.id)))
       ? chapters.filter((c) => c.topics.every((t) => chosen.has(t.id))).map((c) => `Chapter ${10 - c.rank.num}`).join(" + ")
       : `${chosen.size} topics`;
 
@@ -77,7 +77,7 @@ function Setup({ currentLessonId, pathwayId, onStart }: { currentLessonId: strin
           <button className="chip" onClick={() => setChosen(new Set(allIds))}>Everything</button>
           <button className="chip" onClick={() => setChosen(new Set([currentLessonId]))}>Only the open topic</button>
           <button className="chip" onClick={() => setChosen(new Set())}>Clear</button>
-          <button className="chip" onClick={() => setFolded(folded.size ? new Set() : new Set(chapters.map((c) => c.rank.num)))}>{folded.size ? "Expand all" : "Collapse all"}</button>
+          <button className="chip" onClick={() => setFolded(folded.size ? new Set() : new Set(chapterGroups.map((c) => c.rank.num)))}>{folded.size ? "Expand all" : "Collapse all"}</button>
         </div>
 
         <div className="mt-4 max-h-[360px] space-y-3 overflow-y-auto rounded-2xl border border-gold/15 p-3">
