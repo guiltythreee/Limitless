@@ -75,7 +75,7 @@ Keep the mixed static/vanilla/React/Next architecture and current data owners. T
 - The shared adapter registry now bounds each metadata-only `list()` operation with an 8-second default, validates owner-supplied timeout bounds, and isolates synchronous exceptions as section errors. A stalled section no longer prevents successful sections from being displayed.
 - Deterministic tests cover a never-settling adapter with a successful peer, synchronous throw isolation and invalid timeout values. The existing `test-downloads-manager.yml` workflow also runs the central Downloads Chromium acceptance.
 - The timeout bounds the registry wait but does not abort the underlying read; cancellation is not claimed. No package payload, storage schema, worker or learner data is changed.
-- Exact-head CI is queued; no deployment. Independent review remains outstanding.
+- Final exact-head validation passed: 16 Node adapter/service-worker tests, four Chromium Downloads acceptance tests, all five exact-source exports, isolated asset-tree assembly, and Site Visual Quality Acceptance (22 routes / 132 cases; zero failures, serious findings or critical findings). Shared-engine, navigation, module regression/build, guideline, Project status and final Agent evidence checks passed. Export publication jobs were skipped; no production deployment. Independent review remains outstanding.
 
 ### PR #890 — static-export version skew
 - Remains a separate architecture/Cloudflare feasibility issue. The current production hostname is owned by the existing app Worker; a service-binding gateway that preserves the hostname requires a coordinated Worker identity/hostname transition and version-retention/rollback design.
