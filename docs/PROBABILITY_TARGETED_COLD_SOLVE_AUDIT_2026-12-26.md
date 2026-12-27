@@ -1211,3 +1211,58 @@ The sample-variance question `new-K37` previously specified independent observat
 - No answer-key mismatch was found in these 26 items.
 
 **Updated cumulative unique cold-solve total: 543 of 638 active questions across 55 complete lesson banks.** There are 95 active questions outside this targeted cold-solve record.
+
+
+## 56th–58th lesson banks: Confidence/testing, Bayesian computation, and Brownian motion (26/26)
+
+Three complete banks were independently checked.
+
+### Confidence intervals and hypothesis tests (9/9)
+
+| Stable source | Independent verification |
+|---|---|
+| `new-M07` | The number of successful 95% intervals is Binomial(10,0.95); exactly nine has probability (10(0.95)^9(0.05)\approx0.315). |
+| `new-H30` | Margin (1.96(2)/\sqrt n=0.1) gives (n=(39.2)^2=1536.64), so at least 1537 observations are required. |
+| `new-H32` | Under a fair coin, the two-sided probability of 9 or 10 heads, or 0 or 1 heads, is (2(11/1024)=22/1024\approx0.0215). |
+| `new-V31` | Standard error is (\sqrt{0.3(0.7)/400}\approx0.02291); margin is (1.96(0.02291)\approx0.045). |
+| `new-V32` | For five independent true nulls tested at 0.05, family-wise false-positive probability is (1-0.95^5\approx0.226). |
+| `new-W33` | Two-sided z-test p-value is (2[1-\Phi(2.5)]\approx0.0124). |
+| `new-W35` | A 95% interval and a two-sided 5% test based on the same data are dual: 4 outside (2.1,3.9) means reject at 5%, not necessarily at 1%. |
+| `new-H31` | Under the alternative mean 1, the standard error is 1/3 and the rejection threshold is (1.645/3). Power is (P(Z>-1.355)\approx0.912). |
+| `new-W34` | Bonferroni level 0.0025 across 20 independent true nulls gives exact family-wise error (1-(1-0.0025)^{20}\approx0.0488). |
+
+### Bayesian computation (9/9)
+
+| Stable source | Independent verification |
+|---|---|
+| `legacy-478` | Approximate effective sample size is (n/\tau=2000/8=250). |
+| `new-J14` | For a standard bivariate normal with (ho=0.8), (\operatorname{Var}(X\mid Y=y)=1-\rho^2=0.36). |
+| `new-V41` | (6x(1-x)) is maximised at (x=1/2), where it equals 1.5; this is the minimal rejection envelope constant for a uniform proposal. |
+| `new-W25` | With equal priors, posterior weight for (p=0.8) is (0.8^3(0.2)/[0.2^3(0.8)+0.5^3(0.5)+0.8^3(0.2)]\approx0.598). |
+| `new-W26` | Integrating the shared unknown bias gives (P(HH)=\int_0^1p^2dp=1/3), larger than (1/4) for a known fair coin. |
+| `legacy-479` | (\hat R\) near 1 does not establish convergence when trace plots show chains trapped in distinct regions; conflicting diagnostics require further investigation. |
+| `new-M12` | With autocorrelation (ho_k=0.5^k), integrated autocorrelation time is (1+2\sum_{k\ge1}0.5^k=3), so ESS is about (1000/3=333). |
+| `new-V42` | Normalised weights have squared sum (0.5^2+0.25^2+0.25^2=0.375), so importance-sampling ESS is (1/0.375=8/3\approx2.67). |
+| `new-W27` | At posterior mode 0.7, (-\ell''=7/0.7^2+3/0.3^2\approx47.62). Laplace variance is about 0.021 and standard deviation about 0.145. |
+
+### Brownian motion and Gaussian processes (8/8)
+
+| Stable source | Independent verification |
+|---|---|
+| `brownian-core-01` | For (s<t), (W_t=W_s+(W_t-W_s)) with independent increment, so (\operatorname{Cov}(W_s,W_t)=\operatorname{Var}(W_s)=s). |
+| `brownian-core-02` | Reflection principle gives (P(\max_{u\le4}W_u\ge2)=2[1-\Phi(2/\sqrt4)]\approx0.3173). |
+| `brownian-core-03` | Geometric Brownian motion has lognormal mean/median ratio (e^{\sigma^2t/2}); this converts median growth (\mu-\sigma^2/2) into arithmetic mean growth (mu). |
+| `new-OU-01` | OU conditional mean is (\theta+(X_s-\theta)e^{-\kappa(t-s)}). |
+| `new-OU-02` | OU conditional variance is (\sigma^2[1-e^{-2\kappa(t-s)}]/(2\kappa)), zero at (t=s) and tending to stationary variance at long lags. |
+| `new-OU-03` | Half-life solves (e^{-0.4h}=1/2), so (h=\ln2/0.4\approx1.733) years. |
+| `new-OU-04` | Stationary OU covariance at lag 0.4 is ((\sigma^2/2\kappa)e^{-\kappa(0.4)}=(4/3)e^{-0.6}\approx0.732). |
+| `new-GP-01` | A Gaussian process is characterised by every finite vector of coordinates being jointly Gaussian, equivalently every finite linear combination being normally distributed. |
+
+### Quality observations
+
+- The testing bank distinguishes confidence-interval coverage from the probability that a particular interval covers, pointwise significance from family-wise error, p-values from power, and test/interval duality.
+- Bayesian computation covers ESS under autocorrelation, rejection sampling, posterior integration, weight degeneracy, and the limits of scalar convergence diagnostics.
+- The Brownian/OU bank connects independent increments, reflection, lognormal mean/median, mean reversion, and Gaussian-process finite-dimensional distributions.
+- No answer-key mismatch was found in these 26 items.
+
+**Updated cumulative unique cold-solve total: 569 of 638 active questions across 58 complete lesson banks.** There are 69 active questions outside this targeted cold-solve record.
