@@ -1,9 +1,12 @@
 "use client";
 
+import * as React from "react";
 import { lessons, ranks } from "../content";
 import { allQuestions } from "../lib/questions";
 import { GoalCard, StatsPanel, StreakCard } from "./Dashboard";
-import StudyAnalysis from "../../../shared/studies/StudyAnalysis";
+import { createStudyAnalysis } from "../../../shared/studies/StudyAnalysis";
+
+const StudyAnalysis = createStudyAnalysis(React);
 
 export default function Analysis() {
   return (
