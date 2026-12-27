@@ -67,14 +67,14 @@ export const QUANT_CURRICULUM_FACTOR_MODELS = {
           {
             "id": "factor-1-exercise-1",
             "level": "foundation",
-            "q": "A one-factor model has β=1.4, factor return 2% and residual −0.3%. Compute the model return.",
-            "a": "1.4×2%−0.3%=2.5%.",
+            "q": "Two assets share a factor with variance 4. Asset A has loading 1.4 and residual variance 0.36; B has loading 0.8 and residual variance 0.25. Residuals are mutually uncorrelated and independent of the factor. Find both total variances and Cov(A,B).",
+            "a": "Var(A)=1.4²·4+0.36=8.20; Var(B)=0.8²·4+0.25=2.81. Cov(A,B)=1.4·0.8·4=4.48. The common factor creates cross-asset covariance; residual variances contribute only to own variances under the stated assumptions.",
             "hints": [
-              "Multiply loading by factor return.",
-              "Keep percentage units consistent.",
-              "Add the residual last."
+              "Write each return as βf+ε and separate common from asset-specific terms.",
+              "Use β²Var(f)+Var(ε) for each variance and βAβBVar(f) for covariance.",
+              "State why residual covariance contributes zero here."
             ],
-            "commonWrong": "A loading is not itself a realised return."
+            "commonWrong": "Do not add residual variances to cross-asset covariance."
           },
           {
             "id": "factor-1-exercise-2",
@@ -91,14 +91,14 @@ export const QUANT_CURRICULUM_FACTOR_MODELS = {
           {
             "id": "factor-1-exercise-3",
             "level": "foundation",
-            "q": "Two latent factors have correlated returns. Can their variance contributions simply be added?",
-            "a": "No. The covariance term 2β₁β₂Cov(f₁,f₂) must also be included.",
+            "q": "Two factors have variances 1 and 4 and covariance 0.6. An asset has loadings (1,−1) and residual variance 0.5, independent of the factors. Find total variance and the error from ignoring factor covariance.",
+            "a": "β′Σβ=1+4−2(0.6)=3.8; total variance is 4.3. Ignoring covariance gives 1+4+0.5=5.5, an overstatement of 1.2. The cross term is 2β₁β₂Cov(f₁,f₂).",
             "hints": [
-              "Expand Var(β₁f₁+β₂f₂).",
-              "Use the variance of a sum.",
-              "Include the cross term."
+              "Use β′Σβ+σ²ε.",
+              "Expand both off-diagonal terms.",
+              "Compare with the diagonal-only calculation."
             ],
-            "commonWrong": "Ignoring factor covariance misstates total variance."
+            "commonWrong": "The sign of the covariance contribution depends on both factor covariance and the product of loadings."
           },
           {
             "id": "factor-1-exercise-4",
@@ -214,14 +214,14 @@ export const QUANT_CURRICULUM_FACTOR_MODELS = {
           {
             "id": "factor-2-exercise-1",
             "level": "foundation",
-            "q": "A fundamental value is reported for quarter-end but published 45 days later. When may a point-in-time strategy first use it?",
-            "a": "Only after the actual publication timestamp, not at quarter-end.",
+            "q": "A feature refers to 31 March, was first published on 10 May at 18:00 UTC, and revised on 20 May. A research decision is made on 15 May at 16:00 UTC. Which vintage is available, and what timestamps must a valid historical dataset retain?",
+            "a": "Only the first-release value is available on 15 May; the 20 May revision is not. Retain the reference period, actual availability/publication timestamp, vintage or revision timestamp, and source. A revised-only field backdated to 31 March creates look-ahead/revision bias.",
             "hints": [
-              "Separate reference date from availability date.",
-              "Use the publication timestamp.",
-              "Shift the feature to the first valid decision time."
+              "Separate the period described from the time it became knowable.",
+              "Compare publication times with the decision timestamp.",
+              "Explain why a backdated revision is not point-in-time data."
             ],
-            "commonWrong": "A reference period is not an information timestamp."
+            "commonWrong": "The reference date does not determine availability."
           },
           {
             "id": "factor-2-exercise-2",
@@ -238,14 +238,14 @@ export const QUANT_CURRICULUM_FACTOR_MODELS = {
           {
             "id": "factor-2-exercise-3",
             "level": "foundation",
-            "q": "Three assets have signal values 1, 2 and 9. Compute their population z-scores approximately.",
-            "a": "Mean=4; population variance=38/3, so SD=√(38/3)≈3.559. Z-scores are −0.843, −0.562 and 1.405.",
+            "q": "Signal values are 2, 4, 4, 6 and 14. Compute the population mean, variance, standard deviation and z-score of 14. Explain why that z-score alone does not determine whether to winsorise the value.",
+            "a": "Mean=6. Squared deviations sum to 88, so population variance=88/5=17.6 and SD≈4.195. The z-score of 14 is 8/√17.6≈1.907. Winsorisation requires a prespecified data-quality or estimand rationale, not a threshold selected after observing outcomes.",
             "hints": [
-              "Compute the mean.",
-              "Compute population variance.",
-              "Standardise each observation."
+              "Compute the mean first.",
+              "Divide squared deviations by five.",
+              "Standardise 14 and distinguish a descriptive transform from a cleaning rule."
             ],
-            "commonWrong": "Do not mix population and sample standard deviation."
+            "commonWrong": "Do not use n−1 for the explicitly requested population variance."
           },
           {
             "id": "factor-2-exercise-4",
@@ -361,14 +361,14 @@ export const QUANT_CURRICULUM_FACTOR_MODELS = {
           {
             "id": "factor-3-exercise-1",
             "level": "foundation",
-            "q": "Cross-sectional rank ICs are 0.06, 0.02 and −0.01. Compute their mean.",
-            "a": "(0.06+0.02−0.01)/3≈0.0233.",
+            "q": "Four monthly ICs are 0.06, 0.02, −0.01 and 0.05. Compute the mean, sample standard deviation and naive iid t-statistic. Why may the t-statistic be invalid for overlapping return horizons?",
+            "a": "Mean=0.03. Squared deviations sum to 0.003; sample variance=0.001, so s≈0.03162. Naive t=0.03/(0.03162/2)≈1.90. Overlapping horizons induce dependence, invalidating the iid standard error and overstating effective sample size.",
             "hints": [
-              "Add the observations.",
-              "Divide by three.",
-              "Keep the result in correlation units."
+              "Compute mean and sample SD using n−1.",
+              "Use t=mean/(s/√n) for the naive statistic only.",
+              "Identify shared future-return increments as the source of dependence."
             ],
-            "commonWrong": "A small positive mean does not establish significance."
+            "commonWrong": "A correct iid calculation is not valid if independence fails."
           },
           {
             "id": "factor-3-exercise-2",
@@ -385,14 +385,14 @@ export const QUANT_CURRICULUM_FACTOR_MODELS = {
           {
             "id": "factor-3-exercise-3",
             "level": "foundation",
-            "q": "Monthly one-month forward returns overlap when sampled daily. What inference issue follows?",
-            "a": "Adjacent observations share most return increments and are serially dependent; independent-observation standard errors understate uncertainty.",
+            "q": "A five-day forward return is calculated each day from the next five daily returns. Under independent daily returns of variance σ², write adjacent observations and calculate their covariance and correlation. What does this imply for inference?",
+            "a": "Rₜ=rₜ₊₁+…+rₜ₊₅ and Rₜ₊₁=rₜ₊₂+…+rₜ₊₆ share four increments. Cov=4σ²; each variance=5σ²; correlation=4/5. The daily sequence is strongly dependent despite independent daily increments.",
             "hints": [
-              "Count shared daily increments.",
-              "Identify serial dependence.",
-              "Use a dependence-aware estimator or non-overlapping design."
+              "Expand both sums and mark shared terms.",
+              "Only shared increments contribute to covariance.",
+              "Divide covariance by the product of standard deviations."
             ],
-            "commonWrong": "Overlapping observations are not independent."
+            "commonWrong": "Independent one-day increments do not make overlapping multi-day returns independent."
           },
           {
             "id": "factor-3-exercise-4",
@@ -508,14 +508,14 @@ export const QUANT_CURRICULUM_FACTOR_MODELS = {
           {
             "id": "factor-4-exercise-1",
             "level": "foundation",
-            "q": "A portfolio excess return regression gives α=0.15% monthly, HAC SE=0.10%. Compute the t-statistic.",
-            "a": "t=0.15/0.10=1.5.",
+            "q": "A monthly factor regression estimates alpha=0.15 percentage points with HAC SE=0.10 percentage points. Compute its t-statistic and approximate 95% normal interval. Give two reasons the result alone does not establish persistent or economically meaningful alpha.",
+            "a": "t=1.5. The approximate interval is 0.15±1.96(0.10)=[−0.046,0.346] percentage points, which includes zero. Inference is conditional on the factor specification and sample; it does not establish regime stability, causality, robustness to selection or net economic value.",
             "hints": [
-              "Divide estimate by standard error.",
-              "Preserve percentage units consistently.",
-              "Interpret as modest evidence, not proof."
+              "Keep percentage-point units consistent.",
+              "Use estimate±1.96×SE.",
+              "Separate sampling uncertainty from model validity and economic interpretation."
             ],
-            "commonWrong": "A positive intercept is not automatically statistically significant."
+            "commonWrong": "HAC does not repair omitted variables, leakage or data-dependent selection."
           },
           {
             "id": "factor-4-exercise-2",
@@ -532,14 +532,14 @@ export const QUANT_CURRICULUM_FACTOR_MODELS = {
           {
             "id": "factor-4-exercise-3",
             "level": "foundation",
-            "q": "Why might Newey–West errors change a t-statistic without changing OLS coefficients?",
-            "a": "They change the estimated covariance matrix to account for heteroskedasticity and serial dependence, while the OLS point estimate remains the same.",
+            "q": "OLS alpha is 0.20% per month. Its conventional SE is 0.06%; Newey–West SE is 0.12%. Compute both t-statistics and explain why the coefficient is unchanged while inference changes.",
+            "a": "Conventional t≈3.33; Newey–West t≈1.67. The OLS point estimate is unchanged because the fitted least-squares problem is unchanged; the covariance estimator changes estimated sampling uncertainty to account for dependence/heteroskedasticity under its assumptions.",
             "hints": [
-              "Separate estimator from covariance estimate.",
-              "Identify what HAC adjusts.",
-              "Recompute standard error, not β̂."
+              "Divide the same estimate by each SE.",
+              "Separate the coefficient estimator from its covariance estimator.",
+              "State what HAC adjusts and what it cannot fix."
             ],
-            "commonWrong": "Robust standard errors do not usually alter OLS coefficients."
+            "commonWrong": "Changing the covariance estimator does not refit OLS."
           },
           {
             "id": "factor-4-exercise-4",
@@ -655,14 +655,14 @@ export const QUANT_CURRICULUM_FACTOR_MODELS = {
           {
             "id": "factor-5-exercise-1",
             "level": "foundation",
-            "q": "A signal x is projected on an intercept and market exposure. What does the residualised signal represent?",
-            "a": "The component orthogonal to the included intercept and market exposure under the chosen sample and weighting inner product.",
+            "q": "For x=(1,2,4,5) and exposure z=(0,1,2,3), regress x on an intercept and z. Find fitted values and residuals, then verify residual orthogonality to both regressors.",
+            "a": "x̄=3 and z̄=1.5. Slope=Σ(z−z̄)(x−x̄)/Σ(z−z̄)²=7/5=1.4; intercept=0.9. Fitted values=(0.9,2.3,3.7,5.1); residuals=(0.1,−0.3,0.3,−0.1). Their sum is zero and z′e=0, as required by the OLS normal equations.",
             "hints": [
-              "Write the projection.",
-              "Subtract fitted component.",
-              "Name the included exposures only."
+              "Compute the centred cross-product slope.",
+              "Calculate the intercept and fitted values.",
+              "Check Σe=0 and Σze=0."
             ],
-            "commonWrong": "Residualisation does not remove omitted exposures."
+            "commonWrong": "Orthogonality is only to included columns under the chosen sample and weighting."
           },
           {
             "id": "factor-5-exercise-2",
@@ -679,12 +679,12 @@ export const QUANT_CURRICULUM_FACTOR_MODELS = {
           {
             "id": "factor-5-exercise-3",
             "level": "foundation",
-            "q": "Two standardised signals have correlation 0.9. What issue arises when combining them equally?",
-            "a": "They contain substantial overlapping information, so equal weighting may double-count a common component and increase concentration.",
+            "q": "Two signals have zero means, unit variances and correlation 0.9. Find the variance and SD of their equal-weight average, compare with zero correlation, and explain why standardisation does not diversify them.",
+            "a": "Variance=[1+1+2(0.9)]/4=0.95; SD≈0.975. At zero correlation variance would be 0.5. Unit-variance scaling changes magnitude, not dependence; highly correlated signals retain largely overlapping variation.",
             "hints": [
-              "Inspect the covariance.",
-              "Consider their shared variation.",
-              "Test combination stability and redundancy."
+              "Apply Var(aX+bY).",
+              "Use Cov(X,Y)=ρ for unit variances.",
+              "Compare the correlated and uncorrelated cases."
             ],
             "commonWrong": "Standardisation does not make signals independent."
           },
@@ -802,14 +802,14 @@ export const QUANT_CURRICULUM_FACTOR_MODELS = {
           {
             "id": "factor-6-exercise-1",
             "level": "foundation",
-            "q": "Why should the final holdout be chronological for a future-return research question?",
-            "a": "It approximates the direction of deployment and tests frozen choices on later observations, reducing look-ahead and temporal leakage.",
+            "q": "A researcher uses 2012–2020 for model development, 2021 for candidate selection and 2022–2023 as a final holdout. After viewing the holdout, they change a threshold and report the revised result on the same dates. Identify each period's role before the change and the status of the holdout afterward.",
+            "a": "2012–2020 is training/development; 2021 is validation; 2022–2023 is initially the final holdout. Once its result informs a threshold change, it is selection-contaminated and no longer an untouched holdout. The revised result is exploratory; a new untouched evaluation period is needed.",
             "hints": [
-              "Order observations by time.",
-              "Keep later data separate.",
-              "Freeze model choices before evaluation."
+              "Map each period to the decisions it may inform.",
+              "Identify the decision changed after seeing holdout results.",
+              "Explain why the holdout loses its independent status."
             ],
-            "commonWrong": "Random splits can mix future and past regimes."
+            "commonWrong": "A date range does not remain a holdout after it influences model selection."
           },
           {
             "id": "factor-6-exercise-2",
@@ -826,14 +826,14 @@ export const QUANT_CURRICULUM_FACTOR_MODELS = {
           {
             "id": "factor-6-exercise-3",
             "level": "foundation",
-            "q": "What is the purpose of a placebo signal?",
-            "a": "It tests whether the pipeline produces apparent results under a construction that should not contain the hypothesised predictive information.",
+            "q": "A pipeline reports IC=0.08. Design a placebo test that can reveal timing or pipeline artefacts while preserving the evaluation protocol. What should remain fixed, what should be disrupted, and what does systematically positive placebo IC imply?",
+            "a": "For example, permute signal-to-asset assignments within each date while preserving universe, missingness, transforms, horizon, portfolio construction and evaluation code. Repeat to form a placebo distribution. Systematically positive placebo ICs suggest leakage, shared time/universe artefacts or a flawed pipeline. The permutation must match the null hypothesis and be prespecified.",
             "hints": [
-              "Define a null construction.",
-              "Keep the same evaluation protocol.",
-              "Compare placebo and target outcomes."
+              "Specify the relationship the placebo should destroy.",
+              "Preserve nuisance structure and the rest of the pipeline.",
+              "Interpret the full placebo distribution, not one draw."
             ],
-            "commonWrong": "A placebo designed after seeing results can be misleading."
+            "commonWrong": "A placebo is useful only if it breaks the target relationship while preserving relevant nuisance structure."
           },
           {
             "id": "factor-6-exercise-4",
