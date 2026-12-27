@@ -208,6 +208,10 @@ A route cannot be selected from nickel grade alone. Mineral association, moistur
 
 After extraction, crude metal or intermediate products may require refining to remove iron, sulfur, copper, cobalt and other impurities. Refining can involve oxidation, reduction, leaching, precipitation, solvent extraction, electrorefining or carbonyl chemistry depending on the route. By-product recovery can improve resource efficiency but adds process complexity and impurity-control requirements.
 
+Nickel carbonyl refining (the Mond process) uses the reversible formation of volatile nickel tetracarbonyl: `Ni+4CO⇌Ni(CO)₄`. Under controlled conditions, impure nickel reacts with carbon monoxide to form the volatile carbonyl; the carbonyl is separated from less volatile impurities and decomposed at a higher temperature to deposit high-purity nickel and release CO for recycle. Nickel carbonyl is acutely toxic, so this is an enclosed industrial refining process, not a laboratory demonstration. The operating window, gas purification, containment and carbon-monoxide recycle are integral to the process rather than optional safety notes.
+
+In electrolytic nickel refining, impure nickel is the soluble anode and high-purity nickel is deposited at the cathode from a controlled electrolyte. Less-noble impurities may remain in solution while noble or insoluble constituents report to anode slime; electrolyte composition, current density and impurity build-up determine cathode quality and current efficiency. This is distinct from electrowinning nickel from a purified leach solution: the feed to the cell and the role of the anode differ. Track nickel in anode, cathode, electrolyte, slime and bleed streams.
+
 A metal balance should track nickel through concentrate, matte, slag, leach residue, solution, intermediate precipitate and final product. Report nickel recovery separately from by-product recovery. A high-grade intermediate is not equivalent to high overall recovery if significant nickel remains in slag or residue.
 
 ### 6.3 Energy, emissions, water and residue management
@@ -230,6 +234,7 @@ A flowsheet should identify recycle streams, purge streams, waste treatment and 
 - Energy intensity: `E_s=E_{process}/m_{metal,product}`.
 - Reagent intensity: `r=m_{reagent}/m_{metal,product}`.
 - Mass-balance closure: `closure(%)=100×(inputs accounted for)/(total inputs)`.
+- Nickel carbonyl formation: `Ni+4CO⇌Ni(CO)₄`.
 
 ### Worked example 1 — Overall nickel recovery through sequential stages
 
