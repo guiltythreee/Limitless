@@ -986,3 +986,28 @@ All eight active items in `random-walks` were independently checked.
 - No answer-key mismatch was found in this eight-item bank.
 
 **Updated cumulative unique cold-solve total: 459 of 638 active questions across 43 complete lesson banks.** There are 179 active questions outside this targeted cold-solve record.
+
+
+## 44th lesson bank: Galton–Watson branching processes (8/8)
+
+All eight active items in `branching-processes` were independently checked using offspring generating functions and generation-by-generation expectations.
+
+| Stable source | Independent verification |
+|---|---|
+| `legacy-457` | Extinction solves (q=1/4+3q^2/4), with roots (1/3,1). Since the mean offspring count is (3/2>1), the extinction probability is the smaller root (1/3). |
+| `new-K09` | With mean offspring (m=0.8), expected generation sizes are (m^k). Expected total progeny including the ancestor is (sum_{k\ge0}0.8^k=5). |
+| `new-J03` | Starting from three ancestors and mean offspring 0.5, expected total population over all generations is (3\sum_{k\ge0}0.5^k=6). |
+| `new-R07` | For offspring 0 or 2 with equal probability, (q=1/2+q^2/2) has the double root (q=1). This critical finite-variance process becomes extinct almost surely. |
+| `new-K08` | The offspring PGF is (G(s)=1/4+s/4+s^2/2). Solving (q=G(q)) gives roots (1/2,1); mean offspring 1.25 selects (q=1/2). |
+| `new-K10` | Generation 2 is empty with probability (1/4+(1/4)(1/4)+(1/2)(1/4)^2=11/32). This is distinct from eventual extinction probability (1/2). |
+| `new-J01` | For Poisson(1.5) offspring, extinction is the smallest solution of (q=e^{1.5(q-1)}), numerically about 0.417. |
+| `new-J02` | For offspring 0 or 3 with probabilities 0.2 and 0.8, (q=0.2+0.8q^3). The non-unit root in [0,1] is ((-0.8+\sqrt{1.28})/1.6\approx0.207). |
+
+### Quality observations
+
+- The bank covers subcritical, critical, and supercritical regimes; extinction fixed points; expected total progeny; and finite-generation extinction versus eventual extinction.
+- The distinction between the critical and supercritical cases is handled correctly: mean offspring one with non-degenerate finite variance gives extinction probability one, while mean above one can give a smaller extinction root.
+- The Poisson-offspring item requires numerical solution of a fixed-point equation; a more complete teaching explanation could show a reproducible iteration or numerical method.
+- No answer-key mismatch was found.
+
+**Updated cumulative unique cold-solve total: 467 of 638 active questions across 44 complete lesson banks.** There are 171 active questions outside this targeted cold-solve record.
