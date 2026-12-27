@@ -598,3 +598,54 @@ The card-hand problems are not interchangeable: they test exact category counts,
 | Mixed advanced | 0 | No mixed advanced item. |
 
 The covariance item is especially valuable: it checks the negative dependence between category counts under a fixed number of multinomial trials rather than only asking for a coefficient.
+
+
+### Conditional probability — 21 active items
+
+| Demand category | Count | Evidence/examples |
+|---|---:|---|
+| Conceptual understanding | 2 | Conditional-probability identities and the exchangeability insight in a reinforced two-colour urn. |
+| Routine foundations | 7 | Standard informed-host Monty Hall, basic urn conditioning, three-child conditioning, weighted mixture, coin-box inference, card conditioning, and a two-supplier posterior. |
+| Multi-step reasoning | 7 | Uninformed-host protocols, dice conditioning, random-child selection, multi-stage coin/die experiments, latent-coin mixtures, a weather Markov step, and the chain rule. |
+| Unfamiliar applications | 1 | Six-door uninformed-host protocol. |
+| Proofs/counterexamples | 1 | Deriving countable additivity of the conditional probability measure. |
+| Mixed advanced | 3 | The prisoners' protocol, the Tuesday-boy information model, and the craps stopping game. |
+
+### Conditional independence — 25 active items
+
+| Demand category | Count | Evidence/examples |
+|---|---:|---|
+| Conceptual understanding | 4 | Neither conditional implication, conditioning on exactly one head, independence closure identities, and the distinction between pairwise and mutual independence. |
+| Routine foundations | 6 | Exactly-one Bernoulli count, fixed-coin conditional probability, posterior updates for one or a few tosses, and a simple spam posterior. |
+| Multi-step reasoning | 10 | Mixture likelihoods, sequential test conditioning, system reliability, dice parity, diagnostic evidence, alarm conditioning, search failure, latent-state covariance, and related conditional updates. |
+| Unfamiliar applications | 0 | No separate unfamiliar application. |
+| Proofs/counterexamples | 3 | Pairwise-but-not-mutual independence, collider-induced dependence, and the covariance identity under conditional independence across strata. |
+| Mixed advanced | 2 | A binary Markov-chain conditional/marginal comparison and an XOR confounding construction. |
+
+The central distinction is not simply “independent or dependent”: the stronger items require tracking which sigma-field or latent state is conditioned on and which dependence remains after marginalisation.
+
+### Total probability — 10 active items
+
+| Demand category | Count | Evidence/examples |
+|---|---:|---|
+| Conceptual understanding | 1 | Why a partition is essential for posterior probabilities to normalise. |
+| Routine foundations | 4 | Supplier defect mixture, a bus-wait mixture, a mixed die expectation, and symmetry of the second card. |
+| Multi-step reasoning | 3 | Posterior supplier attribution, posterior die identification, and continuous latent-parameter conditioning. |
+| Unfamiliar applications | 0 | No separate unfamiliar application. |
+| Proofs/counterexamples | 0 | No standalone proof/counterexample item. |
+| Mixed advanced | 2 | Persistent latent-mode system failures and Poisson regime inference. |
+
+The retained latent-mode examples explicitly distinguish conditional independence within a regime from marginal dependence after mixing.
+
+### Bayes' theorem and posterior inference — 11 active items
+
+| Demand category | Count | Evidence/examples |
+|---|---:|---|
+| Conceptual understanding | 0 | The current bank has no standalone conceptual-only item. |
+| Routine foundations | 4 | Double-headed coin, diagnostic test, two-event Bayes update, and spam filtering. |
+| Multi-step reasoning | 4 | Rare-coin evidence, witness reliability, a sequence under an unknown coin type, and two independent witness reports. |
+| Unfamiliar applications | 1 | Taxi-colour witness evidence. |
+| Proofs/counterexamples | 0 | No standalone proof/counterexample item. |
+| Mixed advanced | 2 | Dependent joint-signal likelihoods and Beta–Bernoulli posterior prediction. |
+
+The Bayes bank still contains several routine one-step updates. They provide a small foundation set; the stronger assessment items must carry most of the reasoning demand, and the global distribution audit remains open.
