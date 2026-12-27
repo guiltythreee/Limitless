@@ -1,3 +1,11 @@
+# Current checkpoint — 27 December 2026 (MT256 audit completed; first remediation underway)
+
+- Completed and persisted the full MT256 module/outcome review, lesson coverage, numerical checks and project-data recalculations in docs/METALLURGY_SEMESTER_4_ACADEMIC_REVIEW_AND_REMEDIATION.md. Final MT256 decision: not ready for academic release.
+- MT256 confirmed gaps include second-order response/standard test inputs; acceleration and humidity; pyrometric indicators; quantity meters; gauge alloys and bonded/unbonded gauges; deeper density/viscosity and servomechanism treatment; P&ID fault diagnosis; and the named MATLAB/LABVIEW outcome not demonstrated by a GNU Octave-only brief.
+- MT256 project recalculations: Venturi 9.736×10⁻³ m³ s⁻¹; orifice 7.952×10⁻³ m³ s⁻¹; ideal Pitot velocity 1.00 m s⁻¹; P4 load-cell data approximately 1.50 mV kN⁻¹; P5 first-order response matches τ=30 s data to rounding.
+- The audit now covers all six courses. MT252 remains “needs further verification”; the other five are not ready for academic release. Author cold-solves are not independent certification.
+- MT251 Ergun correction and generated bundle are committed; exact-head CI is pending. Do not merge or publish based only on the audit or historical checks.
+
 # Current checkpoint — 27 December 2026 (Semester 4 academic audit persisted; MT251 correction started)
 
 - Full consolidated academic audit saved at docs/METALLURGY_SEMESTER_4_ACADEMIC_REVIEW_AND_REMEDIATION.md. It records the MT251–MT255 syllabus/lesson comparisons, detailed numerical and project-data checks, MT256 preliminary gaps, cohort applicability, evidence limitations and ordered remediation backlog.
