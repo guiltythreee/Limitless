@@ -58,7 +58,7 @@ export async function runNetworkRecoveryChecks({ browser, baseUrl }) {
       });
       if (!response?.ok()) throw new Error("Book 01 route failed to load: HTTP " + (response?.status() ?? "no response"));
 
-      const alert = page.getByRole("alert").filter({ hasText: "The chapter question source" });
+      const alert = page.getByRole("alert").filter({ hasText: /The chapter (question|solution) source/ });
       await alert.waitFor({ state: "visible", timeout: 15000 });
       if (!(await alert.textContent())?.includes("could not be loaded")) {
         throw new Error("The failed chapter sources did not produce an actionable reader warning.");
@@ -67,7 +67,9 @@ export async function runNetworkRecoveryChecks({ browser, baseUrl }) {
       await context.setOffline(true);
       await context.setOffline(false);
       await page.waitForFunction(() => {
-        const warning = document.querySelector('[role="alert"]');
+        const warning = [...document.querySelectorAll('[role="alert"]')].some((element) =>
+          /The chapter (question|solution) source/.test(element.textContent || ""),
+        );
         const reveal = [...document.querySelectorAll("button")].find((button) => button.textContent?.trim() === "Reveal solution");
         return !warning && reveal instanceof HTMLButtonElement && !reveal.disabled;
       }, null, { timeout: 20000 });
