@@ -1688,3 +1688,24 @@ Three additional formula repetitions were archived after the full pre-retirement
 - `random-permutations:7` (`random-permutations-b09`): duplicate ({n\choose k}D_{n-k}) fixed-point count with only (n,k) changed.
 
 The original keys and indices remain resolvable. No replacement items were added. Current totals are **622 active** (591 MCQ, 31 numeric-response), **27 archived** (17 MCQ, 10 numeric-response), and **649 historical**. All 638 items active before the redundancy passes were cold-solved, including all 16 later-retired items; the remaining 622 active keys are therefore independently checked.
+
+
+## Source-indexed verification of the latest nine archived foundational items
+
+These questions were active in the 638-item pre-redundancy bank and are included in its cold-solve coverage. They were retired only after comparing their solution structures with stronger retained examples.
+
+| Stable key / source | Independent verification |
+|---|---|
+| `events-operations:6` / `priority-event-01` | (P(A\triangle B)=P(A)+P(B)-2P(A\cap B)=0.6+0.4-0.2=0.8). The retained Properties item requires an additional step to infer the intersection from the union. |
+| `probability-counting:5` / `new-F32` | Repeated dice rolls stop on sums 6 or 7. Conditional on a stopping roll, 6 of the 11 stopping outcomes are 7, so (P(7\text{ first})=6/11). |
+| `de-morgan:11` / `priority-demorgan-05` | In 1–100, multiples of 2 or 3 number (50+33-16=67); the complement count is 33. |
+| `de-morgan:4` / `new-W16` | For three independent components each working with probability 0.9, (P(\text{at least one fails})=1-0.9^3=0.271). |
+| `probability-counting:0` / `E40` | Four fair die rolls: (P(\text{at least one six})=1-(5/6)^4=671/1296\approx0.5177). |
+| `exhaustive-partitions:5` / `priority-part-01` | Total probability: (0.2(0.1)+0.3(0.4)+0.5(0.8)=0.54). |
+| `axioms:8` / `priority-axioms-01` | The Fréchet lower bound is (P(A\cap B)\ge0.7+0.6-1=0.3), so the proposed value 0.2 is impossible. |
+| `axioms:11` / `priority-axioms-04` | A nonempty singleton in a continuous distribution can have probability zero; zero probability does not imply set-theoretic emptiness. |
+| `random-permutations:7` / `random-permutations-b09` | Exactly three fixed points among seven objects: ({7\choose3}D_4=35(9)=315). |
+
+## Current cold-solve and archive reconciliation
+
+The source-indexed ledger now covers all **649 historical question entries**. Of these, **638 were active at the pre-redundancy baseline and independently cold-solved**; 22 of those were subsequently archived after the answer-key and redundancy checks. The current bank contains **616 active questions** (585 MCQ, 31 numeric-response) and **33 archived questions** (23 MCQ, 10 numeric-response). All 616 current active keys are independently verified; the archived keys remain available for historical resolution.
