@@ -417,14 +417,14 @@ export const QUANT_CURRICULUM_FACTOR_MODELS = {
           {
             "id": "factor-3-exercise-4",
             "level": "interview",
-            "q": "A signal has monthly IC estimates 0.04, 0.03, 0.01 and −0.02 over four consecutive horizons. Describe the observed pattern, calculate the first-to-last absolute change, and state why it is not yet a statistically established decay profile.",
-            "a": "The point estimates decline across the reported horizons, with a first-to-last change of −0.06. This is a descriptive pattern only: uncertainty for differences, dependence between overlapping horizons, horizon selection and stability across evaluation periods are not supplied. A decay claim needs a prespecified horizon design and dependence-aware inference for the differences, not just a descending sequence.",
+            "q": "A signal has IC estimates (0.04,0.03,0.01,−0.02) at four prespecified horizons. The standard errors at the first and fourth horizons are 0.015 and 0.020, and the estimated correlation between those two IC estimators is 0.60. Calculate the first-to-fourth contrast, its standard error and a normal-approximation 95% interval. What does this establish, and what does it not establish about monotone decay across all four horizons?",
+            "a": "The endpoint contrast is −0.02−0.04=−0.06. Its variance is 0.020²+0.015²−2(0.60)(0.020)(0.015)=0.000265, so its standard error is approximately 0.01628. The 95% interval is −0.06±1.96(0.01628), approximately [−0.0919,−0.0281], excluding zero under the stated normal approximation. This supports a negative endpoint contrast for the prespecified pair. It does not establish that every adjacent-horizon change is negative, that decay is linear or monotone, or that the pattern is stable in another sample. Those claims require joint or contrast-specific inference across horizons and appropriate treatment of any remaining selection and dependence.",
             "hints": [
-              "Read the full sequence rather than comparing only endpoints.",
-              "Subtract the first estimate from the last.",
-              "Identify missing uncertainty and dependence information."
+              "Treat the first and fourth IC estimates as correlated estimators; include their covariance in the variance of a difference.",
+              "Compute Var(IC₄−IC₁)=SE₄²+SE₁²−2ρSE₄SE₁.",
+              "Interpret the endpoint contrast separately from the stronger claim that all adjacent differences are negative."
             ],
-            "commonWrong": "A declining sequence of point estimates does not establish a statistically significant decay law."
+            "commonWrong": "A statistically negative endpoint contrast does not prove monotone decay across intermediate horizons."
           },
           {
             "id": "factor-3-exercise-5",
