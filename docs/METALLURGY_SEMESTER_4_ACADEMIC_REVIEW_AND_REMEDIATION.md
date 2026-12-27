@@ -467,3 +467,13 @@ A post-remediation comparison of the authored MT251 exercise prompts against `do
 - The result explicitly excludes discharge coefficient, boundary-layer loss and real-gas effects. It is a first design calculation, not a validated nozzle performance map.
 - Updated the authored Lesson 3 source, generated MT251 bundle and content regression to assert both the relation and numerical result. The existing lesson/example/exercise counts are preserved.
 - Backup branch backup/mt251-kremser-assertion-before-fix-20261227 preserves the pre-fix head. Exact-head CI for the test correction and nozzle extension is pending.
+
+
+### MT251 transient heat-field and graphical extraction-stage construction — 27 December 2026
+
+- Replaced the qualitative radiation worked example with a fully specified one-dimensional explicit finite-difference transient calculation for a finite refractory slab; retained radiation as a quantitative solved-practice item.
+- The slab uses five nodes at 0.010 m spacing, an initially uniform 800 °C interior, a left surface held at 300 °C and an insulated right face. With α = 5.0×10⁻⁶ m² s⁻¹ and Δt = 5.0 s, Fo = 0.25; the simple explicit stability limit gives Δt_max = 10.0 s.
+- Reported the full node-temperature field at 0, 5, 10, 15, 20 and 25 s, including the insulated-end ghost-node update. The calculation is explicitly limited to constant properties, one-dimensional conduction, no generation and a sudden prescribed surface temperature; it is not a convective-boundary or phase-change model.
+- Extended the existing MT251 counter-current extraction example with the graphical McCabe–Thiele staircase. For m = 0.50, E = 2.0 and L/V = 0.25, the three-stage construction uses x₀ = 10.0, x₁ = 4.667, x₂ = 2.000 and x₃ = 0.667 kg m⁻³, with extract coordinates y₁ = 2.333, y₂ = 1.000, y₃ = 0.333 and fresh-solvent boundary y₄ = 0.000 kg m⁻³. The operating and equilibrium lines are stated and the tabulated coordinates permit the learner to plot the three horizontal/vertical steps.
+- Added the explicit interior-node and insulated-boundary equations, the extraction operating-line relation, and regression checks for the numerical field and staircase. Lesson structure remains six lessons, four theory sections, two worked examples and six exercises.
+- The authored-source/bundle parity check and exact-head regression must pass before this remediation is treated as validated. This remains author-side engineering verification; independent Metallurgical Engineering review is still required.
