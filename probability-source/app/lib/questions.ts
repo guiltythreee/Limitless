@@ -31,6 +31,7 @@ export const retiredQuestionKeys: ReadonlySet<string> = new Set([
   "gamma-beta-distributions:1", // repeats the Beta variance plug-in at gamma-beta-distributions:2; retain the skewed-parameter example.
   "negative-binomial:3", // repeats the negative-binomial point-mass calculation at negative-binomial:0 with different numbers only.
   "negative-binomial:5", // repeats the same negative-binomial point-mass calculation; retain the general third-success example.
+  "random-variables:3", // a second direct finite-support expectation plug-in; retain the more general weighted five-point expectation.
 ]);
 
 export const allQuestions: Q[] = lessons.flatMap((l) =>
