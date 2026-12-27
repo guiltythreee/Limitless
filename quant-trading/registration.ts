@@ -12,6 +12,7 @@ const QUANT_TRADING_LESSON_MODULE_IDS = new Set([
   "quant-interview-prep",
   "numerical-methods",
   "monte-carlo-methods",
+  "portfolio-optimization",
 ]);
 
 function lessonContentId(topicId: string, title: string): string {
