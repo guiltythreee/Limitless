@@ -4109,3 +4109,15 @@ Branch `claude/probability-chapter-1`. All 15 sequence 09 lessons gained an open
 - Regenerated `metallurgy-source/public/data/semester-four/mt254.json`; extended `test-semester-four-content.mjs` to assert the syllabus-critical material in source and bundle.
 - Backup branch `backup/mt254-partial-remediation-20261227` preserves the immediately preceding branch head `67776f1f5fb7831903f6c93055d5ec699f4d18a1`.
 - Exact-head generator check, content regression and full PR CI are pending. No merge or production deployment.
+
+
+## MT255 syllabus-outcome remediation — 27 December 2026
+
+- Expanded Lesson 2 with TGA–MS, TGA–FTIR and GC–MS coupling, transfer-line/retention-time considerations, calibration and signal-interpretation limits.
+- Expanded Lesson 3 with IR vibrational selection rules and UV–Vis spin/Laporte selection rules.
+- Expanded Lesson 4 with AAS deuterium/Zeeman background correction, spectral overlap, matrix-matched blanks and approximate LOD/LOQ.
+- Expanded Lesson 5 with AFM tip convolution, axis calibration, roughness statistics, STM constant-current/constant-height operation and electron-versus-scanning-probe method selection.
+- Expanded Lesson 6 and replaced MT255-P6 with a multi-material reverse-engineering investigation across metal, polymer, oxide ceramic, fibre-reinforced composite and biomedical Ti-alloy examples. Added five clearly synthetic evidence cards to the project data pack.
+- Regenerated `metallurgy-source/public/data/semester-four/mt255.json` from the six authored lesson tranches and added source/bundle/project regression assertions.
+- Backup branch `backup/mt255-before-remediation-20261227` preserves the pre-MT255-remediation head `9e0bc5bcaa9b3439895e5c757759e02bb2dc5963`.
+- Exact-head generator/content tests and full PR CI remain pending. The P5 Fe 2p versus survey-table inconsistency and independent subject review remain open. No merge or production deployment.
