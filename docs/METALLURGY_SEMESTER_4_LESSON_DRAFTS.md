@@ -482,7 +482,9 @@ Standards and traceability connect a measurement to recognised references throug
 
 Static characteristics describe behaviour when the input is constant or changes slowly: range, span, sensitivity, linearity, hysteresis, repeatability, resolution and drift. Sensitivity is the change in output per change in input. Resolution is the smallest input change that can be distinguished; it is not the same as accuracy.
 
-Dynamic characteristics describe response to changing inputs. A first-order sensor is often modelled by `τ dy/dt + y = Kx`, where `τ` is the time constant and `K` is steady-state gain. For a step input, the output reaches about 63.2% of its total change after one time constant. A sensor can be accurate at steady state yet too slow to capture a rapid process transient.
+Dynamic characteristics describe response to changing inputs. A zero-order instrument is modelled by `y=Kx` and responds without a dynamic lag in the ideal model. A first-order instrument is often modelled by `τ dy/dt + y = Kx`; its step response reaches 63.2% of the final change after one time constant. A second-order instrument is modelled by `d²y/dt²+2ζω_n(dy/dt)+ω_n²y=Kω_n²x`, where `ω_n` is natural frequency and `ζ` is damping ratio. For `0<ζ<1` the response is underdamped and oscillatory; `ζ=1` is critically damped; `ζ>1` is overdamped. A sensor can be accurate at steady state yet too slow or too oscillatory to capture a rapid process transient.
+
+Standard test inputs reveal different dynamic properties. A step input tests rise time, overshoot and settling; a ramp tests tracking lag; an impulse probes transient response; and a sinusoidal input reveals frequency response, phase lag and bandwidth. In practice, test amplitude and duration must remain within the sensor's safe and calibrated range.
 
 ### 1.3 Error, uncertainty and repeated measurements
 
@@ -501,6 +503,9 @@ A useful calibration report includes the reference values, instrument indication
 - Linear calibration: `y = mx + b`.
 - Sensitivity: `m = Δy/Δx`.
 - First-order step response: `y(t)=Kx₀[1−exp(−t/τ)]` for zero initial output.
+- Second-order transfer function: `G(s)=Kω_n²/(s²+2ζω_ns+ω_n²)`.
+- Underdamped percent overshoot: `M_p=100 exp[−πζ/√(1−ζ²)]` for `0<ζ<1`.
+- Approximate 2% settling time: `t_s≈4/(ζω_n)` for an underdamped second-order response.
 - Independent uncertainty propagation: `u_y² ≈ Σ[(∂f/∂xᵢ)uᵢ]²`.
 
 ### Worked example 1 — Calibrating a temperature sensor
@@ -546,8 +551,8 @@ Report `ΔP = 70.0 kPa` with standard uncertainty `1.4 kPa` (subject to the stat
 5. **A calibration is `V=0.015T+0.20`, with V in volts and T in °C. Find T for 1.10 V.**  
    `T=(1.10−0.20)/0.015=60.0 °C`.
 
-6. **Explain why resolution and accuracy are different.**  
-   Resolution is the smallest detectable change; accuracy concerns closeness to the reference value. A high-resolution sensor can have a large systematic bias.
+6. **A second-order instrument has `ζ=0.50` and `ω_n=10 rad s⁻¹`. Estimate percent overshoot and 2% settling time.**  
+   `M_p=100exp[−π(0.50)/√(1−0.50²)]≈16.3%`; `t_s≈4/(0.50×10)=0.80 s`. These are underdamped approximations.
 
 ### Checkpoint
 
