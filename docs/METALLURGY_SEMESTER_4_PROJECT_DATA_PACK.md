@@ -89,6 +89,19 @@ Use these bulk compositions to solve the phase fractions and check closure:
 
 The expected phase fractions are not supplied in the student-facing dataset; derive them from the component balances.
 
+
+**Synthetic vertical isopleth dataset (fixed B:C = 1:1):** the composition path varies A while B and C remain equal. These transition observations are hypothetical teaching data for plotting a vertical section; they are not a real ternary alloy assessment.
+
+| Mole fraction x_A | Mole fraction x_B | Mole fraction x_C | Liquidus arrest (°C) | Solidus arrest (°C) |
+| ---: | ---: | ---: | ---: | ---: |
+| 0.20 | 0.40 | 0.40 | 1040 | 880 |
+| 0.35 | 0.325 | 0.325 | 980 | 820 |
+| 0.50 | 0.25 | 0.25 | 930 | 790 |
+| 0.65 | 0.175 | 0.175 | 900 | 770 |
+| 0.80 | 0.10 | 0.10 | 920 | 800 |
+
+**Illustrative ternary invariant reaction:** at the hypothetical invariant point, use `L → α + β + γ`. Four phases coexist, so for a condensed ternary system at fixed pressure `F = C - P + 1 = 3 - 4 + 1 = 0`. The temperature and phase compositions are invariant for the selected equilibrium; the example is schematic and must not be attributed to a named alloy.
+
 ### MT252-P2 and P6 — Reference data gate
 
 Do not substitute the hypothetical eutectic table above for Cu–Ni. These projects still require a cited Cu–Ni phase diagram or a permitted thermodynamic database plus the exact version, phase selection and composition basis. Archive the selected tie-line/transition coordinates and source metadata with the project before assigning it.
