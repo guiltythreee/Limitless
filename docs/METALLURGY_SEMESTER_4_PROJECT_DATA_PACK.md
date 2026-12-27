@@ -100,6 +100,16 @@ The expected phase fractions are not supplied in the student-facing dataset; der
 
 Each row reproduces the supplied A, B and C bulk mole fractions to the stated precision. Keep this validation table separate from the student-facing data. The isopleth's local liquidus minimum is a feature of the hypothetical vertical section; it is not, by itself, proof of a ternary invariant reaction.
 
+**Instructor validation — reference results, not part of the student handout:** solving the three component balances for the stated tie-triangle vertices gives:
+
+| Bulk point | f_α | f_β | f_γ | Sum |
+|---|---:|---:|---:|---:|
+| B1 | 0.30 | 0.40 | 0.30 | 1.00 |
+| B2 | 0.50 | 0.25 | 0.25 | 1.00 |
+| B3 | 0.20 | 0.30 | 0.50 | 1.00 |
+
+Each row reproduces the supplied A, B and C bulk mole fractions to the stated precision. Keep this validation table separate from the student-facing data. The isopleth's local liquidus minimum is a feature of the hypothetical vertical section; it is not, by itself, proof of a ternary invariant reaction.
+
 **Synthetic vertical isopleth dataset (fixed B:C = 1:1):** the composition path varies A while B and C remain equal. These transition observations are hypothetical teaching data for plotting a vertical section; they are not a real ternary alloy assessment.
 
 | Mole fraction x_A | Mole fraction x_B | Mole fraction x_C | Liquidus arrest (°C) | Solidus arrest (°C) |
@@ -425,6 +435,9 @@ All readings below are synthetic. The reference thermometer is assumed traceable
 | 200 | 201.4, 201.5, 201.4 | 201.1, 201.2, 201.1 |
 
 Calculate the increasing-run calibration by ordinary least squares, inspect residuals, estimate repeatability from the within-level readings and estimate hysteresis from the difference between increasing/decreasing run means at each reference point. Do not combine hysteresis with repeatability as if they were the same error source.
+
+**Instructor validation — reference results, not part of the student handout:** the increasing-run means are 50.733, 100.833, 151.133 and 201.433 °C. Ordinary least squares gives approximately `T_indicated=1.0048 T_reference+0.4333 °C`. The residuals at the four reference points are +0.06, −0.08, −0.02 and +0.04 °C. The within-level sample standard deviation is approximately 0.0577 °C at each level for these triplicates. The increasing-minus-decreasing mean differences are 0.20, 0.20, 0.30 and 0.30 °C; the maximum observed hysteresis is 0.30 °C. These are calculations from the synthetic table, not a claim of traceable instrument performance.
+
 
 ### MT256-P2 — Pressure measurement arrangement
 
