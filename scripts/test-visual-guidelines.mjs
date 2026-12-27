@@ -119,8 +119,8 @@ assert.match(downloadsCss, /html\[data-theme="light"\] \.downloads-eyebrow\s*\{\
 assert.match(downloadsCss, /html\[data-theme="light"\] \.downloads-catalog-card h3/);
 assert.match(codeforcesWorkspaceCss, /html\[data-theme="light"\] \.cf-workspace-picker > \.cr-eyebrow\s*\{\s*color: var\(--ll-accent\);/);
 assert.match(lecternCss, /html:not\(\[data-theme="light"\]\) body\s*\{[^}]*background:[\s\S]*linear-gradient/);
-assert.match(lecternWorker, /limitless-lectern-app-v6/);
-assert.match(lecternClient, /limitless-lectern-app-v6/);
+assert.match(lecternWorker, /limitless-lectern-app-v7/);
+assert.match(lecternClient, /limitless-lectern-app-v7/);
 assert.match(codeforcesWorkspaceCss, /html\[data-theme="light"\] \.cf-workspace-picker\s*\{/);
 assert.match(codeforcesWorkspaceCss, /html\[data-theme="light"\] \.cf-workspace-form input\s*\{/);
 assert.match(codeforcesProblemsCss, /#cf-offline-status\{[^}]*max-width:100%[^}]*white-space:normal[^}]*overflow-wrap:anywhere/s);
