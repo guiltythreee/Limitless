@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { lessons, ranks } from "../content";
+import { lessons, chapters } from "../content";
 import { allQuestions } from "../lib/questions";
 import { GoalCard, StatsPanel, StreakCard } from "./Dashboard";
 import { createStudyAnalysis } from "../../../shared/studies/StudyAnalysis";
@@ -14,7 +14,7 @@ export default function Analysis() {
       disciplineLabel="probability"
       containerClassName="probability-analysis-view"
       lessons={lessons}
-      ranks={ranks}
+      chapters={chapters}
       questions={allQuestions}
       GoalCard={GoalCard}
       StreakCard={StreakCard}
