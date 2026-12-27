@@ -108,6 +108,8 @@ A pipe-flow problem gives a pressure drop, diameter and fluid viscosity. List th
 
 An isomorphous binary system has complete liquid and solid solubility over the composition range. Its equilibrium diagram contains a liquid field above the liquidus, a single solid-solution field below the solidus, and a two-phase `L + α` region between them. The liquidus is the temperature at which the first solid forms on cooling; the solidus is the temperature at which the last liquid disappears.
 
+A binary system containing an intermediate compound has a different topology. A line compound `A_mB_n` is often drawn as a near-vertical phase boundary at its stoichiometric composition; a phase with a finite homogeneity range occupies a narrow composition interval. If the compound melts without changing composition, melting is congruent and a liquidus maximum may occur at the compound composition. If it decomposes into another solid plus liquid on heating, the melting is incongruent and is associated with a peritectic relation. An intermediate compound can divide a binary diagram into two subsidiary composition ranges, each with its own invariant reactions. Do not treat every intermediate phase as a pure line compound.
+
 At a temperature inside the two-phase field, draw a horizontal tie line. Its intersections with the liquidus and solidus give the equilibrium compositions of liquid and solid, respectively. These endpoint compositions are not generally equal to the overall alloy composition. The overall composition determines the relative amounts of phases through the lever rule.
 
 ### 2.2 Read a cooling path in the correct order
@@ -131,6 +133,8 @@ Solving these two equations gives `f_α=(C_L−C₀)/(C_L−C_α)` and `f_L=(C�
 In an equilibrium solidification path, each increment of solid forms with the composition specified by the solidus. If solid-state diffusion is too slow to equalise composition within the solid, earlier-formed regions and later-formed regions retain different solute contents. This is **coring** or microsegregation.
 
 Homogenisation heat treatment allows diffusion to reduce these composition gradients. The required time depends strongly on temperature and diffusivity, and excessive temperature can cause incipient melting or grain growth. A phase diagram helps identify phase stability limits, while diffusion kinetics determine whether a proposed homogenisation schedule is feasible.
+
+A miscibility gap is another departure from complete solid solubility: a single solid solution separates into two phases of different compositions below the critical temperature. The binodal gives equilibrium coexistence compositions; the spinodal marks the limit of local stability. The common-tangent construction determines the equilibrium pair of compositions, while the free-energy curvature distinguishes metastable from spinodally unstable states.
 
 ### Formula sheet
 
