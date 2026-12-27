@@ -16,7 +16,7 @@ The six-course set is a substantial authored draft, not a syllabus-complete or i
 | MT253 — Principles of Extractive Metallurgy | Not ready | Halide metallurgy, magnesium, lead, ISP, cadmium recovery, nickel refining and deeper stoichiometry; P3's synthetic copper matte balance is now specified and closed, pending exact-head validation |
 | MT254 — X-ray Diffraction & Electron Microscopy | Not ready | Core text coverage expanded; licensed/original SEM/TEM/SAED imagery, deeper quantitative practice, exact-head validation and independent review remain |
 | MT255 — Instrumental Methods of Analysis | Not ready | Core theory and five-material project coverage expanded; validated quantitative datasets, P5 Fe 2p/survey reconciliation, exact-head validation and independent review remain |
-| MT256 — Measurements and Control | Preliminary review only | Second-order response, standard test inputs, acceleration/humidity, software outcome evidence and fuller fault/P&ID work need explicit verification |
+| MT256 — Measurements and Control | Core text coverage expanded; practical/software validation pending | MATLAB/LabVIEW access and execution evidence, independent subject review, cohort confirmation and exact-head CI remain |
 
 **Evidence limitation:** the 216 practice items were cold-solved by the author. This is an author self-audit, not independent subject review or independent cold-solvability certification. These findings do not claim external Metallurgical Engineering approval.
 
@@ -392,7 +392,7 @@ The official 2025 institute PDF and department course pages also differ on MT255
 3. **MT254 characterization completeness:** stereographic projections, Laue/rotating-crystal diffraction, non-cubic indexing, solvus/order–disorder and distinct particle-size methods are now taught in the learner-facing lessons. Electron optics and FIM were also added in the prior remediation. Remaining gates are deeper quantitative practice/independent technical review and licensed/original SEM/TEM/SAED visual datasets with accessible alternatives.
 4. **MT255 outcome completeness:** core theory and multi-material reverse-engineering coverage are now added; validate quantitative hyphenated-method/AFM/AAS datasets, resolve P5 Fe 2p versus survey composition, and obtain independent subject review.
 5. **MT252 verification/deepening:** Hume–Rothery/intermediate-phase and ternary isopleth/reaction coverage is now added; close the Cu–Ni real-reference/database gate, verify the synthetic ternary exercises and obtain independent subject review.
-6. **MT256 full audit and remediation:** finish module-by-module coverage, calculations, project data and software outcome verification.
+6. **MT256 verification:** major text-level gaps and project data are now addressed; confirm local MATLAB/LabVIEW access and VI execution, validate the synthetic datasets, obtain independent subject review and pass exact-head CI.
 7. **Independent academic review and cohort confirmation:** keep profiles in draft/needs-review until human gates are satisfied.
 
 ## 9. Implementation record
