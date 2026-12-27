@@ -613,6 +613,7 @@ test("martingale bank receives an independent ten-item answer and assumption aud
   assert.match(counterexample.explanation, /E\[M₂\|F₁\]=0/);
 
   const trading = bySource.get("new-MART-10");
+  assert.equal(questionByKey["martingales:9"].item.source, "new-MART-10");
   assert.match(trading.question, /two-period trading desk/i);
   assert.match(trading.explanation, /No independence between ξ₁ and ξ₂ is assumed/);
   assert.match(trading.explanation, /Var\(Π\)=4\+20=24/);
