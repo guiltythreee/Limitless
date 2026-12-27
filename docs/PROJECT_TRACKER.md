@@ -4100,3 +4100,12 @@ Branch `claude/probability-chapter-1`. All 15 sequence 09 lessons gained an open
 - PR #1394 is superseded and remains Draft only as historical source. Its unique Guesstimation/Game Theory work is in #1436; do not merge the stale branch. The correctness handoff is preserved in `docs/MATHEMATICS_CORRECTNESS_HANDOFF_2026-12-24.md`.
 - Passing CI is not independent academic certification. A separate subject-matter review/cold-solving pass remains outstanding.
 - Remaining Mathematics work: Logical Reasoning and Combinatorics coverage gaps, plus Guesstimation method-evidence gaps. Keep these separate from the completed scoring/Jensen corrections.
+
+
+## MT254 characterization coverage remediation — 27 December 2026
+
+- Added learner-facing coverage for Laue and rotating-crystal single-crystal diffraction, tetragonal/hexagonal indexing, solvus boundaries, order–disorder and superlattice reflections, plus explicit distinctions between coherent-domain size and particle-size measurements.
+- Prior remediation already added stereographic projections/pole figures, SEM electron optics and field-ion microscopy; TEM lesson now covers objective-lens image/back-focal planes, apertures and diffraction contrast.
+- Regenerated `metallurgy-source/public/data/semester-four/mt254.json`; extended `test-semester-four-content.mjs` to assert the syllabus-critical material in source and bundle.
+- Backup branch `backup/mt254-partial-remediation-20261227` preserves the immediately preceding branch head `67776f1f5fb7831903f6c93055d5ec699f4d18a1`.
+- Exact-head generator check, content regression and full PR CI are pending. No merge or production deployment.
