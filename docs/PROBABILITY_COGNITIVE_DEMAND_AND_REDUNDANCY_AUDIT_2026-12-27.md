@@ -374,3 +374,31 @@ The existing Limit Theorems depth addition already distinguishes WLLN, SLLN, and
 - **Chernoff/Hoeffding:** MGF finiteness, independence factorisation, optimization conditions, lower-tail sign, one-sided versus two-sided factors, and the binomial relative-entropy form. Added Poisson and Gaussian MGF optimisations.
 
 Regression tests now assert that the new body paragraphs, formula entries, and worked examples survive final lesson assembly and retain the stated assumptions. This is a targeted exposition improvement, not a full review of all 63 lessons.
+
+
+### Joint transformations and Jacobians — 9 active items
+
+| Demand category | Count | Evidence/examples |
+|---|---:|---|
+| Conceptual understanding | 1 | Recovering the inverse map for the sum-ratio transformation and identifying which variable is the ratio numerator. |
+| Routine foundations | 3 | Exponential variable transform via the CDF; Jacobian-adjusted density at a point; and multiplying by a supplied inverse-Jacobian magnitude. |
+| Multi-step reasoning | 5 | Uniform ratio geometry; exponential ratio probability; Gaussian radial probability; Rayleigh expected radius; and product-of-uniforms probability by integration. |
+| Unfamiliar applications | 0 | The examples use standard transformations and geometries. |
+| Proofs/counterexamples | 0 | No standalone proof or counterexample item. |
+| Mixed advanced | 0 | No item combines several separate advanced frameworks. |
+
+The bank includes both one-to-one Jacobian calculations and nontrivial ratio/product/radial events. The new lesson-depth addition explicitly fills a mathematical gap in the original lesson: many-to-one transformations must sum over inverse branches, and the transformed support must be the image of the original support. The squared-uniform example is a regression-guarded worked derivation of that point.
+
+### Sums of random variables and convolution — 8 active items
+
+| Demand category | Count | Evidence/examples |
+|---|---:|---|
+| Conceptual understanding | 0 | No standalone conceptual-only item. |
+| Routine foundations | 4 | Three-dice sum counting, triangular convolution density at a point, independent normal-sum tail, and the Gamma(2) density from two exponential variables. |
+| Multi-step reasoning | 3 | Three-uniform simplex volume; conditional Poisson splitting given the sum; and the Erlang/Poisson-process tail identity. |
+| Unfamiliar applications | 0 | The contexts are standard applications of the sum law. |
+| Proofs/counterexamples | 0 | No standalone proof/counterexample item. |
+| Mixed advanced | 1 | The expected number of Uniform(0,1) increments required to cross one combines simplex volumes, a tail-sum expectation identity, and an infinite series. |
+
+The new exposition makes the independence condition explicit, gives the dependent-sum CDF using the joint density, and adds MGF/characteristic-function alternatives with their existence conditions. The perfectly dependent Bernoulli example demonstrates why marginal laws alone do not determine a sum distribution. The difference-of-uniforms example checks the reflected-density argument and its support.
+
