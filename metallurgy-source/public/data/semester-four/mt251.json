@@ -282,7 +282,7 @@
       },
       {
         "name": "Isentropic nozzle area–Mach relation",
-        "expr": "A/A*=(1/M)[(2/(γ+1))(1+(γ−1)M²/2)]^((γ+1)/[2(γ−1)])"
+        "expr": "A/A*=(1/M)[(2/(γ+1))(1+(γ−1)M²/2)]^{(γ+1)/[2(γ−1)]}"
       },
       {
         "name": "Chamber evacuation at constant effective speed and negligible gas load",
