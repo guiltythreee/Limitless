@@ -315,6 +315,10 @@ SEM is suited to surface morphology, fracture features and microstructural contr
 
 These methods are complementary. A TEM image from a tiny selected region should not be treated as representative of an entire casting without a sampling strategy. XRD may miss a low-volume nanoscale precipitate; SEM may not resolve it; TEM may reveal it but sample only a small region. State the scale and sampling limits of every conclusion.
 
+Scanning tunnelling microscopy (STM), introduced in the surface-characterisation context of MT255, uses a conductive tip brought within tunnelling distance of a conductive or semiconductive surface. A bias voltage drives a tunnelling current that depends exponentially on tip–sample separation; feedback maintains a selected current while the tip scans, producing a surface-topography map at atomic-scale sensitivity under suitable conditions. STM requires a sufficiently conductive surface and is sensitive to electronic states as well as geometric height. It is therefore not interchangeable with AFM, which detects tip–sample forces and can also examine insulating materials. In this course, use STM as a linked method-selection topic rather than duplicating the full MT255 surface-probe treatment.
+
+For method selection, use XRD for representative crystalline phase/lattice information, SEM for surface morphology and broader-area microstructural contrast, EPMA/WDS for calibrated local composition, TEM/SAED for nanoscale internal structure and local crystallography, FIM for atomic-scale tip-surface structure, and STM for conductive-surface topography/electronic contrast. Sampling volume, specimen preparation and the measurand must be stated before selecting a method.
+
 ### Formula sheet
 
 - Electron diffraction camera relation: `Rd≈L_cλ=K_c` (for a calibrated geometry).
@@ -323,6 +327,8 @@ These methods are complementary. A TEM image from a tiny selected region should 
 - SAED: local reciprocal-lattice pattern from a selected area.
 - TEM specimen: thin enough for electron transmission; preparation artefacts must be considered.
 - EDS: characteristic X-rays; EELS: energy loss of transmitted electrons.
+- STM: tunnelling current varies strongly with tip–sample separation; conductive surface required.
+- FIM: field-ion image from a sharp, high-field specimen tip.
 
 ### Worked example 1 — Interplanar spacing from a calibrated diffraction pattern
 
