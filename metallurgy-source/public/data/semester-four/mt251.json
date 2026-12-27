@@ -251,9 +251,9 @@
         "title": "Pressure gradient through a packed bed",
         "problem": "A gas with `ρ = 1.0 kg m⁻³` and `μ = 1.0×10⁻⁵ Pa s` passes through a bed with void fraction `ε = 0.40`, effective particle diameter `d_p = 5.0 mm` and superficial velocity `u = 0.20 m s⁻¹`. Estimate the pressure gradient using the Ergun equation.",
         "steps": [
-          "The viscous contribution is\n`150(1.0×10⁻⁵)(0.60)²(0.20)/[(0.40)³(0.005)²] = 16.9 Pa m⁻¹`.",
+          "The viscous contribution is\n`150(1.0×10⁻⁵)(0.60)²(0.20)/[(0.40)³(0.005)²] = 67.5 Pa m⁻¹`.",
           "The inertial contribution is\n`1.75(1.0)(0.60)(0.20)²/[(0.40)³(0.005)] = 131.3 Pa m⁻¹`.",
-          "Thus `ΔP/L ≈ 148 Pa m⁻¹`. For a uniform bed of length `2.0 m`, the predicted bed pressure drop is approximately `296 Pa`. The inertial term dominates for these inputs. The result assumes a uniformly packed bed and the superficial-velocity convention."
+          "Thus `ΔP/L ≈ 198.8 Pa m⁻¹`. For a uniform bed of length `2.0 m`, the predicted bed pressure drop is approximately `397.5 Pa`. The inertial term still dominates, but the viscous contribution is not negligible. The result assumes a uniformly packed bed and the superficial-velocity convention."
         ]
       }
     ],
