@@ -1,3 +1,11 @@
+
+# Current checkpoint — 27 December 2026 (MT254 stereographic worked example)
+
+- Backed up the previously validated PR head `cb2daf08bd6fd5c335d801af4cbd4103f499d660` at `backup/mt254-projection-example-before-update-20261227` before editing.
+- Replaced the MT254 Lesson 4 two-reflection-only texture example with a worked stereographic construction for cubic directions [101] and [111], retaining the texture-coefficient calculation as a second part. Explicitly states upper-hemisphere convention, [001] projection axis, [100] azimuth reference and [010] positive azimuth.
+- Calculated unit-circle coordinates: [101] → (0.4142, 0); [111] → (0.3660, 0.3660). Updated the canonical lesson source and generated MT254 JSON bundle; added regression checks for the example and values.
+- Exact-head generator parity and CI must pass before treating this increment as validated. PR #1597 remains draft; no merge or deployment.
+
 # Current checkpoint — 27 December 2026 (Semester 4 remediation and exact-head validation)
 
 - PR [#1597](https://github.com/guiltythreee/Limitless/pull/1597) is open and remains draft at exact head `235bb7a881862e43b461cc87014785e80c89275a`. Latest exact-head workflow summary: 19 successful runs, 2 intentionally skipped Agent PR evidence gates, 1 cancelled workflow run, 0 failures. The cancelled Open-source tooling validation run's `build` job passed; its publish-export job was skipped. This is not a failed content/build check.
