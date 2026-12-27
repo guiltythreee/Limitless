@@ -225,9 +225,17 @@ A simplified reaction for converting iron sulfide is
 `2FeS+3O₂→2FeO+2SO₂`.
 Iron oxide reacts with silica flux to form iron-silicate slag. For the idealised fayalite formation used in the MT253-P3 teaching balance, the stoichiometric relation is `2FeO+SiO₂→Fe₂SiO₄`. This identifies the silica requirement for that simplified model; industrial slags are multicomponent liquids and should not be represented as a single pure compound in detailed design.
 
-### 4.4 Zinc, lead and magnesium: route comparison
+### 4.4 Zinc, lead, magnesium and halide routes
 
-Zinc sulfide concentrates are commonly roasted to zinc oxide and then processed through hydrometallurgical leaching/purification/electrowinning or a pyrometallurgical reduction route. Lead sulfide concentrates can be sintered/roasted and smelted; lead bullion then undergoes refining to remove impurities. Magnesium can be produced by electrolytic or thermal routes depending on feedstock and energy economics.
+Zinc sulfide concentrates are commonly roasted to zinc oxide before extraction. The idealised roasting reaction is `2ZnS+3O₂→2ZnO+2SO₂`. In the roast–leach–electrowin route, zinc oxide is leached, the solution is purified to control Fe, Cu, Cd and other impurities, and zinc is deposited at the cathode. A pyrometallurgical alternative reduces zinc oxide to zinc vapour; the vapour must be condensed without reoxidation. The route comparison must include sulphur capture, residue handling and the energy and reagent requirements of the complete flowsheet.
+
+The Imperial Smelting Process (ISP) treats prepared mixed zinc/lead feed in a coke-fired shaft furnace. Reduction produces zinc vapour and molten lead; zinc vapour is recovered in a lead-splash condenser, while lead bullion and slag leave as separate liquid streams. Simplified oxide-reduction reactions are `ZnO+C→Zn(g)+CO` and `PbO+C→Pb(l)+CO`; the real furnace contains coupled CO/CO₂ equilibria, multiple feed species and recycle streams. Do not model the condenser as an ordinary water-cooled zinc condenser: rapid contact with circulating molten lead is central to recovering zinc vapour. The process is valuable where co-treatment of zinc and lead feeds is justified, but feed preparation, coke quality, gas handling and product separation control its performance.
+
+Lead sulfide concentrates are commonly sintered or partially oxidised before reduction smelting. A simplified oxidation is `2PbS+3O₂→2PbO+2SO₂`; lead oxide can then be reduced by carbon monoxide or carbon, for example `PbO+CO→Pb+CO₂`. In a lead blast furnace, coke supplies heat and reducing gas, flux combines with gangue/iron-bearing material to form slag, and crude lead bullion is tapped separately. The bullion is not saleable refined lead: copper, arsenic, antimony, bismuth, silver and other impurities require staged drossing/softening and refining operations selected for the feed and product specification. Sulphur-bearing off-gas and lead-bearing dust/residues require explicit accounting.
+
+Magnesium is produced by both electrolytic and thermal routes. In the Pidgeon silicothermic route, calcined dolomite (MgO·CaO) reacts with ferrosilicon under high temperature and reduced pressure; magnesium leaves as vapour and is condensed, while calcium silicate remains in the retort residue. A simplified stoichiometric relation is `2MgO+2CaO+Si→2Mg(g)+Ca₂SiO₄`. In the electrolytic route, anhydrous MgCl₂ is electrolysed in a molten-salt cell to produce magnesium and chlorine. Hydration control is essential because water in the feed can hydrolyse the chloride and disrupt cell operation. Compare the routes using feed preparation, electricity/thermal energy, chlorine handling, reductant, vacuum, recovery and residue burdens.
+
+Halide metallurgy uses a volatile halide intermediate when direct reduction or purification of an oxide is difficult. For titanium, chlorination of a suitable TiO₂-bearing feed with carbon produces TiCl₄, which can be purified by distillation and reduced with magnesium in the Kroll process: `TiCl₄+2Mg→Ti+2MgCl₂`. The product is a porous titanium sponge that requires separation from salts and further consolidation. The route illustrates the roles of carbon, chlorine, volatility and selective purification; it is not a generic recipe for every metal halide. Moisture exclusion, corrosion, toxic/corrosive reagents and closed off-gas handling are essential process constraints.
 
 Route selection depends on ore mineralogy, impurity behaviour, energy availability, water, emissions, capital cost, metal recovery and by-product markets. The best route is not determined by reaction stoichiometry alone. A process comparison should use the same system boundary and include off-gas, slag, residue, recycle and product-quality requirements.
 
@@ -239,6 +247,11 @@ Route selection depends on ore mineralogy, impurity behaviour, energy availabili
 - Charge: `Q=It`.
 - Copper converting simplification: `2FeS+3O₂→2FeO+2SO₂`.
 - Slag formation illustration: `2FeO+SiO₂→Fe₂SiO₄`.
+- Zinc sulfide roasting: `2ZnS+3O₂→2ZnO+2SO₂`.
+- ISP oxide reduction (simplified): `ZnO+C→Zn(g)+CO`; `PbO+C→Pb(l)+CO`.
+- Lead oxide reduction: `PbO+CO→Pb+CO₂`.
+- Pidgeon silicothermic reduction: `2MgO+2CaO+Si→2Mg(g)+Ca₂SiO₄`.
+- Kroll reduction: `TiCl₄+2Mg→Ti+2MgCl₂`.
 
 ### Worked example 1 — Alumina recovery from a bauxite feed
 
