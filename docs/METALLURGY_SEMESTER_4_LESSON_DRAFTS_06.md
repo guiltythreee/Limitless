@@ -239,7 +239,9 @@ A defensible flowsheet then identifies recycle streams, purge streams, waste tre
 - Metal in feed: `m_M=m_{feed}w_M`.
 - Stage recovery: `R_i=m_{M,out,i}/m_{M,in,i}`.
 - Overall recovery: `R_{overall}=Π_i R_i` when stages are sequential and consistently defined.
-- Moles from mass: `n=m/M` (with kg and kg kmol⁻¹, n is in kmol).
+- Moles from mass: `n=m/M`.
+
+When mass is in kg and molar mass is in kg kmol⁻¹, the amount is in kmol.
 - Stoichiometric reagent demand: `n_{B,stoich}=n_A(ν_B/ν_A)`.
 - Limiting-reagent extent: `ξ_{max}=min(n_i/ν_i)` over reactants.
 - Percentage excess reagent: `100(n_{supplied}−n_{stoichiometric})/n_{stoichiometric}`.
