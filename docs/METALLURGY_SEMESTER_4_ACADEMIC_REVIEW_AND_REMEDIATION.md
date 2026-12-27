@@ -79,7 +79,7 @@ Lesson 3's Ergun example uses gas density 1.0 kg m⁻³, dynamic viscosity 1.0×
 | Total pressure gradient | 148.2 Pa m⁻¹ | **198.8 Pa m⁻¹** |
 | Pressure drop over 2.0 m | 296 Pa | **397.5 Pa** |
 
-The viscous contribution was understated by a factor of four; the inertial term was correct. The source lesson and generated MT251 learner bundle have now both been corrected. The tranche's numerical-audit summary has also been corrected. Exact-head regeneration and tests remain to be run.
+The viscous contribution was understated by a factor of four; the inertial term was correct. The source lesson, generated MT251 learner bundle and tranche numerical-audit summary have all been corrected. The learner bundle was regenerated from authored source and manually checked for exact source/bundle parity. The latest completed Metallurgy Regression run passed all 44 steps, including Semester 4 registration, static export and browser acceptance; remaining repository-wide checks are still running.
 
 ### 2.5 Remediation completed and remaining depth
 
@@ -401,6 +401,6 @@ The official 2025 institute PDF and department course pages also differ on MT255
 - MT255 Lessons 2–6 now cover hyphenated thermal/mass-spectrometric methods, IR/UV–Vis selection rules, AAS background correction and LOD/LOQ, AFM/STM metrology, electron/scanning-probe comparison and multi-material reverse engineering. MT255-P6 and its five-case synthetic data pack cover metals, polymers, ceramics, composites and biomedical components.
 - MT256 Lessons 1–6 now cover standard dynamic test inputs and second-order response, least-squares calibration, quantity meters, temperature scales/pyrometric indicators/strain-gauge types, acceleration/humidity, servomechanisms/manual/automatic control, P&ID fault isolation and MATLAB/LabVIEW assignments. P1, P3 and P6 now have matching synthetic calibration, totaliser and response/fault datasets.
 - Regenerated MT252, MT255 and MT256 learner bundles after their source changes; all six course bundles were then parsed and compared with the authored source using the repository generator's parsing rules. All six retain 6 lessons, 4 teaching sections per lesson, 2 worked examples and 6 solved exercises per lesson; source/bundle equality passed in this manual parity check.
-- Added course-specific regression assertions for MT252, MT254, MT255 and MT256 source/bundle/project coverage. The first latest-head run exposed duplicate MT255 test declarations; the duplicate block was removed and the regression workflow was re-queued. The rerun is not yet complete.
+- Added course-specific regression assertions for MT251, MT252, MT254, MT255 and MT256 source/bundle/project coverage. The first latest-head run exposed duplicate MT255 test declarations; the redundant block was removed. The subsequent Metallurgy Regression run passed all 44 steps, including the new Semester 4 checks and browser acceptance.
 - Backup branches preserve the pre-remediation checkpoints: `backup/mt255-before-remediation-20261227`, `backup/mt252-before-remediation-20261227`, `backup/mt256-before-remediation-20261227` and `backup/mt251-before-remediation-20261227`.
 - No merge or production deployment is implied by this audit record.
