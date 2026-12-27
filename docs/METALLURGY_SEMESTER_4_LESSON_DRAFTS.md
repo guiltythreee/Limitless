@@ -488,7 +488,7 @@ Standard test inputs reveal different dynamic properties. A step input tests ris
 
 ### 1.3 Error, uncertainty and repeated measurements
 
-An error is the difference between a measured value and a reference value. In routine work, the true value is not known exactly, so measurement results are reported with an uncertainty that characterises the dispersion of values reasonably attributable to the measurand. Systematic effects include calibration bias and thermal drift; random effects cause scatter between repeated observations. Tolerance is different: it is the permitted range for a product or process characteristic. Measurement uncertainty describes the confidence/dispersion of the reported measurement, while tolerance defines the acceptance limits. A conformity decision should state its decision rule and whether a guard band is used when the uncertainty interval approaches a tolerance limit.
+An error is the difference between a measured value and a reference value. In routine work, the true value is not known exactly, so measurement results are reported with an uncertainty that characterises the dispersion of values reasonably attributable to the measurand. Systematic effects include calibration bias and thermal drift; random effects cause scatter between repeated observations. Tolerance is different: it is the permitted range for a product or process characteristic. Measurement uncertainty describes the confidence/dispersion of the reported measurement, while tolerance defines the acceptance limits. A conformity decision should state its decision rule and whether a guard band is used when the uncertainty interval approaches a tolerance limit. For specification limits `L` and `H` and expanded uncertainty `U`, a simple guarded acceptance rule accepts only when `L+U≤y≤H−U`. If the measured value lies inside the nominal tolerance but its uncertainty interval crosses a limit, do not claim demonstrated conformity under that rule; report the decision as indeterminate and apply the agreed risk-based decision procedure.
 
 For independent standard uncertainties, a simple propagation rule for a result `y=f(x₁,…,xₙ)` is `u_y² ≈ Σ[(∂f/∂xᵢ)uᵢ]²`. This first-order expression assumes small uncertainties and negligible correlations. If inputs are correlated, covariance terms are required. State whether a reported uncertainty is standard uncertainty or an expanded interval with a coverage factor.
 
@@ -509,6 +509,7 @@ A useful calibration report includes the reference values, instrument indication
 - Underdamped percent overshoot: `M_p=100 exp[−πζ/√(1−ζ²)]` for `0<ζ<1`.
 - Approximate 2% settling time: `t_s≈4/(ζω_n)` for an underdamped second-order response.
 - Independent uncertainty propagation: `u_y² ≈ Σ[(∂f/∂xᵢ)uᵢ]²`.
+- Guard-banded acceptance interval: `L+U≤y≤H−U`.
 
 ### Worked example 1 — Calibrating a temperature sensor
 
@@ -547,8 +548,8 @@ Report `ΔP = 70.0 kPa` with standard uncertainty `1.4 kPa` (subject to the stat
 3. **A first-order sensor has `τ=5 s`. What fraction of a step change has occurred after 5 s?**  
    `1−e⁻¹=0.632`, or approximately 63.2%.
 
-4. **Two independent length measurements have standard uncertainties 0.2 mm and 0.3 mm. Find the uncertainty of their sum.**  
-   `u=√(0.2²+0.3²)=0.361 mm`.
+4. **A shaft has a diameter tolerance of 10.00±0.05 mm. A calibrated measurement is 10.03 mm with expanded uncertainty U=0.03 mm (k=2). Does it pass simple acceptance, and is conformity demonstrated using a guard band of U?**  
+   The nominal tolerance is 9.95–10.05 mm, so 10.03 mm passes simple acceptance. Its uncertainty interval is 10.00–10.06 mm, which crosses the upper limit. The guarded acceptance interval for the measured value is 9.98–10.02 mm; 10.03 mm is outside it. Conformity is therefore **not demonstrated** under this guard-band rule; this is not automatically a declaration that the part is non-conforming.
 
 5. **Three calibration pairs are `(0,0.10)`, `(10,1.08)` and `(20,2.12)`. Find the ordinary least-squares slope and intercept.**  
    `x̄=10`, `ȳ=1.10`, `m=[(−10)(−1.00)+(10)(1.02)]/[100+100]=0.101`, and `b=1.10−0.101×10=0.090`. The fitted line is `y=0.101x+0.090`; residuals are `+0.010, −0.020, +0.010`.
