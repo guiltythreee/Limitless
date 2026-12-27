@@ -279,6 +279,7 @@ jobs:
           python tooling/integrations/test_registry.py
           python tooling/integrations/test_health_report.py
           python tooling/integrations/test_upstream_drift.py
+          python scripts/test_cleanup_merged_branches.py
           python tooling/offline-capabilities/validate_registry.py
           python tooling/offline-capabilities/test_registry.py
       - name: Install mathematical verification packages
