@@ -56,7 +56,13 @@ const bytes = new Uint8Array([1, 2, 3, 4, 5]).buffer;
     getOutline: async () => [
       { title: 'XYZ section', dest: [{ num: 1, gen: 0 }, 'XYZ', 72, 650, 1.5], items: [] },
       { title: 'FitH section', dest: 'fit-section', items: [] },
-      { title: 'Default view', dest: [{ num: 2, gen: 0 }, 'XYZ', null, null, null], items: [] }
+      { title: 'Default view', dest: [{ num: 2, gen: 0 }, 'XYZ', null, null, null], items: [] },
+      { title: 'Fit page', dest: [{ num: 0, gen: 0 }, 'Fit'], items: [] },
+      { title: 'Fit bounding box', dest: [{ num: 0, gen: 0 }, 'FitB'], items: [] },
+      { title: 'Fit vertical', dest: [{ num: 1, gen: 0 }, 'FitV', 90], items: [] },
+      { title: 'Fit horizontal bounding box', dest: [{ num: 1, gen: 0 }, 'FitBH', 620], items: [] },
+      { title: 'Fit vertical bounding box', dest: [{ num: 2, gen: 0 }, 'FitBV', 110], items: [] },
+      { title: 'Fit rectangle', dest: [{ num: 2, gen: 0 }, 'FitR', 10, 20, 300, 400], items: [] }
     ],
     getDestination: async name => name === 'fit-section'
       ? [{ num: 1, gen: 0 }, 'FitH', 700]
@@ -66,7 +72,13 @@ const bytes = new Uint8Array([1, 2, 3, 4, 5]).buffer;
   assert.deepEqual(result.outline, [
     { p: 1, title: 'XYZ section', destination: { mode: 'XYZ', args: [72, 650, 1.5] } },
     { p: 1, title: 'FitH section', destination: { mode: 'FitH', args: [700] } },
-    { p: 2, title: 'Default view', destination: { mode: 'XYZ', args: [null, null, null] } }
+    { p: 2, title: 'Default view', destination: { mode: 'XYZ', args: [null, null, null] } },
+    { p: 0, title: 'Fit page', destination: { mode: 'Fit', args: [] } },
+    { p: 0, title: 'Fit bounding box', destination: { mode: 'FitB', args: [] } },
+    { p: 1, title: 'Fit vertical', destination: { mode: 'FitV', args: [90] } },
+    { p: 1, title: 'Fit horizontal bounding box', destination: { mode: 'FitBH', args: [620] } },
+    { p: 2, title: 'Fit vertical bounding box', destination: { mode: 'FitBV', args: [110] } },
+    { p: 2, title: 'Fit rectangle', destination: { mode: 'FitR', args: [10, 20, 300, 400] } }
   ]);
 }
 
