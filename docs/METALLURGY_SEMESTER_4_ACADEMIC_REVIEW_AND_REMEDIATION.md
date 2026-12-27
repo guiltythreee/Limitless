@@ -107,15 +107,17 @@ Respect the published 26/20/10-hour split; six lessons must not be assumed to re
 
 ## 3. MT252 — Phase Diagrams
 
-The lessons cover the phase rule, binary diagrams, invariant reactions, ternary tie triangles, Fe–Fe₃C and alloy examples. Review gaps or verification needs:
+The official [NITK MT252 departmental outline](https://mme.nitk.ac.in/course/phase-diagrams) specifies 48 teaching hours, 4 credits and three modules: 18 h on solid solutions/binary systems/invariant reactions, 24 h on ternary diagrams/isothermal sections/isopleths/ternary reactions/experimental determination, and 6 h on Fe–Fe₃C and commercially important binary systems. Its outcomes require learners to predict alloy microstructure under given conditions, correlate microstructure with properties and apply phase-diagram concepts to heat treatment and transformations.
 
-- Hume–Rothery rules are not explicitly taught.
-- Ternary isopleths and ternary reactions are not developed.
-- Intermediate compounds require greater depth.
-- The hypothetical Cu–Ni eutectic project dataset must remain clearly illustrative; it must not replace a cited phase diagram or a versioned thermodynamic database.
-- Phase-diagram provenance and the boundary between equilibrium predictions and kinetic/microstructural outcomes need to remain explicit.
+The original lessons covered phase rule, binary diagrams, invariant reactions, ternary tie triangles, Fe–Fe₃C and alloy examples. The 27 December remediation now adds:
 
-**Status:** needs further verification, rather than a definitive claim that every flagged item is a mandatory omission. Verify the applicable course outline and deepen the named topics where required.
+- Hume–Rothery substitutional-solubility criteria and their empirical limitations; intermetallic, interstitial and electron compounds; line compounds and homogeneity ranges.
+- Congruent/incongruent melting of intermediate compounds, subsidiary binary systems, miscibility gaps and multiple invariant points.
+- Ternary isopleths and ternary invariant reactions, including the four-phase ternary eutectic relation `L→α+β+γ`.
+- Cu–Zn and Al–Cu as additional commercially important binary examples, plus a broader description of experimental phase-diagram determination using thermal analysis, equilibration/quenching, microscopy, diffraction and microanalysis.
+- A synthetic fixed-B:C isopleth dataset and an explicitly hypothetical ternary eutectic example in MT252-P5.
+
+**Remaining verification gates:** the Cu–Ni project still requires a cited real phase diagram or a permitted, version-pinned thermodynamic database; the new ternary isopleth/reaction data are teaching surrogates, not real alloy assessments. Quantitative examples for Hume–Rothery screening, intermediate-compound equilibria and ternary reactions need independent subject review. The course remains in draft pending reference provenance, calculation review and confirmation of the learner's applicable curriculum cohort.
 
 ## 4. MT253 — Principles of Extractive Metallurgy
 
@@ -390,7 +392,7 @@ The official 2025 institute PDF and department course pages also differ on MT255
 2. **MT253 process completeness:** P3 now has an explicit Cu partition, Fe/S oxidation, stoichiometric silica flux, dry-air carrier-gas balance and a closed synthetic mass balance. Lessons 4–6 now introduce halide/Kroll, Pidgeon and MgCl₂ routes, ISP, lead blast-furnace reduction/bullion refining, cadmium cementation, and nickel carbonyl/electrolytic refining. Remaining work is deeper process-specific coverage, quantitative route/by-product balances, copper refining/newer processes and the nine-hour multi-component stoichiometry sequence.
 3. **MT254 characterization completeness:** stereographic projections, Laue/rotating-crystal diffraction, non-cubic indexing, solvus/order–disorder and distinct particle-size methods are now taught in the learner-facing lessons. Electron optics and FIM were also added in the prior remediation. Remaining gates are deeper quantitative practice/independent technical review and licensed/original SEM/TEM/SAED visual datasets with accessible alternatives.
 4. **MT255 outcome completeness:** hyphenated methods, metrology limitations, selection rules, AAS interferences, cross-method comparison and multi-material reverse-engineering case.
-5. **MT252 verification/deepening:** validate phase-diagram references and add missing standard phase-equilibrium methods.
+5. **MT252 verification/deepening:** Hume–Rothery/intermediate-phase and ternary isopleth/reaction coverage is now added; close the Cu–Ni real-reference/database gate, verify the synthetic ternary exercises and obtain independent subject review.
 6. **MT256 full audit and remediation:** finish module-by-module coverage, calculations, project data and software outcome verification.
 7. **Independent academic review and cohort confirmation:** keep profiles in draft/needs-review until human gates are satisfied.
 
@@ -400,6 +402,7 @@ The official 2025 institute PDF and department course pages also differ on MT255
 - Updated authored source: docs/METALLURGY_SEMESTER_4_LESSON_DRAFTS_03.md.
 - Updated learner bundle: metallurgy-source/public/data/semester-four/mt251.json.
 - Updated the numerical audit in tranche 3.
+- Extended MT252 Lessons 1–6 with Hume–Rothery rules, intermediate-phase classifications and compound melting behaviour, miscibility gaps, multiple binary invariant points, ternary isopleths and four-phase ternary invariant reactions, Cu–Zn/Al–Cu examples, and phase-diagram experimental determination methods. MT252-P5 and its data pack now include a clearly hypothetical fixed-B:C isopleth dataset and a schematic ternary eutectic reaction. Existing six-lesson structure and exercise/example counts are preserved; exact-head generator validation remains pending.
 - Extended MT254 learner-facing Lessons 2–6: Laue and rotating-crystal X-ray methods; tetragonal and hexagonal indexing relations; solvus and order–disorder/superlattice diffraction; stereographic projections and pole figures; distinct particle-size methods; SEM electron optics and field-ion microscopy; and TEM image-plane/back-focal-plane formation with diffraction-contrast interpretation. Existing lesson IDs, four-section structure, two worked examples and six solved exercises per lesson remain unchanged.
 - Regenerated the MT254 learner JSON bundle and expanded the content regression to require the new syllabus topics in both authored sources and the learner-facing bundle. Exact-head generator consistency and CI are pending.
 - MT253-P3 is now fully specified across the project brief and synthetic data pack.
