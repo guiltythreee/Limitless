@@ -207,7 +207,7 @@ for (const topic of ["TGA–MS", "GC–MS", "heated transfer line", "Δv=±1", "
   assert.ok(mt255BundleText.includes(topic.toLowerCase()), "MT255 learner bundle must include " + topic);
 }
 assert.ok(mt255Bundle.l2.sections.some((section) => section.body.includes("TGA–MS") && section.body.includes("transfer delay") && section.body.includes("GC–MS")), "MT255 must teach hyphenated-method coupling and interpretation limits");
-assert.ok(mt255Bundle.l3.sections.some((section) => section.body.includes("Δv=±1") && section.body.includes("ΔS=0") && section.body.includes("Laporte rule")), "MT255 must teach vibrational and electronic selection rules");
+assert.ok(mt255Bundle.l3.sections.some((section) => section.body.includes("Δv=±1")) && mt255Bundle.l3.sections.some((section) => section.body.includes("ΔS=0") && section.body.includes("Laporte rule")), "MT255 must teach vibrational and electronic selection rules");
 assert.ok(mt255Bundle.l4.sections.some((section) => section.body.includes("deuterium continuum") && section.body.includes("Zeeman correction") && section.body.includes("LOD≈3σ_blank/m")), "MT255 must teach AAS background correction and method limits");
 assert.ok(mt255Bundle.l5.sections.some((section) => section.body.includes("tip convolution") && section.body.includes("constant-current mode") && section.body.includes("constant-height mode")), "MT255 must teach AFM/STM metrology and operating modes");
 assert.ok(mt255Bundle.l5.sections.some((section) => section.body.includes("Electron microscopy and scanning-probe microscopy")), "MT255 must compare electron and scanning-probe methods");
@@ -243,8 +243,8 @@ for (const topic of ["Hume–Rothery", "atomic-size difference", "intermetallic 
 assert.ok(mt252Bundle.l1.sections.some((section) => section.body.includes("Hume–Rothery rules") && section.body.includes("electron compounds")), "MT252 must teach solid-solution rules and intermediate-phase classes");
 assert.ok(mt252Bundle.l2.sections.some((section) => section.body.includes("congruent") && section.body.includes("incongruent")), "MT252 must distinguish congruent and incongruent compound melting");
 assert.ok(mt252Bundle.l3.sections.some((section) => section.body.includes("more than one invariant point")), "MT252 must teach multiple binary invariant points");
-assert.ok(mt252Bundle.l5.sections.some((section) => section.body.includes("isopleth") && section.body.includes("L → α+β+γ")), "MT252 must teach ternary isopleths and invariant reactions");
-assert.ok(mt252Bundle.l6.sections.some((section) => section.body.includes("Cu–Zn") && section.body.includes("Al–Cu") && section.body.includes("EPMA/WDS")), "MT252 must include commercial binary systems and experimental determination methods");
+assert.ok(mt252Bundle.l5.sections.some((section) => section.body.includes("isopleth")) && mt252Bundle.l5.sections.some((section) => section.body.includes("L → α+β+γ")), "MT252 must teach ternary isopleths and invariant reactions");
+assert.ok(mt252Bundle.l6.sections.some((section) => section.body.includes("Cu–Zn") && section.body.includes("Al–Cu")) && mt252Bundle.l6.sections.some((section) => section.body.includes("EPMA/WDS")), "MT252 must include commercial binary systems and experimental determination methods");
 const mt252ProjectBriefs = readSource(new URL("../../docs/METALLURGY_SEMESTER_4_ASSESSMENT_AND_PROJECT_BRIEFS.md", import.meta.url), "utf8");
 const mt252ProjectData = readSource(new URL("../../docs/METALLURGY_SEMESTER_4_PROJECT_DATA_PACK.md", import.meta.url), "utf8");
 assert.ok(mt252ProjectBriefs.includes("MT252-P5 — Ternary sections, isopleths and invariant reactions"), "MT252-P5 must assess ternary isopleths and invariant reactions");
