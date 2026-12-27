@@ -1010,3 +1010,19 @@ The martingale bank now has **10 active questions**, provisionally classified as
 - Revised active-bank demand profile (12 items): 5 conceptual, 3 routine, 1 multi-step, 1 unfamiliar application, 1 proof/counterexample, 1 mixed advanced.
 - Catalogue after this revision: **656 historical**, **615 active** (584 MCQ, 31 numeric-response), **41 archived** (31 MCQ, 10 numeric-response). The seven new archives are generating-functions:2,3,4,5,6,7,11; new items occupy stable keys generating-functions:15–18.
 - Added regression checks for stable-key archival, source IDs, independent arithmetic, random-sum coefficients, and the limit-theorem conclusion. These checks are committed but are not claimed as passing until exact-head CI completes.
+
+
+### Core-bank demand reconciliation after generating-functions redesign — 27 December
+The generating-functions lesson is part of the Core bank. Its seven retirements and four additions therefore change the Core denominator and category totals; the earlier 350-item table is a historical snapshot, not the current aggregate.
+
+| Demand category | Previous Core count | Generating-functions delta | Current Core count |
+|---|---:|---:|---:|
+| Conceptual understanding | 55 | 0 | 55 |
+| Routine foundations | 123 | −7 | 116 |
+| Multi-step reasoning | 138 | +1 | 139 |
+| Unfamiliar applications | 12 | +1 | 13 |
+| Proofs/counterexamples | 6 | +1 | 7 |
+| Mixed advanced | 16 | +1 | 17 |
+| **Total** | **350** | **−3** | **347** |
+
+Current proportions are approximately **15.9% conceptual, 33.4% routine, 40.1% multi-step, 3.7% unfamiliar, 2.0% proof/counterexample, and 4.9% mixed advanced**. The global bank remains far from its requested unfamiliar-application, proof/counterexample and mixed-advanced targets, and still overweights routine foundations. The classification remains a first-pass dominant-demand audit, not a readiness certification.
