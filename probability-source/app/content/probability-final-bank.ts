@@ -865,7 +865,33 @@ export const finalQuizBank: Record<string, QuizItem[]> =
       "difficulty": "hard",
       "source": "legacy-114"
     }
-  ],
+  ,
+    {
+      "question": "Let Ω be a finite sample space whose elementary outcomes are equally likely, and let T: Ω → S be a function. Which condition is necessary and sufficient for T to be uniform on its image?",
+      "options": [
+        "Every value in the image of T has the same number of preimages in Ω.",
+        "The image of T must have the same number of elements as Ω.",
+        "T must be one-to-one.",
+        "Every event defined by T must have probability 1/2."
+      ],
+      "answer": 0,
+      "explanation": "Answer (A). For any s in the image, P(T=s)=|T⁻¹({s})|/|Ω| because Ω is uniform. The denominator is common to every s, so these probabilities are equal exactly when all nonempty fibres T⁻¹({s}) have equal cardinality. Injectivity is sufficient only when every fibre has size one, but it is not necessary: all fibres may have the same size greater than one. The image need not have the same size as Ω.",
+      "difficulty": "hard",
+      "source": "new-EL-PROOF-01"
+    },
+    {
+      "question": "A five-card hand is selected uniformly from a standard 52-card deck. What is the probability that it contains exactly two hearts and exactly one ace?",
+      "options": [
+        "501/6188",
+        "297/6188",
+        "3/91",
+        "9/119"
+      ],
+      "answer": 0,
+      "explanation": "Answer (A). There are C(52,5) equally likely hands. Split into disjoint cases according to whether the ace of hearts is present. If it is present, choose one of the other 12 hearts and three of the 36 non-heart, non-ace cards: 12C(36,3). If it is absent, choose two of the 12 non-ace hearts, one of the other three aces, and two of the 36 non-heart, non-ace cards: C(12,2)·3·C(36,2). The required probability is [12C(36,3)+3C(12,2)C(36,2)]/C(52,5)=210420/2598960=501/6188. The cases are disjoint and exhaustive. The other options omit one case or incorrectly treat the ace of hearts as if it belonged to disjoint suit and rank categories.",
+      "difficulty": "hard",
+      "source": "new-EL-APPLICATION-01"
+    }],
   "events-operations": [
     {
       "question": "If A ⊆ B, which statement is always true?",
