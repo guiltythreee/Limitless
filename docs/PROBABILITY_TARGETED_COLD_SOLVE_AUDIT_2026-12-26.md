@@ -621,3 +621,30 @@ The cumulative unique cold-solve set is now **319 of 638 active questions across
 - No answer-key mismatch was found in this 12-question slice. This is independent answer verification, not a complete distractor or cognitive-demand audit.
 
 The cumulative unique cold-solve set is now **331 of 638 active questions across 29 complete lesson banks**, leaving **307 active questions outside this targeted cold-solve record**. The full-bank cold-solve and complete cognitive-demand/distractor audit remain open.
+
+
+
+## 30th lesson bank: Markov chains and return/absorption times (9/9)
+
+All nine active items in the `markov` bank were independently solved from their transition rules. Stationary distributions, return-time identities, path enumeration and first-step equations were checked separately.
+
+| Stable source | Independent verification |
+|---|---|
+| `new-M11` | For the two-state chain, stationarity requires (0.1\pi_1=0.5\pi_2), so ((\pi_1,\pi_2)=(5/6,1/6)). Kac's return-time identity gives (E_1[T_1^+]=1/\pi_1=6/5=1.2). Direct conditioning gives (1+0.1(2)=1.2). |
+| `new-J04` | The three-state chain is symmetric about state 2. Detailed balance gives (\pi_2=2\pi_1=2\pi_3); normalisation yields ((1/4,1/2,1/4)). The long-run fraction in state 2 is (1/2). |
+| `new-J06` | The two paths from state 1 back to state 1 in two steps are (1\to1\to1) and (1\to2\to1), with total probability (0.7^2+0.3(0.6)=0.67). |
+| `new-V33` | On the four-cycle, exactly two of the four equally likely two-step paths return to the starting point. The return probability is (2/4=1/2). |
+| `new-R26` | For a fair nearest-neighbour walk between absorbing barriers 0 and 4, the expected absorption time from (i) is (i(4-i)). At (i=2), this is 4 steps; it also follows by solving the first-step recurrence. |
+| `new-R27` | Reversibility gives detailed balance (0.2(0.3)=0.3P(2\to1)), hence (P(2\to1)=0.2). |
+| `new-R28` | On an undirected graph, the simple random walk has stationary mass proportional to vertex degree. The star's centre has degree 4 and total degree 8, so its stationary/long-run time fraction is (1/2). The chain is periodic, so this statement concerns the time-average fraction, not convergence of the one-time marginal distribution. |
+| `new-J05` | First-step equations are (E_1=1+\frac12E_1+\frac12E_2) and (E_2=1+\frac14E_1). Solving gives (E_1=4) and (E_2=2). |
+| `new-V34` | The stationary distribution is ((1/4,1/2,1/4)), so the mean return time to state 0 is 4. Directly, the expected time to hit 0 from state 1 is (h_1=1+\frac12(1+h_1)=3), giving a return time of (1+h_1=4). |
+
+### Quality observations
+
+- The bank distinguishes stationary mass from a row of the transition matrix, return time from hitting time, and one-step transition probabilities from multi-step probabilities.
+- It includes two independent routes to return-time results (stationary reciprocity and first-step conditioning), a detailed-balance calculation, a periodic random walk, and an absorbing-chain system.
+- The star-graph item needs the periodicity qualification recorded above: a stationary distribution exists and the empirical time fraction is well-defined, even though the distribution at a fixed time oscillates.
+- No keyed-answer mismatch was found. This is answer-key cold-solve verification; distractor quality and full cognitive-demand classification remain separate tasks.
+
+**Updated cumulative unique cold-solve total: 340 of 638 active questions across 30 complete lesson banks.** There are 298 active questions outside this targeted cold-solve record.
