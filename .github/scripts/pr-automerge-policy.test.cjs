@@ -400,10 +400,20 @@ test('Codeforces browser audit is test infrastructure validated by Open-source t
   assert.equal(policy.isUiPath(path), false);
 });
 
-test('unmapped tooling paths remain fail-closed', () => {
-  const result = classify(['tooling/new-unregistered-module/adapter.py']);
-  assert.equal(result.autoMerge, false);
-  assert.match(result.reason, /No explicit exact-head validator/);
+test('tooling validator mappings are exact and future files remain fail-closed', () => {
+  const publisher = classify(['tooling/integrations/publish_upstream_drift_issue.py']);
+  assert.equal(publisher.autoMerge, true);
+  assert.deepEqual(publisher.requiredValidationWorkflows, ['Open-source tooling validation']);
+
+  for (const path of [
+    'tooling/new-unregistered-module/adapter.py',
+    'tooling/integrations/new-unvalidated-action.py',
+    'tooling/math_verification/new-verifier.py',
+  ]) {
+    const result = classify([path]);
+    assert.equal(result.autoMerge, false, path);
+    assert.match(result.reason, /No explicit exact-head validator/);
+  }
 });
 
 test('Statistics and Metallurgy registration metadata also require the dashboard validator', () => {
