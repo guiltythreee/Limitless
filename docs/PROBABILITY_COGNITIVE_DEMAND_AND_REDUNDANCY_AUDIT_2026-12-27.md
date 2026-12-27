@@ -4,8 +4,8 @@
 
 ## Current bank status
 
-- Historical catalogue: **650 questions** across 63 published lessons.
-- Current active bank: **616 questions** — 585 multiple-choice and 31 numeric-response.
+- Historical catalogue: **651 questions** across 63 published lessons.
+- Current active bank: **617 questions** — 586 multiple-choice and 31 numeric-response.
 - Archived for historical resolution: **34 questions** — 24 multiple-choice and 10 numeric-response.
 - All 638 questions that were active immediately before the redundancy retirements were independently cold-solved. All twenty-two subsequently retired questions were included in that verification; all remaining 616 active questions therefore have independently checked answer keys.
 - Correct answer keys are necessary but not sufficient for study readiness. This audit does not yet certify every explanation, distractor, lesson exposition, accessibility path, or cognitive-demand classification.
@@ -872,7 +872,7 @@ A question should not be retained merely to preserve a percentage or bank size. 
 | `poisson-processes:6` | ((2/5)^3=8/125) | Independent process labels in the merged stream have probabilities proportional to rates. |
 | `poisson-processes:7` | Expected containing gap (1) hour | The age and residual life at a stationary observation time are independent exponential variables, each with mean (1/2). |
 
-### Martingales — 8 active questions
+### Martingales — 9 active questions
 
 | Key | Independent result | Main reasoning |
 |---|---|---|
@@ -892,8 +892,8 @@ A question should not be retained merely to preserve a percentage or bank size. 
 | Markov chains (9) | 0 | 4 | 4 | 1 | 0 | 0 |
 | Markov-chain analysis (11) | 0 | 3 | 5 | 0 | 0 | 3 |
 | Poisson processes (8) | 0 | 2 | 5 | 1 | 0 | 0 |
-| Martingales (8) | 2 | 0 | 5 | 0 | 0 | 1 |
-| **Total (36)** | **2** | **9** | **19** | **2** | **0** | **4** |
+| Martingales (9) | 2 | 0 | 5 | 0 | 1 | 1 |
+| **Total (37)** | **2** | **9** | **19** | **2** | **1** | **4** |
 
 The classification is provisional and records the dominant reasoning demand, not the mathematical topic. In particular, the Markov-pattern race and martingale stopping questions combine several state/filtration arguments and are not treated as routine substitutions.
 
@@ -901,7 +901,7 @@ The classification is provisional and records the dominant reasoning demand, not
 - The two Markov banks have some overlap in stationary distributions and return-time identities, but their current examples differ in transition structure (two-state, three-state, reversible, absorbing, cycle and graph walks). No item was retired solely because it shares a theorem.
 - The Markov-chain-analysis bank has a coherent cluster of pattern-waiting and pattern-race problems. These test distinct quantities—expected first-occurrence time versus which pattern wins—and should not be merged.
 - The Poisson bank has a good progression from counts to conditional arrival locations, thinning/superposition, merged-stream labels and inspection-time bias. The inspection-gap problem is its strongest transfer item.
-- The martingale bank covers conditional-expectation martingales, optional-stopping failure, bounded stopping, quadratic and exponential martingales, Wald's identity, and a Pólya urn. However, the bank contains **no standalone proof/counterexample item**; the lesson exposition must carry the theorem hypotheses and proof logic rather than expecting the bank alone to teach them.
+- The martingale bank covers conditional-expectation martingales, optional-stopping failure, bounded stopping, quadratic and exponential martingales, Wald's identity, a Pólya urn, and now a standalone counterexample showing that constant unconditional expectations do not imply the martingale property. The lesson exposition must still carry the theorem hypotheses and proof logic rather than expecting the bank alone to teach them.
 - All 36 answer keys matched the independent derivations. This verifies keyed answers, not every distractor's diagnostic quality or the sufficiency of the associated lesson exposition.
 
 
@@ -941,7 +941,7 @@ A lesson-assembly regression test now checks the support and moment caveats, ran
 
 ### Audit reconciliation note
 
-The canonical source currently contains **650 historical questions**, **616 active questions**, and **34 archived questions** (609 historical MCQs plus 41 numeric-response items; 585 active MCQs plus 31 active numeric-response items). The retired-key set and questions.test.mjs both assert 34 archived keys. Earlier 649/33 figures in this audit were stale and have been corrected. The full cognitive-demand ledger still needs a reconciliation pass where repeated bank headings contain competing first-pass classifications; those snapshots must not be silently combined or treated as a single validated classification.
+The canonical source at the generating-functions checkpoint contained **650 historical questions**, **616 active questions**, and **34 archived questions** (609 historical MCQs plus 41 numeric-response items; 585 active MCQs plus 31 active numeric-response items). The retired-key set and questions.test.mjs both assert 34 archived keys. Earlier 649/33 figures in this audit were stale and have been corrected. The full cognitive-demand ledger still needs a reconciliation pass where repeated bank headings contain competing first-pass classifications; those snapshots must not be silently combined or treated as a single validated classification.
 
 
 ## Classification reconciliation — exact active-bank snapshot
@@ -961,3 +961,12 @@ The repeated bank headings above were written at different stages of the audit. 
 - **Random permutations:** four retained items are routine recurrence/counting or point-probability calculations; four require inclusion–exclusion, indicator/covariance reasoning, or cycle-expectation derivations; the airplane-seat, adjacent-ace bijection, and finite secretary-rule problems are unfamiliar applications; the derangement identities item checks exact identities against a limiting statement; the 100-prisoner strategy is mixed advanced. The fixed-point-count parameter repeat at `random-permutations:7` is archived and excluded. The retained fixed-point variance item is counted as multi-step, not routine.
 
 These classifications are still first-pass dominant-demand judgements and remain open to independent review. This reconciliation resolves the arithmetic and snapshot conflicts; it does not certify the entire 63-lesson bank or imply study readiness.
+
+
+### Martingale assessment extension — conditional expectation counterexample
+
+The martingale bank now has **9 active questions**. Added `martingales:8` (`new-MART-09`), a finite two-step counterexample to the false converse that constant unconditional expectations imply the martingale property. With ε equally likely to be −1 or +1, ℱ₀ trivial, ℱ₁=ℱ₂=σ(ε), and (M₀,M₁,M₂)=(0,ε,0), every Mₙ is integrable and adapted and E[Mₙ]=0, but E[M₂|ℱ₁]=0≠M₁ almost surely. This is classified as a proof/counterexample task; it is not a parameter variation of the optional-stopping questions. A regression test checks the counterexample, key, explanation and grading. The stochastic-process extension now covers 37 active items, with first-pass demand counts 2 conceptual, 9 routine, 19 multi-step, 2 unfamiliar, 1 proof/counterexample, and 4 mixed advanced.
+
+### Current catalogue after martingale assessment addition
+
+The canonical bank now contains **651 historical questions**, **617 active questions** (586 MCQ and 31 numeric-response), and **34 archived questions** (24 MCQ and 10 numeric-response). The new item is an MCQ and does not alter the numeric-response count or the 350-question Core demand profile; the stochastic-process extension is outside that Core aggregate.
