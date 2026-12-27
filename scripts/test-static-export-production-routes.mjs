@@ -366,3 +366,19 @@ test("Codeforces analytics module is verified as a dynamic asset, not an HTML sc
     verifier.includes("for (const asset of codeforcesAssets)"),
     "the dynamically imported analytics module must still be fetched and content-type checked as a production asset");
 });
+
+
+test("production smoke bounds every network request and cancels rejected retry response bodies", () => {
+  assert.match(verifier, /const REQUEST_TIMEOUT_MS = 15_000;/,
+    "every production smoke request must have a finite 15-second deadline");
+  assert.match(verifier, /function fetchWithTimeout\([\s\S]*?AbortSignal\.timeout\(REQUEST_TIMEOUT_MS\)/,
+    "the shared fetch wrapper must abort stalled headers and response-body reads");
+  assert.equal([...verifier.matchAll(/\bfetch\(/g)].length, 1,
+    "production smoke must route every network request through the timeout wrapper");
+  assert.match(verifier, /fetchWithTimeout\(url, \{ cache: "no-store", redirect: "follow", headers: versionHeaders \}\)/,
+    "retrying route and asset probes must use the bounded fetch wrapper");
+  assert.match(verifier, /await response\.body\?\.cancel\(\)/,
+    "a rejected retry response must release its unused body stream before retrying");
+  assert.match(verifier, /fetchWithTimeout\(new URL\("\/api\/internal\/dev-dashboard\/summary", origin\)/,
+    "the final dashboard method probe must also be bounded");
+});
