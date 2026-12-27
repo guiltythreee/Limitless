@@ -1519,3 +1519,54 @@ All eleven active items in `markov-chain-analysis` were independently checked.
 - No answer-key mismatch was found.
 
 **Updated cumulative unique cold-solve total: 521 of 638 active questions across 50 complete lesson banks.** There are 117 active questions outside this targeted cold-solve record.
+
+
+## 51st lesson bank: Confidence intervals and hypothesis tests (9/9)
+
+All nine active items in `confidence-hypothesis-tests` were independently checked.
+
+| Stable source | Independent verification |
+|---|---|
+| `new-M07` | Under independent 95%-coverage procedures, the number of intervals covering their targets is Binomial(10,0.95); (P(X=9)=10(0.95)^9(0.05)\approx0.315). |
+| `new-H30` | The stated margin equation gives (n=(1.96\cdot2/0.1)^2=1536.64); round up to 1537. |
+| `new-H32` | Under the fair-coin null, the two-sided probability of 9 or 10 heads or 0 or 1 heads is (2(11/1024)=22/1024\approx0.0215). |
+| `new-V31` | (1.96\sqrt{0.3(0.7)/400}\approx0.0449), so the margin is 0.045. |
+| `new-V32` | For five independent tests at level 0.05, familywise false-positive probability is (1-0.95^5\approx0.2262). |
+| `new-W33` | The two-sided standard-normal p-value at (z=2.5) is (2[1-\Phi(2.5)]\approx0.0124). |
+| `new-W35` | A 95% interval and two-sided 5% test based on the same procedure are dual; 4 outside (2.1,3.9) is rejected at 5%, not necessarily at 1%. |
+| `new-H31` | Under the stated normal model, power is (P(\bar X>1.645/3\mid\mu=1)=\Phi(1.355)\approx0.912). |
+| `new-W34` | With 20 independent tests at 0.0025, familywise error is (1-(0.9975)^{20}\approx0.0488), just below 0.05. |
+
+### Assumption correction
+
+The power calculation used a small sample ((n=9)) and a normal critical value. Independence and a known standard deviation alone do not make the sample mean exactly normal. I corrected the prompt to state that the observations are IID normal with known standard deviation, making the z-test power calculation exact under the model.
+
+### Quality observations
+
+- The bank covers interval coverage as a random count, sample-size design, exact binomial p-values, standard errors, familywise error, p-values, confidence-test duality, and power.
+- The familywise-error questions correctly distinguish the exact independent-test probability from the Bonferroni upper bound.
+- No answer-key mismatch was found; the exact-normality assumption in the power prompt has been made explicit.
+
+
+## 52nd lesson bank: Likelihood and point estimation (8/8)
+
+All eight active items in `likelihood-estimation` were independently checked.
+
+| Stable source | Independent verification |
+|---|---|
+| `new-K37` | For (n=4), (E[\sum(X_i-\bar X)^2]=(n-1)\sigma^2=24); dividing by 4 gives expected value 6. |
+| `new-H33` | Exponential-rate likelihood gives (\hat\lambda=n/\sum x_i=3/12=0.25). |
+| `new-H34` | For 100 Bernoulli(1/2) trials, (\operatorname{sd}(\hat p)=\sqrt{0.25/100}=0.05). |
+| `new-H35` | MLE invariance gives estimate (\hat p(1-\hat p)=0.2(0.8)=0.16). |
+| `new-V29` | The normal likelihood MLE of variance divides the residual sum of squares 8 by (n=3), giving (8/3\approx2.667); it is not the unbiased (n-1) estimator. |
+| `new-V30` | Geometric likelihood for trial counts including the success gives (\hat p=n/\sum x_i=3/12=0.25). |
+| `new-R22` | For the Poisson sample mean, estimated variance is (1.5/4=0.375), giving standard error (\sqrt{0.375}\approx0.612). |
+| `new-K19` | For the maximum of four IID Uniform(0,θ) observations, (E[X_{(4)}]=4\theta/5); multiplying the observed maximum 6 by (5/4) gives unbiased estimate 7.5. |
+
+### Quality observations
+
+- The bank distinguishes MLE from unbiased estimation, variance from standard error, and transformations of MLEs from direct re-estimation.
+- The uniform-maximum estimator is the most reasoning-intensive item; it uses the order-statistic expectation to construct an unbiased estimator.
+- No answer-key mismatch was found.
+
+**Updated cumulative unique cold-solve total: 538 of 638 active questions across 52 complete lesson banks.** There are 100 active questions outside this targeted cold-solve record.
