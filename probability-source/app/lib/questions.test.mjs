@@ -158,6 +158,17 @@ test("every bank question that requests decimal places accepts its rounded targe
 
 
 
+test("martingale requires conditional expectations, not only constant unconditional means", () => {
+  const item = questionByKey["martingales:8"].item;
+  assert.equal(item.source, "new-MART-09");
+  assert.equal(item.answer, 1);
+  assert.match(item.explanation, /constant expectations are necessary.*not sufficient/i);
+  assert.match(item.explanation, /E\[M₂\|F₁\]=0/);
+  assert.match(item.explanation, /M₁=ε/);
+  assert.deepEqual(grade(item, [1]), { score: 1, status: "correct" });
+  assert.deepEqual(grade(item, [0]), { score: 0, status: "incorrect" });
+});
+
 test("Gamma-Poisson posterior prediction includes parameter uncertainty", () => {
   const item = questionByKey["bayesian-inference:9"].item;
   assert.equal(item.source, "new-BAYES-10");
@@ -167,14 +178,14 @@ test("Gamma-Poisson posterior prediction includes parameter uncertainty", () => 
 });
 
 test("the curated final bank covers every Probability lesson", () => {
-  assert.equal(activeQuestions.length, 616);
-  assert.equal(allQuestions.length, 650);
+  assert.equal(activeQuestions.length, 617);
+  assert.equal(allQuestions.length, 651);
   assert.equal(archivedQuestions.length, 34);
-  assert.equal(new Set(activeQuestions.map(({ item }) => item.source)).size, 616);
-  assert.equal(new Set(allQuestions.map(({ item }) => item.source)).size, 650);
-  assert.equal(activeQuestions.filter(({ item }) => !item.numericAnswer).length, 585);
+  assert.equal(new Set(activeQuestions.map(({ item }) => item.source)).size, 617);
+  assert.equal(new Set(allQuestions.map(({ item }) => item.source)).size, 651);
+  assert.equal(activeQuestions.filter(({ item }) => !item.numericAnswer).length, 586);
   assert.equal(activeQuestions.filter(({ item }) => !!item.numericAnswer).length, 31);
-  assert.equal(allQuestions.filter(({ item }) => !item.numericAnswer).length, 609);
+  assert.equal(allQuestions.filter(({ item }) => !item.numericAnswer).length, 610);
   assert.equal(allQuestions.filter(({ item }) => !!item.numericAnswer).length, 41);
 });
 
@@ -456,11 +467,11 @@ test("shrinking Uniform(0,1) intervals handle the initial support truncation", (
 
 
 test("the curated Probability bank has complete schemas and worked distractor rationales", () => {
-  assert.equal(activeQuestions.length, 616);
+  assert.equal(activeQuestions.length, 617);
   const numeric = activeQuestions.filter(({ item }) => item.numericAnswer);
   const multipleChoice = activeQuestions.filter(({ item }) => !item.numericAnswer);
   assert.equal(numeric.length, 31);
-  assert.equal(multipleChoice.length, 585);
+  assert.equal(multipleChoice.length, 586);
 
   for (const { item } of numeric) {
     assert.equal(item.options.length, 0, item.source);
