@@ -52,7 +52,10 @@ export async function readPdfOutline(doc) {
 
     const geometryCache = new Map();
     async function destinationPosition(pageIndex, mode, args) {
-      if (!mode) return null;
+      // Only destinations with a defined vertical anchor can drive in-page
+      // active-section tracking. Fit/FitB and FitV/FitBV describe viewport
+      // fitting, not a vertical reading position.
+      if (!['XYZ', 'FitH', 'FitBH', 'FitR'].includes(mode)) return null;
       try {
         if (!geometryCache.has(pageIndex)) {
           geometryCache.set(pageIndex, (async () => {
