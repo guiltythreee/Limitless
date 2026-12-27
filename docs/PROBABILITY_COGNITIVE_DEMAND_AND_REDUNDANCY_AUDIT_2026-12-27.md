@@ -7,7 +7,7 @@
 - Historical catalogue: **651 questions** across 63 published lessons.
 - Current active bank: **617 questions** — 586 multiple-choice and 31 numeric-response.
 - Archived for historical resolution: **34 questions** — 24 multiple-choice and 10 numeric-response.
-- All 638 questions that were active immediately before the redundancy retirements were independently cold-solved. All twenty-two subsequently retired questions were included in that verification; all remaining 616 active questions therefore have independently checked answer keys.
+- All 638 questions that were active immediately before the redundancy retirements were independently cold-solved. All twenty-two subsequently retired questions were included in that verification; the 616 questions active after those retirements had independently checked answer keys. The subsequently added martingale counterexample was independently verified separately and is recorded below.
 - Correct answer keys are necessary but not sufficient for study readiness. This audit does not yet certify every explanation, distractor, lesson exposition, accessibility path, or cognitive-demand classification.
 
 ## Redundancy decisions
