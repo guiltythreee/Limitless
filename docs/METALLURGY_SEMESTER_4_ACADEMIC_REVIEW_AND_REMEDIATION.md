@@ -48,7 +48,7 @@ Darcy–Weisbach and Darcy porous-media flow are now distinguished explicitly. P
 
 ### 2.2 Heat transfer — Lesson 4
 
-Lesson 4 now adds critical insulation radius for cylinders/spheres; semi-infinite transient conduction with an error-function solution; finite-body charts and finite-difference stability; Dittus–Boelter forced-convection selection and natural-convection correlation selection; heat-exchanger LMTD; Chvorinov's rule; and radiation shields/resistance-network limitations. Black-body radiation is the `ε=1` limit of the Stefan–Boltzmann relation. Remaining depth: worked finite-difference and heat-exchanger design problems, radiation in participating furnace gases and a full multi-surface radiation network.
+Lesson 4 adds critical insulation radius for cylinders/spheres; semi-infinite transient conduction with an error-function solution; finite-body charts and finite-difference stability; Dittus–Boelter forced-convection selection and natural-convection correlation selection; heat-exchanger LMTD; Chvorinov's rule; and radiation shields/resistance-network limitations. The cylindrical refractory worked example now also calculates `r_c=5.33 mm` and compares it with a `200 mm` bare radius, correctly concluding that added insulation reduces heat loss under the stated convection model. Solved practice now calculates an explicit finite-difference Fourier number `Fo=0.25` and maximum stable time step `10.0 s`. Black-body radiation is the `ε=1` limit of the Stefan–Boltzmann relation. Remaining depth: a full transient temperature-field solution, heat-exchanger design, radiation in participating furnace gases and a full multi-surface radiation network.
 
 ### 2.3 Mass transfer — Lesson 5
 
@@ -442,3 +442,11 @@ A post-remediation comparison of the authored MT251 exercise prompts against `do
 - All six course bundles match their authored sources byte-for-byte: 36 lessons, 144 theory sections, 72 worked examples and 216 solved exercises.
 - Across the six bundles, all 257 formula entries have balanced inline-code delimiters.
 - This is a deterministic source/bundle integrity check. It does not establish that the equations, explanations or solutions have been independently certified by a subject specialist.
+
+
+### MT251 heat-transfer quantitative extension — 27 December 2026
+
+- Extended Lesson 4 Worked Example 1 with a critical-radius calculation: `k_ins=0.080 W m⁻¹ K⁻¹`, `h=15 W m⁻² K⁻¹`, `r_c=5.33 mm`. The existing refractory radius is `200 mm`, so the stated convection-only model predicts that adding insulation reduces heat loss.
+- Replaced the conceptual fifth practice item with an explicit finite-difference stability calculation: `α_t=5.0×10⁻⁶ m² s⁻¹`, `Δx=0.010 m`, `Δt=5.0 s`, giving `Fo=0.25`; the maximum stable step under `Fo≤1/2` is `10.0 s`.
+- Regenerated the MT251 learner bundle from the six authored source tranches and added regression assertions for the critical-radius and finite-difference results. Updated the cold-solve audit.
+- This improves two specific numerical outcomes without expanding the two-example/six-exercise lesson contract. A full transient temperature-field solution and heat-exchanger design remain open.
