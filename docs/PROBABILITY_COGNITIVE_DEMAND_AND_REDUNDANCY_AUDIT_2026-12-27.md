@@ -5,9 +5,9 @@
 ## Current bank status
 
 - Historical catalogue: **649 questions** across 63 published lessons.
-- Current active bank: **622 questions** — 591 multiple-choice and 31 numeric-response.
-- Archived for historical resolution: **27 questions** — 17 multiple-choice and 10 numeric-response.
-- All 638 questions that were active immediately before the redundancy retirements were independently cold-solved. All thirteen subsequently retired questions were included in that verification; all remaining 622 active questions therefore have independently checked answer keys.
+- Current active bank: **616 questions** — 585 multiple-choice and 31 numeric-response.
+- Archived for historical resolution: **33 questions** — 23 multiple-choice and 10 numeric-response.
+- All 638 questions that were active immediately before the redundancy retirements were independently cold-solved. All twenty-two subsequently retired questions were included in that verification; all remaining 616 active questions therefore have independently checked answer keys.
 - Correct answer keys are necessary but not sufficient for study readiness. This audit does not yet certify every explanation, distractor, lesson exposition, accessibility path, or cognitive-demand classification.
 
 ## Redundancy decisions
@@ -159,7 +159,7 @@ The question's numeric key and worked explanation already contained the correct 
 
 ### Boundary
 
-This is a focused first-pass review of Chapter 2's active distractors and answer explanations. It does not certify distractor quality across the remaining 559 active questions, nor does it complete the global cognitive-demand classification or lesson-exposition review.
+This is a focused first-pass review of Chapter 2's active distractors and answer explanations. It does not certify distractor quality across the remaining 549 active questions, nor does it complete the global cognitive-demand classification or lesson-exposition review.
 
 
 ### Advanced counting and inclusion–exclusion — 9 active items
@@ -303,7 +303,7 @@ The numeric item `random-permutations:7` (`random-permutations-b09`) was retired
 - Historical catalogue: **649 questions**.
 - Archived: **27 questions** (17 multiple-choice, 10 numeric-response).
 - Active: **622 questions** (591 multiple-choice, 31 numeric-response).
-- The 638 questions active before the redundancy passes were all independently cold-solved; the 16 subsequently retired items were included in that check. All 622 remaining active questions therefore have independently checked answer keys.
+- The 638 questions active before the redundancy passes were all independently cold-solved; the 16 subsequently retired items were included in that check. All 616 remaining active questions therefore have independently checked answer keys.
 - These three banks add item-level cognitive-demand evidence, but the global 63-lesson classification and full lesson-exposition review remain incomplete.
 
 
