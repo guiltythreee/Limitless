@@ -15,7 +15,7 @@
 - Both grids use three columns on desktop, two on tablet and one on mobile. Semester 3's real progress indicator and Semester 4's contact-hours/lesson/practice metadata remain specific to their courses.
 - The dedicated Semester 4 card CSS was removed rather than maintained as a second visual system. No course data, lesson content, learner progress, routes or storage formats changed.
 - Added regression assertions that Semester 4 uses the shared card class and that Semesters 3 and 4 use the same grid.
-- Commit: `2c66285fccc777a7e211dfba7121dc5e39c8ec31` on PR #1597. Exact-head validation is still running; visual guidelines check is in progress and general Metallurgy regression is running. Do not treat the head as fully validated yet.
+- Final visual implementation commit: `570efd864f0b28bf49775768b430739d8b2663a4` on PR #1597 (includes the narrower-desktop breakpoint correction). Exact-head validation is still running; visual guidelines check is in progress and general Metallurgy regression is running. Do not treat the head as fully validated yet.
 - Draft PR only; no merge or production deployment.
 
 - The Semester 4 curriculum draft covers MT251–MT256: 36 lessons, 144 teaching sections, 72 worked examples, 216 solved practice items and 36 lesson checkpoints. The separate assessment/project brief and synthetic project data pack remain draft material pending academic review.
