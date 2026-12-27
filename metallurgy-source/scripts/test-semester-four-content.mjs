@@ -76,8 +76,9 @@ for (const course of SEMESTER_FOUR_COURSES) {
   assert.deepEqual(profile.scope.core, course.topics.map((topic) => topic.title), course.code + " authored lesson topics must be classified as proposed core scope for evidence auditing");
   assert.deepEqual(profile.scope.planned, [], course.code + " must not label already-authored lessons as merely planned");
   assert.deepEqual(profile.references, [], course.code + " must not claim unverified references");
-  assert.equal(profile.outcomes.length, 6, course.code + " must map all six authored lessons to outcomes");
-  assert.ok(profile.outcomes.every((outcome) => outcome.evidence.assessment?.length === 1), course.code + " must map each formative lesson checkpoint as assessment evidence");
+  assert.ok(profile.outcomes.length >= 2 && profile.outcomes.length <= 3, course.code + " must map its authored draft course outcome families");
+  assert.ok(profile.outcomes.every((outcome) => ["teaching", "demonstration", "practice", "assessment"].every((kind) => outcome.evidence[kind]?.length > 0)), course.code + " outcomes must map all four evidence types");
+  for (const outcome of profile.outcomes) for (const contentId of outcome.evidence.teaching) assert.ok(course.topics.some((topic) => contentId === courseId + ":" + topic.id + ":lesson"), course.code + " outcome evidence must resolve to a registered lesson");
   assert.equal(profile.topicEvidence?.length, 6, course.code + " must map all six topics to source evidence");
   const bundle = JSON.parse(readFileSync(new URL("../public/data/semester-four/" + courseId + ".json", import.meta.url), "utf8"));
   for (const topic of course.topics) {
