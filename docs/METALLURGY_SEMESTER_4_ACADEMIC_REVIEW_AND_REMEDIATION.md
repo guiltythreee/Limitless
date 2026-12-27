@@ -121,6 +121,8 @@ The lessons cover the phase rule, binary diagrams, invariant reactions, ternary 
 
 The official departmental outline specifies 52 teaching hours, 4 credits and nine modules:
 
+**Reference cross-check (27 December 2026):** The [NITK departmental MT253 outline](https://mme.l4.nitk.ac.in/course/principles-extractive-metallurgy) is the syllabus authority used for the module map. The [NPTEL IIT Kharagpur Principles of Extractive Metallurgy course](https://nptel.ac.in/courses/113105441) was used as a secondary teaching-coverage cross-check for lead extraction, zinc/ISP, silicothermic magnesium, halide metallurgy, nickel conversion and refining. The new explanations are original Limitless prose; the course is not copied or represented as a substitute for the NITK syllabus.
+
 | Official module | Hours | Authored coverage | Finding |
 |---|---:|---|---|
 | Sources of metals; unit processes; pyro-, hydro- and electrometallurgy | 6 | Broad extraction routes and process selection | Partial |
@@ -373,7 +375,7 @@ The official 2025 institute PDF and department course pages also differ on MT255
 ### 8.3 Ordered remediation backlog
 
 1. **MT251 correctness:** Ergun calculation corrected in source and generated bundle; regenerate and run exact-head content validation. Then fill high-priority momentum, heat and mass-transfer gaps.
-2. **MT253 process completeness:** P3 now has an explicit Cu partition, Fe/S oxidation, stoichiometric silica flux, dry-air carrier-gas balance and a closed synthetic mass balance; exact-head document/content validation is pending. Remaining MT253 gaps are the omitted halide, magnesium, lead, ISP, cadmium and nickel refining processes plus deeper multi-component stoichiometry.
+2. **MT253 process completeness:** P3 now has an explicit Cu partition, Fe/S oxidation, stoichiometric silica flux, dry-air carrier-gas balance and a closed synthetic mass balance. Lessons 4–6 now introduce halide/Kroll, Pidgeon and MgCl₂ routes, ISP, lead blast-furnace reduction/bullion refining, cadmium cementation, and nickel carbonyl/electrolytic refining. Remaining work is deeper process-specific coverage, quantitative route/by-product balances, copper refining/newer processes and the nine-hour multi-component stoichiometry sequence.
 3. **MT254 characterization completeness:** stereographic projections, non-powder diffraction, electron optics/FIM, particle-size methods and actual visual evidence.
 4. **MT255 outcome completeness:** hyphenated methods, metrology limitations, selection rules, AAS interferences, cross-method comparison and multi-material reverse-engineering case.
 5. **MT252 verification/deepening:** validate phase-diagram references and add missing standard phase-equilibrium methods.
@@ -386,7 +388,9 @@ The official 2025 institute PDF and department course pages also differ on MT255
 - Updated authored source: docs/METALLURGY_SEMESTER_4_LESSON_DRAFTS_03.md.
 - Updated learner bundle: metallurgy-source/public/data/semester-four/mt251.json.
 - Updated the numerical audit in tranche 3.
-- MT253-P3 is now fully specified across the project brief and synthetic data pack. The data pack includes a clearly separated instructor-only reference balance, Cu/Fe/S partition assumptions, stoichiometric fayalite flux, dry-air nitrogen and an overall mass-closure check.
+- MT253-P3 is now fully specified across the project brief and synthetic data pack.
+- Extended MT253 Lessons 4–6 with original learner-facing explanations for zinc roasting/ISP, lead blast-furnace reduction and bullion refining, Pidgeon magnesium and MgCl₂ electrolysis, TiCl₄/Kroll halide metallurgy, cadmium cementation, and nickel carbonyl/electrolytic refining. Added the corresponding reaction relations to the existing formula sheets; course/lesson IDs, section count, example count and exercise count remain unchanged.
+- Extended `metallurgy-source/scripts/test-semester-four-content.mjs` to assert that these syllabus-critical routes are present in the actual MT253 learner bundles and that the P3 instructor key remains separated from student data. Exact-head CI is not yet available for the latest API-created commits. The data pack includes a clearly separated instructor-only reference balance, Cu/Fe/S partition assumptions, stoichiometric fayalite flux, dry-air nitrogen and an overall mass-closure check.
 - Aligned MT253 Lesson 4.3 and its formula sheet with the same fayalite reaction (`2FeO+SiO₂→Fe₂SiO₄`), replacing the inconsistent FeSiO₃ illustration. Regenerated the MT253 learner JSON bundle and independently compared the generated Lesson 4 section/formula fields with the authored Markdown; both matched exactly.
 - Independent calculation reproduced the rounded results and closed the total mass balance to less than 0.01 kg rounding difference. The project remains a synthetic teaching model; mineral speciation, dust/recycle, minor elements and furnace kinetics are excluded.
 - A backup branch preserves the pre-remediation PR head: `backup/mt253-p3-before-balance-20261227` at `9da958f56843ceda7f75634a28124a25354ae344`.
