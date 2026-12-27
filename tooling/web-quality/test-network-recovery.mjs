@@ -230,7 +230,15 @@ export async function runNetworkRecoveryChecks({ browser, baseUrl }) {
         state: "visible",
         timeout: 20000,
       });
+      const selectedChapterQuestion = page.getByText(
+        "The Zeroth Law of thermodynamics primarily justifies the existence of:",
+        { exact: true },
+      );
+      await selectedChapterQuestion.waitFor({ state: "visible", timeout: 20000 });
 
+      // Let the current chapter finish rendering before releasing the obsolete request.
+      // Then wait for the obsolete response itself to complete before checking that it
+      // cannot replace the selected chapter's content.
       releaseFirstChapter();
       await firstChapterFinished;
 
@@ -241,6 +249,7 @@ export async function runNetworkRecoveryChecks({ browser, baseUrl }) {
       if (firstChapterRequests !== 1) {
         throw new Error("Expected exactly one delayed request for the previous chapter; observed " + firstChapterRequests);
       }
+      await selectedChapterQuestion.waitFor({ state: "visible", timeout: 10000 });
       if (await page.getByText("Opening the chamber…", { exact: true }).count()) {
         throw new Error("The selected chapter returned to its loading state after the stale response completed.");
       }
