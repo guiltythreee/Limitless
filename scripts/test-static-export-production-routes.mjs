@@ -379,8 +379,15 @@ test("production smoke fetch helper aborts a stalled request at its deadline", a
     options.signal.addEventListener("abort", () => reject(options.signal.reason), { once: true });
   }), 5);
 
-  await assert.rejects(boundedFetch("https://limitless.example/slow"), error => error.name === "TimeoutError");
-  assert.equal(observedSignal.aborted, true, "the request signal must be aborted after the deadline");
+  // AbortSignal.timeout uses an unreferenced timer in Node. Keep the test
+  // process alive while the simulated request waits for that abort event.
+  const keepAlive = setTimeout(() => {}, 25);
+  try {
+    await assert.rejects(boundedFetch("https://limitless.example/slow"), error => error.name === "TimeoutError");
+    assert.equal(observedSignal.aborted, true, "the request signal must be aborted after the deadline");
+  } finally {
+    clearTimeout(keepAlive);
+  }
 });
 
 test("production smoke routes every request through the bounded helper and cancels rejected retry bodies", () => {
