@@ -1152,3 +1152,62 @@ Three complete banks were independently checked.
 - No answer-key mismatch was found in these 22 items.
 
 **Updated cumulative unique cold-solve total: 517 of 638 active questions across 52 complete lesson banks.** There are 121 active questions outside this targeted cold-solve record.
+
+
+## 53rd–55th lesson banks: Gamma/Beta laws, normal distribution, and likelihood estimation (26/26)
+
+Three complete banks were independently checked.
+
+### Gamma and Beta distributions (9/9)
+
+| Stable source | Independent verification |
+|---|---|
+| `new-V10` | Gamma(shape 4, rate 2) has variance (4/2^2=1). |
+| `new-V11` | Beta(3,3) variance is (9/[6^2(7)]=1/28\approx0.0357). |
+| `new-R13` | Beta(2,8) variance is (16/[10^2(11)]\approx0.0145). |
+| `new-N31` | For independent Exp(1) and Exp(2), (E[\max]=E[X]+E[Y]-E[\min]=1+1/2-1/3=7/6). |
+| `new-G26` | The median of three IID uniforms is Beta(2,2), with variance (4/[4^2(5)]=1/20=0.05). |
+| `new-V12` | Independent Gamma(2,1) and Gamma(3,1) sum to Gamma(5,1). The tail at 5 is (P(\operatorname{Pois}(5)\le4)\approx0.440). |
+| `new-R14` | A Gamma(5,1) variable is the fifth arrival time of a rate-1 Poisson process. (P(X\le3)=P(\operatorname{Pois}(3)\ge5)\approx0.185). |
+| `new-R15` | For Beta(2,3), (P(X>1/2)=5/16), from integrating the density or the Beta–Binomial identity. |
+| `new-K22` | For independent Gamma(3,1) and Gamma(2,1), (X/(X+Y)\sim\operatorname{Beta}(3,2)). Its probability below 1/2 is (5/16). |
+
+### Normal distribution (9/9)
+
+| Stable source | Independent verification |
+|---|---|
+| `new-N45` | (X-Y\sim N(-1,5)), so (P(X>Y)=P(Z>1/\sqrt5)\approx0.327). |
+| `new-K35` | (E[\max(Z,0)]=\int_0^\infty z\phi(z)dz=\phi(0)=1/\sqrt{2\pi}\approx0.399). |
+| `new-R35` | The 90th percentile is (50+1.28(10)=62.8). |
+| `new-R36` | (Z_1^2+Z_2^2+Z_3^2\sim\chi^2_3), with variance (2(3)=6). |
+| `new-K23` | (\max(X,Y)=(X+Y)/2+|X-Y|/2); since (X-Y\sim N(0,2)), the expectation is (1/\sqrt\pi\approx0.564). |
+| `new-G28` | (E[Z\mid Z>1]=\phi(1)/(1-\Phi(1))\approx1.525). |
+| `new-G29` | The standard-normal MGF at 1 gives (E[e^Z]=e^{1/2}\approx1.649). |
+| `new-G32` | Rotational symmetry makes the sector (X>Y>0) a 45-degree sector out of 360 degrees, probability (1/8). |
+| `new-G30` | (E[(e^Z-1)^+]=e^{1/2}\Phi(1)-1/2\approx0.887). |
+
+### Likelihood and estimation (8/8)
+
+| Stable source | Independent verification |
+|---|---|
+| `new-K37` | For IID observations with variance 8, (E[\sum(X_i-\bar X)^2]=(n-1)8=24). Dividing by 4 gives (E[S^2]=6). |
+| `new-H33` | Exponential-rate log-likelihood is (n\ln\lambda-\lambda\sum x_i); MLE is (n/\sum x_i=3/12=0.25). |
+| `new-H34` | For 100 fair tosses, (\operatorname{sd}(\hat p)=\sqrt{0.25/100}=0.05). |
+| `new-H35` | By MLE invariance, estimate (p(1-p)) by (0.2(0.8)=0.16). |
+| `new-V29` | The normal MLE variance divides the residual sum of squares by (n): ((4+0+4)/3=8/3\approx2.667). |
+| `new-V30` | For geometric observations 3, 5, 4, the MLE is (n/\sum x_i=3/12=1/4). |
+| `new-R22` | Plug-in standard error for the Poisson sample mean is (\sqrt{\hat\lambda/n}=\sqrt{1.5/4}\approx0.612). |
+| `new-K19` | For (n=4) uniforms on ((0,\theta)), (E[X_{(n)}]=n\theta/(n+1)). The unbiased estimator is ((n+1)X_{(n)}/n=7.5). |
+
+### Assumption correction
+
+The sample-variance question `new-K37` previously specified independent observations with common variance but did not specify a common mean. The identity (E[\sum(X_i-\bar X)^2]=(n-1)\sigma^2) requires a common mean as well. I tightened the prompt to say the observations are IID. The keyed answer remains 6.
+
+### Quality observations
+
+- The Gamma/Beta bank links conjugate-looking distributional identities to Poisson arrival times and order statistics.
+- The normal bank includes truncated expectations, maxima, radial/order-statistic geometry, and a lognormal option payoff.
+- The estimation bank distinguishes MLE variance from unbiased sample variance, plug-in standard errors, and finite-sample bias correction for a uniform endpoint estimator.
+- No answer-key mismatch was found in these 26 items.
+
+**Updated cumulative unique cold-solve total: 543 of 638 active questions across 55 complete lesson banks.** There are 95 active questions outside this targeted cold-solve record.
