@@ -556,7 +556,7 @@ A strain gauge measures local strain, not force directly. Force or stress requir
 - Celsius/Kelvin: `T(K)=t(°C)+273.15`.
 - Celsius/Fahrenheit: `t(°F)=1.8t(°C)+32`.
 - Linear thermocouple approximation: `E≈S(T_h-T_c)` (local approximation only).
-- Local thermocouple temperature error: `ΔT≈ΔE/S(T)` for a small emf deviation near a reference point.
+- Local thermocouple temperature error: ΔT≈ΔE/S(T).
 - First-order RTD model: `R_T=R_0[1+α(T-T_0)]`.
 - Monochromatic pyrometer, Wien approximation: 1/T_b=1/T−(λ/c_2)ln ε_λ.
 - Gauge factor: `GF=(ΔR/R)/ε_s`.
