@@ -269,9 +269,9 @@ for (const topic of ["second-order instrument", "ramp input", "impulse", "sinuso
   assert.ok(mt256BundleText.includes(topic.toLowerCase()), "MT256 learner bundle must include " + topic);
 }
 assert.ok(mt256Bundle.l1.sections.some((section) => section.body.includes("second-order instrument") && section.body.includes("ramp input") && section.body.includes("sinusoidal input")), "MT256 must teach standard test inputs and second-order response");
-assert.ok(mt256Bundle.l1.sections.some((section) => section.body.includes("least-squares slope") && section.body.includes("Tolerance is different")), "MT256 must teach least-squares fitting and distinguish tolerance from uncertainty");
+assert.ok(mt256Bundle.l1.formulas.some((formula) => formula.name === "Least-squares slope") && mt256Bundle.l1.sections.some((section) => section.body.includes("Tolerance is different")), "MT256 must teach least-squares fitting and distinguish tolerance from uncertainty");
 assert.ok(mt256Bundle.l2.sections.some((section) => section.body.includes("Positive-displacement meters") && section.body.includes("totaliser integrates")), "MT256 must teach quantity meters and totalisation");
-assert.ok(mt256Bundle.l3.sections.some((section) => section.body.includes("Liquid-in-glass thermometers") && section.body.includes("temperature scales")), "MT256 must teach temperature scales and mechanical thermometers");
+assert.ok(mt256Bundle.l3.sections.some((section) => section.body.toLowerCase().includes("liquid-in-glass thermometers") && section.body.toLowerCase().includes("temperature scales")), "MT256 must teach temperature scales and mechanical thermometers");
 assert.ok(mt256Bundle.l6.sections.some((section) => section.body.includes("TT") && section.body.includes("TIC") && section.body.includes("TAH")), "MT256 must teach P&ID instrument-tag interpretation");
 assert.ok(mt256Bundle.l3.sections.some((section) => section.body.includes("Pyrometric cones") && section.body.includes("unbonded wire gauges") && section.body.includes("Karma-type alloys")), "MT256 must teach pyrometric indicators and strain-gauge construction/materials");
 assert.ok(mt256Bundle.l4.sections.some((section) => section.body.includes("piezoelectric accelerometer") && section.body.includes("capacitive MEMS accelerometer") && section.body.includes("Relative humidity")), "MT256 must teach acceleration and humidity measurement");
@@ -281,6 +281,6 @@ const mt256ProjectBriefs = readSource(new URL("../../docs/METALLURGY_SEMESTER_4_
 const mt256ProjectData = readSource(new URL("../../docs/METALLURGY_SEMESTER_4_PROJECT_DATA_PACK.md", import.meta.url), "utf8");
 assert.ok(mt256ProjectBriefs.includes("MT256-P6 — Instrumentation, software and fault-isolation laboratory"), "MT256-P6 must assess software and fault-isolation outcomes");
 assert.ok(mt256ProjectData.includes("Instructor validation — reference results, not part of the student handout") && mt256ProjectData.includes("maximum observed hysteresis is 0.30 °C"), "MT256-P1 must preserve a separate validated instructor key");
-for (const cue of ["ζ=0.50", "ω_n=10 rad s⁻¹", "16.3%", "0.80 s", "piezoelectric accelerometer", "capacitive MEMS accelerometer", "Relative humidity", "18.96 mA", "704 °C", "LabVIEW", "100 calibrated pulses per litre", "125,000 pulses"]) {
+for (const cue of ["ζ=0.50", "ω_n=10 rad s⁻¹", "16.3%", "0.80 s", "piezoelectric accelerometer", "capacitive MEMS accelerometer", "Relative humidity", "18.96 mA", "704 °C", "LabVIEW", "100 calibrated pulses per litre", "125,000 pulses", "50.7, 50.8, 50.7", "201.4, 201.5, 201.4"]) {
   assert.ok(mt256ProjectData.toLowerCase().includes(cue.toLowerCase()), "MT256-P6 data pack must include " + cue);
 }
