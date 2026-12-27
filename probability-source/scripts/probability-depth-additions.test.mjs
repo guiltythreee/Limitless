@@ -171,3 +171,48 @@ test("joint-law additions preserve inverse-branch and dependence assumptions", (
   assert.ok(sums.body.some((p) => p.includes("their joint law is needed")));
   assert.ok(sums.body.some((p) => p.includes("wherever the relevant expectations are finite")));
 });
+
+
+const stochasticProcessRequirements = {
+  "markov-chain-analysis": {
+    body: "A stationary distribution is a fixed point of the transition operator",
+    formula: "Detailed balance",
+    example: "A stationary distribution need not be a limit",
+  },
+  "poisson-processes": {
+    body: "A homogeneous Poisson process has N(0)=0",
+    formula: "Conditional arrival times",
+    example: "The third arrival time",
+  },
+  martingales: {
+    body: "The full discrete-time definition has three parts",
+    formula: "Bounded optional stopping",
+    example: "Prove optional stopping for a bounded time",
+  },
+};
+
+test("Markov, Poisson-process, and martingale depth additions survive lesson assembly", () => {
+  for (const [lessonId, expected] of Object.entries(stochasticProcessRequirements)) {
+    const lesson = byId.get(lessonId);
+    assert.ok(lesson, `missing lesson ${lessonId}`);
+    assert.ok(lesson.body.some((paragraph) => paragraph.includes(expected.body)),
+      `${lessonId}: core theorem exposition missing`);
+    assert.ok(lesson.formulas.some((formula) => formula.label === expected.formula),
+      `${lessonId}: expected formula missing`);
+    assert.ok(lesson.examples.some((example) => example.title === expected.example),
+      `${lessonId}: worked derivation missing`);
+  }
+});
+
+test("stochastic-process additions preserve theorem assumptions and boundary cases", () => {
+  const markov = byId.get("markov-chain-analysis");
+  const poisson = byId.get("poisson-processes");
+  const martingales = byId.get("martingales");
+
+  assert.ok(markov.body.some((p) => p.includes("periodic with period 2")));
+  assert.ok(markov.body.some((p) => p.includes("Detailed balance is a useful sufficient condition")));
+  assert.ok(poisson.body.some((p) => p.includes("successive inter-arrival times are IID exponential")));
+  assert.ok(poisson.body.some((p) => p.includes("second raw moment")));
+  assert.ok(martingales.body.some((p) => p.includes("Uniform integrability")));
+  assert.ok(martingales.body.some((p) => p.includes("almost-sure finiteness")));
+});
