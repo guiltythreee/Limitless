@@ -14,6 +14,10 @@ export interface SemesterCourseSection {
  * Semester 4 course outline and display metadata.
  * The detailed course content is loaded from the generated lesson bundles.
  */
+/** Cohort applicability for this authored course set; keep visible on both index and direct course routes. */
+export const SEMESTER_FOUR_CURRICULUM_SCOPE_NOTE =
+  "2025 NITK curriculum track. Use only if your admission-batch regulations follow the 2025 curriculum; this is not the Semester 4 plan for students admitted from AY 2026–27.";
+
 export const SEMESTER_FOUR_COURSES = [
   {
     code: "MT251", title: "Transport Phenomena", contactHours: "3–1–0", credits: 4,
