@@ -605,9 +605,9 @@ The item is retained at its original historical key and excluded from new practi
 
 ### Current counts after Phase 19
 
-- Historical Probability catalogue: **648 entries** across 63 lessons.
+- Historical Probability catalogue: **649 entries** across 63 lessons.
 - Active Probability bank: **638 questions** — 599 MCQ and 39 numeric-response.
-- Archived Probability questions: **10** — 8 MCQ and 2 numeric-response.
+- Archived Probability questions: **11** — 9 MCQ and 2 numeric-response.
 - Active Chapter 2: **68 questions** — 21 Conditional, 25 Conditional Independence, 10 Total Probability, 12 Bayes.
 - Historical Chapter 2: **78 entries**, including 10 archived questions.
 
@@ -622,7 +622,7 @@ A distractor audit found that two incorrect options in `conditional:20` (`ch2-co
 
 Option D now gives the ordinary probability (P(igcup_i A_i)) without the conditional normalisation, while option A still tests the separate error of replacing each intersection (A_i\cap B) with (A_i). The explanation distinguishes those errors. The correct answer, proof, key, and learner history are unchanged. A regression assertion pins the corrected option and rationale.
 
-This is a distractor-quality correction, not a new question or archive. It does not change the 638 active / 648 historical Probability counts or the 68 active Chapter 2 count.
+This is a distractor-quality correction, not a new question or archive. It does not change the 638 active / 649 historical Probability counts or the 68 active Chapter 2 count.
 
 
 ## Phase 21: make independence quantifiers and nondegeneracy conditions explicit
@@ -728,3 +728,18 @@ The post-retirement Chapter 2 bank was re-solved from the question statements an
 | `ch2-bayes-03` | Beta(2,3) prior plus 3 successes and 1 failure gives Beta(5,4); next-trial predictive mean (5/9). |
 
 **Cold-solve result:** 68/68 active Chapter 2 answer keys independently reproduce from the prompts and stated assumptions. This verifies the keyed answers and principal calculations; it does not by itself certify every distractor as pedagogically optimal or establish the desired six-category cognitive-demand distribution. The full Probability bank outside these 68 questions remains outside this cold-solve scope.
+
+
+## Phase 22: discrete-distribution mixture contrast and archive-safe replacement
+
+A focused review of the `distributions` bank found that `distributions:9` stated the general geometric memorylessness ratio directly, while `distributions:0` already tested the same conditional-tail property in a numerical application. The general item was therefore retired from active practice without deleting its historical key.
+
+It was replaced by `distributions:12` (`priority-dist-05`), a two-regime mixture problem. Conditional on a persistent regime, daily event indicators are independent with event probability 1/4 or 3/4. After two non-occurrences, the posterior probability of the low-event regime is 9/10, so the predictive probability of another non-occurrence is:
+
+`(9/10)(3/4) + (1/10)(1/4) = 7/10`.
+
+This distinguishes a geometric waiting time conditional on a known success probability from a mixture over an unobserved persistent probability, which is generally not memoryless after marginalising over the regime. A regression assertion independently checks the posterior and predictive arithmetic.
+
+The replacement preserves stable indices: the old `distributions:9` remains in the historical catalogue and the new question is appended at `distributions:12`. The historical catalogue now has 649 entries (608 MCQ, 41 numeric-response), with 11 archived (9 MCQ, 2 numeric-response); the active bank remains 638 (599 MCQ, 39 numeric-response). Chapter 2's 68 active questions are unchanged.
+
+This is a targeted redundancy correction, not a full audit of the 30 questions in the random-variable/distribution lesson cluster or of the complete Probability bank.
