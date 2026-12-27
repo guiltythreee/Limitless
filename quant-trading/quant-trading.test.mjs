@@ -20,7 +20,7 @@ assert.equal(QUANT_TRADING_STUDIES_REGISTRATION.content.filter((item)=>item.kind
 const registeredQuantLessons = QUANT_TRADING_STUDIES_REGISTRATION.content.filter((item) => item.kind === "lesson");
 const quantLessonModuleIds = new Set([
   "python", "market-microstructure", "market-making", "options-derivatives",
-  "position-sizing-kelly", "quant-interview-prep", "numerical-methods", "monte-carlo-methods", "portfolio-optimization", "econometrics",
+  "position-sizing-kelly", "quant-interview-prep", "numerical-methods", "monte-carlo-methods", "portfolio-optimization", "econometrics", "execution-transaction-costs",
 ]);
 const expectedQuantLessons = QUANT_TRADING_TOPICS.reduce((sum, topic) =>
   sum + (quantLessonModuleIds.has(topic.id) ? (QUANT_CURRICULUM[topic.id]?.lessons?.length ?? 0) : 0), 0);
@@ -374,3 +374,19 @@ assert.ok(econometricsProblems.filter((problem) => problem.level === "hard").len
 assert.equal(registeredQuantLessons.filter((item) => item.parentId === "econometrics").length, 6);
 assert.match(econometricsCourse.lessons[2].teach.join(" "), /residual-based critical values/);
 assert.match(econometricsCourse.lessons[3].teach.join(" "), /α\+β<1/);
+
+const executionCourse = QUANT_CURRICULUM["execution-transaction-costs"];
+assert.ok(executionCourse, "Execution Algorithms and TCA must be registered");
+assert.equal(executionCourse.lessons.length, 6);
+assert.ok(executionCourse.lessons.every((lesson) => lesson.worked.length === 3 && lesson.exercises.length === 6));
+const executionProblems = executionCourse.lessons.flatMap((lesson) => lesson.exercises);
+assert.equal(new Set(executionProblems.map((problem) => problem.id)).size, executionProblems.length);
+assert.ok(executionProblems.every((problem) => problem.hints.length === 3 && problem.commonWrong));
+assert.ok(executionProblems.filter((problem) => problem.level === "interview").length >= 6);
+assert.ok(executionProblems.filter((problem) => problem.level === "hard").length >= 6);
+assert.equal(registeredQuantLessons.filter((item) => item.parentId === "execution-transaction-costs").length, 6);
+assert.match(executionCourse.lessons[0].teach.join(" "), /opportunity cost/);
+assert.match(executionCourse.lessons[3].teach.join(" "), /inventory remains exposed/);
+assert.match(executionCourse.lessons[5].teach.join(" "), /chronologically/);
+assert.equal(executionCourse.project.tasks.length, 6);
+assert.equal(executionCourse.checkpoint.questions.length, 10);
