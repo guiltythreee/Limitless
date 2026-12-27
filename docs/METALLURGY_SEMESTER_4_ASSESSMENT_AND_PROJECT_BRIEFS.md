@@ -158,13 +158,13 @@ A CALPHAD calculation predicts a phase boundary that differs from an experimenta
 - **Deliverables:** Calculation sheet, annotated diagram and microstructure report.
 - **Assessment:** Correct classification (20%), lever-rule work (25%), diagram interpretation (20%), micrograph correlation (20%), limitations (15%).
 
-### MT252-P5 — Ternary isothermal-section analysis
+### MT252-P5 — Ternary sections, isopleths and invariant reactions
 
-- **Aim:** Calculate three-phase fractions from a ternary tie triangle.
-- **Synthetic dataset:** Three phase-composition vertices and three bulk compositions, all expressed on a consistent mole-fraction basis.
-- **Tasks:** Plot each bulk point; solve component balances; verify phase-fraction closure; compare algebraic and area-ratio results.
-- **Deliverables:** Ternary plot, calculation sheet and consistency check.
-- **Assessment:** Composition geometry (20%), balance solution (30%), closure checks (20%), interpretation (20%), reproducibility (10%).
+- **Aim:** Interpret ternary isothermal sections, construct a vertical isopleth and recognise ternary invariant reactions.
+- **Synthetic dataset:** Three-phase tie-triangle vertices and bulk compositions on a consistent mole-fraction basis, plus a hypothetical fixed-B:C isopleth with synthetic thermal-arrest observations and an explicitly illustrative ternary eutectic reaction.
+- **Tasks:** Plot the tie triangle and solve phase fractions; plot the isopleth from its composition path and transition observations; distinguish isothermal section, vertical section/isopleth and liquidus projection; apply the fixed-pressure ternary phase rule; interpret `L → α+β+γ` as a four-phase invariant reaction.
+- **Deliverables:** Ternary composition plot, isopleth, phase-fraction calculation, invariant-reaction annotation and a provenance/limitations note.
+- **Assessment:** Composition geometry (15%), phase-balance solution (25%), isopleth construction (20%), phase-rule/reaction interpretation (20%), limitations and reproducibility (20%).
 
 ### MT252-P6 — Compare experimental and CALPHAD equilibrium
 
