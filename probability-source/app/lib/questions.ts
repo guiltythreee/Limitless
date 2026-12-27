@@ -27,6 +27,7 @@ export const retiredQuestionKeys: ReadonlySet<string> = new Set([
   "conditional:16", // repeats the ignorant-host Monty Hall protocol already tested at conditional:4; replaced by a distinct informed-host six-door protocol.
   "conditional:15", // repeats the prior-likelihood-normalisation posterior already represented by the three-supplier example in Total Probability.
   "total-probability:9", // repeats the finite three-source defect-rate posterior already covered by the paired supplier example and Bayes foundations.
+  "distributions:9", // repeats the applied geometric memorylessness item at distributions:0; replaced by latent-regime predictive survival.
 ]);
 
 export const allQuestions: Q[] = lessons.flatMap((l) =>
