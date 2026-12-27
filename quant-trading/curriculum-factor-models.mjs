@@ -142,14 +142,14 @@ export const QUANT_CURRICULUM_FACTOR_MODELS = {
           {
             "id": "factor-1-exercise-7",
             "level": "hard",
-            "q": "Distinguish CAPM from an empirical multi-factor model.",
-            "a": "CAPM imposes a market-factor equilibrium relation; an empirical multi-factor model describes co-movement using a chosen set of factors without automatically proving an equilibrium mechanism.",
+            "q": "A market factor explains 60% of the cross-sectional covariance in a synthetic universe. Adding two constructed factors raises the fitted share to 82%, but the added factors are highly correlated with the market factor and their loadings change sign across samples. What can be concluded about improved fit, and what cannot be concluded about pricing or identification?",
+            "a": "The expanded model describes more sample covariance, but correlated factors and unstable loadings make separate attribution uncertain. Higher fitted covariance does not establish unique identification, nonzero expected premia, an equilibrium pricing restriction or causal mechanisms. Compare out-of-sample covariance fit, conditioning, loading stability and pricing errors under explicit restrictions; distinguish a descriptive factor representation from a priced factor model.",
             "hints": [
-              "Identify the CAPM restriction.",
-              "Compare it with descriptive factor construction.",
-              "State assumptions and interpretation separately."
+              "Separate in-sample covariance fit from out-of-sample stability.",
+              "Inspect collinearity and loading sign changes.",
+              "State what additional restrictions are needed for pricing claims."
             ],
-            "commonWrong": "Empirical fit is not proof of an equilibrium pricing theory."
+            "commonWrong": "An increase in explained covariance is not evidence by itself that the added factors are uniquely identified or priced."
           },
           {
             "id": "factor-1-exercise-8",
@@ -257,14 +257,14 @@ export const QUANT_CURRICULUM_FACTOR_MODELS = {
           {
             "id": "factor-2-exercise-4",
             "level": "interview",
-            "q": "Why can sector demeaning change the meaning of a signal?",
-            "a": "It removes the within-date sector mean, retaining relative differences within sectors rather than the original level and between-sector variation.",
+            "q": "Within each of two sectors, firms have characteristic values A=(2,4,6) and B=(10,12,14). Compute the raw cross-sectional mean and the sector-demeaned values. Explain which between-sector information is removed and which within-sector ordering remains.",
+            "a": "The raw mean is 8. Sector means are 4 and 12, so demeaned values are A=(−2,0,2) and B=(−2,0,2). Demeaning removes the sector-level location difference while preserving each sector's within-sector ordering and relative deviations. It also makes the two sectors indistinguishable in absolute level under this transformed signal; this is a change in estimand, not a neutral formatting step.",
             "hints": [
-              "Write xᵢ−mean_sector(x).",
-              "Identify which variation disappears.",
-              "Interpret the transformed signal conditionally."
+              "Compute each sector mean separately.",
+              "Subtract the appropriate sector mean from each observation.",
+              "Compare the raw levels with the transformed within-sector values."
             ],
-            "commonWrong": "Demeaning is not a neutral cosmetic operation."
+            "commonWrong": "Sector demeaning removes between-sector level variation, which may itself have been part of the original signal."
           },
           {
             "id": "factor-2-exercise-5",
@@ -408,14 +408,14 @@ export const QUANT_CURRICULUM_FACTOR_MODELS = {
           {
             "id": "factor-3-exercise-4",
             "level": "interview",
-            "q": "A signal IC is 0.04 at one month and 0.00 at three months. What is the descriptive conclusion?",
-            "a": "The measured association appears to decay by three months under this definition; uncertainty and multiple-horizon selection still matter.",
+            "q": "A signal has monthly IC estimates 0.04, 0.03, 0.01 and −0.02 over four consecutive horizons. Describe the observed pattern, calculate the first-to-last absolute change, and state why it is not yet a statistically established decay profile.",
+            "a": "The point estimates decline across the reported horizons, with a first-to-last change of −0.06. This is a descriptive pattern only: uncertainty for differences, dependence between overlapping horizons, horizon selection and stability across evaluation periods are not supplied. A decay claim needs a prespecified horizon design and dependence-aware inference for the differences, not just a descending sequence.",
             "hints": [
-              "Compare the horizon estimates.",
-              "State the pattern only.",
-              "Assess dependence and uncertainty."
+              "Read the full sequence rather than comparing only endpoints.",
+              "Subtract the first estimate from the last.",
+              "Identify missing uncertainty and dependence information."
             ],
-            "commonWrong": "Do not infer persistence from a single horizon."
+            "commonWrong": "A declining sequence of point estimates does not establish a statistically significant decay law."
           },
           {
             "id": "factor-3-exercise-5",
@@ -559,14 +559,14 @@ export const QUANT_CURRICULUM_FACTOR_MODELS = {
           {
             "id": "factor-4-exercise-4",
             "level": "interview",
-            "q": "A signal's alpha disappears after adding a size factor. What is a plausible interpretation?",
-            "a": "The earlier intercept may have reflected size exposure omitted from the smaller model; it does not prove the added factor is the unique causal explanation.",
+            "q": "A portfolio regression estimates alpha=0.20% per month before adding a size factor and alpha=0.03% afterward. The size loading is 0.7, and the new alpha has HAC SE=0.08%. Compute the new t-statistic and give two distinct interpretations of the alpha change, including one limitation.",
+            "a": "The new t-statistic is 0.03/0.08=0.375. The original intercept may have captured size-related return variation omitted from the smaller model; alternatively, the change may reflect collinearity or sample/specification sensitivity. The result is conditional on the chosen factor set and does not prove size is the unique causal explanation. Compare samples, coefficient covariance, fit and stability across reasonable specifications.",
             "hints": [
-              "Compare nested specifications.",
-              "Inspect the size loading.",
-              "Describe model-conditional attribution."
+              "Compute the conditional t-statistic after adding size.",
+              "Compare nested-model intercepts and the size loading.",
+              "Separate omitted-exposure interpretation from collinearity/specification sensitivity."
             ],
-            "commonWrong": "Alpha is conditional on the chosen factor set."
+            "commonWrong": "An alpha change after adding a factor is model-conditional attribution, not proof of a unique causal mechanism."
           },
           {
             "id": "factor-4-exercise-5",
@@ -686,14 +686,14 @@ export const QUANT_CURRICULUM_FACTOR_MODELS = {
           {
             "id": "factor-5-exercise-2",
             "level": "interview",
-            "q": "A neutralised signal has zero sample market beta. Is it guaranteed to have zero future market exposure?",
-            "a": "No. Estimation error, changing loadings, sample drift and different future covariance can create nonzero exposure.",
+            "q": "A signal is residualised against the market exposure using an unweighted cross-sectional regression. On the same date, the final portfolio is value-weighted and its weighted market exposure is 0.12. Explain how both statements can be true and specify the calculation needed to assess the portfolio's actual neutrality.",
+            "a": "Unweighted residualisation imposes 1′e=0 and m′e=0 under the ordinary inner product. It does not impose w′(e∘m)=0 for portfolio weights w, so the value-weighted portfolio can retain market exposure 0.12. Compute the final portfolio exposure using its actual signed weights and the same-date market betas; if neutrality is required under those weights, use a matching weighted projection and recheck out of sample.",
             "hints": [
-              "Distinguish sample from population.",
-              "Consider parameter instability.",
-              "Re-estimate and validate out of sample."
+              "Write the unweighted OLS normal equation.",
+              "Write the weighted portfolio exposure separately.",
+              "Identify the inner product that must match the neutrality claim."
             ],
-            "commonWrong": "In-sample orthogonality is not a future guarantee."
+            "commonWrong": "Zero unweighted cross-sectional covariance does not imply zero exposure of a value-weighted portfolio."
           },
           {
             "id": "factor-5-exercise-3",
@@ -710,14 +710,14 @@ export const QUANT_CURRICULUM_FACTOR_MODELS = {
           {
             "id": "factor-5-exercise-4",
             "level": "interview",
-            "q": "Why must signal-combination weights be estimated only within training data?",
-            "a": "Using validation or holdout outcomes to choose weights leaks evaluation information and biases reported performance.",
+            "q": "Two signals are standardised and combined with weights estimated by regression on the full sample, including the final two-year evaluation period. Explain the leakage, state a valid nested estimation sequence, and identify what must be frozen before final evaluation.",
+            "a": "The full-sample regression uses outcomes from the evaluation period to choose combination weights, so the reported final result is selection-contaminated. Estimate scaling, covariance and combination weights using training data; choose regularisation and variants in validation data; freeze the full transformation and weights; then evaluate once on a chronological untouched holdout. Any later adjustment consumes that holdout and requires a new evaluation period.",
             "hints": [
-              "Identify which data determine weights.",
-              "Freeze the estimation period.",
-              "Apply weights only forward."
+              "List every fitted transformation and weight as a learned parameter.",
+              "Assign training, validation and holdout roles.",
+              "Explain why tuning after holdout inspection invalidates the final estimate."
             ],
-            "commonWrong": "A holdout used for tuning is no longer a holdout."
+            "commonWrong": "Signal weights are model parameters and must not be estimated using final-holdout outcomes."
           },
           {
             "id": "factor-5-exercise-5",
@@ -837,14 +837,14 @@ export const QUANT_CURRICULUM_FACTOR_MODELS = {
           {
             "id": "factor-6-exercise-2",
             "level": "interview",
-            "q": "A researcher checks the final holdout weekly and changes the signal after each result. What happens?",
-            "a": "The holdout becomes part of the tuning process and no longer provides an unbiased final evaluation.",
+            "q": "A researcher checks a two-year final holdout every month for 24 months and changes the signal after months 6, 12 and 18. Explain how the information flow changes the holdout's role and propose a valid reporting treatment for the observed result.",
+            "a": "The holdout has repeatedly informed model changes, so it functions as an adaptive validation set rather than an untouched final test. The observed result should be labelled exploratory and the inspection/changes documented. A new chronological period, not previously inspected or used for decisions, is needed for a fresh final evaluation; repeated monthly peeking also requires inference that accounts for sequential selection if formal claims are made.",
             "hints": [
-              "Track each inspection.",
-              "Recognise adaptive selection.",
-              "Use a new untouched period or label the analysis exploratory."
+              "Track each inspection and the changes it informed.",
+              "Reclassify the period according to its actual use, not its label.",
+              "State what would be required for a new final evaluation."
             ],
-            "commonWrong": "Repeated holdout peeking is training."
+            "commonWrong": "A holdout's role is determined by the decisions it informed, not by the date range's name."
           },
           {
             "id": "factor-6-exercise-3",
@@ -861,14 +861,14 @@ export const QUANT_CURRICULUM_FACTOR_MODELS = {
           {
             "id": "factor-6-exercise-4",
             "level": "interview",
-            "q": "Why report turnover and concentration alongside factor-adjusted return?",
-            "a": "They describe implementation burden and dependence on a small set of names; an attractive average can hide fragile concentration and costs.",
+            "q": "Two synthetic portfolios have the same factor-adjusted mean return. Portfolio A has turnover 40% and maximum name weight 3%; portfolio B has turnover 220% and maximum name weight 28%. Explain why the equal adjusted returns do not imply equal research quality, and list the additional comparisons needed.",
+            "a": "The same adjusted mean can conceal very different trading frictions and concentration. Portfolio B may be more sensitive to cost assumptions, capacity, idiosyncratic events and estimation error. Compare gross and net results under consistent turnover-based costs, weight concentration, effective breadth, drawdowns, factor and residual exposures, uncertainty and stability across periods. No single metric establishes overall robustness.",
             "hints": [
-              "Inspect weight changes.",
-              "Measure concentration.",
-              "Report complementary diagnostics."
+              "Compare turnover and concentration before interpreting the shared return.",
+              "Identify implementation and sampling risks implied by the differences.",
+              "Specify complementary diagnostics and cost sensitivity."
             ],
-            "commonWrong": "A single return metric does not describe portfolio robustness."
+            "commonWrong": "Equal average returns do not imply equal robustness when turnover and concentration differ."
           },
           {
             "id": "factor-6-exercise-5",
