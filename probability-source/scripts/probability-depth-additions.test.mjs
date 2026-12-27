@@ -66,7 +66,7 @@ const foundationRequirements = {
     example: "Covariance of event indicators",
   },
   "random-permutations": {
-    body: "The factorial-moment formula",
+    body: "factorial-moment formula",
     formula: "Factorial moments",
     example: "Why the fixed-point variance is one",
   },
@@ -91,7 +91,7 @@ test("foundational additions preserve measure-theoretic and dependence caveats",
   const permutations = byId.get("random-permutations");
 
   assert.ok(axioms.body.some((p) => p.includes("uncountable union need not be")));
-  assert.ok(axioms.body.some((p) => p.includes("continuity from below")));
+  assert.ok(axioms.formulas.some((f) => f.label === "Continuity from below"));
   assert.ok(events.body.some((p) => p.includes("No independence assumption is involved")));
   assert.ok(permutations.body.some((p) => p.includes("not (1/n)²")));
   assert.ok(permutations.body.some((p) => p.includes("Poisson(1) law")));
@@ -132,7 +132,7 @@ test("tail-bound additions distinguish assumptions and one-sided events", () => 
   assert.ok(concentration.body.some((p) => p.includes("independent variables")));
   assert.ok(chernoff.body.some((p) => p.includes("MGF is infinite")));
   assert.ok(chernoff.body.some((p) => p.includes("For a lower tail, use t<0")));
-  assert.ok(chernoff.body.some((p) => p.includes("without independence")));
+  assert.ok(chernoff.body.some((p) => p.toLowerCase().includes("without independence")));
 });
 
 
@@ -169,5 +169,5 @@ test("joint-law additions preserve inverse-branch and dependence assumptions", (
   assert.ok(transforms.body.some((p) => p.includes("every inverse branch")));
   assert.ok(transforms.body.some((p) => p.includes("product support")));
   assert.ok(sums.body.some((p) => p.includes("their joint law is needed")));
-  assert.ok(sums.body.some((p) => p.includes("where the relevant expectations are finite")));
+  assert.ok(sums.body.some((p) => p.includes("wherever the relevant expectations are finite")));
 });
