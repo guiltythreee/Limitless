@@ -4,10 +4,10 @@
 
 ## Current bank status
 
-- Historical catalogue: **652 questions** across 63 published lessons.
-- Current active bank: **618 questions** — 587 multiple-choice and 31 numeric-response.
-- Archived for historical resolution: **34 questions** — 24 multiple-choice and 10 numeric-response.
-- All 638 questions that were active immediately before the redundancy retirements were independently cold-solved. All twenty-two subsequently retired questions were included in that verification; the 616 questions active after those retirements had independently checked answer keys. The subsequently added martingale counterexample was independently verified separately and is recorded below.
+- Historical catalogue: **658 questions** across 63 published lessons.
+- Current active bank: **615 questions** — 584 multiple-choice and 31 numeric-response.
+- Archived for historical resolution: **43 questions** — 33 multiple-choice and 10 numeric-response.
+- An earlier 638-question active baseline was independently cold-solved before the first targeted retirement passes. Later additions have separate, scoped verification records: all 9 martingale questions, all 12 generating-functions questions, and the two latest equally-likely additions have been independently re-derived and regression-checked. This is not a claim that every current question, explanation, distractor, or learning flow has received a fresh end-to-end audit.
 - Correct answer keys are necessary but not sufficient for study readiness. This audit does not yet certify every explanation, distractor, lesson exposition, accessibility path, or cognitive-demand classification.
 
 ## Redundancy decisions
