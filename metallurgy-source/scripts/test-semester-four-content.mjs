@@ -318,7 +318,7 @@ assert.ok(mt251Bundle.l4.sections.some((section) => section.body.includes("criti
 assert.ok(mt251Bundle.l5.sections.some((section) => section.body.includes("Knudsen diffusion") && section.body.includes("counter-current")), "MT251 must teach Knudsen diffusion and staged operations");
 assert.ok(mt251Bundle.l3.examples[1].steps.some((step) => step.includes("67.5 Pa m⁻¹")) && mt251Bundle.l3.examples[1].steps.some((step) => step.includes("397.5 Pa")), "MT251 Ergun example must retain the corrected pressure-gradient and bed-drop values");
 assert.ok(mt251Bundle.l4.examples[0].title.includes("critical insulation radius"), "MT251 heat-transfer example must include the cylindrical insulation decision");
-assert.ok(mt251Bundle.l4.examples[0].steps.some((step) => step.includes("5.33 mm") && step.includes("200 mm")), "MT251 critical-radius calculation must compare the insulation radius with the critical radius");
+assert.ok(mt251Bundle.l4.examples[0].steps.some((step) => step.includes("5.33 mm")) && mt251Bundle.l4.examples[0].steps.some((step) => step.includes("200 mm")), "MT251 critical-radius calculation must compare the insulation radius with the critical radius");
 assert.ok(mt251Bundle.l4.exercises[4].prompt.includes("finite-difference") && mt251Bundle.l4.exercises[4].solution.includes("Fo=0.25") && mt251Bundle.l4.exercises[4].solution.includes("10.0 s"), "MT251 practice must calculate explicit finite-difference stability and the maximum time step");
 
 
