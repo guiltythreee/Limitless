@@ -5,20 +5,6 @@ on:
   push:
     branches:
       - prototype/static-export-build-stage
-  pull_request:
-    paths:
-      - ".github/workflows/prototype-static-export-build-stage.yml"
-      - ".github/workflows/build-and-stage-static-exports.yml"
-      - ".github/prototypes/**"
-      - "scripts/*rsc*"
-      - "worker.js"
-      - "probability-source/next.config.ts"
-      - "logical-reasoning-source/next.config.ts"
-      - "statistics-source/next.config.ts"
-      - "linear-algebra-source/next.config.ts"
-      - "metallurgy-source/next.config.ts"
-      - "tools/typing-next-source/e2e/rsc-predecode.spec.ts"
-      - "tools/typing-next-source/playwright.rsc-predecode.config.ts"
   workflow_dispatch:
 
 permissions:
@@ -30,6 +16,6 @@ jobs:
     uses: ./.github/workflows/build-and-stage-static-exports.yml # zizmor: ignore[self-repository]
     with:
       enable_rsc_guard: true
-      stage_key: ${{ github.event.pull_request.number && format('pr-{0}', github.event.pull_request.number) || github.ref }}
+      stage_key: ${{ format('prototype-{0}', github.run_id) }}
     permissions:
       contents: read
