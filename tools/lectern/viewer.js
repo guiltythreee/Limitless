@@ -468,7 +468,10 @@ export async function openViewer(host, { bookId, store, pdfjs, getProblems, getR
   async function goToOutline(item) {
     const pageNumber = item.p + 1;
     const destination = item.destination;
-    if (destination?.mode !== 'XYZ') {
+    const mode = destination?.mode;
+    const args = destination?.args || [];
+    const supported = ['XYZ', 'Fit', 'FitB', 'FitH', 'FitBH', 'FitV', 'FitBV', 'FitR'];
+    if (!supported.includes(mode)) {
       goTo(pageNumber);
       return;
     }
@@ -479,22 +482,62 @@ export async function openViewer(host, { bookId, store, pdfjs, getProblems, getR
       sizes[pageNumber - 1] = { w: base.width, h: base.height };
       sizePage(pageNumber);
       const pageView = Array.isArray(page.view) ? page.view : [0, 0, base.width, base.height];
-      const [left, top, requestedScale] = destination.args || [];
-      if (Number.isFinite(requestedScale) && requestedScale > 0) {
-        const baseFit = availableWidth() / (sizes[pageNumber - 1]?.w || base.width);
-        setZoom(requestedScale / baseFit);
+      const [a, b, c, d, requestedScale] = mode === 'XYZ'
+        ? [args[0], args[1], null, null, args[2]]
+        : [args[0], args[1], args[2], args[3], null];
+
+      let x = pageView[0];
+      let y = pageView[3];
+      let targetZoom = null;
+      if (mode === 'XYZ') {
+        if (Number.isFinite(a)) x = a;
+        if (Number.isFinite(b)) y = b;
+        if (Number.isFinite(requestedScale) && requestedScale > 0) {
+          targetZoom = requestedScale / (availableWidth() / base.width);
+        }
+      } else if (mode === 'FitH' || mode === 'FitBH') {
+        if (Number.isFinite(a)) y = a;
+        targetZoom = 1;
+      } else if (mode === 'FitV' || mode === 'FitBV') {
+        if (Number.isFinite(a)) x = a;
+        targetZoom = (scroller.clientHeight || base.height) / base.height /
+          (availableWidth() / base.width);
+      } else if (mode === 'Fit' || mode === 'FitB') {
+        targetZoom = 1;
+      } else if (mode === 'FitR') {
+        const left = a, bottom = b, right = c, top = d;
+        if (![left, bottom, right, top].every(Number.isFinite) || right <= left || top <= bottom) {
+          goTo(pageNumber);
+          showHint('This PDF bookmark contains an invalid destination rectangle.');
+          return;
+        }
+        if (typeof base.convertToViewportPoint !== 'function') {
+          goTo(pageNumber);
+          showHint('This PDF bookmark has coordinates that cannot be positioned by this viewer.');
+          return;
+        }
+        const first = base.convertToViewportPoint(left, top);
+        const second = base.convertToViewportPoint(right, bottom);
+        const rectWidth = Math.abs(second[0] - first[0]);
+        const rectHeight = Math.abs(second[1] - first[1]);
+        if (!(rectWidth > 0) || !(rectHeight > 0)) {
+          goTo(pageNumber);
+          return;
+        }
+        const fit = Math.min(availableWidth() / rectWidth, (scroller.clientHeight || rectHeight) / rectHeight);
+        targetZoom = fit / (availableWidth() / base.width);
+        x = left;
+        y = top;
       }
 
+      if (Number.isFinite(targetZoom)) setZoom(targetZoom);
       const viewport = page.getViewport({ scale: scaleFor(pageNumber) });
       if (typeof viewport.convertToViewportPoint !== 'function') {
         goTo(pageNumber);
         showHint('This PDF bookmark has coordinates that cannot be positioned by this viewer.');
         return;
       }
-      const point = viewport.convertToViewportPoint(
-        Number.isFinite(left) ? left : pageView[0],
-        Number.isFinite(top) ? top : pageView[3]
-      );
+      const point = viewport.convertToViewportPoint(x, y);
       goTo(pageNumber);
       scroller.scrollTop = Math.max(0, pageEls[pageNumber - 1].offsetTop + point[1]);
       scroller.scrollLeft = Math.max(0, pageEls[pageNumber - 1].offsetLeft + point[0] - PAGE_PADDING);
