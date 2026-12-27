@@ -590,4 +590,4 @@ The earlier 289-question total already included the nine `random-variables` item
 - The Poisson equality item is mathematically correct, but its explanation uses a truncated series followed by a numerical approximation. A stronger teaching treatment would name the modified Bessel function or show a controlled numerical evaluation; the answer key itself is consistent with the stated rounding.
 - No key mismatch was found in this nine-question slice. This is answer-key cold-solve verification, not a full distractor-quality or cognitive-demand certification.
 
-The cumulative cold-solve inventory is extended by these nine questions. The full-bank cold-solve and complete cognitive-demand/distractor audit remain open.
+The cumulative unique cold-solve set is now **319 of 638 active questions across 28 complete lesson banks**, leaving **319 active questions outside this targeted cold-solve record**. The full-bank cold-solve and complete cognitive-demand/distractor audit remain open.
