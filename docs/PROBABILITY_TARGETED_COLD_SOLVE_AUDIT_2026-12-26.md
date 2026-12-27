@@ -1387,4 +1387,4 @@ All seventeen active items in `simpson-prosecutor` were independently checked, i
 - The multi-select items are logically consistent with their answer arrays. The examples are useful for testing base-rate reasoning, though some numerical variants repeat the same Bayes calculation at different population scales.
 - No answer-key mismatch was found in this seventeen-item bank.
 
-**Updated cumulative unique cold-solve total: 619 of 638 active questions across 63 complete lesson banks.** There are 19 active questions outside this targeted cold-solve record; their bank-level reconciliation is still needed before claiming the full active bank has been cold-solved.
+**Updated cumulative unique cold-solve total: 619 of 638 active questions across the 63 lesson banks.** There are 19 active questions outside this targeted cold-solve record. Although every bank has been represented in the audit, the remaining 19 items have not yet been independently cold-solved; do not treat the 63-bank coverage label as full item-level completion.
