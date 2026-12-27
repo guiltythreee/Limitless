@@ -4036,6 +4036,8 @@ Branch `claude/probability-chapter-1`. All 15 sequence 09 lessons gained an open
 
 - Follow-up audit finding: MT200/WO200 paired public paper loads lacked timeout and reconnect retry; #1633 now implements a shared bounded loader for those routes, MT200 exam loading and paper totals. Exact-head validation and export freshness publication remain pending.
 
-- PR #1633 current exact head: `3a97efa162083146619c92bc149b23f7f5d7acb3`. Its new public-paper recovery regression step passed; full Metallurgy export and browser acceptance are still running. No production export/deploy has occurred.
+- PR #1633 current exact head: `3a97efa162083146619c92bc149b23f7f5d7acb3`. Its new public-paper recovery regression step passed; full Metallurgy regression, five-export staging, isolated asset-tree assembly, site visual acceptance and final Agent evidence all passed. No production export/deploy has occurred.
 
 - PR #1629 final exact-head validation completed on `f383dab967a95e6e0f0d8c7eab98e424c0b7c34b`: all required checks passed; 22 routes / 132 visual cases, zero failures/serious/critical findings, four Probability/Metallurgy desktop/mobile recovery journeys passed. Independent review remains outstanding.
+
+- PR #1633 final exact-head validation completed on `3a97efa162083146619c92bc149b23f7f5d7acb3`: Metallurgy regression, five exact-source exports, isolated asset tree, visual acceptance, tooling and Agent evidence passed. Independent review and post-merge Metallurgy export freshness remain outstanding; no deployment occurred.
