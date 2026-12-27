@@ -38,6 +38,7 @@ export const retiredQuestionKeys: ReadonlySet<string> = new Set([
   "occupancy-coupon:1", // a small-n birthday plug-in duplicates the same collision calculation; retain the canonical 23-person problem.
   "occupancy-coupon:11", // same 5-balls/3-bins no-empty-bin event is counted in advanced-counting:4; retain the exact counting foundation.
   "occupancy-coupon:14", // repeats the coupon-collector P(T>n) inclusion-exclusion template; retain the four-type version.
+  "occupancy-coupon:3", // repeats the standard coupon-collector expectation already represented by the six-face die problem.
 ]);
 
 export const allQuestions: Q[] = lessons.flatMap((l) =>
