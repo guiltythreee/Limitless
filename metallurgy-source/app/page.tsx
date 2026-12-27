@@ -161,7 +161,7 @@ export default function Landing() {
                   <div className="semester-eyebrow">PROGRAMME CORE</div>
                   <h1>Semester 4</h1>
                   <p>Six Metallurgical and Materials Engineering courses, with the complete lesson sequence available in each course.</p>
-                  <p className="semester-four-note" role="note">{SEMESTER_FOUR_CURRICULUM_SCOPE_NOTE}</p>
+                  <p className="semester-four-scope-note" role="note">{SEMESTER_FOUR_CURRICULUM_SCOPE_NOTE}</p>
                 </div>
                 <div className="semester-title-symbol">⚗</div>
               </div>
