@@ -527,7 +527,7 @@
       },
       {
         "name": "Kremser relation for ideal counter-current extraction stages with linear equilibrium",
-        "expr": "x_N/x₀=(E−1)/(E^{N+1}−1)=1/(1+E+⋯+E^N)`, where `E=mV/L"
+        "expr": "`x_N/x₀=(E−1)/(E^{N+1}−1)=1/(1+E+⋯+E^N)`, where E=mV/L"
       }
     ],
     "memorise": [],
