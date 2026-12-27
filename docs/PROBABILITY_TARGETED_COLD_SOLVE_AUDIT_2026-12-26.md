@@ -648,3 +648,33 @@ All nine active items in the `markov` bank were independently solved from their 
 - No keyed-answer mismatch was found. This is answer-key cold-solve verification; distractor quality and full cognitive-demand classification remain separate tasks.
 
 **Updated cumulative unique cold-solve total: 340 of 638 active questions across 30 complete lesson banks.** There are 298 active questions outside this targeted cold-solve record.
+
+
+
+## 31st lesson bank: Order statistics and competing exponentials (11/11)
+
+All eleven active items in `order-statistics` were independently solved from the prompts and distributional assumptions.
+
+| Stable source | Independent verification |
+|---|---|
+| `new-N12` | For three fair dice, (E[M]=\sum_{k=1}^{6}P(M\ge k)=6-\sum_{k=1}^{5}(k/6)^3=6-225/216=1071/216\approx4.9583). |
+| `new-H19` | For three iid Exp(1) variables, the ordered spacings have rates 3, 2, 1. Thus (E[M]=1/3+1/2+1=11/6\approx1.8333). |
+| `new-H21` | The minimum of independent exponentials has cause probability proportional to rate. The rate-1 variable is first with probability (1/(1+2+3)=1/6). |
+| `legacy-425` | For iid Uniform(0,1), the (k)-th order statistic has mean (k/(n+1)); the second-smallest mean is (2/(n+1)). |
+| `new-N29` | For five iid uniforms, (E[X_{(1)}]=1/6) and (E[X_{(5)}]=5/6). Hence expected range is (5/6-1/6=2/3). |
+| `new-K21` | The second-smallest is at most 0.3 iff at least two of five observations are at most 0.3. Thus (1-0.7^5-5(0.3)(0.7)^4=0.47178\approx0.472). |
+| `new-H18` | The sample median exceeds 0.7 iff at least three of five observations exceed 0.7. The binomial tail is (10(0.3)^3(0.7)^2+5(0.3)^4(0.7)+(0.3)^5=0.16308\approx0.163). |
+| `new-P14` | The expected largest of three uniform spacings is (\frac13(1+\frac12+\frac13)=11/18\approx0.6111). The complementary ordered spacings have expectations (5/18) and (2/18), summing to one. |
+| `priority-order-01` | For independent exponential failure times with rates 2, 3 and 4, the rate-2 component fails first with probability (2/(2+3+4)=2/9). |
+| `priority-order-02` | The minimum of five iid Uniform(0,1) values exceeds 0.2 iff all five exceed 0.2, giving (0.8^5=0.32768). |
+| `priority-order-03` | The event that the maximum is below 0.5 and minimum above 0.2 is exactly that all four observations lie in an interval of length 0.3. Probability (0.3^4=0.0081). |
+| `priority-order-04` | The minimum of independent Exp(1) and Exp(3) lifetimes is Exp(4), so its mean is (1/4). |
+
+### Quality observations
+
+- The bank covers discrete and continuous order statistics, expected range and spacings, binomial characterisations of order-statistic events, and competing exponential risks.
+- The two competing-risk questions are not duplicates: one asks for the identity of the first failure, the other for the expected time to the first failure. The two uniform threshold questions also encode distinct events (a minimum threshold versus simultaneous minimum/maximum constraints).
+- Several questions are formula applications rather than proofs. The bank's answer keys are consistent, but these items alone do not supply a proof of the general order-statistic density or exponential-race identities.
+- No answer-key mismatch was found in this 11-item bank.
+
+**Updated cumulative unique cold-solve total: 351 of 638 active questions across 31 complete lesson banks.** There are 287 active questions outside this targeted cold-solve record.
