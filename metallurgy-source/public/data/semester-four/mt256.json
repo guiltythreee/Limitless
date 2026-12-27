@@ -40,7 +40,7 @@
       },
       {
         "name": "First-order step response",
-        "expr": "y(t)=Kx₀[1−exp(−t/τ)]` for zero initial output"
+        "expr": "`y(t)=Kx₀[1−exp(−t/τ)]` for zero initial output"
       },
       {
         "name": "Second-order transfer function",
@@ -52,7 +52,7 @@
       },
       {
         "name": "Approximate 2% settling time",
-        "expr": "t_s≈4/(ζω_n)` for an underdamped second-order response"
+        "expr": "`t_s≈4/(ζω_n)` for an underdamped second-order response"
       },
       {
         "name": "Independent uncertainty propagation",
@@ -132,7 +132,7 @@
     "formulas": [
       {
         "name": "Hydrostatic manometer",
-        "expr": "ΔP=ρ_m g h` (simple single-fluid differential case)"
+        "expr": "`ΔP=ρ_m g h` (simple single-fluid differential case)"
       },
       {
         "name": "Pitot-static velocity",
@@ -148,7 +148,7 @@
       },
       {
         "name": "Totalised volume",
-        "expr": "V=∫Q(t)dt` (or the discrete sum of calibrated flow increments)"
+        "expr": "`V=∫Q(t)dt` (or the discrete sum of calibrated flow increments)"
       }
     ],
     "memorise": [],
@@ -231,7 +231,7 @@
       },
       {
         "name": "Linear thermocouple approximation",
-        "expr": "E≈S(T_h-T_c)` (local approximation only)"
+        "expr": "`E≈S(T_h-T_c)` (local approximation only)"
       },
       {
         "name": "First-order RTD model",
@@ -333,7 +333,7 @@
       },
       {
         "name": "Density",
-        "expr": "ρ=m/V`; specific gravity is a dimensionless density ratio at stated reference temperatures"
+        "expr": "`ρ=m/V`; specific gravity is a dimensionless density ratio at stated reference temperatures"
       },
       {
         "name": "Relative humidity",
@@ -345,11 +345,11 @@
       },
       {
         "name": "Load-cell full-scale output",
-        "expr": "V_FS=S V_ex` (consistent mV/V and mV units)"
+        "expr": "`V_FS=S V_ex` (consistent mV/V and mV units)"
       },
       {
         "name": "Linear load estimate",
-        "expr": "F/F_rated≈V_out/V_FS` after zero correction"
+        "expr": "`F/F_rated≈V_out/V_FS` after zero correction"
       },
       {
         "name": "Normalised measurement error",
@@ -462,7 +462,7 @@
       },
       {
         "name": "Derivative action",
-        "expr": "u_D=K_D(de/dt)` (often filtered in practice)"
+        "expr": "`u_D=K_D(de/dt)` (often filtered in practice)"
       }
     ],
     "memorise": [],
@@ -547,7 +547,7 @@
       },
       {
         "name": "Steady-state gain",
-        "expr": "K=ΔPV/ΔMV` for a suitable step test"
+        "expr": "`K=ΔPV/ΔMV` for a suitable step test"
       },
       {
         "name": "Settling-time estimate for a first-order element",
@@ -555,7 +555,7 @@
       },
       {
         "name": "Controller output",
-        "expr": "u=u_0+K_Pe+K_I∫e dt+K_D(de/dt)` (ideal PID form; practical implementations add limits/filters)"
+        "expr": "`u=u_0+K_Pe+K_I∫e dt+K_D(de/dt)` (ideal PID form; practical implementations add limits/filters)"
       },
       {
         "name": "Loop verification",
