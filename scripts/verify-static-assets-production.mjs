@@ -1,5 +1,6 @@
 import { inspectStaticExportHomepage } from "./verify-static-export-pages.mjs";
 import { homepageScriptPaths } from "./homepage-script-references.mjs";
+import { createFetchWithTimeout } from "./production-smoke-fetch.mjs";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 
@@ -209,14 +210,7 @@ const forbidden = [
 ];
 
 const wait = (milliseconds) => new Promise((resolve) => setTimeout(resolve, milliseconds));
-const REQUEST_TIMEOUT_MS = 15_000;
-
-function fetchWithTimeout(url, options = {}) {
-  return fetch(url, {
-    ...options,
-    signal: options.signal ?? AbortSignal.timeout(REQUEST_TIMEOUT_MS),
-  });
-}
+const fetchWithTimeout = createFetchWithTimeout();
 
 async function fetchUntil(path, predicate, expected) {
   const url = new URL(path, origin);
