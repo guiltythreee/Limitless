@@ -1,3 +1,13 @@
+# Current checkpoint — 27 December 2026 (MT251 tube-bank and convergent-divergent nozzle design)
+
+- Backed up the exact pre-change PR head `daccb14da1bab442add2f8e33eb7ee78e766feb6` as `backup/mt251-correlation-cd-nozzle-before-20261227`.
+- Replaced the supplied-coefficient-only tube-bank practice with a Zukauskas heat-transfer correlation selection for inline and staggered banks. The worked practice uses a five-row correction factor F = 0.93, Re_D = 10⁴ and Pr = Pr_s = 0.70; calculated coefficients are 87.8 W m⁻² K⁻¹ (inline) and 93.6 W m⁻² K⁻¹ (staggered). The lesson explicitly distinguishes heat-transfer correlation from pressure-drop correlation; a general tube-bank pressure-drop correlation remains open.
+- Extended the choked convergent-nozzle practice to a convergent-divergent nozzle. For A_e/A* = 2.00, the supersonic branch gives M_e = 2.197, T_e = 254.4 K, p_e = 46.97 kPa and u_e = 702.5 m s⁻¹; choked mass flow is 0.1808 kg s⁻¹. The example is ideal-gas, isentropic and ideally expanded; it excludes real nozzle losses, shocks/separation and real-gas effects.
+- Updated the canonical source tranche, generated MT251 bundle, exact assertions, cold-solve audit and consolidated academic review. Reproduced the actual parser in `build-semester-four-content.mjs`; MT251 Lesson 3 matches its learner bundle exactly across all four sections, 18 formulas, two worked examples, six exercises and checkpoint.
+- CI has not yet been validated for the final head. Do not treat this increment as complete until the exact-head Metallurgy Content Regression, Metallurgy Regression and relevant build/quality workflows are terminal.
+- Remaining MT251 depth: a general tube-bank pressure-drop correlation, detailed heat-exchanger sizing, vacuum gas load/outgassing and diffusion/ion pump selection, participating-gas radiation, real-stage efficiency and ladle-flow application. Prior transient finite-difference and ideal graphical McCabe–Thiele work remains in place.
+- No merge, export publication or production deployment.
+
 # Current checkpoint — 27 December 2026 (MT251 engineering-flow design calculations)
 
 - Backed up the pre-MT251-edit head `ebe5c9c801154a5992bb2bb7ad7cbf52f91f69dc` as `backup/mt253-mass-balance-closure-wording-before-fix-20261227` before changing lesson content.
