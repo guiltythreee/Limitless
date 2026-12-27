@@ -305,3 +305,44 @@ The numeric item `random-permutations:7` (`random-permutations-b09`) was retired
 - Active: **622 questions** (591 multiple-choice, 31 numeric-response).
 - The 638 questions active before the redundancy passes were all independently cold-solved; the 16 subsequently retired items were included in that check. All 622 remaining active questions therefore have independently checked answer keys.
 - These three banks add item-level cognitive-demand evidence, but the global 63-lesson classification and full lesson-exposition review remain incomplete.
+
+
+### Limit theorems and normal approximation — 9 active items
+
+| Demand category | Count | Evidence/examples |
+|---|---:|---|
+| Conceptual understanding | 1 | The standard-Cauchy counterexample distinguishes finite-variance CLT and finite-mean LLN assumptions from distributions for which neither applies. |
+| Routine foundations | 6 | Chebyshev sample-size guarantee; CLT interval for an IID sample mean; CLT tail for an IID sum; Bernoulli sample-proportion interval; Poisson normal approximation with continuity correction; and binomial normal approximation with continuity correction. |
+| Multi-step reasoning | 2 | Standardising a large sum of Uniform variables and translating its threshold; standardising a die sample mean with the correct standard error. |
+| Unfamiliar applications | 0 | The contexts vary, but the solution pattern is standard normalisation rather than unfamiliar model construction. |
+| Proofs/counterexamples | 0 | The Cauchy item is a conceptual theorem-boundary counterexample, not a proof exercise. |
+| Mixed advanced | 0 | No item combines multiple advanced frameworks. |
+
+The bank has a high routine-calculation share. The Cauchy question contributes an important theorem-boundary distinction, while the discrete continuity-correction problems and continuous-parent CLT problems test different modelling details. However, the several one-step z-standardisation questions should not be treated as advanced merely because their numbers and distributions differ. A later bank-wide balance review should consider whether every such drill earns its place.
+
+### Concentration inequalities — 8 active items
+
+| Demand category | Count | Evidence/examples |
+|---|---:|---|
+| Conceptual understanding | 1 | The union-bound question explicitly withholds dependence information and asks for a guarantee valid under arbitrary dependence. |
+| Routine foundations | 3 | Direct Chebyshev bound, Markov bound, and a Hoeffding substitution with a supplied range. |
+| Multi-step reasoning | 3 | Deriving a binomial Chebyshev tail from its mean and variance; inverting Chebyshev to solve for sample size; and applying Chebyshev to a sample mean using variance scaling. |
+| Unfamiliar applications | 0 | All settings are standard inequality applications. |
+| Proofs/counterexamples | 0 | No standalone proof or counterexample exercise. |
+| Mixed advanced | 1 | Cantelli's one-sided bound is shown to be sharp by constructing a nonnegative two-point distribution attaining equality under the stated moments. |
+
+The forward and inverse sample-mean Chebyshev tasks are complementary rather than exact duplicates: one evaluates a bound at a supplied sample size, while the other solves for the sample size required by a target guarantee. The Cantelli sharpness construction is the bank's strongest item because it demonstrates that the bound cannot be improved using only the given first two moments.
+
+### Chernoff, Hoeffding, and moment-generating bounds — 8 active items
+
+| Demand category | Count | Evidence/examples |
+|---|---:|---|
+| Conceptual understanding | 1 | The binomial exponential-moment question distinguishes (E[2^X]) from (2^{E[X]}) and uses independence to factor the expectation. |
+| Routine foundations | 2 | Direct two-sided Hoeffding substitution and a one-sided Hoeffding tail for a binomial count. |
+| Multi-step reasoning | 3 | Inverting Hoeffding to find the minimum sample size; optimising the exponential Markov bound for a Poisson tail; and optimising the MGF bound for a Gaussian tail. |
+| Unfamiliar applications | 0 | The questions use standard distributional models and Chernoff templates. |
+| Proofs/counterexamples | 0 | No standalone proof/counterexample item. |
+| Mixed advanced | 2 | Multiplicative Chernoff for a sum of independent Bernoulli variables and the relative-entropy Chernoff bound for a binomial tail. |
+
+The two upper-tail Chernoff forms are retained because they expose different parameterisations and levels of information: the multiplicative form uses the mean and relative deviation, while the KL form uses the exact Bernoulli rate function. The Poisson and Gaussian MGF optimisations are also distinct calculations. This bank is more structurally varied than the basic concentration bank, although its items still rely heavily on recognising a named inequality and substituting the correct parameters.
+
