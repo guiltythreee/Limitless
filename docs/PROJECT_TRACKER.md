@@ -4313,3 +4313,11 @@ Branch `claude/probability-chapter-1`. All 15 sequence 09 lessons gained an open
 - Exact-head validation at the code checkpoint: 38 successful checks, 14 skipped, zero failures. Metallurgy Regression Tests and the Semester 4 source/bundle checks passed; all five exact-source exports, clean Metallurgy rebuild, staged Cloudflare asset-tree/Wrangler dry-run, site-wide route/theme/responsive/axe audit and open-source tooling validation passed.
 - No merge, production Worker deployment or export publication. PR #1597 remains draft and must be rechecked against current main and current head before any release decision.
 - Remaining academic/practical gates: confirm the admission cohort and approved curriculum; obtain independent Metallurgical Engineering review; validate MATLAB in a licensed runtime and a real LabVIEW VI; obtain probe-specific high-temperature calibration evidence. MT251 still needs general tube-bank pressure-drop correlation, vacuum gas-load/pump selection, participating-gas radiation and heat-exchanger design.
+
+
+## MT251 Lesson 3 vacuum and tube-bank scope clarification — 27 December 2026
+
+- Added and checked vacuum chamber evacuation/pump sizing with finite line conductance: S_eff = 0.01535 m³ s⁻¹, nominal S_p = 0.0660 m³ s⁻¹, C = 0.020 m³ s⁻¹, for the stated 2.0 m³, 1000→100 Pa, 300 s, zero-gas-load idealisation.
+- Added the supplied-coefficient tube-bank pressure-drop relation ΔP = K_bank(ρU_max²/2), with explicit instruction that K_bank and its reference velocity must match the geometry. A general arrangement/Reynolds-dependent tube-bank pressure-drop correlation is still outstanding.
+- Clarification: the 12.0 kPa numerical worked example is Darcy–Weisbach pressure loss in a turbulent straight pipe using a supplied Darcy factor; it is not a tube-bank pressure-drop result. Added regression assertions to prevent this distinction from being lost.
+- Remaining MT251 flow gaps: measured/real vacuum gas load and outgassing, diffusion/ion pump selection, validated tube-bank pressure-drop correlations, participating-gas radiation and heat-exchanger design.

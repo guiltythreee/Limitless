@@ -491,3 +491,11 @@ A post-remediation comparison of the authored MT251 exercise prompts against `do
 
 
 - MT256-P1 now includes a published-reference/synthetic-reading high-temperature Type K extension and an explicit standards-limitation exercise. NIST Monograph 175 supplies the reference emf/local Seebeck coefficient; ASTM E230/E230M-23a supplies initial wire tolerances. A passing initial-wire tolerance comparison is not evidence that an aged or installed probe remains within tolerance.
+
+
+### MT251 L3 vacuum and tube-bank scope clarification — 27 December 2026
+
+- Added an ideal constant-speed vacuum chamber sizing example with finite line conductance. For V = 2.0 m³, p₀/p₁ = 10, t = 300 s and C = 0.020 m³ s⁻¹, S_eff = 0.01535 m³ s⁻¹ and nominal S_p = 0.0660 m³ s⁻¹. The worked solution explicitly neglects gas load and assumes constant speed; it is not a pump-selection exercise for a real outgassing system.
+- Added the preliminary tube-bank pressure-drop form ΔP = K_bank(ρU_max²/2), requiring a geometry-specific coefficient and reference velocity. No general bank pressure-drop correlation is claimed.
+- The 12.0 kPa numerical worked example is Darcy–Weisbach straight-pipe pressure loss with a supplied Darcy friction factor. It must not be described as tube-bank pressure drop.
+- Remaining MT251 work includes validated tube-bank pressure-drop correlations, real vacuum gas-load/outgassing and diffusion/ion pump selection, participating-gas radiation and full heat-exchanger design.
