@@ -333,6 +333,72 @@ All cues below are **synthetic teaching evidence**. They are deliberately suffic
 | C4 — Fibre-reinforced composite | A polished cross-section shows fibres embedded in a polymer matrix; FTIR has candidate matrix bands; TGA leaves a substantial non-volatile residue. | SEM for fibre architecture, interfaces and defects; FTIR for matrix-family evidence; TGA for mass fractions only when residue chemistry and atmosphere are understood. | TGA residue is not automatically fibre volume fraction; distinguish glass/mineral reinforcement, char, fillers and inorganic ash. Sampling must cover representative fibre/matrix regions. |
 | B5 — Ti-alloy biomedical component | The component is described as a Ti-based implant material. Synthetic XPS survey/high-resolution cues indicate a Ti/O-rich passive surface with adventitious carbon; an AFM map is supplied for nanoscale roughness. | Bulk alloy assay by validated elemental method; XRD for phases where required; XPS for surface chemistry; AFM for topography/roughness; SEM for surface defects and morphology. | Surface oxide chemistry and roughness do not establish biocompatibility, corrosion performance or clinical suitability. Those claims require separately validated tests and applicable standards. |
 
+### M1 — Unknown metallic component: numerical evidence
+
+**AAS calibration for chromium** (absorbance is dimensionless; concentration is in mg L⁻¹):
+
+| Standard concentration (mg L⁻¹) | Absorbance |
+| ---: | ---: |
+| 0 | 0.003 |
+| 5 | 0.065 |
+| 10 | 0.128 |
+| 15 | 0.190 |
+| 20 | 0.253 |
+
+The least-squares line is approximately `A=0.0125c+0.0028`. The unknown digest aliquot gives `A=0.253`. The original alloy sample mass is `0.500 g`; it is digested and made to `100.0 mL`. A `10.0 mL` aliquot is diluted to `50.0 mL`. Calculate the chromium concentration in the diluted aliquot, undo the dilution, and report the original mass fraction. Under the stated assumptions, the rounded result is about `2.00 wt% Cr` (`20,000 mg kg⁻¹`). Assume complete digestion and no analyte loss only for this synthetic exercise.
+
+**XRD and local EDS cues:** using Cu Kα radiation (`λ=1.5406 Å`), candidate powder peaks occur at `2θ=44.7°, 65.0° and 82.3°`; these are consistent with a BCC α-Fe-type phase but do not establish a unique alloy grade. Synthetic SEM/EDS point results (normalised mass%, not certified values) are:
+
+| Region | Fe (mass%) | Cr (mass%) | Mn (mass%) |
+|---|---:|---:|---:|
+| Matrix-rich point | 94.5 | 3.5 | 2.0 |
+| Cr-enriched point | 91.0 | 7.0 | 2.0 |
+
+The local EDS values need not equal the bulk AAS result because the methods sample different volumes and the synthetic points represent local regions.
+
+### P2 — Polymer housing or coating: numerical evidence
+
+**FTIR candidate bands** (cm⁻¹): 3290 (N–H stretch), 2930 (C–H stretch), 1635 (amide I candidate), 1535 (amide II candidate) and 1260 (amide III candidate). Treat the combined pattern as polyamide-family evidence, not a unique grade identification.
+
+**Thermal programme:** nitrogen atmosphere, heating rate `10 °C min⁻¹`. The DSC trace has a broad endothermic feature with onset near `214 °C` and maximum near `222 °C`; a glass-transition baseline step is not resolved in this synthetic trace, so do not report a Tg. TGA mass remaining is:
+
+| Temperature (°C) | 25 | 150 | 250 | 350 | 450 | 600 |
+|---|---:|---:|---:|---:|---:|---:|
+| Mass remaining (%) | 100 | 99 | 97 | 82 | 24 | 8 |
+
+### C3 — Oxide ceramic component: numerical evidence
+
+Synthetic Cu Kα powder peaks (2θ, degrees) include `25.6, 35.1, 37.8, 43.3, 52.6, 57.5 and 66.5` (candidate α-Al₂O₃ reflections) and `28.2, 31.5, 34.2 and 50.2` (candidate monoclinic-ZrO₂ reflections). Treat these as indexing candidates; quantitative phase fractions require an appropriate full-pattern method and reference data.
+
+Synthetic EDS region summaries (normalised atomic%, with oxygen quantification treated cautiously):
+
+| Region | Al (at.%) | Zr (at.%) | O (at.%) |
+|---|---:|---:|---:|
+| Alumina-rich region | 45 | 15 | 40 |
+| Zirconia-rich region | 27 | 25 | 48 |
+
+EDS supports elemental partitioning but cannot alone determine zirconia polymorph or prove crystal structure.
+
+### C4 — Fibre-reinforced composite: numerical evidence
+
+A synthetic segmentation summary (not an attached micrograph) reports 20 measured fibre cross-sections, mean apparent diameter `7.5 μm`, range `6.8–8.2 μm`, and segmented area fractions of 54% fibre, 43% matrix and 3% void. A two-dimensional area fraction estimates volume fraction only under representative stereological sampling and suitable section orientation.
+
+Candidate matrix FTIR bands are `1725, 1240 and 1030 cm⁻¹` (carbonyl and C–O/C–O–C candidates). In separate synthetic TGA runs, the residue at `700 °C` is 61% under nitrogen and 56% after an air run. Do not equate either residue directly with fibre volume fraction: char, fillers, glass/mineral reinforcement and oxidation atmosphere affect the result.
+
+### B5 — Ti-alloy biomedical component: numerical evidence
+
+Synthetic XPS survey composition (atomic%):
+
+| Element | Ti | O | C | Al | V |
+|---|---:|---:|---:|---:|---:|
+| Surface atomic fraction (at.%) | 22 | 50 | 20 | 5 | 3 |
+
+Candidate high-resolution Ti 2p features occur near `458.5 eV` (oxidised Ti⁴⁺-like state) and `454.0 eV` (metallic Ti-like state). Confirm charge referencing, background and fitting constraints before assigning chemical states.
+
+Synthetic AFM summary: scan area `5 μm × 5 μm`, image grid `512 × 512 pixels`, `Ra=8.5 nm` and `Rq=11.2 nm` for one region; a second region gives `Ra=10.7 nm` and `Rq=14.0 nm`. These values describe the supplied synthetic summary only and do not establish implant performance.
+
+**Image-asset boundary:** this data pack contains numerical summaries and text cues only; it does not include actual SEM, AFM or other micrograph/height-map files. Do not present the summaries as images or assign image-interpretation marks until licensed/original image assets, meaningful alt text and an accessible text/table alternative are supplied.
+
 For every case, learners must record the exact question, specimen location and preparation, instrument conditions, calibration/reference source, uncertainty, artefacts, and whether the result is screening evidence or confirmation. Do not invent reference spectra, phase cards, certified values or clinical claims. Where a real reference is needed, cite its source and version in the report.
 
 ## MT256 — Measurements and Control
