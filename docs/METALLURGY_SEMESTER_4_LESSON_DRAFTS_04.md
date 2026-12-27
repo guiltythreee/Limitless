@@ -238,7 +238,7 @@ Route selection depends on ore mineralogy, impurity behaviour, energy availabili
 - Faraday's law: `m_actual=ηMIt/(nF)`.
 - Charge: `Q=It`.
 - Copper converting simplification: `2FeS+3O₂→2FeO+2SO₂`.
-- Slag formation illustration: `FeO+SiO₂→FeSiO₃`.
+- Slag formation illustration: `2FeO+SiO₂→Fe₂SiO₄`.
 
 ### Worked example 1 — Alumina recovery from a bauxite feed
 
