@@ -1709,3 +1709,27 @@ These questions were active in the 638-item pre-redundancy bank and are included
 ## Current cold-solve and archive reconciliation
 
 The source-indexed ledger now covers all **649 historical question entries**. Of these, **638 were active at the pre-redundancy baseline and independently cold-solved**; 22 of those were subsequently archived after the answer-key and redundancy checks. The current bank contains **616 active questions** (585 MCQ, 31 numeric-response) and **33 archived questions** (23 MCQ, 10 numeric-response). All 616 current active keys are independently verified; the archived keys remain available for historical resolution.
+
+
+## Bayesian inference bank — independent cold-solve and redundancy review
+
+All ten source-indexed items in `bayesian-inference` were independently solved, then compared with their keys:
+
+| Stable key | Independent result | Review |
+|---|---|---|
+| `bayesian-inference:0` | (E[pmid D]=9/14) | Correct; one-trial posterior prediction. |
+| `bayesian-inference:1` | Beta(6,4), mean (0.6) | Correct, but a routine posterior-mean plug-in that repeated the same update pattern as the retained boundary case at `:2`; archived after review. |
+| `bayesian-inference:2` | Beta(1,6), mean (1/7) | Correct; retained because the zero-success boundary case exposes the difference from the zero sample proportion. |
+| `bayesian-inference:3` | Posterior variance (4/5=0.8) | Correct; normal-normal precision update. |
+| `bayesian-inference:4` | Integrated predictive variance exceeds plug-in binomial variance | Correct; distinguishes parameter uncertainty from conditional sampling noise. |
+| `bayesian-inference:5` | Posterior (81/92approx0.8804) | Correct; repeated-test likelihood ratios and rare prior odds. |
+| `bayesian-inference:6` | (P(Y_1=Y_2=1mid D)=2/3) | Correct; integrates (p^2), not the square of the posterior mean. |
+| `bayesian-inference:7` | Posterior mean (12/5=2.4) | Correct; normal-normal precision-weighted update. |
+| `bayesian-inference:8` | Posterior rate mean (10/3) | Correct; Gamma-Poisson conjugate update. |
+| `bayesian-inference:9` | Future count predictive variance (100/9) | Correct; total variance adds conditional Poisson noise (20/3) and rate uncertainty (40/9). |
+
+The new `:9` problem replaces the archived `:1` item in the active bank. It requires aggregating exposure and event counts, updating a Gamma rate posterior, scaling to a future two-unit exposure, and applying the law of total variance. The two components are (E[2\lambda\mid D]=20/3) and (operatorname{Var}(2\lambda\mid D)=40/9), so the predictive variance is (100/9). This is a substantive increase in reasoning demand rather than a parameter-only replacement.
+
+The Bayesian lesson was also expanded to derive the Beta posterior from its density kernel, derive the Beta-binomial predictive law by integration, prove the induced covariance of future observations, derive predictive variance by total variance, and state the fixed-rate/conditional-IID assumptions and model-misspecification boundaries. A regression test protects the derivations and the new Gamma-Poisson question.
+
+**Result:** no answer-key mismatch in the ten-item review; one repetitive active question archived; one multi-step Gamma-Poisson predictive problem added. The original key remains resolvable for historical attempts.
