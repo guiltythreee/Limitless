@@ -20,7 +20,7 @@ assert.equal(QUANT_TRADING_STUDIES_REGISTRATION.content.filter((item)=>item.kind
 const registeredQuantLessons = QUANT_TRADING_STUDIES_REGISTRATION.content.filter((item) => item.kind === "lesson");
 const quantLessonModuleIds = new Set([
   "python", "market-microstructure", "market-making", "options-derivatives",
-  "position-sizing-kelly", "quant-interview-prep",
+  "position-sizing-kelly", "quant-interview-prep", "numerical-methods", "monte-carlo-methods",
 ]);
 const expectedQuantLessons = QUANT_TRADING_TOPICS.reduce((sum, topic) =>
   sum + (quantLessonModuleIds.has(topic.id) ? (QUANT_CURRICULUM[topic.id]?.lessons?.length ?? 0) : 0), 0);
@@ -319,3 +319,17 @@ assert.ok(js.includes('limitless:cloud-sync-hydrated')&&js.includes('data-career
 
 
 console.log("Quant Trading workspace: 48 topics, five stages, registration and complete resource coverage passed.");
+
+// Finance-specific numerical computation and Monte Carlo are full authored courses,
+// while their general mathematical foundations remain linked to canonical Mathematics.
+for (const id of ["numerical-methods", "monte-carlo-methods"]) {
+  const course = QUANT_CURRICULUM[id];
+  assert.ok(course, id + " must be registered as a full course");
+  assert.equal(course.lessons.length, 6, id + " must contain six authored lessons");
+  assert.ok(course.lessons.every((lesson) => lesson.worked.length >= 2 && lesson.exercises.length >= 6), id + " lessons need worked examples and substantial practice");
+  assert.ok(course.project.tasks.length >= 5 && course.checkpoint.questions.length >= 8, id + " needs an integrated project and checkpoint");
+  assert.equal(registeredQuantLessons.filter((item) => item.parentId === id).length, 6, id + " lessons must be registered in Studies");
+}
+assert.match(QUANT_CURRICULUM["monte-carlo-methods"].lessons[3].teach.join(" "), /likelihood ratio/);
+assert.match(QUANT_CURRICULUM["monte-carlo-methods"].lessons[4].teach.join(" "), /low-discrepancy/);
+assert.match(QUANT_CURRICULUM["numerical-methods"].lessons[3].teach.join(" "), /stability/);
