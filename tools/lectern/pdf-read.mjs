@@ -50,6 +50,39 @@ export async function readPdfOutline(doc) {
     const tree = await doc.getOutline();
     if (!Array.isArray(tree) || !tree.length) return [];
 
+    const geometryCache = new Map();
+    async function destinationPosition(pageIndex, mode, args) {
+      if (!mode) return null;
+      try {
+        if (!geometryCache.has(pageIndex)) {
+          geometryCache.set(pageIndex, (async () => {
+            const page = await doc.getPage(pageIndex + 1);
+            return { page, viewport: page.getViewport({ scale: 1 }) };
+          })());
+        }
+        const { page, viewport } = await geometryCache.get(pageIndex);
+        if (!(viewport.height > 0) || typeof viewport.convertToViewportPoint !== 'function') return null;
+        const pageView = Array.isArray(page.view) ? page.view : [0, 0, viewport.width, viewport.height];
+        let pointY = 0;
+        if (mode === 'XYZ') {
+          pointY = viewport.convertToViewportPoint(
+            Number.isFinite(args[0]) ? args[0] : pageView[0],
+            Number.isFinite(args[1]) ? args[1] : pageView[3]
+          )[1];
+        } else if (mode === 'FitH' || mode === 'FitBH') {
+          pointY = viewport.convertToViewportPoint(pageView[0], Number.isFinite(args[0]) ? args[0] : pageView[3])[1];
+        } else if (mode === 'FitR') {
+          if (![args[0], args[1], args[2], args[3]].every(Number.isFinite)) return null;
+          const first = viewport.convertToViewportPoint(args[0], args[3]);
+          const second = viewport.convertToViewportPoint(args[2], args[1]);
+          pointY = Math.min(first[1], second[1]);
+        }
+        return Math.max(0, Math.min(1, pointY / viewport.height));
+      } catch {
+        return null;
+      }
+    }
+
     async function resolvePage(item) {
       try {
         let destination = item?.dest;
@@ -68,7 +101,12 @@ export async function readPdfOutline(doc) {
         const args = mode ? destination.slice(2).map(value =>
           value === null ? null : Number.isFinite(value) ? value : null
         ) : [];
-        return { page, ...(mode ? { destination: { mode, args } } : {}) };
+        const position = await destinationPosition(page, mode, args);
+        return {
+          page,
+          ...(mode ? { destination: { mode, args } } : {}),
+          ...(Number.isFinite(position) ? { position } : {})
+        };
       } catch {
         return null;
       }
@@ -94,6 +132,7 @@ export async function readPdfOutline(doc) {
           p: resolvedPage.page,
           title,
           ...(resolvedPage.destination ? { destination: resolvedPage.destination } : {}),
+          ...(Number.isFinite(resolvedPage.position) ? { position: resolvedPage.position } : {}),
           ...(children.length ? { children } : {})
         });
       }
