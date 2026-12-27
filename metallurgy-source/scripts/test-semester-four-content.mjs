@@ -80,6 +80,14 @@ assert.ok(mt253Bundle.l4.formulas.some((item) => item.expr === "2MgO+2CaO+Si→2
 assert.ok(mt253Bundle.l5.sections[1].body.includes("Cadmium") && mt253Bundle.l5.sections[1].body.includes("Cd²⁺+Zn→Cd+Zn²⁺"), "MT253 must teach cadmium by-product cementation");
 assert.ok(mt253Bundle.l6.sections[1].body.includes("Nickel carbonyl refining") && mt253Bundle.l6.sections[1].body.includes("Nickel carbonyl is acutely toxic"), "MT253 must explain nickel carbonyl refining and its industrial safety boundary");
 assert.ok(mt253Bundle.l6.sections[1].body.includes("electrolytic nickel refining"), "MT253 must distinguish nickel electrorefining from electrowinning");
+assert.ok(mt253Bundle.l6.sections[3].body.includes("limiting reactant") && mt253Bundle.l6.sections[3].body.includes("mass-balance closure"), "MT253 must teach a repeatable stoichiometric and balance-closure workflow");
+assert.ok(mt253Bundle.l6.formulas.some((item) => item.name === "Moles from mass" && item.expr === "n=m/M"), "MT253 must expose the mass-to-moles conversion");
+assert.ok(mt253Bundle.l6.formulas.some((item) => item.name === "Limiting-reagent extent" && item.expr.includes("min(n_i/ν_i)")), "MT253 must expose limiting-reagent analysis");
+assert.ok(mt253Bundle.l6.examples[1].title.includes("Multi-component sulphide roasting balance"), "MT253 must include a multi-component roasting worked example");
+assert.ok(mt253Bundle.l6.examples[1].steps.some((step) => step.includes("14.6076 kmol") && step.includes("467.44 kg")), "MT253 roasting example must retain the theoretical oxygen calculation");
+assert.ok(mt253Bundle.l6.examples[1].steps.some((step) => step.includes("3408.2567 kg") && step.includes("100.00%")), "MT253 roasting example must close the unrounded total mass balance");
+assert.ok(mt253Bundle.l6.exercises[1].prompt.includes("250 kg") && mt253Bundle.l6.exercises[2].prompt.includes("percentage excess") && mt253Bundle.l6.exercises[3].prompt.includes("limiting reactant"), "MT253 practice must assess reagent demand, excess and limiting reactants");
+
 const p3DataPack = readSource(new URL("../../docs/METALLURGY_SEMESTER_4_PROJECT_DATA_PACK.md", import.meta.url), "utf8");
 assert.ok(p3DataPack.includes("Instructor validation — reference results, not part of the student handout"), "MT253-P3 reference answers must remain clearly separated from student data");
 assert.ok(p3DataPack.includes("inputs = 1000.00 kg feed") && p3DataPack.includes("Outputs = 277.50 kg matte") && p3DataPack.includes("= **2618.31 kg**"), "MT253-P3 must retain its closed input/output mass-balance check");
