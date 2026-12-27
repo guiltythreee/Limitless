@@ -16,6 +16,7 @@
 - MT251 L4 now contains a five-node explicit finite-difference transient temperature field through 25 s, including the insulated-end update, Fo = 0.25 and Δt_max = 10.0 s. Quantitative radiation practice remains present.
 - MT251 L5 now includes the McCabe–Thiele equilibrium/operating-line staircase for E = 2.0 and three ideal stages. Coordinates: x = 10.000 → 4.667 → 2.000 → 0.667 kg m⁻³; y = 2.333 → 1.000 → 0.333 → 0.000 kg m⁻³.
 - MT256 L1 adds a quantitative guard-band conformity decision; MT256 L3 adds a monochromatic Wien-approximation emissivity correction (1400 K brightness → approximately 1431 K actual at ελ = 0.80 and λ = 1.00 μm).
+- MT256 L3 also adds a NIST Monograph 175 Type K reference check at 1000 °C (41.2756 mV; local S = 38.981 μV °C⁻¹); a 41.2000 mV reading gives a local estimate of 998.1 °C. This does not replace the exact NIST inverse function, probe-specific certificate or current ASTM tolerance review.
 - MT256-P1 data pack already contains full increasing/decreasing triplicate readings and instructor-only regression/residual/repeatability/hysteresis values; academic review corrected to reflect that evidence.
 - Regression assertions added for the MT251 transient/stage construction and MT256 guard-band/pyrometer additions.
 - Manual reproduction of the repository parser confirmed exact source/bundle equality for MT251 L4/L5 and MT256 L1/L3 at code checkpoint 828dcf6bd30ae64b729a96c0db67749889ca56ce.
@@ -40,7 +41,7 @@
 1. Re-fetch current main, PR head, open PRs, checks and repository instructions before continuing.
 2. Check exact-head CI and fix only demonstrated failures. Preserve the existing source/bundle parser contract.
 3. MT251 beyond the just-completed priority still needs deeper tube-bank correlation selection, divergent-nozzle design, vacuum gas-load/outgassing and diffusion/ion-pump selection, participating-gas radiation and heat-exchanger design.
-4. MT256 still needs local MATLAB/LabVIEW access and execution evidence, manufacturer-specific high-temperature calibration data/standards, and independent review of the synthetic measurement datasets.
+4. MT256 still needs local MATLAB/LabVIEW access and execution evidence, probe-specific high-temperature calibration certificates/traceable checks against current ASTM requirements, and independent review of the synthetic measurement datasets.
 5. Keep course profiles in needs-review status until admission-batch scope and independent subject review are resolved. Do not merge or deploy merely because CI is green.
 
 ## Constraints
