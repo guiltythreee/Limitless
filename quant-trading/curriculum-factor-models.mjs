@@ -42,7 +42,7 @@ export const QUANT_CURRICULUM_FACTOR_MODELS = {
             "id": "factor-1-worked-2",
             "level": "interview",
             "q": "For Σf=[[4,1],[1,9]] and β=(1,0.5), compute β'Σfβ.",
-            "a": "4+1+0.25(9)+2(1)(0.5)(1)=6.25.",
+            "a": "4+1+2.25=7.25.",
             "hints": [
               "Write the relevant definition or equation.",
               "Substitute the stated values carefully.",
@@ -104,7 +104,7 @@ export const QUANT_CURRICULUM_FACTOR_MODELS = {
             "id": "factor-1-exercise-4",
             "level": "interview",
             "q": "A two-factor model has B=(1,0.5) and factor covariance [[4,1],[1,9]]. Compute factor variance for one asset.",
-            "a": "β'Σfβ = 4 + 0.5 + 2.25 = 6.75.",
+            "a": "β'Σfβ = 4 + 1 + 2.25 = 7.25.",
             "hints": [
               "Compute Σfβ first.",
               "Multiply by β'.",
