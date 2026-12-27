@@ -420,8 +420,8 @@ The projection coordinates depend on the stated specimen axes, hemisphere and az
 3. **Does Scherrer size necessarily equal particle diameter?**  
    No. It estimates coherent diffraction-domain size; a particle may contain several domains.
 
-4. **What can cause a strong peak to become weak in a rolled specimen?**  
-   Preferred orientation/texture can change the number of crystallites satisfying the diffraction condition.
+4. **Using Worked example 2's projection convention, calculate the unit-circle coordinates for [101] and [111].**  
+   [101]: `θ=45°`, `φ=0°`, so `(x/R,y/R)=(0.4142,0)`. [111]: `θ=54.7356°`, `φ=45°`, so `(x/R,y/R)=(0.3660,0.3660)`. The specimen axes, hemisphere and azimuth convention must be stated because changing them rotates or reflects the plotted coordinates.
 
 5. **Why is a multi-tilt measurement used for residual stress?**  
    It measures lattice-spacing changes with specimen tilt, allowing elastic strain to be separated and related to stress under a validated model.
