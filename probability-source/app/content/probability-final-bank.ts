@@ -4514,6 +4514,19 @@ export const finalQuizBank: Record<string, QuizItem[]> =
       "explanation": "Chebyshev gives P(|X−E[X]|≥6)≤Var(X)/6²=9/36=1/4. The first two moments do not determine a normal distribution, an exact tail probability or nonnegativity. Why the other options are wrong: (A) the first two moments do not determine a normal law. (C) Chebyshev gives an upper bound, not an exact tail probability. (D) a variable with mean 4 and variance 9 can take negative values.",
       "difficulty": "medium",
       "source": "priority-dist-04"
+    },
+    {
+      "question": "An event has an unknown persistent regime. At the start, regimes A and B are equally likely. Conditional on A, each day's event occurs independently with probability 1/4; conditional on B, it occurs independently with probability 3/4. Given that the event did not occur on either of the first two days, what is the probability it also does not occur on day three?",
+      "options": [
+        "0.625",
+        "0.700",
+        "0.750",
+        "0.500"
+      ],
+      "answer": 1,
+      "explanation": "After two non-occurrences, Bayes' rule gives P(A|no event twice) = (1/2)(3/4)^2 / [(1/2)(3/4)^2 + (1/2)(1/4)^2] = 9/10. The predictive probability of another non-occurrence is therefore (9/10)(3/4) + (1/10)(1/4) = 7/10. (A) updates the regime after only one non-occurrence, giving posterior weight 3/4 on A and predictive probability 5/8. (C) assumes regime A is known. (D) incorrectly leaves the regime weights at 1/2 after observing the two non-occurrences.",
+      "difficulty": "hard",
+      "source": "priority-dist-05"
     }
   ],
   "negative-binomial": [
