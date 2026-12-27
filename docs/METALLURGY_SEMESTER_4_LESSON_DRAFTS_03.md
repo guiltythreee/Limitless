@@ -68,10 +68,10 @@ In a real plant, the measured pressure difference may include elevation head, ac
 - Darcy porous-media law: `u=−(k_perm/μ)(dP/dx)`.
 - Pump hydraulic power: `P_h=ρgQH`.
 - Vacuum throughput: `Q_th=pS`; conductance: `C=Q_th/(p_1−p_2)`.
-- Tube-bank maximum velocity: `U_max=U_∞S_n/(S_n−D)` when the transverse gap controls; for a diagonal-limited staggered bank, `U_max=U_∞(S_n/2)/[√((S_n/2)²+S_p²)−D]`.
+- Tube-bank maximum velocity: `U_max=U_∞S_n/(S_n−D); U_max,diag=U_∞(S_n/2)/[√((S_n/2)²+S_p²)−D]`.
 - Jakob staggered-bank friction factor: `f'_s=[0.25+0.118/((S_n−D)/D)^1.08]Re_max^−0.16`.
 - Jakob inline-bank friction factor: `f'_i=[0.044+0.08(S_p/D)/(((S_n−D)/D)^0.43+1.13D/S_p)]Re_max^−0.15`.
-- Jakob gas tube-bank pressure drop: `Δp=2f'G_max²N/ρ(μ_w/μ_b)^0.14`, with `G_max=ρU_max`.
+- Jakob gas tube-bank pressure drop: `G_max=ρU_max; Δp=2f'G_max²N/ρ(μ_w/μ_b)^0.14`.
 - Preliminary tube-bank pressure-drop estimate (supplied geometry-specific coefficient only): `ΔP=K_bank(ρU_max²/2)`.
 - Zukauskas inline tube-bank heat transfer: `Nu_D=F(0.27)Re_D^0.63Pr^0.36(Pr/Pr_s)^0.25`.
 - Zukauskas staggered tube-bank heat transfer: `Nu_D=F[0.35(S_T/S_L)^0.2]Re_D^0.60Pr^0.36(Pr/Pr_s)^0.25`.
