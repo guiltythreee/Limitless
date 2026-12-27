@@ -1060,3 +1060,44 @@ All nine active items in `reliability-hazards` were independently checked.
 - No answer-key mismatch was found.
 
 **Updated cumulative unique cold-solve total: 483 of 638 active questions across 46 complete lesson banks.** There are 155 active questions outside this targeted cold-solve record.
+
+
+## 47th–49th lesson banks: Multivariate normal, copulas, and heavy tails (12/12)
+
+Three complete four-item banks were independently checked.
+
+### Multivariate normal (4/4)
+
+| Stable source | Independent verification |
+|---|---|
+| `new-MVN-01` | (operatorname{Cov}(AX+b)=A\Sigma A^T); the deterministic shift contributes zero covariance. |
+| `new-MVN-02` | For jointly Gaussian variables, zero covariance implies independence. This implication does not hold for arbitrary distributions. |
+| `new-MVN-03` | (operatorname{Var}(Y\mid X=x)=\sigma_Y^2(1-\rho^2)=9(0.75)=6.75), independent of (x). |
+| `new-MVN-04` | (operatorname{Cov}(X+Y,X-Y)=\operatorname{Var}(X)-\operatorname{Var}(Y)=0). The transformed pair remains jointly Gaussian, so (U,V) are independent. |
+
+### Copulas and dependence (4/4)
+
+| Stable source | Independent verification |
+|---|---|
+| `new-COPULA-01` | Sklar's theorem represents a joint distribution using its marginal CDFs and a copula encoding dependence; with continuous margins the copula is unique. |
+| `new-COPULA-02` | For a Gaussian copula with (|\rho|<1), the asymptotic upper- and lower-tail dependence coefficients are zero. |
+| `new-COPULA-03` | Gaussian-copula Kendall correlation is (\tau=(2/\pi)\arcsin(\rho)). At (ho=0.5), (\tau=1/3). |
+| `new-COPULA-04` | The sharp Fréchet–Hoeffding bounds are (max(0,0.8+0.7-1)=0.5\le C(0.8,0.7)\le\min(0.8,0.7)=0.7). |
+
+### Heavy tails and extremes (4/4)
+
+| Stable source | Independent verification |
+|---|---|
+| `new-TAIL-01` | For Pareto tail index (alpha), (E[X^k]<\infty) exactly when (k<\alpha), for positive (k). |
+| `new-TAIL-02` | The maximum scale follows from (nP(X>x)\asymp1), giving (M_n) of order (n^{1/\alpha}). |
+| `new-TAIL-03` | For (1<\alpha<2), the mean is finite but variance infinite. The IID law of large numbers still applies, while the finite-variance Gaussian CLT does not. |
+| `new-TAIL-04` | One-observation exceedance probability is ((2/10)^3=0.008). Independence gives exact maximum exceedance (1-(1-0.008)^{100}). |
+
+### Quality observations
+
+- The multivariate-normal bank correctly uses joint Gaussianity where zero covariance is upgraded to independence.
+- The copula bank distinguishes linear correlation from rank dependence and asymptotic tail dependence; the Fréchet bounds are sharp rather than independence-specific.
+- The heavy-tail bank distinguishes moment existence, maximum scaling, LLN applicability, and exact finite-sample maximum probabilities.
+- No answer-key mismatch was found in these twelve items.
+
+**Updated cumulative unique cold-solve total: 495 of 638 active questions across 49 complete lesson banks.** There are 143 active questions outside this targeted cold-solve record.
