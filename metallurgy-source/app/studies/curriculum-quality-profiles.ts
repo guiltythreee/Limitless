@@ -54,12 +54,12 @@ const mt202Profile: CurriculumQualityProfile = {
 const lessonEvidence = (courseId:string, topicId:string, title:string): CurriculumQualityTopicEvidence => {
  const contentId=courseId+":"+topicId+":lesson";
  return {
-  topicId:courseId+":"+topicId,title,scopeClass:"planned",
+  topicId:courseId+":"+topicId,title,scopeClass:"core",
   sourcePath:"metallurgy-source/public/data/semester-four/"+courseId+".json",
   sourceLocator:topicId,
   evidenceContentId:contentId,
   concepts:[{
-   id:courseId+"-"+topicId+"-core-concept",
+   id:courseId+":"+topicId,
    title,
    archetype:"concept-principle",
    canonicalElements:[
@@ -84,7 +84,7 @@ const semesterFourProfiles: CurriculumQualityProfile[] = SEMESTER_FOUR_COURSES.m
  const courseId=course.code.toLowerCase();
  const outcomes=course.topics.map(topic=>({
   id:courseId+"-"+topic.id,
-  statement:"Explain and apply the concepts and methods taught in "+topic.title+".",
+  statement:"Provisional lesson outcome: explain and apply "+topic.title+"; validate the wording and scope against the admission-batch syllabus.",
   evidence:{
    teaching:[courseId+":"+topic.id+":lesson"],
    demonstration:[courseId+":"+topic.id+":lesson"],
@@ -100,8 +100,8 @@ const semesterFourProfiles: CurriculumQualityProfile[] = SEMESTER_FOUR_COURSES.m
    intendedLearner:"Undergraduate Metallurgical and Materials Engineering learners studying "+course.title+"."
   },
   scope:{
-   identified:course.topics.map(topic=>topic.title),core:[],elective:[],enrichment:[],
-   planned:course.topics.map(topic=>topic.title),exclusions:[],scopeReviewStatus:"pending"
+   identified:course.topics.map(topic=>topic.title),core:course.topics.map(topic=>topic.title),elective:[],enrichment:[],
+   planned:[],exclusions:[],scopeReviewStatus:"pending"
   },
   prerequisites:[],prerequisiteReviewStatus:"pending",references:[],
   outcomes,
@@ -120,6 +120,7 @@ const semesterFourProfiles: CurriculumQualityProfile[] = SEMESTER_FOUR_COURSES.m
   domainRequirements:[
    {id:"lesson-example-exercise-locators",description:"Deterministically verify all six registered lesson nodes, four theory sections, two worked-example locators and six solved exercise locators per topic against the source-owned JSON bundle.",applicability:"required",validationMode:"deterministic",evidenceContentIds:course.topics.map(topic=>courseId+":"+topic.id+":lesson")},
    {id:"formative-checkpoint-locators",description:"Map each authored open-response lesson checkpoint as formative assessment evidence; this does not claim a separate formal assessment or grading system.",applicability:"required",validationMode:"deterministic",evidenceContentIds:course.topics.map(topic=>courseId+":"+topic.id+":lesson")},
+   {id:"provisional-lesson-outcome-review",description:"The mapped outcome wording is provisional and derived from the authored lesson topic; a subject owner must replace or confirm it against the admission-batch syllabus and course outcomes.",applicability:"required",validationMode:"human-approval",evidenceContentIds:course.topics.map(topic=>courseId+":"+topic.id+":lesson")},
    {id:"worked-example-completeness",description:"Subject reviewers inspect both source-owned worked examples per lesson for method selection, problem setup, meaningful intermediate reasoning, interpretation, units/conditions and result checks; locator presence alone is not a quality pass.",applicability:"required",validationMode:"human-approval",evidenceContentIds:course.topics.map(topic=>courseId+":"+topic.id+":lesson")},
    {id:"metallurgical-engineering-interpretation",description:"Independent subject review checks that models, mechanisms, process-property relationships, diagrams and engineering interpretations are technically correct and appropriate to the course.",applicability:"required",validationMode:"human-approval",evidenceContentIds:course.topics.map(topic=>courseId+":"+topic.id+":lesson")},
    {id:"quantitative-units-and-assumptions",description:"Review calculations for dimensional consistency, standard engineering units, stated assumptions, boundary conditions and result checks.",applicability:"required",validationMode:"human-approval",evidenceContentIds:course.topics.map(topic=>courseId+":"+topic.id+":lesson")},
@@ -128,7 +129,7 @@ const semesterFourProfiles: CurriculumQualityProfile[] = SEMESTER_FOUR_COURSES.m
   accessibilityReview:{status:"pending"},
   sourceEvidence:{sourcePaths:["metallurgy-source/app/semester-four-courses.ts","metallurgy-source/public/data/semester-four/"+courseId+".json","metallurgy-source/scripts/test-semester-four-content.mjs"]},
   review:{profileStatus:"draft",independentSampleStatus:"pending"},
-  evidenceGranularity:"Outcome teaching, demonstration, practice and formative-assessment evidence resolves to the existing registered lesson node; its checkpoint locator is `checkpoint`. Topic evidence maps the two source-owned worked examples and six solved exercises by their actual JSON array locators; nested items have no separately authored stable IDs, so no synthetic IDs are invented. Example completeness and correctness remain human-review gates. Lesson checkpoints are formative assessment evidence, not a separate formal assessment system. No formal assessment IDs, reference claims or learner progress records are invented."
+  evidenceGranularity:"Topic evidence classifies the currently authored lesson topics as proposed core scope while scopeReviewStatus remains pending; this is not an approved syllabus classification. Outcome statements are provisional and require subject-owner confirmation. Outcome teaching, demonstration, practice and formative-assessment evidence resolves to the existing registered lesson node; its checkpoint locator is `checkpoint`. Topic evidence maps the two source-owned worked examples and six solved exercises by their actual JSON array locators; nested items have no separately authored stable IDs, so no synthetic IDs are invented. Example completeness and correctness remain human-review gates. Lesson checkpoints are formative assessment evidence, not a separate formal assessment system. No formal assessment IDs, reference claims or learner progress records are invented."
  } satisfies CurriculumQualityProfile;
 });
 
