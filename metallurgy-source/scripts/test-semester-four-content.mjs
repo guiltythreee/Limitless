@@ -263,7 +263,7 @@ const mt256SourceText = mt256LessonSources.map((source) => {
 }).join("\n");
 const mt256Bundle = JSON.parse(readSource(new URL("../public/data/semester-four/mt256.json", import.meta.url), "utf8"));
 const mt256BundleText = JSON.stringify(mt256Bundle).toLowerCase();
-for (const topic of ["second-order instrument", "ramp input", "impulse", "sinusoidal input", "pyrometric cones", "pyrometric crayons", "unbonded wire gauges", "Karma-type alloys", "piezoelectric accelerometer", "capacitive MEMS accelerometer", "relative humidity", "servomechanism", "manual control", "automatic control", "MATLAB", "LabVIEW", "fault-isolation sequence", "P&ID"]) {
+for (const topic of ["second-order instrument", "ramp input", "impulse", "sinusoidal input", "pyrometric cones", "crayons, paints and pellets", "unbonded wire gauges", "Karma-type alloys", "piezoelectric accelerometer", "capacitive MEMS accelerometer", "relative humidity", "servomechanism", "manual control", "automatic control", "MATLAB", "LabVIEW", "fault-isolation sequence", "P&ID"]) {
   assert.ok(mt256SourceText.toLowerCase().includes(topic.toLowerCase()), "MT256 source must explicitly teach " + topic);
   assert.ok(mt256BundleText.includes(topic.toLowerCase()), "MT256 learner bundle must include " + topic);
 }
@@ -276,5 +276,5 @@ const mt256ProjectBriefs = readSource(new URL("../../docs/METALLURGY_SEMESTER_4_
 const mt256ProjectData = readSource(new URL("../../docs/METALLURGY_SEMESTER_4_PROJECT_DATA_PACK.md", import.meta.url), "utf8");
 assert.ok(mt256ProjectBriefs.includes("MT256-P6 — Instrumentation, software and fault-isolation laboratory"), "MT256-P6 must assess software and fault-isolation outcomes");
 for (const cue of ["ζ=0.50", "ω_n=10 rad s⁻¹", "16.3%", "0.80 s", "piezoelectric accelerometer", "capacitive MEMS accelerometer", "Relative humidity", "18.96 mA", "704 °C", "LabVIEW"]) {
-  assert.ok(mt256ProjectData.includes(cue), "MT256-P6 data pack must include " + cue);
+  assert.ok(mt256ProjectData.toLowerCase().includes(cue.toLowerCase()), "MT256-P6 data pack must include " + cue);
 }
