@@ -201,7 +201,7 @@ assert.equal(QUANT_TRADING_TOPICS.length, 48);
 assert.equal(quantTrading.content.filter((item) => item.kind === "topic").length, QUANT_TRADING_TOPICS.length);
 const quantLessonModuleIds = new Set([
   "python", "market-microstructure", "market-making", "options-derivatives",
-  "position-sizing-kelly", "quant-interview-prep", "numerical-methods", "monte-carlo-methods", "portfolio-optimization", "econometrics",
+  "position-sizing-kelly", "quant-interview-prep", "numerical-methods", "monte-carlo-methods", "portfolio-optimization", "econometrics", "execution-transaction-costs",
 ]);
 assert.equal(quantTrading.content.filter((item) => item.kind === "lesson").length,
   QUANT_TRADING_TOPICS.reduce((sum, topic) =>

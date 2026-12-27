@@ -4074,7 +4074,7 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
         "capabilities": [
           "theory"
         ]
-      }
+      },
       {
         "id": "execution-transaction-costs:lesson:lesson-2-spread-temporary-impact-and-permanent-impact",
         "kind": "lesson",
@@ -4083,7 +4083,7 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
         "capabilities": [
           "theory"
         ]
-      }
+      },
       {
         "id": "execution-transaction-costs:lesson:lesson-3-twap-vwap-and-participation-schedules",
         "kind": "lesson",
@@ -4092,7 +4092,7 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
         "capabilities": [
           "theory"
         ]
-      }
+      },
       {
         "id": "execution-transaction-costs:lesson:lesson-4-the-almgren-chriss-risk-cost-framework",
         "kind": "lesson",
@@ -4101,7 +4101,7 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
         "capabilities": [
           "theory"
         ]
-      }
+      },
       {
         "id": "execution-transaction-costs:lesson:lesson-5-child-order-choice-fill-uncertainty-and-execution-risk",
         "kind": "lesson",
@@ -4110,7 +4110,7 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
         "capabilities": [
           "theory"
         ]
-      }
+      },
       {
         "id": "execution-transaction-costs:lesson:lesson-6-transaction-cost-analysis-and-empirical-validation",
         "kind": "lesson",
@@ -4119,7 +4119,7 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
         "capabilities": [
           "theory"
         ]
-      }
+      },
       {
         "id": "portfolio-optimization",
         "kind": "topic",
