@@ -242,7 +242,7 @@ export async function openViewer(host, { bookId, store, pdfjs, getProblems, getR
       contentsEntryControls = [];
       const appendEntries = (items, depth = 0) => {
         for (const item of items) {
-          const entry = button(`Page ${item.p + 1} · ${item.title}`, `Go to page ${item.p + 1}: ${item.title}`, () => goTo(item.p + 1));
+          const entry = button(`Page ${item.p + 1} · ${item.title}`, `Go to page ${item.p + 1}: ${item.title}`, () => { void goToOutline(item); });
           entry.classList.add('lc-workspace-item', 'lc-contents-item');
           entry.style.setProperty('--lc-outline-depth', String(depth));
           entry.dataset.page = String(item.p + 1);
@@ -460,6 +460,47 @@ export async function openViewer(host, { bookId, store, pdfjs, getProblems, getR
       setTimeout(() => note.classList.remove('is-flash'), 1800);
     }
   };
+
+  // PDF outline destinations use PDF user-space coordinates (origin at the
+  // lower-left). Convert XYZ destinations through PDF.js's viewport so crop
+  // boxes and page rotation are respected instead of treating PDF points as
+  // CSS pixels. Other destination modes still navigate to their page start.
+  async function goToOutline(item) {
+    const pageNumber = item.p + 1;
+    const destination = item.destination;
+    if (destination?.mode !== 'XYZ') {
+      goTo(pageNumber);
+      return;
+    }
+
+    try {
+      const page = await doc.getPage(pageNumber);
+      const base = page.getViewport({ scale: 1 });
+      const pageView = Array.isArray(page.view) ? page.view : [0, 0, base.width, base.height];
+      const [left, top, requestedScale] = destination.args || [];
+      if (Number.isFinite(requestedScale) && requestedScale > 0) {
+        const baseFit = availableWidth() / (sizes[pageNumber - 1]?.w || base.width);
+        setZoom(requestedScale / baseFit);
+      }
+
+      const viewport = page.getViewport({ scale: scaleFor(pageNumber) });
+      if (typeof viewport.convertToViewportPoint !== 'function') {
+        goTo(pageNumber);
+        showHint('This PDF bookmark has coordinates that cannot be positioned by this viewer.');
+        return;
+      }
+      const point = viewport.convertToViewportPoint(
+        Number.isFinite(left) ? left : pageView[0],
+        Number.isFinite(top) ? top : pageView[3]
+      );
+      goTo(pageNumber);
+      scroller.scrollTop = Math.max(0, pageEls[pageNumber - 1].offsetTop + point[1]);
+      scroller.scrollLeft = Math.max(0, pageEls[pageNumber - 1].offsetLeft + point[0] - PAGE_PADDING);
+    } catch {
+      goTo(pageNumber);
+      showHint('Could not position this PDF bookmark precisely; opened its page instead.');
+    }
+  }
   pageInput.addEventListener('change', () => goTo(pageInput.value));
   pageInput.addEventListener('keydown', e => { if (e.key === 'Enter') { goTo(pageInput.value); scroller.focus(); } });
   scroller.addEventListener('scroll', onScroll, { passive: true });
