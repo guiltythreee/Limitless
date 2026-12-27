@@ -143,3 +143,29 @@ This section is the running record for PR #1621. New curriculum edits should app
 - The two Options Lesson 7 exercise revisions must not be represented as completion or academic approval of all 15 courses.
 - The Factor Models module is a separate Quant Trading module; it is not the target of the Options volatility-surface review. Keep future work assigned to its actual curriculum section and do not mix it into Options or the canonical Mathematics workflow.
 - PR #1621 remains draft and unmerged in this record. No production deployment is recorded. Before merging the entire PR, review its full cross-module scope, obtain a clean exact-head CI result, and complete the appropriate content/contract checks. Continue to preserve canonical Mathematics ownership of general mathematical foundations.
+
+
+## 12. Dated follow-up audit — 2026-12-27
+
+### Options volatility-surface theory deepening
+
+- Re-audited the actual Lesson 7 body and independently recalculated its total-variance, raw-SVI, calendar, nonuniform-strike convexity, quote-weighting, effective-delta, Durrleman-factor and Dupire sensitivity exercises. The checked numerical answers were consistent.
+- Identified a substantive teaching gap: calibration, parameter identifiability and interpolation/extrapolation were named in the lesson and project but were not developed to the same standard as the static-arbitrage material.
+- Expanded `quant-trading/curriculum-options-derivatives.mjs` with an explicit weighted calibration objective, bid–ask dead-zone and robust-loss alternatives, consistent price/volatility residual units, raw-SVI weak-identification risks, multi-start/sensitivity diagnostics, separation of fit and arbitrage penalties, maturity interpolation in total variance at fixed forward log-moneyness, arbitrage-aware strike interpolation, and controlled wing/maturity extrapolation.
+- Added regression assertions in `quant-trading/quant-trading.test.mjs` requiring explicit calibration-objective, identifiability, monotone-maturity interpolation and Lee-bound extrapolation coverage.
+- These are theory-depth corrections to Options Lesson 7, not a claim that the full Options course or all Quant Trading modules have been certified.
+
+### Cross-module and renderer spot checks
+
+- Inspected the PR's changed-file inventory, Studies registration, Quant Trading curriculum aggregation, learner-facing lesson renderer, lab-solution mapping and relevant regression assertions.
+- Confirmed the renderer exposes progressive hints, misconception feedback, opening problems, desk workflows, failure cases and explicit solution keys for additional labs; the registration derives lesson nodes from the authored curriculum modules.
+- Spot-checked the Factor Models module and its tests as a separate course. Its six lessons, 49 exercises, stable exercise IDs, progressive hints, project and checkpoint are guarded by explicit structural tests. This spot check is not a full subject-matter audit of that course.
+- The PR-wide review remains incomplete; the changed scope spans 20 files and 4,085 additions, so the two Options edits cannot be used as evidence that all 15 modules are academically ready.
+
+### Exact-head CI snapshot before the latest content/test commits
+
+- On exact head `4f8da792edbe3812d341e2102613dfc483d33c44`, 14 workflow runs had succeeded, one was intentionally skipped, and two workflows were still in progress; no failures were reported.
+- In Open-source tooling validation, the browser-quality, workflow-security, Python-verifier and other completed jobs passed; the EPUB quality job was still auditing real-world fixtures.
+- In Site Visual Quality Acceptance, all five exact-source module exports and the isolated asset-staging/registry checks passed; the final route/theme/responsive/accessibility baseline was still running.
+- The Options theory update and its new regression assertions created later commits. The snapshot above does not certify those commits. The repository inventory update itself also creates a new head and requires a fresh exact-head CI run.
+- PR #1621 remains draft, open and unmerged. No production export or deployment has been performed.
