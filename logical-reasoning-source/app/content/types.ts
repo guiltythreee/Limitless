@@ -34,20 +34,20 @@ export type Lesson = {
   quiz: QuizItem[];
 };
 
-export type Rank = { num: number; name: string; detail: string };
+export type ChapterNumber = { num: number };
 
 // Internal ordering metadata for the ten chapters; learners see ordinary chapter numbers.
-export const ranks: Rank[] = [
-  { num: 9, name: "Initiate", detail: "Statements, connectives, truth tables and logical equivalence" },
-  { num: 8, name: "Observer", detail: "Conditionals, contrapositives and valid arguments" },
-  { num: 7, name: "Apprentice", detail: "Quantifiers, negation and categorical syllogisms" },
-  { num: 6, name: "Diviner", detail: "Truth-teller puzzles, case analysis and proof by contradiction" },
-  { num: 5, name: "Adept", detail: "Ordering, seating and grid puzzles as constraint problems" },
-  { num: 4, name: "Arithmetician", detail: "Number sequences, patterns and modular reasoning" },
-  { num: 3, name: "Scholar", detail: "Induction, invariants and extremal arguments" },
-  { num: 2, name: "Theoretician", detail: "Games, strategy and backward induction" },
-  { num: 1, name: "Sage", detail: "Estimation, Fermi reasoning and sanity checks" },
-  { num: 0, name: "Archon", detail: "Interview-style brain teasers and mixed problem sets" },
+export const chapters: ChapterNumber[] = [
+  { num: 9 },
+  { num: 8 },
+  { num: 7 },
+  { num: 6 },
+  { num: 5 },
+  { num: 4 },
+  { num: 3 },
+  { num: 2 },
+  { num: 1 },
+  { num: 0 },
 ];
 
 export const pad2 = (n: number) => String(n).padStart(2, "0");
