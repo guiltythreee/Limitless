@@ -689,3 +689,78 @@ The random-sum mean and variance problems are retained together because they req
 | Mixed advanced | 0 | No mixed advanced item. |
 
 The positive- and negative-covariance continuous examples use different support geometries; they are not parameter-only variants.
+
+
+### Negative-binomial and geometric waiting times — 10 active items
+
+| Demand category | Count | Evidence/examples |
+|---|---:|---|
+| Conceptual understanding | 1 | Interpreting the sum of independent geometric waiting times as a negative-binomial count. |
+| Routine foundations | 6 | Third success at a specified trial, expected/variance number of failures, a die's third six, and a finite-horizon success probability. |
+| Multi-step reasoning | 3 | Convolution of independent geometric variables, sequential stages with different success rates, and conditional remaining waiting time. |
+| Unfamiliar applications | 0 | No separate unfamiliar application. |
+| Proofs/counterexamples | 0 | No standalone proof/counterexample item. |
+| Mixed advanced | 0 | No mixed advanced item. |
+
+Two parameter-only negative-binomial PMF examples were already retired. The active bank still has a relatively high routine share; the conditional waiting-time and convolution questions are its stronger reasoning items.
+
+### Generating functions and characteristic functions — 15 active items
+
+| Demand category | Count | Evidence/examples |
+|---|---:|---|
+| Conceptual understanding | 5 | Parity extraction from (G(-1)), PGF products under independence, characteristic-function existence, characteristic-function products, and Lévy continuity. |
+| Routine foundations | 10 | MGF derivatives, PGF coefficient extraction, Poisson moments, scaling, Poisson superposition, and thinning. |
+| Multi-step reasoning | 0 | No current item requires a substantial multi-step derivation. |
+| Unfamiliar applications | 0 | No distinct unfamiliar application. |
+| Proofs/counterexamples | 0 | No standalone proof/counterexample item. |
+| Mixed advanced | 0 | No mixed advanced item. |
+
+**Quality concern:** this bank is too routine-heavy for the stated target distribution. The characteristic-function items are valuable, but several MGF/PGF questions ask only for a derivative, coefficient, or one-line substitution. A focused redundancy pass is warranted; the bank should retain representative transform foundations and favour problems that use transforms to derive distributions, tail probabilities, or limit results.
+
+### Limit theorems and normal approximation — 9 active items
+
+| Demand category | Count | Evidence/examples |
+|---|---:|---|
+| Conceptual understanding | 1 | The standard Cauchy average as a counterexample to ordinary finite-variance concentration. |
+| Routine foundations | 4 | Chebyshev sample-size guarantee, IID sample-mean CLT, IID sum CLT, and continuity-corrected binomial normal approximation. |
+| Multi-step reasoning | 4 | Proportion concentration, Poisson continuity correction, die sample-mean approximation, and a uniform-sum approximation. |
+| Unfamiliar applications | 0 | No separate unfamiliar application. |
+| Proofs/counterexamples | 0 | No standalone proof/counterexample item beyond the heavy-tail counterexample. |
+| Mixed advanced | 0 | No mixed advanced item. |
+
+The two CLT prompts now explicitly state IID assumptions. The Cauchy item is retained because it tests a failure mode rather than another Gaussian approximation.
+
+### Deeper limit theorems and asymptotic methods — 10 active items
+
+| Demand category | Count | Evidence/examples |
+|---|---:|---|
+| Conceptual understanding | 3 | Convergence in distribution versus probability, convergence in probability versus almost sure convergence, and failure of expectation convergence. |
+| Routine foundations | 1 | CLT approximation for an exponential sum. |
+| Multi-step reasoning | 4 | Studentisation with Slutsky, continuous mapping, delta method, and asymptotic sample-median variance. |
+| Unfamiliar applications | 0 | No separate unfamiliar application. |
+| Proofs/counterexamples | 1 | Characteristic-function derivation of the classical CLT. |
+| Mixed advanced | 1 | Strong-law derivation of the geometric-mean limit. |
+
+The rare-event and convergence counterexamples are retained because they distinguish modes of convergence that are often incorrectly conflated.
+
+### Chernoff and Hoeffding bounds — 8 active items
+
+| Demand category | Count | Evidence/examples |
+|---|---:|---|
+| Conceptual understanding | 1 | Recognising the Chernoff optimisation as minimising an exponential moment bound. |
+| Routine foundations | 4 | Hoeffding substitution, minimum sample size, Gaussian Chernoff value, and a binomial exponential moment. |
+| Multi-step reasoning | 3 | Optimising a Poisson Chernoff bound, multiplicative Chernoff evaluation, and relative-entropy comparison. |
+| Unfamiliar applications | 0 | No separate unfamiliar application. |
+| Proofs/counterexamples | 0 | No standalone proof/counterexample item. |
+| Mixed advanced | 0 | No mixed advanced item. |
+
+### Concentration inequalities — 8 active items
+
+| Demand category | Count | Evidence/examples |
+|---|---:|---|
+| Conceptual understanding | 1 | Dependence-robust union bound with no independence assumption. |
+| Routine foundations | 4 | Markov, Chebyshev, and Hoeffding substitutions. |
+| Multi-step reasoning | 2 | Sample-size guarantee for the sample mean and a sample-mean Chebyshev calculation. |
+| Unfamiliar applications | 0 | No separate unfamiliar application. |
+| Proofs/counterexamples | 1 | Sharpness of Cantelli's inequality via an extremal two-point distribution. |
+| Mixed advanced | 0 | No mixed advanced item. |
