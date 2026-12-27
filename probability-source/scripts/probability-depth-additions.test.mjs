@@ -175,9 +175,9 @@ test("joint-law additions preserve inverse-branch and dependence assumptions", (
 
 const stochasticProcessRequirements = {
   "markov-chain-analysis": {
-    body: "A stationary distribution is a fixed point of the transition operator",
-    formula: "Detailed balance",
-    example: "A stationary distribution need not be a limit",
+    body: "For a finite irreducible chain with stationary distribution π, the mean first positive return time",
+    formula: "Mean return time",
+    example: "Mean return time from stationary mass",
   },
   "poisson-processes": {
     body: "A homogeneous Poisson process has N(0)=0",
@@ -210,6 +210,7 @@ test("stochastic-process additions preserve theorem assumptions and boundary cas
   const martingales = byId.get("martingales");
 
   assert.ok(markov.body.some((p) => p.includes("periodicity or reducibility")));
+  assert.ok(markov.body.some((p) => p.includes("Periodicity does not invalidate this expected-return identity")));
   assert.ok(markov.examples.some((example) => example.steps.some((step) => step.includes("periodic with period 2"))));
   assert.ok(markov.body.some((p) => p.includes("Detailed balance is a useful sufficient condition")));
   assert.ok(poisson.body.some((p) => p.includes("successive inter-arrival times are IID exponential")));
