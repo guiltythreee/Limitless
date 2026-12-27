@@ -197,9 +197,9 @@ const mt255LessonSources = [1, 2, 3, 4, 5, 6].map((n) => readSource(new URL(`../
 const mt255SourceText = mt255LessonSources.map((source) => {
   const start = source.indexOf("# MT255 —");
   if (start < 0) return "";
-  const end = source.indexOf("\\n# MT256 —", start);
+  const end = source.indexOf("\n# MT256 —", start);
   return source.slice(start, end < 0 ? source.length : end);
-}).join("\\n");
+}).join("\n");
 const mt255Bundle = JSON.parse(readSource(new URL("../public/data/semester-four/mt255.json", import.meta.url), "utf8"));
 const mt255BundleText = JSON.stringify(mt255Bundle).toLowerCase();
 for (const topic of ["TGA–MS", "GC–MS", "heated transfer line", "Δv=±1", "ΔS=0", "Laporte", "deuterium continuum", "Zeeman correction", "LOD≈3σ_blank/m", "tip convolution", "constant-current mode", "constant-height mode", "scanning-probe microscopy"]) {
