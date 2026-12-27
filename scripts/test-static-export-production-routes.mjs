@@ -318,6 +318,7 @@ test("docs-only and release-dispatch contract changes do not request a redundant
     ".github/workflows/dispatch-cloudflare-deploy.yml",
     "scripts/test-static-export-production-routes.mjs",
     "scripts/verify-static-assets-production.mjs",
+    "scripts/production-smoke-fetch.mjs",
   ], "only repository documentation, agent instructions and release validation scripts may be ignored");
   assert.ok(!ignoredPaths.includes("**/*.md"), "module-owned markdown content must still trigger a release");
   assert.ok(!ignoredPaths.includes("metallurgy-source/**"), "course source changes must still trigger the freshness-gated release");
