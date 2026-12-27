@@ -1754,3 +1754,22 @@ The stochastic-process extension increases from 36 to **37 active questions**; t
 ## Latest source reconciliation after martingale addition
 
 The canonical source now contains **651 historical entries**, **617 active questions** (586 MCQ, 31 numeric-response), and **34 archived questions** (24 MCQ, 10 numeric-response). The new counterexample was independently verified above; it is not included in the earlier 638-question pre-retirement cold-solve batch.
+
+
+## Martingale bank — independent nine-question mathematical audit
+
+All nine active martingale questions were re-solved from their stated probability models and theorem assumptions. The answer indices below match the current source keys.
+
+| Source | Independent result | Assumption / reasoning check |
+|---|---|---|
+| `new-J16` | Option D (index 3) | `Mₙ=E[X|Fₙ]` is a martingale by the tower property for integrable X and an increasing filtration. |
+| `new-J18` | Option C (index 2): upper exit probability (1/3) | Fair walk between −2 and +4; bounded stopped process, so the bounded-exit limiting argument is justified. |
+| `legacy-467` | Option B (index 1) | First hit of +1 is a.s. finite but has infinite expected duration; the usual bounded/integrable optional-stopping hypotheses do not follow. The terminal value is the integrable constant 1. |
+| `new-N44` | Option A (index 0): expected exit time 15 | For a fair walk starting at 0 between −3 and +5, upper-exit probability is (3/8), and (E[S_T^2]=25(3/8)+9(5/8)=15=E[T]). The finite expected exit time and bounded stopped position justify the limiting argument. |
+| `new-K36` | Option C (index 2): expected hitting time 25 | Drift is (0.6-0.4=0.2); positive drift gives finite expected hitting time, and Wald's identity yields (5=0.2E[T]). The source explanation supplies an exponential-tail justification. |
+| `new-J17` | Option B (index 1): expected red fraction (1/3) | The red fraction is a martingale under the stated Pólya-urn reinforcement rule; its expectation remains the initial fraction. |
+| `new-J19` | Option A (index 0): probability (8/15) | For (p=2/3,q=1/3), ((q/p)^{S_n}) is a martingale. Stopping at −1 or +3 gives boundary values 2 and (1/8); the stopped process is bounded. |
+| `new-K24` | Option D (index 3): expected waiting time 20 | The pattern HTHT has proper border length 2 and full border length 4; the overlap formula gives (2^2+2^4=20). |
+| `new-MART-09` | Option B (index 1) | All unconditional means are zero, but (E[M_2\mid F_1]=0\ne M_1=ε) on every outcome. |
+
+No answer-index mismatch was found in this independent pass. A regression test now checks all nine active source keys, the derived numerical results, and the critical optional-stopping assumptions. These checks have been added to the test suite but are **not yet reported as executed or passed**; exact-head CI is still required.
