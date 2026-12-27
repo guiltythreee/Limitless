@@ -4033,3 +4033,5 @@ Branch `claude/probability-chapter-1`. All 15 sequence 09 lessons gained an open
 - Open acceptance/fix branches: #1628 (bounded production smoke verifier; exact-head checks passed, awaiting independent review), #1629 (Probability/Metallurgy browser recovery acceptance; latest event's tooling and visual runs still in progress at audit time), and #1630 (CSES-only reconnect retry; exact-head browser/live Worker and all listed validation passed, awaiting independent review).
 - Static export version skew remains separate under #890; CI version overrides do not establish end-user browser version affinity. No Cloudflare account/hostname operation was performed.
 - No runtime, generated export, dependency, cache, service worker, learner data, Supabase row, or production deployment changed. Lectern is explicitly excluded.
+
+- Follow-up audit finding: MT200/WO200 paired public paper loads lacked timeout and reconnect retry; #1633 now implements a shared bounded loader for those routes, MT200 exam loading and paper totals. Exact-head validation and export freshness publication remain pending.
