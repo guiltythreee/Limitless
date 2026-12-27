@@ -920,8 +920,8 @@ try {
   const fallbackSourceZip = await JSZip.loadAsync(readFileSync(epubPath));
   const flatNav = await fallbackSourceZip.file("OEBPS/nav.xhtml").async("string");
   const nestedNav = flatNav.replace(
-    '<li><a href="chapter-one.xhtml">Chapter One</a></li>\n    <li><a href="chapter-two.xhtml">Chapter Two</a></li>',
-    '<li><a href="chapter-one.xhtml">Chapter One</a><ol><li><a href="chapter-two.xhtml">Chapter Two</a></li></ol></li>',
+    '      </ol>\n    </li>\n    <li><a href="chapter-two.xhtml">Chapter Two</a></li>',
+    '        <li><a href="chapter-two.xhtml">Chapter Two</a></li>\n      </ol>\n    </li>',
   );
   assert.notEqual(nestedNav, flatNav, "the nested-navigation fallback fixture must be constructed");
   fallbackSourceZip.file("OEBPS/nav.xhtml", nestedNav);
