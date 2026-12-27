@@ -47,6 +47,10 @@ assert.deepEqual(
   "surface problem bank must retain the declared warm-up/interview/hard progression"
 );
 assert.ok(optionSurfaceLesson.surfaceFigure && optionSurfaceLesson.surfaceFigure.includes("forward log-moneyness"), "surface lesson must include an accessible geometry example");
+assert.match(optionSurfaceLesson.teach.join(" "), /weighted least-squares objective/, "surface lesson must define a quote-aware calibration objective");
+assert.match(optionSurfaceLesson.teach.join(" "), /weakly identified/, "surface lesson must explain parameter-identifiability limits");
+assert.match(optionSurfaceLesson.teach.join(" "), /monotone-in-maturity/, "surface lesson must teach calendar-safe maturity interpolation");
+assert.match(optionSurfaceLesson.teach.join(" "), /Lee’s moment bound/, "surface lesson must state a controlled wing-extrapolation condition");
 assert.ok(js.includes("Illustrative volatility-surface slice"), "curriculum renderer must display the authored surface geometry");
 
 const optionsMarketMakingLesson = QUANT_CURRICULUM["market-making"].lessons.find((lesson) => lesson.title.includes("Options market making"));
