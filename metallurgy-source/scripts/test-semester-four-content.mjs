@@ -186,6 +186,7 @@ assert.ok(stereographicWorkedExample, "MT254 must include a worked stereographic
 assert.ok(stereographicWorkedExample.problem.includes("[101]") && stereographicWorkedExample.problem.includes("[111]"), "MT254 projection example must specify two crystallographic directions");
 assert.ok(stereographicWorkedExample.steps.some((step) => step.includes("0.4142")) && stereographicWorkedExample.steps.some((step) => step.includes("0.3660")), "MT254 projection example must calculate and report pole coordinates");
 assert.ok(mt254SourceText.includes("0.4142") && mt254SourceText.includes("0.3660"), "MT254 authored source must preserve the worked projection coordinates");
+assert.ok(mt254Bundle.l4.exercises[3].solution.includes("(0.4142,0)") && mt254Bundle.l4.exercises[3].solution.includes("(0.3660,0.3660)"), "MT254 learner practice must assess stereographic pole coordinates");
 
 
 // MT255 syllabus-outcome remediation: hyphenated methods, spectroscopy rules,
