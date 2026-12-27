@@ -619,14 +619,14 @@ export const QUANT_CURRICULUM_FACTOR_MODELS = {
           {
             "id": "factor-4-exercise-8",
             "level": "hard",
-            "q": "A factor premium is statistically significant in a regression, but the factor is constructed from the same assets whose returns are explained and its construction weights respond to those returns. Identify two possible endogeneity channels and explain what evidence would be needed before making a causal claim.",
-            "a": "The factor may be mechanically related to the dependent returns through shared construction, and contemporaneous feedback or omitted common causes may affect both factor and returns. Statistical significance establishes conditional association under the fitted model, not causal identification. A causal claim needs a defensible exogenous variation/design or explicit structural assumptions, plus robustness to alternative construction and timing. Without these, describe the result as an empirical premium association.",
+            "q": "In a standardised cross-section, the population model is y=0.20x+0.60z+u, with Var(x)=Var(z)=1, Corr(x,z)=0.80 and Cov(x,u)=0. If z is omitted, calculate the population slope from regressing y on x alone. Then explain why this omitted-variable calculation still cannot establish a causal factor premium when x is constructed from the same contemporaneous asset returns being explained.",
+            "a": "The omitted-variable slope is β̃ₓ=βₓ+β_z Cov(x,z)/Var(x)=0.20+0.60(0.80)=0.68. The omitted z contributes 0.48 to the apparent x slope, so the fitted association is more than three times the conditional coefficient 0.20. This calculation assumes the stated exogeneity condition for u and isolates one omitted-variable channel. If x is itself constructed using the dependent returns or contemporaneous return-responsive weights, mechanical overlap, simultaneity or shared shocks can violate that condition; the formula does not identify or remove those channels. A causal premium claim requires a defensible timing or exogenous-identification argument, not significance alone.",
             "hints": [
-              "Trace mechanical overlap between factor construction and dependent returns.",
-              "Consider feedback and omitted common causes.",
-              "Distinguish regression significance from an identified causal effect."
+              "Use the omitted-variable formula β̃ₓ=βₓ+β_z Cov(x,z)/Var(x).",
+              "Because x and z have unit variance, Cov(x,z)=Corr(x,z)=0.80.",
+              "Separate the numerical omitted-variable bias from the additional identification problem created by contemporaneous factor construction."
             ],
-            "commonWrong": "A factor's statistical premium is not causal merely because its regression coefficient is significant."
+            "commonWrong": "The omitted-variable formula quantifies one specified source of bias; it does not establish exogeneity or solve mechanical overlap and simultaneity."
           }
         ]
       },
@@ -935,6 +935,18 @@ export const QUANT_CURRICULUM_FACTOR_MODELS = {
               "Record unsuccessful variants and every holdout inspection."
             ],
             "commonWrong": "Reproducibility includes the data and selection process, not only code and a random seed."
+          },
+          {
+            "id": "factor-6-exercise-9",
+            "level": "hard",
+            "q": "A chronological evaluation block uses signal dates 31–40, and every observation has a three-session forward label whose interval is (t,t+3]. The candidate training set includes dates 1–60. Purge every pre-evaluation training date whose label interval intersects any evaluation label interval. Then suppose a purged cross-validation design also permits post-evaluation training dates and applies an explicitly defined three-session embargo on dates immediately after the evaluation block. Identify the pre-block dates removed and the post-block embargo dates. Explain why the purge and embargo solve different boundary problems and why neither replaces a strictly chronological final holdout.",
+            "a": "The evaluation labels collectively cover (31,43], because the last evaluation signal date is 40 and its label ends at 43. A pre-block training label (t,t+3] intersects this interval when t<43 and t+3>31; among candidate dates 1–30, the dates removed are 29 and 30. The specified three-session post-block embargo removes dates 41, 42 and 43. Purging removes training observations whose outcome labels overlap the evaluation-label interval; the embargo excludes observations immediately after the evaluation block under the stated boundary policy, where nearby information and label overlap can contaminate a non-chronological fold. These are fold-construction safeguards, not proof of independence. A final future-period test must still be frozen in advance and evaluated without using its outcomes to revise the model.",
+            "hints": [
+              "The latest evaluation label ends at 40+3=43; express the union of evaluation-label intervals before checking intersections.",
+              "For a pre-block training date t, test whether (t,t+3] intersects (31,43].",
+              "Apply the explicitly stated post-block embargo separately; do not confuse it with the purge calculation."
+            ],
+            "commonWrong": "Removing only dates 31–40 misses pre-block training labels that reach into the evaluation-label interval; purge and embargo are distinct rules."
           }
         ]
       }
