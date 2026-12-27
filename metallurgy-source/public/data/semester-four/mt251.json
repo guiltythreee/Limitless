@@ -269,6 +269,10 @@
         "expr": "p*/p_0=[2/(γ+1)]^{γ/(γ−1)}`; throat temperature: `T*/T_0=2/(γ+1)"
       },
       {
+        "name": "Choked ideal-gas nozzle mass flow",
+        "expr": "ṁ=A_t p_0√(γ/(RT_0))[2/(γ+1)]^{(γ+1)/[2(γ−1)]}"
+      },
+      {
         "name": "Chamber evacuation at constant effective speed and negligible gas load",
         "expr": "S_eff=(V/t)ln(p_0/p_1)"
       },
@@ -304,7 +308,7 @@
       },
       {
         "prompt": "Choked convergent nozzle.",
-        "solution": "Air (`γ=1.40`) enters a frictionless, adiabatic nozzle at `p_0=500 kPa` absolute and `T_0=500 K`; the back pressure is `100 kPa` absolute. Determine whether the throat is choked and find its critical pressure and temperature.  \n   `p*/p_0=[2/(γ+1)]^{γ/(γ−1)}=0.5283`; the back-pressure ratio is `0.200`, so the throat is choked. `p*=0.5283×500=264.2 kPa` and `T*=T_0[2/(γ+1)]=416.7 K`. This identifies the throat state; a mass-flow calculation also requires throat area."
+        "solution": "Air (`γ=1.40`, `R=287 J kg⁻¹ K⁻¹`) enters a frictionless, adiabatic nozzle at `p_0=500 kPa` absolute and `T_0=500 K`; the back pressure is `100 kPa` absolute. The throat area is `2.00 cm²`. Determine whether the throat is choked and find its critical pressure, temperature and ideal choked mass flow.  \n   `p*/p_0=[2/(γ+1)]^{γ/(γ−1)}=0.5283`; the back-pressure ratio is `0.200`, so the throat is choked. `p*=0.5283×500=264.2 kPa` and `T*=T_0[2/(γ+1)]=416.7 K`. For ideal choked flow, `ṁ=A_t p_0√(γ/(RT_0))[2/(γ+1)]^{(γ+1)/[2(γ−1)]}`. With `A_t=2.00×10⁻⁴ m²`, `R=287 J kg⁻¹ K⁻¹`, `p_0=5.00×10⁵ Pa` and `T_0=500 K`, `ṁ=0.1808 kg s⁻¹`. This is an ideal-gas, one-dimensional result; discharge coefficient, boundary-layer losses and real-gas effects are excluded."
       },
       {
         "prompt": "Vacuum pump and line sizing.",
