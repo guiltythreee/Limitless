@@ -218,6 +218,11 @@ for (const material of ["metal", "polymer", "ceramic", "composite", "biomedical"
   assert.ok(mt255ProjectBriefs.toLowerCase().includes(material) && mt255ProjectData.toLowerCase().includes(material), "MT255-P6 must include " + material + " case evidence");
 }
 assert.ok(mt255ProjectBriefs.includes("MT255-P6 — Multi-material reverse-engineering investigation"), "MT255-P6 must be a cross-material investigation");
+for (const marker of ["A=0.0125c+0.0028", "44.7°, 65.0° and 82.3°", "3290", "25.6", "7.5 μm", "458.5 eV", "Rq=11.2 nm", "does not include actual SEM, AFM"]) {
+  assert.ok(mt255ProjectData.includes(marker), "MT255-P6 numeric evidence must include " + marker);
+}
+assert.ok(mt255ProjectData.includes("does not include actual SEM, AFM") && mt255ProjectBriefs.includes("no micrograph is attached"), "MT255-P6 must not claim missing image assets are supplied");
+
 assert.ok(mt255ProjectData.includes("MT255-P6 — Multi-material reverse-engineering case set"), "MT255-P6 must have a matching synthetic evidence pack");
 
 
