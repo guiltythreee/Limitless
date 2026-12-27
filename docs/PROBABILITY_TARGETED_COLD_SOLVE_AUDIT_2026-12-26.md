@@ -564,3 +564,30 @@ The optimal-stopping item is well-posed because the decision is made after obser
 ### Cumulative cold-solve coverage after this extension
 
 The earlier 289-question total already included the nine `random-variables` items. This extension rechecked those nine and adds 12 active `distributions` items plus nine `discrete-distributions` items. Therefore the cumulative unique cold-solved set is now **310 active questions across 27 complete lesson banks**, leaving **328 of the 638 active questions outside this targeted cold-solve record**. This remains answer-key verification, not a full distractor or cognitive-demand certification.
+
+
+## 28 December extension: joint distributions, covariance and dependence (9/9)
+
+**Scope:** all nine active questions in the `joint-distributions` lesson bank. Each key was solved from the prompt and its stated joint law or dependence assumptions, independently of the stored answer.
+
+| Stable key | Independent verification |
+|---|---|
+| `joint-distributions:0` | By bilinearity, \(\operatorname{Cov}(X,X+Y)=\operatorname{Var}(X)+\operatorname{Cov}(X,Y)=2+0=2\). Independence is used only to set the cross-covariance to zero. |
+| `joint-distributions:1` | Symmetry gives \(E[X]=0\), and \(E[XY]=E[X^3]=0\), so covariance is zero. Yet \(P(X=0,Y=0)=1/3\ne(1/3)(1/3)\), proving dependence. |
+| `joint-distributions:2` | The row sum for \(X=1\) is \(0.05+0.20+0.10=0.35\); hence \(P(Y=2\mid X=1)=0.10/0.35=2/7\approx0.286\). |
+| `joint-distributions:3` | Marginalise first: \(f_X(x)=\int_0^1(x+y)\,dy=x+1/2\). Then \(E[X]=\int_0^1x(x+1/2)\,dx=7/12\approx0.5833\). The joint density integrates to one. |
+| `joint-distributions:4` | On \(0<x<y<1\) with density 2, \(E[X]=1/3\), \(E[Y]=2/3\), and \(E[XY]=1/4\). Thus covariance is \(1/4-2/9=1/36\). |
+| `joint-distributions:5` | On the unit simplex \(x,y>0, x+y<1\), density 2 gives \(E[X]=E[Y]=1/3\), \(E[XY]=1/12\), and covariance \(1/12-1/9=-1/36\). |
+| `joint-distributions:6` | Independence yields \(P(X=Y)=\sum_{k\ge0}e^{-2}/(k!)^2=e^{-2}I_0(2)\approx0.3085\), so the listed rounded choice is 0.309. |
+| `joint-distributions:7` | For two iid Uniform(0,1) variables, \(\operatorname{Var}(\max)=\operatorname{Var}(\min)=1/18\). Since max + min = X + Y, covariance is \(1/36\), and correlation is \((1/36)/(1/18)=1/2\). |
+| `joint-distributions:8` | The bivariate-normal orthant identity gives \(P(X>0,Y>0)=1/4+\arcsin(1/2)/(2\pi)=1/3\). Dividing by \(P(Y>0)=1/2\) gives the conditional probability \(2/3\). |
+
+### Quality observations
+
+- The bank deliberately separates zero covariance from independence, conditional probability from joint probability, and positive from negative covariance induced by different geometric supports.
+- The two triangular-support problems are not duplicates: one uses the ordered region \(0<x<y<1\) and produces positive covariance; the other uses the simplex \(x+y<1\) and produces negative covariance.
+- The first item is a short bilinearity exercise and belongs in routine foundations. The remaining items require a mix of counterexample construction, marginalisation, integration, order-statistic identities, infinite sums, and a Gaussian dependence identity.
+- The Poisson equality item is mathematically correct, but its explanation uses a truncated series followed by a numerical approximation. A stronger teaching treatment would name the modified Bessel function or show a controlled numerical evaluation; the answer key itself is consistent with the stated rounding.
+- No key mismatch was found in this nine-question slice. This is answer-key cold-solve verification, not a full distractor-quality or cognitive-demand certification.
+
+The cumulative cold-solve inventory is extended by these nine questions. The full-bank cold-solve and complete cognitive-demand/distractor audit remain open.
