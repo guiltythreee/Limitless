@@ -4237,6 +4237,19 @@ export const finalQuizBank: Record<string, QuizItem[]> =
       "explanation": "Answer (C). The posterior is Gamma(shape 2 + 8, rate 1 + 2) = Gamma(10, 3), with mean 10/3 ≈ 3.33. Why the others are wrong: (A) This is the sample mean (3 + 5)/2. The prior pulls the estimate towards 2. (B) This is the prior mean, the value before seeing the data. (D) Uses (2 + 8)/2, leaving the prior’s rate of 1 out of the denominator.",
       "difficulty": "hard",
       "source": "new-G07"
+    },
+    {
+      "question": "A Poisson rate λ has a Gamma(shape 2, rate 1) prior. Counts of 3 and 5 are observed over two separate unit-length intervals. What is the posterior predictive variance of the count in a future interval of length 2?",
+      "options": [
+        "20/3",
+        "100/9",
+        "10/3",
+        "40/9"
+      ],
+      "answer": 1,
+      "explanation": "Answer (B). The posterior is Gamma(shape 2+3+5, rate 1+2)=Gamma(10,3). For a future exposure t=2, the conditional count has mean and variance 2λ. The law of total variance gives Var(K|data)=E[2λ|data]+Var(2λ|data)=2(10/3)+4(10/9)=100/9. Why the other options are wrong: (A) This is the plug-in Poisson variance using λ=E[λ|data]=10/3; it omits uncertainty about λ. (C) This is the posterior mean rate, not the expected count over two time units. (D) This is only Var(2λ|data), omitting the conditional Poisson variance E[2λ|data].",
+      "difficulty": "hard",
+      "source": "new-BAYES-10"
     }
   ],
   "discrete-distributions": [
