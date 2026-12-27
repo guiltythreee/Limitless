@@ -1466,3 +1466,56 @@ All nine active items in `mcmc` were independently checked from the transition a
 - No answer-key mismatch was found.
 
 **Updated cumulative unique cold-solve total: 501 of 638 active questions across 48 complete lesson banks.** There are 137 active questions outside this targeted cold-solve record.
+
+
+## 49th lesson bank: Markov chains and recurrence (9/9)
+
+All nine active items in `markov` were independently checked.
+
+| Stable source | Independent verification |
+|---|---|
+| `new-M11` | Stationarity gives ((\pi_1,\pi_2)=(5/6,1/6)); Kac's return-time identity gives (E_1[T_1^+]=1/\pi_1=6/5=1.2). Direct first-step conditioning agrees. |
+| `new-J04` | The transition matrix is symmetric under exchanging states 1 and 3; flow balance gives (pi=(1/4,1/2,1/4)). |
+| `new-J06` | The two-step return probability is (P_{11}^{(2)}=0.7^2+0.3(0.6)=0.67). |
+| `new-V33` | On the four-cycle, exactly two of the four equally likely two-step paths return to the start, giving probability (1/2). |
+| `new-R26` | For a fair walk absorbed at 0 and 4 from 2, (E[T]=i(N-i)=2\cdot2=4). |
+| `new-R27` | Reversibility gives (0.2(0.3)=0.3P(2\to1)), hence (P(2\to1)=0.2). |
+| `new-R28` | The simple random walk on a star has stationary mass proportional to degree; the centre has mass (4/(4+4)=1/2). |
+| `new-J05` | First-step equations (E_1=1+0.5E_1+0.5E_2), (E_2=1+0.25E_1) solve to (E_1=4), (E_2=2). |
+| `new-V34` | The three-state chain has stationary distribution ((1/4,1/2,1/4)), so the mean return time to state 0 is 4. |
+
+### Quality observations
+
+- The bank includes stationary distributions, return-time identities, multi-step transition probabilities, absorbing-chain equations, reversibility, and random walks on graphs.
+- The two return-time questions use different justifications (stationary recurrence and direct first-step conditioning); the absorbing-chain question requires solving coupled equations.
+- No answer-key mismatch was found.
+
+**Updated cumulative unique cold-solve total: 510 of 638 active questions across 49 complete lesson banks.** There are 128 active questions outside this targeted cold-solve record.
+
+
+## 50th lesson bank: Advanced Markov-chain analysis and pattern waiting times (11/11)
+
+All eleven active items in `markov-chain-analysis` were independently checked.
+
+| Stable source | Independent verification |
+|---|---|
+| `legacy-451` | For (P=[[0.8,0.2],[0.3,0.7]]), balance gives (pi_1:pi_2=3:2), hence (pi=(0.6,0.4)). |
+| `new-N21` | Rainy-day stationarity solves (0.3\pi_R=0.2(1-\pi_R)), giving (pi_R=0.4). |
+| `new-P04` | Pattern-state first-step equations give expected waiting times 6 for HH and 4 for HT; the overlap after a failed match changes the state. |
+| `new-P13` | For three consecutive heads, the run-length recurrence gives expected wait (2+4+8=14) tosses. |
+| `new-N17` | Pattern-overlap calculations give expected waits HHH=14, HTH=10, THT=10, HHT=8; HHH is largest. |
+| `new-N19` | After the first die roll, each additional roll matches the previous face with probability (1/6); expected additional rolls 6, total 7. |
+| `new-N20` | On the 8-cycle, the target opposite the start is distance 4 in either direction; the equivalent gambler's-ruin mean is (4\cdot4=16). |
+| `new-N22` | Landing probabilities obey (p_n=(p_{n-1}+p_{n-2})/2), with (p_0=1,p_{-1}=0); (p_1=1/2,p_2=3/4,p_3=5/8,p_4=11/16). |
+| `new-K25` | The graph degrees are (3,2,3,3,1), total 12; stationary mass at vertex 1 is (3/12=1/4), so mean return time is 4. |
+| `new-P08` | Pattern-state recursion for HHT versus HTH gives (w=1/2+w/4), so (P(\text{HHT first})=2/3). |
+| `new-N18` | HHH wins only if the first three tosses are HHH; otherwise THH appears before a third consecutive head, so (P(\text{THH first})=7/8). |
+
+### Quality observations
+
+- This bank goes beyond stationary distributions to recurrence, hitting times, graph walks, pattern automata, and competing-pattern probabilities.
+- The pattern questions are materially distinct: expected waiting time, longest waiting time, and probability of winning a race between patterns are different quantities and require different state recursions.
+- The graph return-time item uses the degree-proportional stationary law for a connected undirected graph; the cycle hitting-time item uses an absorbing-walk reduction.
+- No answer-key mismatch was found.
+
+**Updated cumulative unique cold-solve total: 521 of 638 active questions across 50 complete lesson banks.** There are 117 active questions outside this targeted cold-solve record.
