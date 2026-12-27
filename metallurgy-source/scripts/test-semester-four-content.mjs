@@ -219,3 +219,29 @@ for (const material of ["metal", "polymer", "ceramic", "composite", "biomedical"
 }
 assert.ok(mt255ProjectBriefs.includes("MT255-P6 — Multi-material reverse-engineering investigation"), "MT255-P6 must be a cross-material investigation");
 assert.ok(mt255ProjectData.includes("MT255-P6 — Multi-material reverse-engineering case set"), "MT255-P6 must have a matching synthetic evidence pack");
+
+
+// MT252 syllabus remediation: Hume–Rothery/intermediate phases and ternary sections.
+const mt252LessonSources = [1, 2, 3, 4, 5, 6].map((n) => readSource(new URL(`../../docs/METALLURGY_SEMESTER_4_LESSON_DRAFTS${n === 1 ? "" : "_" + String(n).padStart(2, "0")}.md`, import.meta.url), "utf8"));
+const mt252SourceText = mt252LessonSources.map((source) => {
+  const start = source.indexOf("# MT252 —");
+  if (start < 0) return "";
+  const end = source.indexOf("\\n# MT253 —", start);
+  return source.slice(start, end < 0 ? source.length : end);
+}).join("\\n");
+const mt252Bundle = JSON.parse(readSource(new URL("../public/data/semester-four/mt252.json", import.meta.url), "utf8"));
+const mt252BundleText = JSON.stringify(mt252Bundle).toLowerCase();
+for (const topic of ["Hume–Rothery", "atomic-size difference", "intermetallic compounds", "electron compounds", "congruent", "incongruent", "miscibility gap", "more than one invariant point", "isopleth", "ternary eutectic", "Cu–Zn", "Al–Cu", "isothermal equilibration followed by quenching"]) {
+  assert.ok(mt252SourceText.toLowerCase().includes(topic.toLowerCase()), "MT252 source must explicitly teach " + topic);
+  assert.ok(mt252BundleText.includes(topic.toLowerCase()), "MT252 learner bundle must include " + topic);
+}
+assert.ok(mt252Bundle.l1.sections.some((section) => section.body.includes("Hume–Rothery rules") && section.body.includes("electron compounds")), "MT252 must teach solid-solution rules and intermediate-phase classes");
+assert.ok(mt252Bundle.l2.sections.some((section) => section.body.includes("congruent") && section.body.includes("incongruent")), "MT252 must distinguish congruent and incongruent compound melting");
+assert.ok(mt252Bundle.l3.sections.some((section) => section.body.includes("more than one invariant point")), "MT252 must teach multiple binary invariant points");
+assert.ok(mt252Bundle.l5.sections.some((section) => section.body.includes("isopleth") && section.body.includes("L → α+β+γ")), "MT252 must teach ternary isopleths and invariant reactions");
+assert.ok(mt252Bundle.l6.sections.some((section) => section.body.includes("Cu–Zn") && section.body.includes("Al–Cu") && section.body.includes("EPMA/WDS")), "MT252 must include commercial binary systems and experimental determination methods");
+const mt252ProjectBriefs = readSource(new URL("../../docs/METALLURGY_SEMESTER_4_ASSESSMENT_AND_PROJECT_BRIEFS.md", import.meta.url), "utf8");
+const mt252ProjectData = readSource(new URL("../../docs/METALLURGY_SEMESTER_4_PROJECT_DATA_PACK.md", import.meta.url), "utf8");
+assert.ok(mt252ProjectBriefs.includes("MT252-P5 — Ternary sections, isopleths and invariant reactions"), "MT252-P5 must assess ternary isopleths and invariant reactions");
+assert.ok(mt252ProjectData.includes("Synthetic vertical isopleth dataset (fixed B:C = 1:1)"), "MT252-P5 must have a matching synthetic isopleth dataset");
+assert.ok(mt252ProjectData.includes("L → α + β + γ") && mt252ProjectData.includes("four phases coexist"), "MT252-P5 must explicitly identify the ternary invariant reaction");
