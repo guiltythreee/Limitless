@@ -402,3 +402,82 @@ The bank includes both one-to-one Jacobian calculations and nontrivial ratio/pro
 
 The new exposition makes the independence condition explicit, gives the dependent-sum CDF using the joint density, and adds MGF/characteristic-function alternatives with their existence conditions. The perfectly dependent Bernoulli example demonstrates why marginal laws alone do not determine a sum distribution. The difference-of-uniforms example checks the reflected-density argument and its support.
 
+
+
+### Event operations — 11 active items
+
+| Demand category | Count | Evidence/examples |
+|---|---:|---|
+| Conceptual understanding | 3 | Subset/event-difference identities, the conditions for a set-difference formula, and interpretation of indicator sums. |
+| Routine foundations | 3 | Two-event inclusion–exclusion, a nested-event difference, and a mutually exclusive union complement. |
+| Multi-step reasoning | 5 | Conditional exactly-one probability, three-set inclusion–exclusion, a covariance-of-indicators calculation, and a dependence-robust union bound. |
+| Unfamiliar applications | 0 | No distinct unfamiliar application. |
+| Proofs/counterexamples | 0 | No standalone proof/counterexample item. |
+| Mixed advanced | 0 | No mixed advanced item. |
+
+The retired symmetric-difference substitution was a direct formula application. The retained exactly-one question requires first recovering the intersection from the union probability.
+
+### Probability counting and games — 10 active items
+
+| Demand category | Count | Evidence/examples |
+|---|---:|---|
+| Conceptual understanding | 0 | No standalone conceptual item. |
+| Routine foundations | 2 | Three-die birthday collision and a finite-population parity selection. |
+| Multi-step reasoning | 5 | Fair-game stopping, threshold number of die rolls, no-consecutive-heads counting, a two-dice stopping race, and a conditional coin-sequence probability. |
+| Unfamiliar applications | 1 | Comparing one-die and two-dice repeated-roll games. |
+| Proofs/counterexamples | 0 | No standalone proof/counterexample item. |
+| Mixed advanced | 2 | Non-transitive dice and the asymptotic coprimality probability. |
+
+The retired four-roll at-least-one-six item was a one-step complement substitution; the retained threshold and cross-game comparison require additional reasoning.
+
+### De Morgan and complements — 10 active items
+
+| Demand category | Count | Evidence/examples |
+|---|---:|---|
+| Conceptual understanding | 1 | Identifying the event corresponding to a device working. |
+| Routine foundations | 5 | Two-event complements, divisibility complements, independent “not both”, a die complement, and the independent at-least-one identity. |
+| Multi-step reasoning | 4 | Conditional divisibility, 2-of-3 system reliability, heterogeneous sensor reliability, and the complement of exactly-one occurrence. |
+| Unfamiliar applications | 0 | No distinct unfamiliar application. |
+| Proofs/counterexamples | 0 | No standalone proof/counterexample item. |
+| Mixed advanced | 0 | No mixed advanced item. |
+
+The retained sensor question uses different failure probabilities; the retired identical-component example added only a parameter substitution.
+
+### Exhaustive partitions — 11 active items
+
+| Demand category | Count | Evidence/examples |
+|---|---:|---|
+| Conceptual understanding | 5 | Recognising a partition, identifying missing exhaustiveness, diagnosing invalid unweighted averaging, and event partitions induced by a random variable. |
+| Routine foundations | 3 | Recovering a missing partition probability and two direct total-probability calculations. |
+| Multi-step reasoning | 3 | Mixture urn probability, posterior line attribution, and late-delivery source inference. |
+| Unfamiliar applications | 0 | No separate unfamiliar application. |
+| Proofs/counterexamples | 0 | No standalone proof/counterexample item. |
+| Mixed advanced | 0 | No mixed advanced item. |
+
+The retired three-group weighted average duplicated a retained total-probability calculation without adding a new conditioning or inference step.
+
+### Probability axioms — 10 active items
+
+| Demand category | Count | Evidence/examples |
+|---|---:|---|
+| Conceptual understanding | 5 | Impossible assignments, probability-zero events, valid distributions, Fréchet consistency, and union-probability constraints. |
+| Routine foundations | 2 | A geometric-series probability and a geometric distribution's even-value probability. |
+| Multi-step reasoning | 2 | Alternating first-head game and a countable geometric sum. |
+| Unfamiliar applications | 0 | No distinct unfamiliar application. |
+| Proofs/counterexamples | 1 | Countable additivity rules out assigning zero to every singleton of a countable sample space with total mass one. |
+| Mixed advanced | 0 | No mixed advanced item. |
+
+Two retired items repeated the same Fréchet lower-bound check and the same nonempty-null-event distinction with altered wording or values.
+
+### Random permutations and cycle structure — 14 active items
+
+| Demand category | Count | Evidence/examples |
+|---|---:|---|
+| Conceptual understanding | 2 | Derangement identities and the probability that two specified labels share a cycle. |
+| Routine foundations | 4 | A derangement count, a fixed-point point mass, expected swaps, and expected cycle count. |
+| Multi-step reasoning | 5 | Inclusion–exclusion for two fixed points, at-least-one fixed point, a specified cycle type, fixed-point variance, and a card-order symmetry argument. |
+| Unfamiliar applications | 0 | No separate unfamiliar application. |
+| Proofs/counterexamples | 0 | No standalone proof/counterexample item. |
+| Mixed advanced | 3 | The airplane-seat process, a secretary-selection rule, and the cycle strategy for the 100-prisoners problem. |
+
+The retired exactly-three-fixed-points question used the same ({n\choose k}D_{n-k}) template as the retained exactly-two-fixed-points problem, changing only the parameters.
