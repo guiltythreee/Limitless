@@ -40,6 +40,14 @@ The equation is an engineering correlation for a packed bed of particles. Partic
 
 Packed beds appear in gas cleaning, filters, some reactors and heat-transfer equipment. Fluidised beds are used where particle–gas contact and mixing are valuable. A pressure-drop estimate helps select a blower or pump, size a line and detect operating changes such as plugging or loss of bed permeability. A rising pressure drop at fixed flow may indicate fouling, compaction or a change in particle distribution; it is not automatically evidence of a higher fluid viscosity.
 
+At incipient fluidisation, the upward fluid pressure force balances the effective weight of solids per unit bed area. Thus `(ΔP/L)_mf≈(ρ_p−ρ_f)(1−ε_mf)g`; combine this force balance with the Ergun equation evaluated at minimum-fluidisation velocity to estimate `u_mf`. The particle density, fluid density and voidage at incipient fluidisation must be stated.
+
+For flow through a porous medium at low Reynolds number, Darcy's law gives the superficial velocity `u=−(k_perm/μ)(dP/dx)`, where `k_perm` is intrinsic permeability in m². Do not confuse permeability with thermal conductivity or the Darcy friction factor. Flow across tube bundles is not a single-pipe problem: tube pitch, arrangement, number of rows, Reynolds number and bypass lanes affect pressure drop and heat transfer, so use a validated tube-bank correlation for the actual geometry.
+
+The mechanical-energy balance for an incompressible fluid is often written `p/(ρg)+u²/(2g)+z+h_p = constant+h_L`; the pump head `h_p` supplies the elevation, velocity and loss terms. Venturi and orifice meters infer flow from differential pressure and a discharge coefficient; a Pitot-static tube estimates local velocity from stagnation-to-static pressure difference. A pump's hydraulic power is `P_h=ρgQH`, and shaft input is larger by the inverse efficiency.
+
+For gases, density changes with pressure and temperature, so incompressible Bernoulli and constant-density pipe equations may fail. Check Mach number and use compressible-flow relations for nozzles and ducts. In a convergent nozzle, choking occurs when the throat reaches Mach 1; a convergent-divergent nozzle can accelerate the gas supersonically after the throat under the required pressure ratio. Vacuum systems are described by throughput `Q_th=pS` and conductance `C=Q_th/(p_1-p_2)`; the effective pumping speed is lower than the pump's nominal speed when connecting-line conductance is finite. A pressure-loss estimate must therefore include pipes, fittings and vacuum-line conductance as appropriate.
+
 In a real plant, the measured pressure difference may include elevation head, acceleration, taps and instrument-line effects. Separate the process model from the measurement model. Record whether the pressure is gauge, absolute or differential, and whether the reported friction factor is Darcy or Fanning. A calculation is only as defensible as its conventions and boundary conditions.
 
 ### Formula sheet
@@ -50,6 +58,10 @@ In a real plant, the measured pressure difference may include elevation head, ac
 - Local fitting loss: `ΔP_local = K(ρu²/2)`.
 - Ergun equation: `ΔP/L = 150μ(1-ε)²u/(ε³d_p²) + 1.75ρ(1-ε)u²/(ε³d_p)`.
 - Superficial velocity: `u = Q/A_column`.
+- Minimum-fluidisation force balance: `(ΔP/L)_mf≈(ρ_p−ρ_f)(1−ε_mf)g`.
+- Darcy porous-media law: `u=−(k_perm/μ)(dP/dx)`.
+- Pump hydraulic power: `P_h=ρgQH`.
+- Vacuum throughput: `Q_th=pS`; conductance: `C=Q_th/(p_1−p_2)`.
 
 ### Worked example 1 — Pressure loss in a turbulent pipe
 
