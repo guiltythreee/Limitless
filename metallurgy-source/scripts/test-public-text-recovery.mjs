@@ -95,6 +95,17 @@ await assert.rejects(
   fetchPublicTextFiles(["/slow"], ["question paper"], { fetchImpl: timeoutFetch, timeoutMs: 5 }),
   /timed out/i,
 );
+const timeoutBodyFetch = async (_input, init = {}) => ({
+  ok: true,
+  text: () => new Promise((_resolve, reject) => {
+    init.signal.addEventListener("abort", () => reject(new DOMException("Aborted", "AbortError")), { once: true });
+  }),
+});
+await assert.rejects(
+  fetchPublicTextFiles(["/slow-body"], ["model solutions"], { fetchImpl: timeoutBodyFetch, timeoutMs: 5 }),
+  /timed out/i,
+  "the same deadline must cover response-body reads",
+);
 
 // Route wiring: both practice workspaces use the same tested recovery owner.
 const mt200 = readFileSync(new URL("../app/mt200/practice/page.tsx", import.meta.url), "utf8");
@@ -105,5 +116,7 @@ for (const source of [mt200, wo200]) {
   assert.match(source, /paperSources\.retry/);
 }
 assert.match(helper, /fetchPublicTextFiles/);
+assert.match(mt200, /fetchPublicTextFiles/);
+assert.match(mt200, /retryOnReconnect/);
 
 console.log("public paper source retry/reconnect, timeout, stale-request cancellation and route wiring passed.");
