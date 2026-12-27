@@ -35,9 +35,8 @@ html[data-theme="light"] #cf-practice-workspace :is(button:not(.cf-practice-run)
 /* CodeMirror editor (tools/codeforces-editor). Dark in both site themes, like the box it replaces. */
 #cf-practice-code[hidden] { display: none !important; }
 #cf-code-editor { display: flex; height: 460px; min-width: 0; min-height: 0; overflow: hidden; border: 1px solid var(--comp-border); border-radius: 9px; background: #10233a; color: #e8f1fc; /* visual-exception: fixed code surface */ }
-#cf-code-editor:focus-within { outline: 2px solid var(--cf-focus, Highlight); outline-offset: 1px; }
 #cf-code-editor .cm-editor { flex: 1; min-width: 0; font-size: 14px; }
-#cf-code-editor .cm-editor.cm-focused { outline: none; }
+#cf-code-editor .cm-editor.cm-focused { outline: 2px solid var(--cf-focus, Highlight); outline-offset: -2px; }
 #cf-code-editor .cm-scroller { overflow: auto; font-family: ui-monospace, SFMono-Regular, Consolas, monospace; line-height: 1.55; }
 #cf-code-editor .cm-gutters { background: #0d1d31; color: #8ba6c4; border: 0; } /* visual-exception: fixed code surface */
 #cf-code-editor :is(.cm-activeLine, .cm-activeLineGutter) { background: rgb(255 255 255 / 6%); } /* visual-exception: fixed code surface */
