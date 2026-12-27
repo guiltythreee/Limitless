@@ -327,7 +327,7 @@ A reflection can be systematically absent when the structure-factor sum cancels.
 
 ### 3.4 Indexing workflow and common errors
 
-A defensible introductory indexing workflow is: calibrate or verify the instrument; identify candidate peaks; convert `2θ` to `θ`; calculate `d) using Bragg's law; test candidate `hkl) sequences; estimate `a` from several reflections; check systematic absences; and compare all strong peaks against a reference pattern. Report the radiation wavelength and whether a correction for instrumental zero shift or specimen displacement was applied.
+A defensible introductory indexing workflow is: calibrate or verify the instrument; identify candidate peaks; convert `2θ` to `θ`; calculate `d` using Bragg's law; test candidate `(hkl)` sequences; estimate `a` from several reflections; check systematic absences; and compare all strong peaks against a reference pattern. Report the radiation wavelength and whether a correction for instrumental zero shift or specimen displacement was applied.
 
 Peak overlap, Kα doublets, residual stress, crystallite-size broadening and microstrain can complicate the pattern. A broad peak is not automatically evidence of a small particle: coherent diffraction-domain size, microstrain and instrumental broadening all contribute. Use multiple peaks and an appropriate model before drawing a microstructural conclusion.
 
