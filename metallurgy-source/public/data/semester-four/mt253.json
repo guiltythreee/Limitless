@@ -529,7 +529,7 @@
       },
       {
         "name": "Moles from mass",
-        "expr": "`n=m/M` (with kg and kg kmol⁻¹, n is in kmol)"
+        "expr": "n=m/M"
       },
       {
         "name": "Stoichiometric reagent demand",
