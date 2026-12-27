@@ -68,6 +68,7 @@ In a real plant, the measured pressure difference may include elevation head, ac
 - Vacuum throughput: `Q_th=pS`; conductance: `C=Q_th/(p_1−p_2)`.
 - Tube-bank pressure-drop estimate (supplied geometry-specific coefficient): `ΔP=K_bank(ρU_max²/2)`.
 - Isentropic critical pressure ratio: `p*/p_0=[2/(γ+1)]^{γ/(γ−1)}`; throat temperature: `T*/T_0=2/(γ+1)`.
+- Choked ideal-gas nozzle mass flow: `ṁ=A_t p_0√(γ/(RT_0))[2/(γ+1)]^{(γ+1)/[2(γ−1)]}`.
 - Chamber evacuation at constant effective speed and negligible gas load: `S_eff=(V/t)ln(p_0/p_1)`.
 - Pump speed with finite line conductance: `1/S_eff=1/S_p+1/C`.
 
@@ -102,8 +103,8 @@ Thus `ΔP/L ≈ 198.8 Pa m⁻¹`. For a uniform bed of length `2.0 m`, the predi
 1. **Tube-bank pressure drop.** A cross-flow tube bank has a supplied bank loss coefficient `K_bank=1.25`, referenced to maximum gap velocity `U_max=4.0 m s⁻¹`. The gas density is `1.20 kg m⁻³`. Estimate the bank pressure drop.  
    `ΔP=K_bank(ρU_max²/2)=1.25(1.20×4.0²/2)=12.0 Pa`. The coefficient is valid only for the stated bank geometry and reference velocity.
 
-2. **Choked convergent nozzle.** Air (`γ=1.40`) enters a frictionless, adiabatic nozzle at `p_0=500 kPa` absolute and `T_0=500 K`; the back pressure is `100 kPa` absolute. Determine whether the throat is choked and find its critical pressure and temperature.  
-   `p*/p_0=[2/(γ+1)]^{γ/(γ−1)}=0.5283`; the back-pressure ratio is `0.200`, so the throat is choked. `p*=0.5283×500=264.2 kPa` and `T*=T_0[2/(γ+1)]=416.7 K`. This identifies the throat state; a mass-flow calculation also requires throat area.
+2. **Choked convergent nozzle.** Air (`γ=1.40`, `R=287 J kg⁻¹ K⁻¹`) enters a frictionless, adiabatic nozzle at `p_0=500 kPa` absolute and `T_0=500 K`; the back pressure is `100 kPa` absolute. The throat area is `2.00 cm²`. Determine whether the throat is choked, find its critical pressure and temperature, and calculate the ideal choked mass flow.  
+   `p*/p_0=[2/(γ+1)]^{γ/(γ−1)}=0.5283`; the back-pressure ratio is `0.200`, so the throat is choked. `p*=0.5283×500=264.2 kPa` and `T*=T_0[2/(γ+1)]=416.7 K`. For ideal choked flow, `ṁ=A_t p_0√(γ/(RT_0))[2/(γ+1)]^{(γ+1)/[2(γ−1)]}`. With `A_t=2.00×10⁻⁴ m²`, `R=287 J kg⁻¹ K⁻¹`, `p_0=5.00×10⁵ Pa` and `T_0=500 K`, `ṁ=0.1808 kg s⁻¹`. This is an ideal-gas, one-dimensional result; discharge coefficient, boundary-layer losses and real-gas effects are excluded.
 
 3. **Vacuum pump and line sizing.** A `2.0 m³` chamber must be evacuated from `1000 Pa` to `100 Pa` in `300 s`. Neglect gas load and assume constant speed. The connecting-line conductance is `C=0.020 m³ s⁻¹`. Find the required effective speed at the chamber and the nominal pump speed.  
    `S_eff=(V/t)ln(p_0/p_1)=(2.0/300)ln(10)=0.01535 m³ s⁻¹`. Since `1/S_eff=1/S_p+1/C`, `S_p=S_eff C/(C−S_eff)=0.0660 m³ s⁻¹` (approximately `3.96 m³ min⁻¹`). The nominal pump speed must exceed the chamber speed because the line conductance limits throughput.
