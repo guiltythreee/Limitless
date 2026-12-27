@@ -4,8 +4,8 @@
 
 ## Current bank status
 
-- Historical catalogue: **651 questions** across 63 published lessons.
-- Current active bank: **617 questions** — 586 multiple-choice and 31 numeric-response.
+- Historical catalogue: **652 questions** across 63 published lessons.
+- Current active bank: **618 questions** — 587 multiple-choice and 31 numeric-response.
 - Archived for historical resolution: **34 questions** — 24 multiple-choice and 10 numeric-response.
 - All 638 questions that were active immediately before the redundancy retirements were independently cold-solved. All twenty-two subsequently retired questions were included in that verification; the 616 questions active after those retirements had independently checked answer keys. The subsequently added martingale counterexample was independently verified separately and is recorded below.
 - Correct answer keys are necessary but not sufficient for study readiness. This audit does not yet certify every explanation, distractor, lesson exposition, accessibility path, or cognitive-demand classification.
@@ -983,3 +983,17 @@ The `martingales` lesson has been expanded beyond the assessment-bank counterexa
 - Explicitly distinguishes the necessary equality of unconditional means from the defining conditional-mean identity, and works through the finite counterexample already added to the assessment.
 
 A lesson-assembly regression test now checks the stopping-time definition, conditional optional-sampling statement, UI criterion and its convergence argument, formula entries, and worked counterexample. This is a substantive exposition improvement; it does not by itself certify every optional-stopping problem in the bank or the entire martingale chapter.
+
+
+### Martingale bank extension — predictable trading P&L application
+
+Added `martingales:9` / `new-MART-10`, an unfamiliar two-period trading-P&L application. The desk chooses its second-period position from the first-period innovation, so the position is predictable; the next innovation is specified only through its conditional first and second moments. The learner must establish zero expected P&L, show that the cross term vanishes conditionally, and calculate total variance without assuming independence.
+
+For ξ₁ equally likely to be −1 or +1, (q_1=2), (q_2=3) after ξ₁=+1 and (q_2=1) after ξ₁=−1, with (E[ξ_2\mid\mathcal F_1]=0) and (E[ξ_2^2\mid\mathcal F_1]=4):
+- (E[Π]=0), since both positions are predictable relative to the corresponding zero-mean innovations.
+- The first-period variance is (4E[ξ_1^2]=4).
+- The cross term has expectation zero by conditioning on ℱ₁.
+- The second-period variance contribution is (4E[q_2^2]=4(9/2+1/2)=20).
+- Thus (Var(Π)=24), without requiring independence between the innovations.
+
+The martingale bank now has **10 active questions**, provisionally classified as 2 conceptual, 0 routine, 5 multi-step, 1 unfamiliar application, 1 proof/counterexample, and 1 mixed advanced. The stochastic-process extension now has **38 active questions** with first-pass counts 2 conceptual, 9 routine, 19 multi-step, 3 unfamiliar applications, 1 proof/counterexample, and 4 mixed advanced. The full catalogue now contains **652 historical questions**, **618 active** (587 MCQ, 31 numeric-response), and **34 archived** (24 MCQ, 10 numeric-response). A regression test checks the new key, conditional-moment derivation and variance calculation; exact-head CI remains pending.
