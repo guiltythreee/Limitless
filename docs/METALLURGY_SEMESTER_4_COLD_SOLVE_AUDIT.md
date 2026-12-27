@@ -21,10 +21,10 @@ Each row lists the six independently derived answers in lesson exercise order. Q
 | Course / lesson | Independently derived answer sequence |
 | --- | --- |
 | **MT251 L1 — Transport properties and balances** | 1) 2.0 m s⁻¹; 2) 15.3 kg s⁻¹; 3) temperature intensive, total internal energy extensive, density intensive; 4) +0.5 kg s⁻¹ accumulation; 5) 1000 W m⁻²; 6) 5.0×10⁻⁶ mol s⁻¹. |
-| **MT251 L2 — Momentum and laminar pipe flow** | 1) 10 Pa; 2) Re = 2000; 3) flow rate increases by 16×; 4) 12.5 Pa wall shear; 5) no-slip supplies the wall-velocity boundary condition; 6) shear-thinning viscosity varies with shear rate, violating the constant-viscosity Newtonian assumption. |
-| **MT251 L3 — Flow systems and packed beds** | 1) Darcy f = 64/800 = 0.080; 2) 3.75 kPa; 3) 1.60 kPa; 4) 0.20 m s⁻¹ superficial velocity; 5) use total empty column cross-sectional area for superficial velocity; 6) inertial Ergun term grows as u² and therefore faster than the viscous term. |
-| **MT251 L4 — Heat transport** | 1) 100 kW; 2) 200 W; 3) α = 5.0×10⁻⁶ m² s⁻¹; 4) 1.50 kW; 5) T⁴ radiation law requires absolute temperature in kelvin; 6) Bi = 0.04 is below the usual 0.1 screening value, supporting a lumped-capacitance approximation. |
-| **MT251 L5 — Mass transport** | 1) |J| = 2.0×10⁻⁷ mol m⁻² s⁻¹; 2) flux is in the negative x direction; 3) steady flux halves; 4) diffusion distance doubles; 5) stirring reduces liquid-film resistance but not solid-state diffusion resistance; 6) D must match alloy phase, temperature, composition/concentration, microstructure and diffusion direction. |
+| **MT251 L2 — Momentum and laminar pipe flow** | 1) 10 Pa; 2) Re = 2000 (near transition; regime assumption needs care); 3) flow rate increases by 16×; 4) 12.5 Pa wall shear; 5) no-slip supplies the wall-velocity boundary condition; 6) Stokes drag = 9.42×10⁻¹⁰ N and particle Reynolds number = 0.10, consistent with the creeping-flow estimate. |
+| **MT251 L3 — Flow systems and packed beds** | 1) Darcy f = 64/800 = 0.080; 2) 3.75 kPa; 3) 1.60 kPa; 4) 0.20 m s⁻¹ superficial velocity; 5) use total empty column cross-sectional area for superficial velocity; 6) minimum-fluidisation pressure gradient = 1.35×10⁴ Pa m⁻¹ from the effective bed-weight force balance. |
+| **MT251 L4 — Heat transport** | 1) 10.0 kW; 2) 200 W; 3) α = 5.0×10⁻⁶ m² s⁻¹; 4) 1.50 kW; 5) T⁴ radiation law requires absolute temperature in kelvin; 6) LMTD = 72.1 K and heat duty = 72.1 kW. |
+| **MT251 L5 — Mass transport** | 1) |J| = 2.0×10⁻⁷ mol m⁻² s⁻¹; 2) flux is in the negative x direction; 3) steady flux halves; 4) diffusion distance doubles; 5) stirring reduces liquid-film resistance but not solid-state diffusion resistance; 6) Knudsen diffusivity ≈ 5.8×10⁻⁴ m² s⁻¹ for the stated pore radius, gas and temperature. |
 | **MT251 L6 — Coupled transport and solidification** | 1) Re = 1.0×10⁴; 2) Pr = 0.080; 3) Cₛ = Cₗ at the interface; 4) for kₚ<1 the solid takes up less solute and rejects solute into the remaining liquid; 5) Scheil assumes complete liquid mixing, negligible solid diffusion, local interfacial equilibrium and usually constant partition coefficient; 6) check independent mass/energy closure and compare with a measured profile/cooling curve or a limiting-case solution. |
 | **MT252 L1 — Components, phases and phase rule** | 1) F = 1; 2) F = 1; 3) F = 0; 4) mass fraction and mole fraction differ because component molar masses differ; 5) fα = 0.50; 6) equilibrium diagrams alone do not predict transformation rate or final morphology. |
 | **MT252 L2 — Isomorphous systems and lever rule** | 1) fα = 0.50; 2) fL = 0.50; 3) 60 kg α; 4) liquid only; 5) below the solidus the equilibrium alloy is fully solid; 6) coring persists because solid-state diffusion is too slow to homogenise the cast solid. |
@@ -75,3 +75,15 @@ Each row lists the six independently derived answers in lesson exercise order. Q
 - Does not validate project datasets that have not yet been supplied.
 - Does not certify the 60 checkpoints or 36 project briefs as an approved assessment bank.
 - A separate reviewer with metallurgical engineering expertise must still inspect the subject-matter claims and the official admission-batch syllabus before native publication.
+
+
+## Post-remediation cold-solve refresh — 27 December 2026
+
+A source-to-audit comparison found that several MT251 exercise prompts had changed during the transport-phenomena remediation while the original answer-sequence table still described the earlier exercises. Re-derived the current prompts and refreshed the affected entries above:
+
+- MT251 L2, exercise 6: Stokes drag is 9.42×10⁻¹⁰ N; particle Reynolds number is 0.10.
+- MT251 L3, exercise 6: minimum-fluidisation pressure gradient is 1.35×10⁴ Pa m⁻¹.
+- MT251 L4, exercise 1: heat rate is 10.0 kW (not 100 kW); exercise 6 gives ΔT_lm=72.1 K and Q̇=72.1 kW.
+- MT251 L5, exercise 6: Knudsen diffusivity is approximately 5.8×10⁻⁴ m² s⁻¹.
+
+The corrections align the audit with the current authored source. They are an author-side arithmetic and prompt-alignment check, not independent subject-matter certification. The six-course total remains 216 exercises; no learner-facing question or answer was changed in this audit refresh.
