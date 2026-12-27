@@ -319,11 +319,15 @@ Energy-dispersive X-ray spectroscopy (EDS) measures the energies and counts of c
 
 Electron-probe microanalysis (EPMA) commonly uses wavelength-dispersive spectrometers for higher spectral resolution and quantitative analysis with standards. EDS is often faster and more convenient for broad survey work; WDS can resolve overlapping lines and provide improved trace/quantitative capability. The correct choice depends on the question, concentration range, spatial scale and required uncertainty.
 
+Field-ion microscopy (FIM) images atoms at the surface of a very sharp, needle-shaped specimen. A strong electric field near the tip ionises an imaging gas; the resulting ions are projected onto a detector, producing a pattern related to the surface atomic arrangement. FIM can reveal atomic-scale surface structure and defects, but it requires specialised high-field conditions and specimen preparation. It is not a general-purpose bulk microstructure microscope and should not be confused with EPMA elemental quantification. Atom-probe methods build on related field-evaporation physics but are a distinct analytical technique.
+
 ### 5.4 Resolution, magnification and specimen preparation
 
 Magnification is the ratio of displayed image size to the corresponding specimen dimension. It does not equal resolution. Resolution is the ability to distinguish two nearby features; it depends on probe size, interaction volume, signal, working distance, beam energy, specimen and detector. Increasing magnification beyond the available resolution only enlarges blur or noise.
 
 Conductive mounting, grounding, polishing, coating and contamination control affect image quality. A polished cross-section is useful for phase morphology and compositional contrast; a fracture surface is useful for failure morphology but may be unsuitable for quantitative microanalysis. Always record accelerating voltage, working distance, detector, coating, calibration and scale bar.
+
+Electron optics controls probe formation and image resolution. The electron gun supplies the beam; condenser lenses and apertures set probe current and convergence; objective lenses focus the beam at or within the specimen; scan coils raster the probe in SEM. In TEM, objective and projector lenses form and magnify the image or diffraction pattern. Electromagnetic lenses are affected by spherical and chromatic aberration, astigmatism, lens-current stability and specimen drift. Smaller apertures can improve angular selectivity but reduce current; higher beam current improves signal but can enlarge the probe or damage a sensitive specimen. Working distance, accelerating voltage, aperture and detector settings must therefore be selected for the measurement objective, not maximised independently.
 
 ### Formula sheet
 
@@ -333,6 +337,8 @@ Conductive mounting, grounding, polishing, coating and contamination control aff
 - Backscattered electrons: atomic-number/compositional contrast plus topographic/channeling effects.
 - EDS: energy-dispersive characteristic X-ray spectrum.
 - EPMA/WDS: wavelength-dispersive X-ray analysis, often used for higher-resolution quantitative work.
+- FIM: field ionisation at a sharp tip produces an atomic-scale surface image.
+- Electron optics: condenser/objective lenses and apertures control probe formation and imaging.
 
 ### Worked example 1 — Calculate SEM magnification
 
