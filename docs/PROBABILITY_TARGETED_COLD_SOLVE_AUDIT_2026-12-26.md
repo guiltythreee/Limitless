@@ -1011,3 +1011,27 @@ All eight active items in `branching-processes` were independently checked using
 - No answer-key mismatch was found.
 
 **Updated cumulative unique cold-solve total: 467 of 638 active questions across 44 complete lesson banks.** There are 171 active questions outside this targeted cold-solve record.
+
+
+## 45th lesson bank: Renewal theory and queueing (7/7)
+
+All seven active items in `renewal-queueing` were independently checked.
+
+| Stable source | Independent verification |
+|---|---|
+| `new-J24` | For an M/M/1 queue, (\rho=\lambda/\mu=3/4) and (P(N\ge2)=\rho^2=9/16=0.5625). Stability holds because (\lambda<\mu). |
+| `new-J25` | Renewal-reward ratio gives long-run working fraction (10/(10+2)=5/6\approx0.833). |
+| `new-J26` | Little's law (L=\lambda W) gives (W=5/20) hour = 15 minutes. |
+| `new-R44` | For stable M/M/1, mean system time is (W=1/(\mu-\lambda)=1) minute. |
+| `legacy-470` | Little's law is dimensionally and numerically consistent: (L=\lambda W=2\times1=2). |
+| `new-M13` | For M/M/1, (L_q=\rho^2/(1-\rho)=(9/16)/(1/4)=9/4=2.25), excluding the customer in service. |
+| `new-M14` | The stationary renewal residual-life mean is (E[X^2]/(2E[X])). For Uniform(0,2), (E[X]=1), (E[X^2]=4/3), giving (2/3) year. |
+
+### Quality observations
+
+- The bank separates queue occupancy, queue waiting count, time in system, Little's law, renewal-reward proportions, and the inspection-paradox residual-life formula.
+- The M/M/1 questions satisfy the stability condition (\lambda<\mu); the queue-length and time-in-system quantities are kept distinct.
+- The residual-life result correctly uses the stationary renewal observation regime, not half the ordinary mean lifetime.
+- No answer-key mismatch was found.
+
+**Updated cumulative unique cold-solve total: 474 of 638 active questions across 45 complete lesson banks.** There are 164 active questions outside this targeted cold-solve record.
