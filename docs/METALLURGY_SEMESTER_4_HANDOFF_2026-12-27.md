@@ -76,3 +76,13 @@
 - Added arrangement-specific Jakob pressure-drop factors and a worked inline/staggered comparison: 15.7 Pa and 36.0 Pa, respectively, for the stated five-row bank. The empirical treatment carries approximately ±25% scatter.
 - Removed the superseded supplied-coefficient-only `K_bank` expression from the learner formula sheet; authored source and generated MT251 bundle are synchronized.
 - Exact-head CI, parser/source parity and independent Metallurgical Engineering review remain required. No merge, export publication or production deployment.
+
+
+## MT251 shell-and-tube heat-exchanger increment — 28 December 2026
+
+- Backup branch `backup/mt251-before-heat-exchanger-design-20261228` preserves pre-design head `474b3141893a4b1582ff288d495e2969b0cecda5`.
+- Lesson 4 now teaches energy-balance closure, true counter-current LMTD, the 1–2 shell-and-tube correction factor, outside-area sizing, tube-count rounding, tube-side velocity/Reynolds/Darcy pressure drop and a bounded Kern shell-side preliminary estimate. NPTEL and open-access Kern references are linked in the authored source.
+- The new sixth practice item calculates 62.7 kW on both sides, LMTD 42.45 K, R 1.20, P 0.3571, F_T 0.9262, required area 3.19 m², 14 tubes/3.35 m² installed area, tube velocity 0.442 m s⁻¹, Re 9.24×10³ and estimated tube-side Δp 1.79 kPa.
+- The exercise explicitly stops short of a complete exchanger design: shell-side pressure drop requires shell/baffle geometry and a matching Kern friction-factor method; vibration, thermal expansion, materials, fouling and code checks are also outstanding.
+- MT251 L4 learner bundle regenerated from the canonical source parsing contract; four sections, 22 formulas, two examples, six exercises and checkpoint retained. Source regression and cold-solve key updated. Exact-head generator/CI validation remains pending.
+- No merge, production export publication or Worker deployment. Keep Lectern untouched. Independent Metallurgical Engineering review and admission-cohort applicability remain release gates.
