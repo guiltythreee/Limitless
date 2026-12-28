@@ -19,7 +19,7 @@ The six-course set is a substantial authored draft, not a syllabus-complete or i
 | Course | Review decision | Principal release blockers |
 |---|---|---|
 | MT251 — Transport Phenomena | Core text coverage expanded; selected engineering-design calculations added | Ergun correction, five-row Zukauskas inline/staggered heat-transfer selection, choked convergent-divergent nozzle mass-flow/exit-state design, finite-difference transient field and graphical McCabe–Thiele stage construction added; pressure-drop correlation selection, specialist vacuum-pump selection, gas-load/outgassing, participating-gas radiation, heat-exchanger sizing and real-stage efficiency remain |
-| MT252 — Phase Diagrams | Needs external reference and independent review | Hume–Rothery/intermediate-phase and ternary isopleth/reaction content added; real Cu–Ni reference/database, quantitative validation and independent review remain |
+| MT252 — Phase Diagrams | Reference/database discovery closed; quantitative model cross-check added; independent validation still open | Hume–Rothery/intermediate-phase and ternary isopleth/reaction content added; 35 wt% Ni teaching tie lines and pinned ORCHID Cu–Ni model boundaries recorded; primary-literature 20/40/60 wt% extraction, independent pycalphad reproduction, sensitivity/closure checks and independent subject review remain |
 | MT253 — Principles of Extractive Metallurgy | Not ready | Halide metallurgy, magnesium, lead, ISP, cadmium recovery, nickel refining and deeper stoichiometry; P3's synthetic copper matte balance is now specified and closed, pending exact-head validation |
 | MT254 — X-ray Diffraction & Electron Microscopy | Not ready | Core text coverage expanded; licensed/original SEM/TEM/SAED imagery, deeper quantitative practice, exact-head validation and independent review remain |
 | MT255 — Instrumental Methods of Analysis | Not ready | Core theory and five-material project coverage expanded; validated quantitative datasets, P5 XPS fitting/charge-referencing validation, exact-head validation and independent review remain |
@@ -535,3 +535,41 @@ A post-remediation comparison of the authored MT251 exercise prompts against `do
 - MT251 L6 now applies the Torricelli/orifice relation to ladle teeming and integrates the variable-head drain equation for a constant-area bath. With the supplied steel density, 50 mm nozzle and `C_d=0.80`, initial flow is 8.52×10⁻³ m³ s⁻¹ (59.7 kg s⁻¹), and the head falls from 1.50 m to 0.30 m in 233.5 s (3.89 min). The model is explicitly limited: no changing discharge coefficient, nozzle erosion/clogging, slag entrainment, vortexing or nonuniform geometry.
 - Added an NPTEL orifice-flow reference. Regenerated MT251 L5 and L6 bundles; L5 has 14 formulas, L6 has 10, and both retain four theory sections, two worked examples, six exercises and a checkpoint. Regression and cold-solve keys updated.
 - Backup `backup/mt251-before-ladle-and-stage-efficiency-20261228` preserves the pre-increment head `cf8850e49e37eaba3ddb31a38410c8230f1dc392`. Exact-head generator and CI remain pending.
+
+
+## MT252 Cu–Ni reference and published CALPHAD model extraction — 28 December 2026
+
+The earlier “real Cu–Ni reference/database” discovery blocker is partly superseded by a traceable source and a published model-output extraction. This does not complete the experimental comparison or the independent calculation.
+
+### P2 — Reference-derived 35 wt% Ni cooling example
+
+- The Iowa State MAT E 2150 *Phase Equilibria 2* lecture notes (PDF page 65) show a 35 wt% Ni Cu–Ni equilibrium-cooling schematic. At state c, liquid = 32 wt% Ni and α = 46 wt% Ni; at state d, liquid = 24 wt% Ni and α = 43 wt% Ni. These are approximate teaching coordinates, not raw experimental data; the source does not provide the two tie-line temperatures.
+- The wt%-basis lever rule gives mass fractions: state c `f_alpha,m = 0.2143`, `f_L,m = 0.7857`; state d `f_alpha,m = 0.5789`, `f_L,m = 0.4211`. Converting the phase compositions to mole fraction and then converting phase masses to moles gives molar phase fractions 0.2162/0.7838 and 0.5827/0.4173 respectively.
+- Bulk 20/35/40/60 wt% Ni converts to `x_Ni = 0.213013/0.368280/0.419207/0.618905` using standard atomic masses Ni 58.6934 and Cu 63.546 g mol⁻¹. For the CALPHAD interpolation below, the TDB header's Ni mass of 58.69 g mol⁻¹ is used instead.
+- Primary experimental 20/40/60 wt% liquidus/solidus values from Ananthasivan et al. (2009) and/or Turchanin et al. (2007) remain to be extracted. DoITPoMS is teaching-only; do not use it as a primary numerical benchmark. Do not infer temperatures for the Iowa State state-c/state-d schematic.
+
+### P6 — Pinned ORCHID model and interpolated boundaries
+
+- TDB: `CuNi-92Mey-LB.tdb`, ORCHID `v2026.10` tag, SHA-256 `7e52adda858e302168ae26b5abfe17f4726ccbfaaff0880abcad5b38e3f559e1`; its header identifies S. an Mey (1992).
+- Published model data: ORCHID-Diagrams `v2026.10.1`, `phase-diagrams/sgte/CuNi-92Mey-LB.json`; metadata records pycalphad 0.11.2, status `ok`, 300–2500 K, and stable labels FCC_A1, LIQUID and FCC_A1+LIQUID.
+- The JSON's liquid and FCC_A1 boundary arrays were linearly interpolated against x_Ni after converting bulk wt% Ni to mole fraction with the TDB header's atomic masses (Ni 58.69 and Cu 63.546 g mol⁻¹). The resulting model liquidus/solidus pairs are: 20 wt% Ni, 1200.50/1164.08 °C; 35 wt% Ni, 1266.94/1216.71 °C; 40 wt% Ni, 1285.43/1233.87 °C; 60 wt% Ni, 1347.07/1305.74 °C. The JSON contains reverse-traversed copies of the same boundary curves; independent interpolation of both traversals agrees within 0.0033 °C for liquidus; the solidus interpolation is identical at the stored precision at these compositions. The coarse composition/temperature grid also gives the expected FCC_A1 → FCC_A1+LIQUID → LIQUID sequence at sampled bracketing points for x_Ni≈0.21, 0.42 and 0.62.
+- The published JSON is a pycalphad-derived result and a useful model cross-check, **not an independent pycalphad run performed for this project**. The pinned ORCHID project `v2026.10` generator source (`compute_binary_diagrams.py`) specifies `BinaryStrategy`, all parsed TDB phases, x=(0,1,0.02), T=(300,2500,10 K), P=101325 Pa and N=1; `add_phase_grid.py` specifies the 0.01-composition/10 K stable-phase grid at the same P and N. Both scripts rely on pycalphad default solver settings. These source files resolve the pressure and primary protocol omitted from the JSON metadata, but the independent project reproduction remains open.
+- ORCHID `v2026.10.1` licensing/notice documents identify the SGTE binary collection as CC BY 4.0 and require attribution to B. Hallstedt (2025) and the original assessment. Cite S. an Mey (1992), Hallstedt (2025), ORCHID-Diagrams DOI `10.5281/zenodo.24909113` and ORCHID data DOI `10.5281/zenodo.24909111`.
+
+**Remaining gates:** extract the 20/40/60 wt% Ni boundaries from the primary experimental literature; execute a reproducible pycalphad calculation with explicit conditions; compare model and reference temperatures with uncertainty; verify phase and bulk-composition closure and phase-selection sensitivity; obtain independent Metallurgical Engineering review.
+
+
+### Experimental-source quality correction — 28 December 2026
+
+The previous draft treated the DoITPoMS Cu–Ni phase diagram as the independent quantitative reference. That was too strong. DoITPoMS explicitly states that its phase diagrams are for teaching and should not be relied on as primary scientific data. It remains useful as a pedagogical visual only.
+
+A better primary benchmark has been identified: Ananthasivan et al. (2009), *Journal of Alloys and Compounds* 468, 275–279, DOI 10.1016/j.jallcom.2007.12.075. The paper experimentally determined Cu–Ni solidus/liquidus across the composition range and reports ±2 K temperature uncertainty; full numeric tables are not accessible in the publisher abstract/ResearchGate metadata retrieved during this review. Do not invent the 20/40/60 wt% values; obtain the full paper or a digitizable author/publisher figure.
+
+Turchanin et al. (2007), DOI 10.1007/s11106-007-0073-x, provides a second independent literature source. Its Figure 1 plots experimental points from four cited earlier studies and calculated curves separately; Figure 2 is a Cu-rich enlargement. The article describes the experimental methods behind those points and notes differences between older and newer solidus datasets. It is suitable for a traceable digitisation if the full figure is obtained at sufficient resolution.
+
+A separate 2008 *Journal of Manufacturing Engineering* paper by Rukmangathan and Vijayan was inspected but not adopted as the quantitative benchmark: its Table 2 gives solidus 1494 K and liquidus 1454 K at nominal 20.58 wt% Ni, an impossible ordering. The table also reports carbon contamination up to 0.2072 wt% in one alloy. The temperatures must not be silently swapped or used without source correction.
+
+**Corrected status:** Cu–Ni CALPHAD model extraction is documented, but no experimental 20/40/60 wt% boundary values have yet been validated against primary literature. P2/P6 experimental comparison remains open.
+
+
+A further source-mapping defect was found in ORCHID's released `literature/systems/CU-NI.json`: six records (five phase-transition and one partial-enthalpy record) are linked to DOI `10.1007/s11106-007-0013-9`, which resolves to Turchanin et al., “V. Copper-cobalt system,” not the Cu–Ni “VI. Copper-nickel system.” The correct Cu–Ni article is DOI `10.1007/s11106-007-0073-x`. Those ORCHID literature records are excluded from Cu–Ni phase-boundary evidence pending correction of their source mapping. This does not invalidate the separately pinned `CuNi-92Mey-LB.tdb` assessment or its calculated diagram JSON.
