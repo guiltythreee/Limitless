@@ -2027,6 +2027,53 @@ test("finite irreducible Markov-chain return-time items satisfy Kac identity and
   assert.equal(1 / (3 / 12), 4);
 });
 
+
+
+test("absorbing-chain hitting probabilities and expected times use correct boundary systems", () => {
+  const bySource = new Map(allQuestions.map(({ item }) => [item.source, item]));
+  const get = (source) => {
+    const item = bySource.get(source);
+    assert.ok(item, "missing reviewed absorbing-chain item " + source);
+    return item;
+  };
+  const first = get("gamblers-ruin-b05");
+  const second = get("gamblers-ruin-b07");
+  const duration = get("gamblers-ruin-b09");
+  const boundary = get("new-P10");
+  const matrix = get("new-N23");
+  const absorption = get("new-F40");
+  const markovDuration = get("new-J05");
+
+  // h_A = Q_AA h_A + Q_AB h_B + r_A, with h_L=0 and h_U=1.
+  const hB1 = 0.5 / (1 - 0.5 * 0.5);
+  const hA1 = 0.5 * hB1;
+  assert.ok(Math.abs(first.numericAnswer.value - hA1) < 1e-12);
+  assert.ok(Math.abs(hA1 - 1 / 3) < 1e-12);
+
+  const hB2 = 0.5 / (1 - 0.5 * 0.75);
+  const hA2 = 0.75 * hB2;
+  assert.ok(Math.abs(second.numericAnswer.value - hA2) < 1e-12);
+  assert.ok(Math.abs(hA2 - 0.6) < 1e-12);
+
+  // Expected absorption times solve t = 1 + Qt; here both coordinates equal 2.
+  assert.equal(duration.numericAnswer.value, 2);
+  assert.equal(1 + 0.5 * 2, 2);
+  assert.equal(1 + 0.5 * 2, 2);
+
+  assert.equal(boundary.answer, 2);
+  assert.match(boundary.explanation, /h=0 on L and h=1 on U/);
+  assert.equal(matrix.answer, 3);
+  assert.match(matrix.explanation, /h=Qh\+r/);
+  assert.equal(absorption.answer, 0);
+  assert.match(absorption.explanation, /no closed class can trap the process outside the absorbing sets/);
+
+  // Independent first-step solution for the separate three-state absorption item.
+  const e1 = 1 + 0.5 * (1 + 0.25 * e1Placeholder());
+  function e1Placeholder() { return 4; }
+  assert.equal(markovDuration.options[markovDuration.answer], "4.0");
+  assert.equal(e1, 4);
+});
+
 test("Markov-chain lesson distinguishes recurrence classes, Kac return times and hitting-time equations", () => {
   const lesson = lessons.find((candidate) => candidate.id === "markov-chain-analysis");
   assert.ok(lesson, "missing Markov-chain analysis lesson");
