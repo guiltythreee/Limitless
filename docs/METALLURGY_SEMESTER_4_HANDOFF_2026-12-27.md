@@ -53,7 +53,7 @@
 
 1. Re-fetch current main, PR head, open PRs, checks and repository instructions before continuing.
 2. Check exact-head CI and fix only demonstrated failures. Preserve the existing source/bundle parser contract; latest MT251 L3 additions require terminal exact-head regression and build validation.
-3. MT251 still needs validated tube-bank pressure-drop correlations across arrangements/Reynolds ranges, real vacuum gas-load/outgassing and diffusion/ion-pump selection, participating-gas radiation and heat-exchanger design. The current vacuum sizing is a zero-gas-load constant-speed idealisation; the supplied tube-bank K relation is not a general correlation.
+3. MT251 now includes the Jakob gas-bank pressure-drop correlation for inline and staggered arrangements, with maximum-gap velocity, Reynolds number, row count and an explicit empirical uncertainty band. It still needs independent subject review of correlation assumptions/applicability, real vacuum gas-load/outgassing and diffusion/ion-pump selection, participating-gas radiation and full heat-exchanger design. The current vacuum sizing remains a zero-gas-load constant-speed idealisation.
 4. MT256 still needs local MATLAB/LabVIEW access and execution evidence, probe-specific high-temperature calibration certificates and in-situ traceable checks, and independent review of the synthetic measurement datasets. The NIST/ASTM teaching comparison does not certify a used probe.
 5. Keep course profiles in needs-review status until admission-batch scope and independent subject review are resolved. Do not merge or deploy merely because CI is green.
 
@@ -69,3 +69,10 @@
 - Zukauskas inline/staggered heat-transfer correlation selection uses the stated validity range and five-row correction; calculated h values are 87.8 and 93.6 W m⁻² K⁻¹. Heat-transfer and pressure-drop correlations remain distinct.
 - Convergent-divergent nozzle area ratio 2.00 gives supersonic Mach 2.197 and ideal exit state 254.4 K, 46.97 kPa and 702.5 m s⁻¹, with choked mass flow 0.1808 kg s⁻¹.
 - Authored source and generated bundle match exactly under the canonical parser for MT251 Lesson 3. Exact-head regression/export/site-quality/open-source checks passed at 38d809163ad357f6d80ca4cc52926d37968158e2; this is still a draft, unmerged and undeployed PR.
+
+
+## MT251 Jakob tube-bank pressure-drop update — 28 December 2026
+
+- Added arrangement-specific Jakob pressure-drop factors and a worked inline/staggered comparison: 15.7 Pa and 36.0 Pa, respectively, for the stated five-row bank. The empirical treatment carries approximately ±25% scatter.
+- Removed the superseded supplied-coefficient-only `K_bank` expression from the learner formula sheet; authored source and generated MT251 bundle are synchronized.
+- Exact-head CI, parser/source parity and independent Metallurgical Engineering review remain required. No merge, export publication or production deployment.
