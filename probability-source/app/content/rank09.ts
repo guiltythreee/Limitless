@@ -283,11 +283,11 @@ export const rank09: Lesson[] = [
     description: "Define probability on measurable events and derive its basic consequences.",
     objective: "Define a probability space, state countable additivity precisely, and derive fundamental probability identities and continuity results.",
     body: [
-      "A probability space is a triple (Ω, 𝓕, P): Ω is the sample space, 𝓕 is a σ-algebra of events (a collection containing Ω and closed under complements and countable unions), and P assigns a number in [0,1] to each event in 𝓕. The closure conditions ensure that the events formed by the operations used in probability remain measurable. The axioms constrain this assignment; they do not prescribe a particular model.",
+      "A probability space is a triple (Ω, 𝓕, P): Ω is the sample space, 𝓕 is a σ-algebra of events (a collection containing Ω and closed under complements and countable unions), and P assigns a nonnegative real number to each event in 𝓕; the axioms force every value to lie in [0,1]. The closure conditions ensure that the events formed by the operations used in probability remain measurable. The axioms constrain this assignment; they do not prescribe a particular model.",
       "Axiom 1 (non-negativity): P(A) ≥ 0 for every event A. Axiom 2 (normalisation): P(Ω) = 1. Axiom 3 (countable additivity): for every sequence A₁,A₂,… of pairwise disjoint events, P(⋃ₙAₙ) = ΣₙP(Aₙ). Finite additivity is the special case in which only finitely many terms are nonempty. The countable statement is the actual axiom; it is not merely an optional extension of the finite rule.",
       "Why does additivity require disjoint events? Think of probability as area on a map where Ω has area 1. Adding the areas of two regions gives the area of their union only if the regions do not overlap. Otherwise the overlap is counted twice.",
-      "Even three rules prove useful facts. The complement: A and Aᶜ are mutually exclusive and together make up Ω, so P(A) + P(Aᶜ) = 1, which gives P(Aᶜ) = 1 − P(A). The impossible event has P(∅) = 0. If A ⊆ B then P(A) ≤ P(B). And every probability is at most 1.",
-      "The axioms do not tell you how to find P(A) in a particular situation. They only fence in the allowed answers. When Ω is finite and all outcomes are equally likely, we can set P(A) = |A| / |Ω|, and it can be checked that this satisfies all three axioms.",
+      "The axioms imply useful identities and inequalities. The complement: A and Aᶜ are mutually exclusive and together make up Ω, so P(A) + P(Aᶜ) = 1, which gives P(Aᶜ) = 1 − P(A). The impossible event has P(∅) = 0. If A ⊆ B then P(A) ≤ P(B). And every probability is at most 1.",
+      "The axioms constrain a probability assignment but do not, by themselves, choose a model for an experiment or determine P(A) for a particular event. When Ω is finite and all outcomes are equally likely, we can set P(A) = |A| / |Ω|, and it can be checked that this satisfies all three axioms.",
     ],
     formulas: [
       { label: "Axiom 1", text: "P(A) ≥ 0" },
@@ -317,7 +317,7 @@ export const rank09: Lesson[] = [
         title: "A tempting mistake",
         problem: "P(rain tomorrow) = 0.4 and P(strong wind tomorrow) = 0.3. Can we say P(rain or wind) = 0.7?",
         steps: [
-          "Not in general. Axiom 3 only applies to events that cannot happen together, and a day can be both rainy and windy.",
+          "Not in general. The two-event special case of additivity requires disjoint events, but a day can be both rainy and windy.",
           "Adding 0.4 + 0.3 would count the rainy-and-windy days twice. Rank 08 shows how to correct for this overlap.",
         ],
       },
