@@ -142,7 +142,7 @@ In an equilibrium solidification path, each increment of solid forms with the co
 
 Homogenisation heat treatment allows diffusion to reduce these composition gradients. The required time depends strongly on temperature and diffusivity, and excessive temperature can cause incipient melting or grain growth. A phase diagram helps identify phase stability limits, while diffusion kinetics determine whether a proposed homogenisation schedule is feasible.
 
-A miscibility gap is another departure from complete solid solubility: a single solid solution separates into two phases of different compositions below the critical temperature. The binodal gives equilibrium coexistence compositions; the spinodal marks the limit of local stability. The common-tangent construction determines the equilibrium pair of compositions, while the free-energy curvature distinguishes metastable from spinodally unstable states.
+A miscibility gap is another departure from complete solid solubility: a single solid solution separates into two phases of different compositions below the critical temperature. The binodal gives equilibrium coexistence compositions; the spinodal marks the limit of local stability. The common-tangent construction determines the equilibrium pair of compositions, while the free-energy curvature distinguishes metastable from spinodally unstable states. Cu–Ni is an important example of why the temperature range matters: it is usually treated as isomorphous over its solidification range, but thermodynamic assessments predict a low-temperature FCC miscibility gap. The critical temperature depends on the assessment and database; do not generalise complete solid solubility to all temperatures.
 
 ### Formula sheet
 
