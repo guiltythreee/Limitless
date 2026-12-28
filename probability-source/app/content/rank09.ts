@@ -133,7 +133,7 @@ export const rank09: Lesson[] = [
   {
     id: "combinations", rank: 9, title: "Combinations & Binomial Coefficients", minutes: 14,
     description: "Count selections when the order does not matter.",
-    objective: "Count unordered selections with “n choose k”, and use symmetry and Pascal’s rule.",
+    objective: "Count unordered selections, use binomial-coefficient identities, and analyse uniform sampling without replacement.",
     body: [
       "Sometimes order does not matter. Choosing a cricket team of 11 from a squad of 15 cares about who is picked, not the order in which you called out the names. Such an unordered selection is called a combination.",
       "Here is the formula, built from the bottom up. First count the ordered picks of k from n: n! / (n − k)!. But every unordered group of k people has been counted once for each way to order it, which is k! times. So divide by k!.",
@@ -148,6 +148,9 @@ export const rank09: Lesson[] = [
       { label: "Symmetry", text: "C(n, k) = C(n, n − k)" },
       { label: "Pascal’s rule", text: "C(n, k) = C(n − 1, k − 1) + C(n − 1, k)" },
       { label: "Binomial theorem", text: "(x + y)ⁿ = Σ C(n, k) xᵏ yⁿ⁻ᵏ" },
+      { label: "Hypergeometric probability", text: "P(X=x) = C(K, x) C(N−K, m−x) / C(N, m)" },
+      { label: "Hypergeometric mean", text: "E[X] = mK/N" },
+      { label: "Hypergeometric variance", text: "Var(X) = m p(1−p)(N−m)/(N−1), p=K/N" },
     ],
     examples: [
       {
