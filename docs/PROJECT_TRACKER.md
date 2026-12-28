@@ -4382,3 +4382,13 @@ Branch `claude/probability-chapter-1`. All 15 sequence 09 lessons gained an open
 - Added relativistic wavelength relation and references to current ISO 25498:2025, a relativistic electron-diffraction review and the camera-constant derivation. Added regression checks for inputs, d-spacings, indexing ratio, lattice parameter and corroboration boundary.
 - Regenerated MT254 L6 learner bundle; retained 4 sections / 2 examples / 6 exercises. Updated cold-solve key. Backup remains the earlier MT253/MT254-safe point `backup/mt253-before-copper-electrorefining-20261228` at `3a317c7b27f2dafbe608c517f59f678d047702be`.
 - Visual microscopy datasets still require licensed/original assets and accessible alternatives. Exact-head CI pending.
+
+
+### MT255-P5 XPS consistency and fitting remediation — 28 December 2026
+
+- Confirmed both synthetic survey rows close to 100 at.%: cleaned 66 Al + 24 O + 10 C; oxidised 48 Al + 45 O + 7 C. All supplied high-resolution cues (Al 2p, O 1s, C 1s) correspond to survey-detected elements; no Fe 2p component is supported.
+- Added O/Al trend calculation: cleaned 0.364; oxidised 0.938; 2.58-fold increase. The lesson explicitly avoids claiming stoichiometric Al₂O₃ from the survey ratio and distinguishes peak-position cues from raw high-resolution spectra/fitted components.
+- Corrected the XPS sensitivity-factor notation and added guidance on backgrounds, line shapes, FWHM, physically constrained components, survey consistency and conditional C 1s 284.8 eV charge referencing/differential charging.
+- Added NIST XPS Database and Caltech practical XPS fitting/charge-reference sources. Regenerated MT255 L5 bundle; retained 4 sections / 2 examples / 6 exercises; updated regression and cold-solve key.
+- Backup `backup/mt255-xps-audit-before-20261228` preserves pre-change head `aa1719e9ada26e2c27f9fe42d86d744fedab8156`. The two intended content edits were briefly written to the default branch because a branch argument was omitted; I immediately backed up that transient state and restored both main files to the exact pre-change blob SHAs. All intended edits are now on the PR branch only. No lasting main content difference.
+- Remaining MT255 work: quantitative hyphenated-method/AFM/AAS dataset validation and independent specialist review. Exact-head CI pending.
