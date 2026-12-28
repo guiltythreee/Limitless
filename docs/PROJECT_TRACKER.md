@@ -1,3 +1,35 @@
+# Current verified checkpoint — 28 December 2026 (Semester IV integration and release state)
+
+**Verified main:** `4343368c951b377597e18a1df23a55446decac69`. This checkpoint supersedes older Semester 4 handoff statements that PR #1597 remains open or that no integration has occurred.
+
+## Current repository and PR state
+
+- Original PR **#1597 is closed**. Its current-main replacement, **PR #1646**, merged on 28 December at source commit `22a6736424700f7d5d9a7b7450f83f24cbad8661`.
+- PR #1651, carrying integration snapshot `0ebe517794a3e3adc5478f9ac89596f090b73a1d`, is closed and unmerged. Its branch `release/metallurgy-semester-4-2025-20261228` is 1 commit ahead and 3 behind current main. Do not merge it wholesale: its cohort-notice copy removes “Provisional — awaiting independent academic review”, and it changes the reference-registration capability assertion from requiring theory/formulas/examples/practice to checking theory/formulas/examples only. That contract change has not been independently validated; check the owning registration semantics and tests before adopting it.
+- The 2025 cohort scope remains required. MT251–MT256 must remain labelled provisional pending independent Metallurgical Engineering academic review and must not be presented as the 2026–27 Semester IV curriculum.
+
+## Source and generated export
+
+- Current main contains the Semester 4 source integration at `22a6736424700f7d5d9a7b7450f83f24cbad8661`.
+- Generated export commit `43940d6f7981725fbaf7ed272bf0a84f4e0b9bcc` is an ancestor of current main. `metallurgy/.source-commit` points to the exact source commit above.
+- All six generated direct course route HTML files exist under `metallurgy/semester-four/mt251/` through `mt256/`. Each contains the 2025 cohort, provisional-review and 2026–27 exclusion notice. The Metallurgy export freshness check confirmed source commit `22a6736424700f7d5d9a7b7450f83f24cbad8661` and deterministic build ID `metallurgy-fdb350e26ff9eb9d885f`.
+- The original source branch's reported validation (19 successful, 1 intentionally skipped, 0 failed) is historical evidence. Do not represent it as a fresh full-suite run on merged commit `22a673`; no complete exact-head suite for that merged commit was surfaced in this checkpoint.
+
+## Production release state
+
+- Previous Cloudflare release run [#52260120352](https://github.com/guiltythreee/Limitless/actions/runs/52260120352) confirmed Metallurgy freshness but found Probability, Logical Reasoning, Statistics and Linear Algebra stale; deployment and production smoke steps were skipped.
+- Since that run, current main advanced to `4343368c951b377597e18a1df23a55446decac69` and includes new generated exports for Probability, Logical Reasoning and Statistics. A fresh release-dispatch run [#52261070585](https://github.com/guiltythreee/Limitless/actions/runs/52261070585) is queued. Recheck its final result before stating the current stale-export count or deployment state.
+- Until that run reports successful publication and the production routes are verified, do not claim the Semester 4 routes are live. The prior run did not publish a new Worker version.
+- Do not bypass the export-freshness gate. Any remaining stale export must be handled through its owning generated-export workflow/PR.
+
+## Reuse decision and next action
+
+- **Decision: Take/Borrow.** The implementation already extends the canonical Metallurgy registration, shared lesson loader/parser/LessonView and practice workspace, Degree Planner catalogue and curriculum-quality profile system. No competing architecture or new dependency is needed.
+- Preserve current main's provisional notice and existing capability assertions. Do not merge the stale integration branch.
+- Next: inspect the fresh release-dispatch run, resolve any remaining export-freshness blocker through its owning workflow, then verify the live Semester 4 landing page and all six direct course routes. Keep independent academic review outstanding and the provisional learner-facing label in place.
+
+---
+
 # Current verified checkpoint — 26 December 2026 (Probability progress and export merged; visual remediation in progress)
 
 **Verified main before this checkpoint:** `7a1920d9fbaeb110b0ff241bbbfe12a398228c15`. This section supersedes the earlier checkpoint below, which recorded the visual and open-source audits while they were still running.
