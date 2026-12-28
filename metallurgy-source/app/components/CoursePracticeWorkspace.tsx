@@ -49,6 +49,7 @@ export default function CoursePracticeWorkspace({
   );
   const [answers, setAnswers] = useState<SavedAnswers>({});
   const [storageReady, setStorageReady] = useState(false);
+  const [loadedStorageKey, setLoadedStorageKey] = useState<string | null>(null);
   const [storageAvailable, setStorageAvailable] = useState(true);
   const [index, setIndex] = useState(0);
   const current = items[index];
@@ -58,6 +59,8 @@ export default function CoursePracticeWorkspace({
 
   useEffect(() => {
     setStorageReady(false);
+    setLoadedStorageKey(null);
+    setIndex(0);
     try {
       setAnswers(readAnswers(window.localStorage.getItem(storageKey)));
       setStorageAvailable(true);
@@ -65,19 +68,20 @@ export default function CoursePracticeWorkspace({
       setAnswers({});
       setStorageAvailable(false);
     } finally {
+      setLoadedStorageKey(storageKey);
       setStorageReady(true);
     }
   }, [storageKey]);
 
   useEffect(() => {
-    if (!storageReady) return;
+    if (!storageReady || loadedStorageKey !== storageKey) return;
     try {
       window.localStorage.setItem(storageKey, JSON.stringify(answers));
       setStorageAvailable(true);
     } catch {
       setStorageAvailable(false);
     }
-  }, [answers, storageKey, storageReady]);
+  }, [answers, loadedStorageKey, storageKey, storageReady]);
 
   const answered = items.filter((item) => answers[item.id]?.submitted);
   const correct = answered.filter((item) => answers[item.id]?.selectedIndex === item.correctIndex).length;
