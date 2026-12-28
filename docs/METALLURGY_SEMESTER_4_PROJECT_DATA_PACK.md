@@ -176,7 +176,7 @@ The following liquidus/solidus temperatures were interpolated from the two phase
 
 The published JSON is an existing pycalphad-derived model result, not an independent run performed for this project. A project reproduction should execute the pinned source protocol (or a clearly documented equivalent), record any deviations and verify the result independently.
 
-**Use and limitations:** treat these temperatures as CALPHAD model predictions, not measured values. Compare them with separately digitised DoITPoMS coordinates and report the difference, composition basis, digitisation uncertainty, database/phase-selection sensitivity and any assumptions. The synthetic eutectic and ternary datasets elsewhere in this pack remain hypothetical and must never be described as Cu–Ni data.
+**Use and limitations:** treat these temperatures as CALPHAD model predictions, not measured values. Compare them with separately extracted primary experimental values from Ananthasivan et al. (2009) and/or the experimental points in Turchanin et al. (2007), and report the difference, composition basis, reported measurement/digitisation uncertainty, database/phase-selection sensitivity and any assumptions. DoITPoMS remains a teaching visual only. The synthetic eutectic and ternary datasets elsewhere in this pack remain hypothetical and must never be described as Cu–Ni data.
 
 ## MT253 — Principles of Extractive Metallurgy
 
