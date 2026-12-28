@@ -296,7 +296,21 @@ async function auditKeyboardThemeToggle() {
     reducedMotion: "reduce",
   });
   const page = await context.newPage();
+  let dashboardScriptAttempts = 0;
+  let signalFirstDashboardFailure;
+  const firstDashboardFailure = new Promise((resolve) => { signalFirstDashboardFailure = resolve; });
   try {
+    // Exercise a transient same-origin application-script failure, then prove
+    // that a normal reload restores the real profile-menu interaction.
+    await page.route("**/home-dashboard.js", async (route) => {
+      dashboardScriptAttempts += 1;
+      if (dashboardScriptAttempts === 1) {
+        signalFirstDashboardFailure(route.request().url());
+        await route.abort("failed");
+        return;
+      }
+      await route.continue();
+    });
     await page.addInitScript(() => {
       if (!localStorage.getItem("limitless.site.theme")) localStorage.setItem("limitless.site.theme", "dark");
       // The staged audit has no production Supabase credentials. Supply only
@@ -328,8 +342,34 @@ async function auditKeyboardThemeToggle() {
     });
     const response = await page.goto(new URL("/", baseUrl).toString(), { waitUntil: "domcontentloaded", timeout: 60000 });
     if (!response?.ok()) throw new Error("Home route did not load (HTTP " + (response?.status() ?? "no response") + ")");
+    const failedDashboardScriptUrl = await firstDashboardFailure;
+    if (!failedDashboardScriptUrl.endsWith("/home-dashboard.js")) {
+      throw new Error("The injected transient failure did not target the homepage dashboard script: " + failedDashboardScriptUrl);
+    }
+    if (dashboardScriptAttempts !== 1) {
+      throw new Error("Expected exactly one failed dashboard-script request before recovery; saw " + dashboardScriptAttempts);
+    }
+    const recoveredDashboardResponsePromise = page.waitForResponse(
+      (candidate) => new URL(candidate.url()).pathname.endsWith("/home-dashboard.js"),
+      { timeout: 15000 },
+    );
+    await page.reload({ waitUntil: "domcontentloaded", timeout: 60000 });
+    const recoveredDashboardResponse = await recoveredDashboardResponsePromise;
+    if (!recoveredDashboardResponse.ok()) {
+      throw new Error("Homepage dashboard script did not recover on reload (HTTP " + recoveredDashboardResponse.status() + ")");
+    }
+    await page.waitForFunction(() => Boolean(document.querySelector(".ll-profile-trigger")), null, { timeout: 15000 });
+    if (dashboardScriptAttempts !== 2) {
+      throw new Error("Expected one failed request and one successful retry after reload; saw " + dashboardScriptAttempts + " requests");
+    }
     await page.waitForLoadState("networkidle", { timeout: 12000 }).catch(() => {});
     await page.waitForFunction(() => document.documentElement.dataset.theme === "dark");
+    check.scriptRecovery = {
+      failedFirstRequest: true,
+      recoveredOnReload: true,
+      attempts: dashboardScriptAttempts,
+      script: new URL(failedDashboardScriptUrl).pathname,
+    };
 
     const trigger = page.getByRole("button", { name: "Open profile menu" });
     if (await trigger.count() !== 1) throw new Error("Expected exactly one accessible homepage profile-menu trigger");
