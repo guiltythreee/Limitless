@@ -54,7 +54,7 @@ export function createStudyDashboard(React: any) {
           {["🥾", "🚶", "🏃", "⚡", "🏁"].map((mile, index) => <span key={index} className={`mile-node ${frac >= index / 4 && (index === 0 || goal.today > 0) ? "mile-node-on" : ""}`}>{mile}</span>)}
         </div>
         {open && (
-          <form className="study-utility-form mt-5 border-t border-gold/10 pt-4" onSubmit={(event) => {
+          <form className="study-utility-form mt-5 border-t border-gold/10 pt-4" onSubmit={(event: { preventDefault: () => void }) => {
             event.preventDefault();
             if (text) {
               onSetGoal(Number(text));
@@ -62,7 +62,7 @@ export function createStudyDashboard(React: any) {
             }
           }}>
             <label htmlFor="goal" className="text-xs text-dim">Questions per day</label>
-            <input id="goal" type="number" min={1} max={maxGoal} value={text} placeholder={String(storedGoal)} onChange={(event) => setText(event.target.value)} className="field study-utility-control w-24" />
+            <input id="goal" type="number" min={1} max={maxGoal} value={text} placeholder={String(storedGoal)} onChange={(event: { target: { value: string } }) => setText(event.target.value)} className="field study-utility-control w-24" />
             <button className="btn-gold study-utility-action">Set goal</button>
             <span className="text-[11px] text-faint">Changing it affects today and the days after, not past days.</span>
           </form>
