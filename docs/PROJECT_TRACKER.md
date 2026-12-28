@@ -1,10 +1,10 @@
 # Current verified checkpoint — 28 December 2026 (Semester 4 Metallurgy provisional cohort merged; Cu–Ni academic follow-up open)
 
-**Verified main:** `22a6736424700f7d5d9a7b7450f83f24cbad8661`.
+**Verified main:** `dc51a430136e8d582981f14c13b584b81e230fe8` (all four generated Semester 4 static-export PRs merged).
 
 ## Metallurgy Semester 4 — repository state
 
-- Follow-up documentation PR #1657 was reopened after its first Agent PR evidence-gate failure. Root cause: the PR description lacked the required `## Reuse Decision` section; it now explicitly records `External candidates: none — local-only reuse decision` because no external software implementation/dependency is adopted. The rerun is queued at last check; do not treat it as passed until its job completes.
+- Follow-up documentation PR #1657 is open and mergeable at head `7eace59fc1480ec77e400b544552ff4b1e6fa66e`. The initial Agent PR evidence failures were caused first by a missing `## Reuse Decision` section, then by missing required outcome, product-acceptance, ecosystem-review, architecture-reuse and validation sections. The PR body now includes those sections and an explicit local-only software reuse decision (`External candidates: none`). The latest gate run #52261535500 is pending; do not treat it as passed until completed.
 
 - PR #1646, `feat(metallurgy): publish provisional Semester 4 2025 cohort`, is merged as `22a6736424700f7d5d9a7b7450f83f24cbad8661`. The six-course MT251–MT256 implementation is on main. Learner-facing pages retain the provisional academic-review notice and the 2025 admission-cohort restriction.
 - Superseded PR #1597 is closed unmerged. Do not revive or merge its stale branch.
@@ -14,8 +14,7 @@
 ## Static exports and deployment gate
 
 - Generated-output PRs #1653 Statistics, #1654 Probability, #1655 Metallurgy and #1656 Linear Algebra have all merged. Current main is `dc51a430136e8d582981f14c13b584b81e230fe8`.
-- The freshness-gated Cloudflare release workflow for this new mainline head is pending (run #52261092132 at last check). Do not claim production publication until its deployment, Worker-version capture and production-route verification steps have completed successfully.
-- Keep all four export PRs unmerged until the remaining academic and release gates are cleared. Merging them would make the export set fresh and could enable the automatic release workflow.
+- Freshness-gated Cloudflare release dispatcher #52261092132 completed successfully and launched the existing deployment workflow #52261392175. That deployment workflow is still pending at last check; no Worker version or production-route verification has been confirmed. Do not claim production publication until the deployment workflow reports success and the Worker/version/route checks are verified.
 
 ## MT252 Cu–Ni academic status
 
