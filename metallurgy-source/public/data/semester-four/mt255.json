@@ -122,8 +122,8 @@
         "expr": "R=A_A/A_IS=mC_A+b₀`; `C_original=DF(R−b₀)/m"
       },
       {
-        "name": "Stoichiometric gas mass from a 1",
-        "expr": "1 solid decomposition: `m_gas,th=m_sample(M_gas/M_solid)`"
+        "name": "Stoichiometric gas mass for a one-to-one solid decomposition",
+        "expr": "m_gas,th=m_sample(M_gas/M_solid)"
       }
     ],
     "memorise": [],
