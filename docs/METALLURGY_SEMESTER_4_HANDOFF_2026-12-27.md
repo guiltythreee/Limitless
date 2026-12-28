@@ -10,7 +10,7 @@
 - The six Semester 4 course routes were already integrated and deployed; this follow-up fixes the actual Practice workspace, which previously asked learners to type written working that the platform could not grade.
 - PR #1669 maps all 216 existing practice exercises (36 in each of MT251–MT256) to four selectable options and one answer key. The existing lesson stems and worked explanations remain the content source; the current workspace provides automatic checking, correctness feedback and explanation display.
 - MCQ answers/results use a new browser-local key. Existing written drafts under the former key are preserved and are not migrated or deleted.
-- The change adds a 216-question coverage/answer-key/UI regression test and records the MCQ data source in the curriculum quality profile.
+- The change adds a 216-question coverage/answer-key/UI regression test plus Chromium acceptance for selection, grading, explanation display, navigation and legacy-draft preservation; the MCQ data and browser-test sources are recorded in the curriculum quality profile.
 - PR #1669 is open. Do not treat its code as merged or deployed until exact-head checks and the applicable release gate pass.
 - The MCQ answer keys/distractors still need independent Metallurgical Engineering sample review. This does not change the provisional 2025-cohort scope or the exclusion of the 2026–27 cohort.
 
