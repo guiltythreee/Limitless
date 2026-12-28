@@ -178,12 +178,12 @@ test("Gamma-Poisson posterior prediction includes parameter uncertainty", () => 
 });
 
 test("the curated final bank covers every Probability lesson", () => {
-  assert.equal(activeQuestions.length, 617);
-  assert.equal(allQuestions.length, 663);
-  assert.equal(archivedQuestions.length, 46);
-  assert.equal(new Set(activeQuestions.map(({ item }) => item.source)).size, 617);
-  assert.equal(new Set(allQuestions.map(({ item }) => item.source)).size, 663);
-  assert.equal(activeQuestions.filter(({ item }) => !item.numericAnswer).length, 586);
+  assert.equal(activeQuestions.length, 618);
+  assert.equal(allQuestions.length, 665);
+  assert.equal(archivedQuestions.length, 47);
+  assert.equal(new Set(activeQuestions.map(({ item }) => item.source)).size, 618);
+  assert.equal(new Set(allQuestions.map(({ item }) => item.source)).size, 665);
+  assert.equal(activeQuestions.filter(({ item }) => !item.numericAnswer).length, 587);
   assert.equal(activeQuestions.filter(({ item }) => !!item.numericAnswer).length, 31);
   assert.equal(allQuestions.filter(({ item }) => !item.numericAnswer).length, 622);
   assert.equal(allQuestions.filter(({ item }) => !!item.numericAnswer).length, 41);
