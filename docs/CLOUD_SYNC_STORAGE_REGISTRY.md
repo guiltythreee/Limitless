@@ -14,6 +14,7 @@ merge module payloads.
 | `limitless.global-level-notifications.v1` | Meta / shared notifications | Progress metadata | Acknowledged level-up notices |
 | `limitless.global-activity-goal.v1` | Meta / activity | Preference | Daily activity target |
 | `limitless.quant.career-track.v1` | Quant Trading / career track | Learning progress | Learner-declared stage readiness for the HFT Quantitative Trader path; synced as one opaque record |
+| `limitless.quant.jane-street.v1` | Quant Trading / Jane Street plan | Learning progress | Finished plan steps and daily ticks; synced as one opaque record |
 | `limitless.competition.regional-qualification.v1` | Competition | Learning progress | Regional qualification plan and progress |
 | `limitless.competition.linked-accounts.v1` | Competition / account links | External account identifiers | Codeforces handle and numeric CSES profile ID |
 | `limitless.competition.codeforces-learning.v1` | Competition / Codeforces | Learning progress | Active selected-handle submission-derived learning records |
