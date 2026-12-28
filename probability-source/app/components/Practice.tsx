@@ -3,7 +3,7 @@
 import { createElement, useEffect, useMemo, useRef, useState, type Dispatch, type SetStateAction } from "react";
 import { lessons, pad2, type Difficulty } from "../content";
 import { Explanation, Rich } from "../lib/rich";
-import { allQuestions, correctSet, grade, isMulti, questionByKey, type Q, type Status } from "../lib/questions";
+import { activeQuestionByKey, activeQuestions, allQuestions, archivedQuestions, correctSet, grade, isMulti, questionByKey, type Q, type Status } from "../lib/questions";
 import { clearDraft, latestByQuestion, recordAttempt, recordTest, saveDraft, toggleBookmark, useStore, type Attempt, type TestRecord, classifyMistake, markMistakeReviewed } from "../lib/store";
 import { MISTAKE_CATEGORIES, buildRevisionList, mistakeCategoryLabel, type MistakeCategory } from "../../../shared/studies/mistakes";
 import { analyzeProbabilityLearning } from "../lib/learning-intelligence";
@@ -56,6 +56,10 @@ export default function Practice({ lessonId, initialView = "overview", initialDi
 
   const statusOf = (k: string): Status => latest[k]?.status ?? "unattempted";
   const pool = useMemo(
+    () => activeQuestions.filter((q) => (scopeKind === "topic" ? q.lessonId === lessonId : scopeKind === "rank" ? q.rank === lesson.rank : true)),
+    [scopeKind, lessonId, lesson.rank],
+  );
+  const reviewPool = useMemo(
     () => allQuestions.filter((q) => (scopeKind === "topic" ? q.lessonId === lessonId : scopeKind === "rank" ? q.rank === lesson.rank : true)),
     [scopeKind, lessonId, lesson.rank],
   );
@@ -134,28 +138,36 @@ export default function Practice({ lessonId, initialView = "overview", initialDi
 
       <div className="mt-3">
         {view === "all" && <QuestionList pool={pool} title={scopeLabel} initialDifficulty={initialDifficulty} onOpen={(k, i) => open(k, i, "all")} />}
-        {view === "saved" && <QuestionList pool={pool.filter((q) => store.bookmarks.includes(q.key))} title="Bookmarked questions" empty="Nothing saved yet. Tap ☆ on a question to keep it here." onOpen={(k, i) => open(k, i, "saved")} />}
-        {view === "mistakes" && <><MistakeRevisionPanel attempts={store.attempts} /><QuestionList pool={pool.filter((q) => ["incorrect", "partial"].includes(statusOf(q.key)))} title="My mistakes (latest attempt not fully correct)" empty="No mistakes right now. Keep going." onOpen={(k, i) => open(k, i, "mistakes")} /></>}
+        {view === "saved" && <QuestionList pool={reviewPool.filter((q) => store.bookmarks.includes(q.key))} title="Bookmarked questions" empty="Nothing saved yet. Tap ☆ on a question to keep it here." onOpen={(k, i) => open(k, i, "saved")} />}
+        {view === "mistakes" && <><MistakeRevisionPanel attempts={store.attempts} /><QuestionList pool={reviewPool.filter((q) => ["incorrect", "partial"].includes(statusOf(q.key)))} title="My mistakes (latest attempt not fully correct)" empty="No mistakes right now. Keep going." onOpen={(k, i) => open(k, i, "mistakes")} /></>}
 
         {view === "history" && (
-          <section className="study-utility-panel">
-            <header className="study-utility-panel__header"><div className="study-utility-panel__heading"><h2 className="study-utility-panel__title">Test History</h2><p className="study-utility-panel__description">Previous assessments saved in this Probability workspace.</p></div><span className="study-utility-panel__count">{store.tests.length} tests</span></header>
-            <div className="study-utility-panel__content">
-              {store.tests.length === 0 ? <p className="py-8 text-center text-sm text-dim">No completed tests yet. Your finished assessments will appear here.</p> : [...store.tests].sort((a, b) => b.ts - a.ts).map((test) => (
-                <div key={test.id} className="flex flex-wrap items-center justify-between gap-3 border-t border-gold/10 py-4">
-                  <div><strong className="block text-sm text-parchment">{test.label}</strong><span className="mt-1 block text-[11px] text-dim">{new Date(test.ts).toLocaleString()} · {test.answered}/{test.total} answered</span></div>
-                  <div className="text-right"><strong className="serif text-xl text-gold">{test.score}/{test.total}</strong><span className="mt-1 block text-[10px] text-dim">{test.correct} fully correct</span></div>
-                </div>
-              ))}
-            </div>
-          </section>
+          <>
+            <section className="study-utility-panel">
+              <header className="study-utility-panel__header"><div className="study-utility-panel__heading"><h2 className="study-utility-panel__title">Test History</h2><p className="study-utility-panel__description">Previous assessments saved in this Probability workspace.</p></div><span className="study-utility-panel__count">{store.tests.length} tests</span></header>
+              <div className="study-utility-panel__content">
+                {store.tests.length === 0 ? <p className="py-8 text-center text-sm text-dim">No completed tests yet. Your finished assessments will appear here.</p> : [...store.tests].sort((a, b) => b.ts - a.ts).map((test) => (
+                  <div key={test.id} className="flex flex-wrap items-center justify-between gap-3 border-t border-gold/10 py-4">
+                    <div><strong className="block text-sm text-parchment">{test.label}</strong><span className="mt-1 block text-[11px] text-dim">{new Date(test.ts).toLocaleString()} · {test.answered}/{test.total} answered</span></div>
+                    <div className="text-right"><strong className="serif text-xl text-gold">{test.score}/{test.total}</strong><span className="mt-1 block text-[10px] text-dim">{test.correct} fully correct</span></div>
+                  </div>
+                ))}
+              </div>
+            </section>
+            <QuestionList
+              pool={archivedQuestions.filter((question) => store.bookmarks.includes(question.key) || Boolean(store.drafts[question.key]) || store.attempts.some((attempt) => attempt.q === question.key))}
+              title="Archived question history"
+              empty="No archived questions have saved attempts, drafts, or bookmarks."
+              onOpen={(keys, index) => open(keys, index, "history")}
+            />
+          </>
         )}
 
         {view === "topics" && (
           <div className="space-y-5" aria-label="Questions by chapter">
             {[...new Set(lessons.map((item) => item.rank))].sort((a, b) => a - b).map((rank) => {
               const chapters = lessons.filter((item) => item.rank === rank);
-              const chapterQuestionCount = chapters.reduce((sum, chapter) => sum + allQuestions.filter((question) => question.lessonId === chapter.id).length, 0);
+              const chapterQuestionCount = chapters.reduce((sum, chapter) => sum + activeQuestions.filter((question) => question.lessonId === chapter.id).length, 0);
               return (
                 <section key={rank} className="overflow-hidden rounded-xl border border-gold/15 bg-panel/50">
                   <header className="flex flex-wrap items-center justify-between gap-2 border-b border-gold/10 px-4 py-3">
@@ -164,7 +176,7 @@ export default function Practice({ lessonId, initialView = "overview", initialDi
                   </header>
                   <ol className="divide-y divide-gold/10">
                     {chapters.map((chapter) => {
-                      const questions = allQuestions.filter((question) => question.lessonId === chapter.id);
+                      const questions = activeQuestions.filter((question) => question.lessonId === chapter.id);
                       const completedQuestions = questions.filter((question) => statusOf(question.key) !== "unattempted").length;
                       const progress = questions.length ? Math.round((completedQuestions / questions.length) * 100) : 0;
                       return (
@@ -406,6 +418,7 @@ function QuestionList({ pool, title, empty, onOpen, initialDifficulty = "all" }:
                   <span>{lessonTitle(q.lessonId)}</span>
                   <span className={`dbadge dbadge-${q.difficulty}`}>{DIFF_LABEL[q.difficulty]}</span>
                   {n > 0 && <span>{n} attempt{n > 1 ? "s" : ""}</span>}
+                  {store.drafts[q.key] && <span className="text-faint">draft saved</span>}
                   {store.bookmarks.includes(q.key) && <span className="text-gold">★ saved</span>}
                 </span>
               </span>
@@ -495,7 +508,8 @@ function QuestionView({ q, queue, index, session, onSessionChange, onGo, onBack,
   const numeric = Boolean(q.item.numericAnswer);
   const latest = useMemo(() => latestByQuestion(store.attempts), [store.attempts]);
 
-  const [phase, setPhase] = useState<"answering" | "review">(last && !draft ? "review" : "answering");
+  const archived = !activeQuestionByKey[q.key];
+  const [phase, setPhase] = useState<"answering" | "review">(archived || (last && !draft) ? "review" : "answering");
   const [picked, setPicked] = useState<number[]>(draft?.picked ?? []);
   const [numericText, setNumericText] = useState(draft?.picked[0] !== undefined ? String(draft.picked[0]) : "");
   const [, tick] = useState(0);
@@ -561,6 +575,7 @@ function QuestionView({ q, queue, index, session, onSessionChange, onGo, onBack,
     flush();
   }
   function check() {
+    if (archived) return;
     pause();
     const answer: ProbabilityPlayerAnswer = numeric
       ? { kind: "numeric", value: picked[0], unit: q.item.numericAnswer?.unit }
@@ -612,6 +627,7 @@ function QuestionView({ q, queue, index, session, onSessionChange, onGo, onBack,
     tick((n) => n + 1);
   }
   function retry() {
+    if (archived) return;
     clearDraft(q.key);
     onSessionChange((current) => selectPlayerQuestion(current, index));
     acc.current = 0; t0.current = null;
@@ -620,8 +636,12 @@ function QuestionView({ q, queue, index, session, onSessionChange, onGo, onBack,
     if (!document.hidden) start();
   }
 
-  const reviewing = phase === "review" && !!last;
+  // When an archived question has an unfinished draft as well as an older attempt, show the draft selection read-only; do not pair it with feedback for the older submitted answer.
+  const reviewing = phase === "review" && !!last && !(archived && draft);
+  const showSolution = reviewing || archived;
   const st = last?.status;
+  const historicalPicked = archived && draft ? draft.picked : last?.picked ?? [];
+  const historicalMs = archived && draft ? draft.ms : last?.ms ?? 0;
   const bookmarked = store.bookmarks.includes(q.key);
 
   return (
@@ -642,11 +662,11 @@ function QuestionView({ q, queue, index, session, onSessionChange, onGo, onBack,
                 )}>
       <div className="learning-player-meta">
         <div>
-          <div className="text-sm text-body">Q {index + 1} <span className={`dbadge dbadge-${q.difficulty} ml-1`}>{DIFF_LABEL[q.difficulty]}</span></div>
+          <div className="text-sm text-body">Q {index + 1} <span className={`dbadge dbadge-${q.difficulty} ml-1`}>{DIFF_LABEL[q.difficulty]}</span>{archived && <span className="ml-2 text-xs text-dim">Archived · historical only</span>}</div>
           {showTopic && <div className="mt-1 text-xs text-dim">{lessonTitle(q.lessonId)}</div>}
         </div>
         <div className="flex flex-col items-center gap-1">
-          <div className="timerpill" aria-label="Time on this attempt">⏱ {fmtTime(phase === "review" ? last?.ms ?? 0 : elapsed()).padStart(5, "0")}</div>
+          <div className="timerpill" aria-label={archived && draft ? "Saved draft time" : "Time on this attempt"}>⏱ {fmtTime(phase === "review" ? historicalMs : elapsed()).padStart(5, "0")}</div>
           {phase === "answering" && <button onClick={resetTimer} className="text-[11px] text-faint underline-offset-2 hover:text-gold hover:underline">Reset timer</button>}
         </div>
         <div className="text-right">
@@ -657,16 +677,20 @@ function QuestionView({ q, queue, index, session, onSessionChange, onGo, onBack,
       <h4 className="qtext mt-6 text-lg leading-8 text-parchment"><Rich text={q.item.question} /></h4>
       {multi && phase === "answering" && <div className="mt-1 text-xs text-mutedgold">Select all that apply. Partial credit is given.</div>}
 
-      <Options item={q.item} picked={phase === "review" ? last?.picked ?? [] : picked} onPick={choose} reveal={reviewing} disabled={phase === "review"} numericText={phase === "review" && last?.picked[0] !== undefined ? String(last.picked[0]) : numericText} onNumericChange={chooseNumeric} />
+      <Options item={q.item} picked={phase === "review" ? historicalPicked : picked} onPick={choose} reveal={showSolution} disabled={phase === "review" || archived} numericText={phase === "review" && historicalPicked[0] !== undefined ? String(historicalPicked[0]) : numericText} onNumericChange={chooseNumeric} />
 
-      {reviewing && last && (
+      {showSolution && (
         <div className="mt-6 space-y-4 learning-player-review">
+          {archived && <p className="text-xs text-dim">This question has been retired from active practice. Its historical record is preserved; this view is read-only.</p>}
+          {archived && draft && <p className="text-xs text-dim">Saved draft preserved ({fmtTime(draft.ms)} elapsed). Its unfinished selection is shown read-only.</p>}
+          {reviewing && last && <>
           <div className={`learning-player-feedback flex flex-wrap items-center gap-x-4 gap-y-1 rounded-xl border px-4 py-3 text-sm ${st === "correct" ? "border-emerald-700/50 bg-emerald-500/10 text-ok" : st === "partial" ? "border-amber-600/50 bg-amber-500/10 text-body" : "border-red-700/40 bg-red-500/10 text-body"}`}>
             <strong>{st === "correct" ? "Correct" : st === "partial" ? `Partly correct · ${Math.round(last.score * 100)}%` : "Incorrect"}</strong>
             <span className="text-dim">Time taken {fmtTime(last.ms)}</span>
           </div>
+          </>}
           <div className="learning-player-solution rounded-xl border border-gold/15 p-4"><Explanation text={q.item.explanation} /></div>
-          {last.status !== "correct" && (
+          {reviewing && last && last.status !== "correct" && (
             <section className="rounded-xl border border-amber-500/30 bg-amber-500/5 p-4" aria-label="Classify this mistake">
               <div className="text-sm font-semibold text-parchment">What caused this mistake?</div>
               <p className="mt-1 text-xs text-dim">Choose the main reason. You can change it later.</p>
@@ -694,11 +718,11 @@ function QuestionView({ q, queue, index, session, onSessionChange, onGo, onBack,
 
       <div className="learning-player-actions actionbar">
         <button className="btn-side actionbar__side" disabled={index === 0} onClick={() => onGo(index - 1)}>Previous</button>
-        {phase === "answering"
-          ? <button className="btn-main actionbar__primary" disabled={picked.length === 0} onClick={check}>Check Answer</button>
-          : <button className="btn-main actionbar__primary" onClick={retry} aria-label="Retry question" title="Start a new attempt; timer resets to zero.">
-              Retry
-            </button>}
+        {archived
+          ? <span className="btn-main actionbar__primary opacity-60" aria-label="Archived question is read only">Archived · review only</span>
+          : phase === "answering"
+            ? <button className="btn-main actionbar__primary" disabled={picked.length === 0} onClick={check}>Check Answer</button>
+            : <button className="btn-main actionbar__primary" onClick={retry} aria-label="Retry question" title="Start a new attempt; timer resets to zero.">Retry</button>}
         <button className="btn-side actionbar__side" disabled={index >= queue.length - 1} onClick={() => onGo(index + 1)}>Next</button>
       </div>
     </LearningPlayerShell>

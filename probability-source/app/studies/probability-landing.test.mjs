@@ -33,7 +33,7 @@ for (const phrase of [
   "Submissions, including retries",
   'href="/?lesson=counting#study"',
   "Chapter 1 · Combinatorial Analysis",
-  "allQuestions.length",
+  "activeQuestions.length",
   "pathways.map",
   'href="/practice/"',
   "Open question bank",

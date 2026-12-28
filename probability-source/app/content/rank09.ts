@@ -65,6 +65,8 @@ export const rank09: Lesson[] = [
       "One detail matters: the options at a later stage may depend on earlier choices, but their number must not. If you pick a president and then a different person as secretary, the second stage always has one fewer option, whoever was picked first.",
       "A permutation is an ordered arrangement. To line up n different objects there are n choices for the first spot, n − 1 for the second, and so on, giving n! = n × (n − 1) × … × 2 × 1 arrangements. By convention 0! = 1.",
       "If you fill only k spots out of n objects, in order, you get n × (n − 1) × … × (n − k + 1) = n! / (n − k)! ways. Choosing with replacement is different: if every one of the k picks can be any of the n things, you get nᵏ.",
+      "Restrictions on positions can be handled by a one-to-one encoding. If two specified objects must be adjacent in a line, bind them into one block: arrange that block with the other n−2 objects in (n−1)! ways, then choose either of the two internal orders. There are therefore 2(n−1)! favourable arrangements out of n!, giving probability 2/n in a uniformly random linear order. For a circle with n≥3, the corresponding count is 2(n−2)! out of (n−1)!, giving 2/(n−1).",
+      "When some visible objects are identical, first count labelled versions and then remove the artificial labels. If multiplicities are n₁,…,nᵣ, each visible arrangement has exactly n₁!⋯nᵣ! labelled versions, so divide by that product. With restrictions, verify that every valid visible arrangement still has the same number of labelled versions before using this division.",
     ],
     formulas: [
       { label: "Multiplication rule", text: "n₁ × n₂ × ··· × nᵣ" },
@@ -98,6 +100,16 @@ export const rank09: Lesson[] = [
           "By the multiplication rule, 24 × 2 = 48 arrangements.",
         ],
       },
+      {
+        title: "Repeated letters with two simultaneous restrictions",
+        problem: "The letters of TRADER are arranged as visible strings. How many arrangements have A and E non-adjacent and T before D?",
+        steps: [
+          "There are 6!/2! = 360 visible arrangements because the two R's are indistinguishable.",
+          "For A and E adjacent, bind them into a block with 2 internal orders. The five objects have 5!/2! arrangements, so 2 × 5!/2! = 120 are adjacent.",
+          "Thus 360 − 120 = 240 arrangements have A and E non-adjacent.",
+          "Swapping T and D pairs every arrangement in this set with exactly one arrangement in which D precedes T. Exactly half satisfy T before D: 240/2 = 120.",
+        ],
+      },
     ],
     quiz: [
       {
@@ -121,19 +133,24 @@ export const rank09: Lesson[] = [
   {
     id: "combinations", rank: 9, title: "Combinations & Binomial Coefficients", minutes: 14,
     description: "Count selections when the order does not matter.",
-    objective: "Count unordered selections with “n choose k”, and use symmetry and Pascal’s rule.",
+    objective: "Count unordered selections, use binomial-coefficient identities, and analyse uniform sampling without replacement.",
     body: [
       "Sometimes order does not matter. Choosing a cricket team of 11 from a squad of 15 cares about who is picked, not the order in which you called out the names. Such an unordered selection is called a combination.",
       "Here is the formula, built from the bottom up. First count the ordered picks of k from n: n! / (n − k)!. But every unordered group of k people has been counted once for each way to order it, which is k! times. So divide by k!.",
       "The result is called a binomial coefficient and is read “n choose k”. It counts the subsets of size k in a set of n elements.",
       "Two facts are worth remembering. Symmetry: choosing who is in the group is the same as choosing who is left out, so C(n, k) = C(n, n − k). Pascal’s rule: look at one particular person; the groups either contain them, C(n − 1, k − 1), or do not, C(n − 1, k), so C(n, k) is the sum of those two.",
       "The name “binomial” comes from the binomial theorem. When you expand (x + y)ⁿ, each term picks x from k of the n brackets and y from the rest, and there are C(n, k) ways to decide which k brackets give x. Putting x = y = 1 shows that a set of n elements has 2ⁿ subsets altogether.",
+      "A uniform sample of m objects from a finite population of N objects is sampling without replacement. If K of the N objects are marked and X is the number of marked objects selected, then X has the hypergeometric distribution: P(X=x)=C(K,x)C(N−K,m−x)/C(N,m), for max(0,m−(N−K))≤x≤min(m,K). The numerator chooses the marked and unmarked objects separately; the denominator counts every m-subset.",
+      "Writing X as the sum of the K inclusion indicators gives E[X]=mK/N. Distinct inclusion indicators are negatively correlated: for i≠j, Cov(Iᵢ,Iⱼ)=−p(1−p)/(N−1), where p=m/N. Consequently Var(X)=m p(1−p)(N−m)/(N−1). The finite-population correction (N−m)/(N−1) is the variance reduction caused by sampling without replacement; replacing it by 1 incorrectly treats the draws as independent.",
     ],
     formulas: [
       { label: "Combinations", text: "C(n, k) = n! / (k!(n − k)!)" },
       { label: "Symmetry", text: "C(n, k) = C(n, n − k)" },
       { label: "Pascal’s rule", text: "C(n, k) = C(n − 1, k − 1) + C(n − 1, k)" },
       { label: "Binomial theorem", text: "(x + y)ⁿ = Σ C(n, k) xᵏ yⁿ⁻ᵏ" },
+      { label: "Hypergeometric probability", text: "P(X=x) = C(K, x) C(N−K, m−x) / C(N, m)" },
+      { label: "Hypergeometric mean", text: "E[X] = mK/N" },
+      { label: "Hypergeometric variance", text: "Var(X) = m p(1−p)(N−m)/(N−1), p=K/N" },
     ],
     examples: [
       {
@@ -162,6 +179,16 @@ export const rank09: Lesson[] = [
           "When outcomes are equally likely, probability = favourable ÷ total, so the chance is 1,287 / 2,598,960 ≈ 0.0005, about 1 in 2,000.",
         ],
       },
+      {
+        title: "Sampling with overlapping risk categories",
+        problem: "A population has 30 items. Eight carry flag A, seven carry flag B, and three carry both. A uniform sample of six is drawn. Find the probability of seeing at least one item with each flag.",
+        steps: [
+          "There are C(30, 6) equally likely samples.",
+          "The number with no A is C(22, 6); the number with no B is C(23, 6).",
+          "Samples with neither flag were subtracted twice, so add them back: there are 30 − (8 + 7 − 3) = 18 items with neither flag, giving C(18, 6) samples.",
+          "The required probability is 1 − C(22, 6)/C(30, 6) − C(23, 6)/C(30, 6) + C(18, 6)/C(30, 6) = 6933/9425 ≈ 0.7356.",
+        ],
+      },
     ],
     quiz: [
       {
@@ -184,17 +211,24 @@ export const rank09: Lesson[] = [
 
   {
     id: "multinomials", rank: 9, title: "Repeated Items & Multinomials", minutes: 14,
-    description: "Count arrangements when some objects look identical, and splits into groups.",
-    objective: "Count distinct arrangements with repeated items, and divisions into labelled groups.",
+    description: "Count repeated-item arrangements and labelled group splits, then model category counts in IID trials.",
+    objective: "Derive multinomial counts, probabilities, moments, and conditional category splits.",
     body: [
       "What if some objects look the same? The word LEVEL has 5 letters, but swapping its two L’s, or its two E’s, gives the same word. If we treated every letter as different we would overcount.",
       "The method: first count as if every object were different (5! = 120 here). Each real arrangement was then counted once for every way of shuffling identical letters among themselves: 2! for the L’s and 2! for the E’s. Divide those out: 5! / (2! × 2! × 1!) = 30.",
       "In general, suppose n objects contain n₁ of one kind, n₂ of another, up to nᵣ of the last kind, with n₁ + … + nᵣ = n. The number of distinct arrangements is the multinomial coefficient n! / (n₁! n₂! ··· nᵣ!).",
       "The same number answers a different-looking question: in how many ways can n different people be split into labelled groups of sizes n₁, …, nᵣ? Hand the people labels one by one, using n₁ copies of label 1, n₂ copies of label 2, and so on. Each arrangement of the labels is exactly one split.",
       "Be careful when the groups are not labelled. Splitting 8 people into two unlabelled teams of 4 counts every split twice (team A and team B can swap), so the answer is C(8, 4) / 2 = 35, not 70.",
+      "The same coefficient counts sequences of independent categorical trials. If each trial falls in exactly one of r categories with probabilities p₁,…,pᵣ, and Nⱼ is the count in category j, then for nonnegative n₁,…,nᵣ summing to n, P(N₁=n₁,…,Nᵣ=nᵣ) = n!/(n₁!···nᵣ!) × p₁ⁿ¹···pᵣⁿʳ. Every sequence with those counts has the same probability p₁ⁿ¹···pᵣⁿʳ, and the multinomial coefficient counts how many such sequences there are. The probabilities must sum to 1, and the count vector must sum to n.",
+      "The category counts are not independent, because their sum is fixed at n. Writing Nⱼ as a sum of trial indicators gives E[Nⱼ]=npⱼ and Var(Nⱼ)=npⱼ(1−pⱼ). For j≠k, the two category indicators on the same trial cannot both equal 1, so their covariance is −pⱼpₖ; indicators from different trials are independent. Therefore Cov(Nⱼ,Nₖ)=−npⱼpₖ. This negative covariance is a structural property of a multinomial count vector, not an accident of a particular example.",
+      "A useful conditional reduction follows by combining categories. For distinct categories a and b, conditional on Nₐ+Nᵦ=m, the split is binomial: Nₐ | (Nₐ+Nᵦ=m) ~ Binomial(m, pₐ/(pₐ+pᵦ)), provided pₐ+pᵦ>0. Once we know which m trials fell into the combined category, each has conditional probability pₐ/(pₐ+pᵦ) of being a. The original total number of trials no longer enters this conditional split.",
     ],
     formulas: [
       { label: "Distinct arrangements", text: "n! / (n₁! n₂! ··· nᵣ!)" },
+      { label: "Multinomial probability", text: "P(N₁=n₁,…,Nᵣ=nᵣ) = n!/(n₁!···nᵣ!) × ∏ⱼ pⱼⁿʲ,  Σnⱼ=n" },
+      { label: "Category-count mean and variance", text: "E[Nⱼ]=npⱼ; Var(Nⱼ)=npⱼ(1−pⱼ)" },
+      { label: "Distinct-category covariance", text: "Cov(Nⱼ,Nₖ)=−npⱼpₖ  (j≠k)" },
+      { label: "Conditional category split", text: "Nₐ | (Nₐ+Nᵦ=m) ~ Binomial(m, pₐ/(pₐ+pᵦ))" },
       { label: "Multinomial theorem", text: "(x₁ + ··· + xᵣ)ⁿ = Σ [n! / (n₁!···nᵣ!)] x₁^(n₁) ··· xᵣ^(nᵣ)" },
     ],
     examples: [

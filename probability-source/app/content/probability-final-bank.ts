@@ -2,7 +2,7 @@ import type { QuizItem } from "./types";
 
 /**
  * Curated quant-prep question bank. Replaces earlier quiz sources for the lessons it covers.
- * 631 items across 63 lessons: 590 multiple-choice items (including 9 multi-select items) and 41 numeric-response items.
+ * 663 catalogue entries across 63 lessons: 622 multiple-choice items (including 9 multi-select items) and 41 numeric-response items. Forty-six entries are retained in the historical catalogue but excluded from active practice (36 MCQs and ten numeric-response items); the active bank contains 617 items (586 multiple-choice and 31 numeric-response).
  * Multiple-choice items carry keyed answers and worked distractor rationales; numeric items carry target/tolerance metadata.
  * Difficulty defaults to "easy" when omitted. Independent verification evidence is recorded in questions.test.mjs;
  * those targeted checks do not imply that every item has received a separate full cold-solve review.
@@ -169,19 +169,6 @@ export const finalQuizBank: Record<string, QuizItem[]> =
   ],
   "combinations": [
     {
-      "question": "Two cards are dealt from a standard deck. P(both have the same suit) =",
-      "options": [
-        "1/4",
-        "13/52",
-        "4/17",
-        "1/17"
-      ],
-      "answer": 2,
-      "explanation": "Answer (C). Given the first card, 12 of the remaining 51 cards share its suit: 12/51 = 4/17. Why the others are wrong: (A) Would be correct with replacement, since then the suit would match with probability 1/4. (B) Same as 1/4; the probability for a single card to be of a given suit. (D) This is the probability of a pocket pair (same rank), not same suit.",
-      "difficulty": "easy",
-      "source": "E67"
-    },
-    {
       "question": "An urn has 3 red and 2 blue balls. Two are drawn without replacement. P(exactly one red) =",
       "options": [
         "3/10",
@@ -193,19 +180,6 @@ export const finalQuizBank: Record<string, QuizItem[]> =
       "explanation": "Answer (C). C(3,1)·C(2,1)/C(5,2) = 6/10 = 3/5. Why the others are wrong: (A) This is P(both red). (B) A with-replacement probability for the single ordering “red then blue”. (D) 2 · 3/5 · 2/5: the with-replacement value for exactly one red; here draws are without replacement.",
       "difficulty": "easy",
       "source": "E66"
-    },
-    {
-      "question": "A committee of 3 is chosen from 8 people. Two of them, Ann and Bob, refuse to serve together. How many committees are possible?",
-      "options": [
-        "56",
-        "6",
-        "20",
-        "50"
-      ],
-      "answer": 3,
-      "explanation": "Answer (D). All committees: C(8, 3) = 56. Committees with both Ann and Bob: the third member is any of the other 6, so 6. Allowed: 56 − 6 = 50. Why the others are wrong: (A) This is C(8, 3), the number of committees with no restriction. (B) This is the number of committees that contain BOTH Ann and Bob. Those are the ones to remove. (C) This is C(6, 3), the committees with neither Ann nor Bob. Committees with exactly one of them are also allowed.",
-      "difficulty": "easy",
-      "source": "new-CB1"
     },
     {
       "question": "A 5-card hand is dealt from a standard deck. P(exactly two aces) ≈",
@@ -284,6 +258,28 @@ export const finalQuizBank: Record<string, QuizItem[]> =
       "explanation": "Answer (C). Choose one card from each suit: 13⁴ = 28,561 ways. Total 4-card hands: C(52, 4) = 270,725. So P = 28,561/270,725 ≈ 0.1055. Why the others are wrong: (A) Treats the four suits as independent and equally likely each time (4!/4⁴ ≈ 0.094). Without replacement, the remaining deck changes. (B) Doubles the correct count, for example by counting both an order and its reverse. (D) A round guess with no calculation behind it.",
       "difficulty": "medium",
       "source": "new-CB3"
+    }
+,
+    {
+      "question": "For N≥2 and 0<m<N, a uniformly chosen subset of size m is selected from a population of N objects. For distinct objects i and j, let Iᵢ and Iⱼ indicate whether each is selected, and let p=m/N. Which derivation gives their covariance?",
+      "options": [
+        "Cov(Iᵢ,Iⱼ)=p(1−p)/(N−1), because selection events are positively associated.",
+        "Cov(Iᵢ,Iⱼ)=−p(1−p), because the indicators cannot both equal one.",
+        "Cov(Iᵢ,Iⱼ)=−p(1−p)/(N−1), since P(Iⱼ=1|Iᵢ=1)=(m−1)/(N−1)<m/N.",
+        "Cov(Iᵢ,Iⱼ)=0, because all objects have the same marginal inclusion probability."
+      ],
+      "answer": 2,
+      "explanation": "The indicators have E[Iᵢ]=E[Iⱼ]=p=m/N. Conditional on i being selected, the remaining m−1 selected objects are a uniform (m−1)-subset of the other N−1 objects, so E[Iⱼ|Iᵢ=1]=(m−1)/(N−1). Hence E[IᵢIⱼ]=P(Iᵢ=1)P(Iⱼ=1|Iᵢ=1)=m(m−1)/(N(N−1)). Subtract p²: Cov(Iᵢ,Iⱼ)=m(m−1)/(N(N−1))−m²/N²=−m(N−m)/(N²(N−1))=−p(1−p)/(N−1). The covariance is strictly negative when 0<m<N. Equal marginal probabilities do not imply independence. Why the others are wrong: (A) Has the wrong sign. (B) The indicators can both be one when m≥2. (D) Ignores the dependence induced by fixing the sample size.",
+      "difficulty": "hard",
+      "source": "new-CB-PROOF-01"
+    },
+    {
+      "question": "A risk team selects 6 securities uniformly from a universe of 30. Eight securities carry risk flag A, seven carry risk flag B, and three carry both flags. What is the probability that the sample contains at least one security with each flag?",
+      "options": ["0.7043", "0.7257", "0.7356", "0.8300"],
+      "answer": 2,
+      "explanation": "Use inclusion–exclusion on the two miss-events. There are 30−8=22 securities without A, 30−7=23 without B, and 30−(8+7−3)=18 with neither flag. Out of C(30,6) equally likely samples, the probability of missing at least one flag is [C(22,6)+C(23,6)−C(18,6)]/C(30,6). Therefore P(hit A and hit B)=1−C(22,6)/C(30,6)−C(23,6)/C(30,6)+C(18,6)/C(30,6)=436779/593775=6933/9425≈0.7356. The overlap of three securities is essential: A and B are not disjoint, and the two hit-events are not independent. Why the others are wrong: (A) Omits the add-back for samples missing both flags. (B) Multiplies the two marginal hit probabilities as if the events were independent. (D) Computes only P(hit B), ignoring whether the sample hits A.",
+      "difficulty": "hard",
+      "source": "new-CB-APP-01"
     }
   ],
   "continuity": [
@@ -377,6 +373,19 @@ export const finalQuizBank: Record<string, QuizItem[]> =
       "explanation": "Answer (C). The events “first n tosses are all tails” decrease, with probabilities (1/2)ⁿ → 0. By continuity of probability, P(no head ever) = lim (1/2)ⁿ = 0. The outcome “all tails” is possible but has probability 0. Why the others are wrong: (A) The event “no head ever” requires all tosses to be tails, which has probability (1/2)ⁿ after n tosses. (B) This is the chance of 100 tails in a row. The event here needs tails forever, which is even less likely. (D) Although “all tails” is a possible sequence, its probability is the limit of (1/2)ⁿ, which is exactly 0.",
       "difficulty": "medium",
       "source": "new-Y03"
+    },
+    {
+      "question": "On ℝ with Lebesgue measure, let Bₙ = [n, ∞) for n = 1, 2, …. Then Bₙ decreases to ∅. Why does λ(Bₙ) not converge to λ(∅)?",
+      "options": [
+        "Because Bₙ is not a decreasing sequence.",
+        "Because the intersection is a nonempty singleton.",
+        "Because countable additivity fails for infinite-measure sets.",
+        "Because λ(B₁)=∞, so the finite-first-measure hypothesis for continuity from above fails; λ(Bₙ)=∞ for every n."
+      ],
+      "answer": 3,
+      "explanation": "Answer (D). The sets are nested decreasing and their intersection is empty, but every tail [n,∞) has infinite Lebesgue measure. Continuity from above requires λ(B₁)<∞. Without that hypothesis, the conclusion can fail: λ(Bₙ)=∞ for all n while λ(⋂Bₙ)=λ(∅)=0. Probability measures automatically satisfy the finite-first-measure condition because P(B₁)≤1.",
+      "difficulty": "hard",
+      "source": "new-CONTINUITY-COUNTEREXAMPLE-01"
     }
   ],
   "counting": [
@@ -535,6 +544,23 @@ export const finalQuizBank: Record<string, QuizItem[]> =
       "explanation": "Once the first L is fixed, the remaining letters are L,E,E,V. Each of the four remaining positions is equally likely to contain the other L, so the probability it is last is 1/4. Why the other options are wrong: (A) The remaining L has four equally likely positions, not five. (C) It treats the three distinct remaining letter types as equally likely, ignoring that E occurs twice. (D) It incorrectly gives the remaining L the same chance as a uniformly selected one of two positions.",
       "difficulty": "medium",
       "source": "priority-count-04"
+    },
+
+    {
+      "question": "For n≥2 distinct objects in a uniformly random linear order, what is the probability that two specified objects are adjacent?",
+      "options": ["1/n", "2/n", "2/(n−1)", "2/n!"],
+      "answer": 1,
+      "explanation": "Let the specified objects form one block. The block and the other n−2 objects can be arranged in (n−1)! ways, and the two objects inside the block can be ordered in 2 ways. Thus there are 2(n−1)! favourable permutations among n! total permutations, giving 2(n−1)!/n! = 2/n. The formula is for a linear order, not a circle. Why the other options are wrong: (A) Counts only one of the two internal orders. (C) Is the corresponding circular-table expression for n≥3. (D) Confuses a probability with an unnormalised count.",
+      "difficulty": "hard",
+      "source": "new-COUNT-PROOF-01"
+    },
+    {
+      "question": "The six letters of TRADER are uniformly arranged as distinct visible strings. How many arrangements have A and E non-adjacent and T before D?",
+      "options": ["60", "120", "180", "240"],
+      "answer": 1,
+      "explanation": "First count visible arrangements of TRADER, where R occurs twice: 6!/2! = 360. Treat A and E as one block to count arrangements in which they are adjacent: the block has two internal orders, and the five objects (the block, T, D, R, R) have 5!/2! arrangements, giving 2·5!/2! = 120. Therefore 360−120=240 arrangements have A and E non-adjacent. Swapping T and D is a bijection between the two equally sized classes T-before-D and D-before-T, so exactly half qualify: 240/2 = 120. Why the other options are wrong: (A) Halves the non-adjacent count twice. (C) Uses an incorrect count for the repeated R or adjacent block. (D) Counts all arrangements with A and E non-adjacent but does not impose T before D.",
+      "difficulty": "hard",
+      "source": "new-COUNT-APP-01"
     }
   ],
   "de-morgan": [
@@ -865,7 +891,33 @@ export const finalQuizBank: Record<string, QuizItem[]> =
       "difficulty": "hard",
       "source": "legacy-114"
     }
-  ],
+  ,
+    {
+      "question": "Let Ω be a finite sample space whose elementary outcomes are equally likely, and let T: Ω → S be a function. Which condition is necessary and sufficient for T to be uniform on its image?",
+      "options": [
+        "Every value in the image of T has the same number of preimages in Ω.",
+        "The image of T must have the same number of elements as Ω.",
+        "T must be one-to-one.",
+        "Every event defined by T must have probability 1/2."
+      ],
+      "answer": 0,
+      "explanation": "Answer (A). For any s in the image, P(T=s)=|T⁻¹({s})|/|Ω| because Ω is uniform. The denominator is common to every s, so these probabilities are equal exactly when all nonempty fibres T⁻¹({s}) have equal cardinality. Injectivity is sufficient only when every fibre has size one, but it is not necessary: all fibres may have the same size greater than one. The image need not have the same size as Ω.",
+      "difficulty": "hard",
+      "source": "new-EL-PROOF-01"
+    },
+    {
+      "question": "A five-card hand is selected uniformly from a standard 52-card deck. What is the probability that it contains exactly two hearts and exactly one ace?",
+      "options": [
+        "501/6188",
+        "297/6188",
+        "3/91",
+        "9/119"
+      ],
+      "answer": 0,
+      "explanation": "Answer (A). There are C(52,5) equally likely hands. Split into disjoint cases according to whether the ace of hearts is present. If it is present, choose one of the other 12 hearts and three of the 36 non-heart, non-ace cards: 12C(36,3). If it is absent, choose two of the 12 non-ace hearts, one of the other three aces, and two of the 36 non-heart, non-ace cards: C(12,2)·3·C(36,2). The required probability is [12C(36,3)+3C(12,2)C(36,2)]/C(52,5)=210420/2598960=501/6188. The cases are disjoint and exhaustive. The other options omit one case or incorrectly treat the ace of hearts as if it belonged to disjoint suit and rank categories.",
+      "difficulty": "hard",
+      "source": "new-EL-APPLICATION-01"
+    }],
   "events-operations": [
     {
       "question": "If A ⊆ B, which statement is always true?",
@@ -1444,6 +1496,22 @@ export const finalQuizBank: Record<string, QuizItem[]> =
       "explanation": "Answer (C). The multinomial coefficient is 6!/(2! 2! 2!) = 90. The three categories have probabilities 1/6, 1/6 and 4/6. So P = 90 × (1/6)² × (1/6)² × (4/6)² = 1,440/46,656 ≈ 0.0309. Why the others are wrong: (A) Gives the group {3, 4, 5, 6} probability 1/6 instead of 4/6. (B) Leaves out the multinomial coefficient 6!/(2! 2! 2!) = 90 for the order of the results. (D) Treats it as a one-face binomial. All three categories have to be counted.",
       "difficulty": "medium",
       "source": "new-W08"
+    },
+    {
+      "question": "For n IID categorical trials, let N_a and N_b count two distinct categories with probabilities p_a and p_b. Which identity holds for their covariance?",
+      "options": ["−n p_a p_b", "−p_a p_b", "n p_a p_b", "0"],
+      "answer": 0,
+      "explanation": "Write N_a=Σᵣ Iᵣ and N_b=Σᵣ Jᵣ, where Iᵣ and Jᵣ mark categories a and b on trial r. For the same trial, IᵣJᵣ=0, so Cov(Iᵣ,Jᵣ)=0−p_ap_b=−p_ap_b. Indicators from different trials are independent, so their cross-covariances vanish. Summing the n same-trial terms gives Cov(N_a,N_b)=−n p_a p_b. The negative sign expresses competition between distinct categories in a fixed number of trials. The identity assumes independent trials with the same category probabilities.",
+      "difficulty": "hard",
+      "source": "new-MULT-PROOF-01"
+    },
+    {
+      "question": "An execution system records each of 12 independent orders as a maker fill, a taker fill, or no fill, with probabilities 0.20, 0.30, and 0.50. Given that exactly 5 orders were filled, what is the probability that exactly 3 were maker fills and 2 were taker fills?",
+      "options": ["0.2304", "0.3456", "0.1200", "0.4608"],
+      "answer": 0,
+      "explanation": "Condition on an order being filled. Its conditional probability of being a maker fill is 0.20/(0.20+0.30)=0.4, and of being a taker fill is 0.6. Given that five orders were filled, their maker/taker labels therefore have a Binomial(5,0.4) count. The required probability is C(5,3)(0.4)^3(0.6)^2=10×0.064×0.36=0.2304. Conditioning on the total filled count removes the no-fill category; using 0.2 and 0.3 directly would fail to renormalise the two remaining categories.",
+      "difficulty": "hard",
+      "source": "new-MULT-APP-01"
     }
   ],
   "mutually-exclusive": [
@@ -2930,7 +2998,7 @@ export const finalQuizBank: Record<string, QuizItem[]> =
       "source": "partitions-total-probability-b08"
     },
     {
-      "question": "Each day is rainy or sunny. P(rain tomorrow|rain today)=0.7 and P(rain tomorrow|sunny today)=0.2. Monday is rainy. Find the probability Wednesday is rainy. Give your answer to 4 decimal places.",
+      "question": "Assume daily weather follows a time-homogeneous first-order Markov chain with states rainy and sunny. The transition probabilities are P(rain tomorrow|rain today)=0.7 and P(rain tomorrow|sunny today)=0.2. Monday is rainy. Find the probability Wednesday is rainy. Give your answer to 4 decimal places.",
       "options": [],
       "answer": 0,
       "numericAnswer": {
@@ -2942,7 +3010,7 @@ export const finalQuizBank: Record<string, QuizItem[]> =
       "source": "partitions-total-probability-b09"
     },
     {
-      "question": "A family has two children. You learn that at least one of them is a boy born on a Tuesday. Assume each child is independently a boy or a girl with probability 1/2, and is equally likely to be born on any of the 7 days. What is the probability that both children are boys?",
+      "question": "A family has two children. You learn that at least one of them is a boy born on a Tuesday. For each child, assume sex and day of birth are independent, with boy/girl and each of the 7 weekdays equally likely; assume the two children’s sex-and-weekday pairs are independent. What is the probability that both children are boys?",
       "options": [
         "1/3",
         "13/27",
@@ -3006,6 +3074,59 @@ export const finalQuizBank: Record<string, QuizItem[]> =
       "difficulty": "hard",
       "source": "new-F07"
     }
+    ,
+    {
+          "question": "Given P(A)=0.6, P(B|A)=0.5, P(C|A∩B)=0.2 and P(C|A∩Bᶜ)=0.4, which ordered pair equals (P(A∩B∩C), P(C|A))?",
+          "options": [
+                "(0.06, 0.30)",
+                "(0.06, 0.20)",
+                "(0.12, 0.30)",
+                "(0.06, 0.40)"
+          ],
+          "answer": 0,
+          "explanation": "Answer (A). The chain rule gives P(A∩B∩C)=0.6·0.5·0.2=0.06. Within A, B and Bᶜ form a partition, so P(C|A)=0.2·0.5+0.4·0.5=0.30. The chain rule and conditional total probability do not require independence. Why the other options are wrong: (B) reports P(C|A∩B) as though it were the mixture P(C|A). (C) uses an incorrect chain-rule factor, producing 0.12 rather than 0.06. (D) uses the conditional rate on A∩Bᶜ alone and ignores the B-branch weight.",
+          "difficulty": "hard",
+          "source": "ch2-conditional-01"
+    },
+    {
+          "question": "Fix B with P(B)>0 and define Q(A)=P(A∩B)/P(B). For pairwise disjoint events A₁,A₂,…, which identity establishes countable additivity of Q?",
+          "options": [
+                "Q(⋃Aᵢ)=ΣP(Aᵢ)/P(B)",
+                "Q(⋃Aᵢ)=P(B)/ΣP(Aᵢ∩B)",
+                "Q(⋃Aᵢ)=ΣP(Aᵢ∩B)/P(B)",
+                "Q(⋃Aᵢ)=P(⋃Aᵢ)"
+          ],
+          "answer": 2,
+          "explanation": "Answer (C). The intersections Aᵢ∩B remain pairwise disjoint and their union is B∩(⋃Aᵢ). Countable additivity of P gives P(B∩(⋃Aᵢ))=ΣP(Aᵢ∩B); dividing by P(B) proves the identity. Why the other options are wrong: (A) replaces each intersection Aᵢ∩B with Aᵢ, so it omits the conditioning event. (B) reverses the numerator and denominator. (D) gives the ordinary probability P(⋃Aᵢ), not the conditional probability Q(⋃Aᵢ), because it omits division by P(B). Only (C) follows from countable additivity applied to the disjoint sets Aᵢ∩B.",
+          "difficulty": "hard",
+          "source": "ch2-conditional-02"
+    },
+    {
+      "question": "There are six doors, one hiding a car and five hiding goats. You choose door 1. The host knows where the car is, always opens four goat doors among the other five, and leaves one other door closed. You switch to that remaining door. What is the probability that you win?",
+      "options": [
+        "5/6",
+        "1/6",
+        "2/3",
+        "4/5"
+      ],
+      "answer": 0,
+      "explanation": "Answer (A). Your initial choice is wrong with probability 5/6. If it is wrong, the host has exactly four goat doors available among the other five and must open all four, so the remaining closed door contains the car. Switching therefore wins whenever the initial choice was wrong, with probability 5/6. Why the other options are wrong: (B) is the probability that your initial choice was already correct, which is when switching loses. (C) is the standard three-door result and does not account for five initial alternatives. (D) confuses the four opened goat doors with a probability of 4/5; the winning event is determined by whether the initial choice was correct.",
+      "difficulty": "hard",
+      "source": "ch2-conditional-03"
+    },
+    {
+      "question": "Let X and Y be independent Uniform(0,1) random variables. Given that X<Y, what is P(X<1/4)?",
+      "options": [
+        "7/32",
+        "1/4",
+        "7/16",
+        "9/16"
+      ],
+      "answer": 2,
+      "explanation": "Answer (C). By symmetry, P(X<Y)=1/2. The joint event has probability P(X<1/4, X<Y)=∫₀^(1/4)P(Y>x)dx=∫₀^(1/4)(1−x)dx=7/32. Therefore P(X<1/4|X<Y)=(7/32)/(1/2)=7/16. Why the other options are wrong: (A) is the joint probability before dividing by P(X<Y). (B) is the unconditional probability P(X<1/4), ignoring the information X<Y. (D) is the complementary conditional probability P(X≥1/4|X<Y).",
+      "difficulty": "hard",
+      "source": "ch2-conditional-04"
+    }
   ],
   "conditional-independence": [
     {
@@ -3040,7 +3161,7 @@ export const finalQuizBank: Record<string, QuizItem[]> =
         "A and B^c",
         "A^c and B^c",
         "A and A (when 0<P(A)<1)",
-        "A∩ B and A∪ B (when all probabilities are in (0,1))"
+        "A∩ B and A∪ B (when 0<P(A),P(B)<1)"
       ],
       "answer": 0,
       "answers": [
@@ -3221,7 +3342,7 @@ export const finalQuizBank: Record<string, QuizItem[]> =
     {
       "question": "Which statements about independence are true? Select all that apply.",
       "options": [
-        "The product rule holds for every subcollection of size at least two.",
+        "For a mutually independent family, the product rule holds for every finite subcollection of size at least two.",
         "Pairwise independence guarantees independence of the full family.",
         "A null event is independent of every event.",
         "A probability-one event is independent of every event."
@@ -3308,6 +3429,72 @@ export const finalQuizBank: Record<string, QuizItem[]> =
       "explanation": "Answer (B). P(first positive) = 0.1(0.9) + 0.9(0.1) = 0.18. P(both positive) = 0.1(0.9²) + 0.9(0.1²) = 0.081 + 0.009 = 0.09. So P(second positive | first positive) = 0.09/0.18 = 0.5. This is much higher than 0.18 because a first positive raises the chance that the person has the condition. Why the others are wrong: (A) This is P(second test positive) with no knowledge of the first result. The two results are independent only GIVEN the true status, not marginally. (C) This is 0.9², the chance that a person WITH the condition tests positive twice. It assumes the person has the condition. (D) This is P(positive | condition). It assumes the first positive proves the person has the condition.",
       "difficulty": "hard",
       "source": "new-M01"
+    }
+    ,
+    {
+          "question": "A latent state S is equally likely to be 0 or 1. Given S, X and Y are independent Bernoulli variables with success probability 0.1 when S=0 and 0.9 when S=1. What is Cov(X,Y)?",
+          "options": [
+                "0",
+                "0.16",
+                "0.25",
+                "0.41"
+          ],
+          "answer": 1,
+          "explanation": "Answer (B). Each marginal success probability is 0.5(0.1)+0.5(0.9)=0.5. The joint success probability is 0.5(0.1²)+0.5(0.9²)=0.41. Hence Cov(X,Y)=E[XY]−E[X]E[Y]=0.41−0.25=0.16. Conditional independence given S does not imply marginal independence. Why the other options are wrong: (A) assumes that conditional independence survives mixing over S. (C) is the product of the marginal means, not the covariance. (D) is the joint success probability E[XY], not Cov(X,Y); the product of means must be subtracted.",
+          "difficulty": "hard",
+          "source": "ch2-independence-01"
+    },
+    {
+          "question": "Let X and Y be independent fair Bernoulli variables and condition on C={X≠Y}. Which statement is correct?",
+          "options": [
+                "P(X=1,Y=1|C)=1/4 and the conditional variables are independent",
+                "P(X=1,Y=1|C)=0 while P(X=1|C)P(Y=1|C)=1/4",
+                "P(X=1|C)=P(Y=1|C)=0",
+                "The conditional variables remain independent because they were independent before conditioning"
+          ],
+          "answer": 1,
+          "explanation": "Answer (B). Given C, the only possible outcomes are (0,1) and (1,0), each with probability 1/2. Both conditional marginals are 1/2, but the joint probability of (1,1) is zero. Thus conditioning has created dependence. Why the other options are wrong: (A) incorrectly retains the unconditional product probability after conditioning on an event that excludes (1,1). (C) confuses the conditional marginals with zero; each is 1/2. (D) assumes independence is preserved under arbitrary conditioning, which this collider event disproves.",
+          "difficulty": "hard",
+          "source": "ch2-independence-02"
+    },
+    {
+      "question": "A binary Markov chain has joint law P(X,Y,Z)=P(X)P(Y|X)P(Z|Y). Let P(X=1)=1/2, P(Y=1|X=1)=3/4, P(Y=1|X=0)=1/4, P(Z=1|Y=1)=4/5, and P(Z=1|Y=0)=1/5. Which ordered pair equals (P(X=1,Z=1|Y=1), P(X=1,Z=1))?",
+      "options": [
+        "(0.60, 0.25)",
+        "(0.60, 0.325)",
+        "(0.80, 0.60)",
+        "(0.325, 0.60)"
+      ],
+      "answer": 1,
+      "explanation": "Answer (B). The factorisation gives X independent of Z conditional on Y. First, P(Y=1)=1/2(3/4)+1/2(1/4)=1/2, so P(X=1|Y=1)=[(1/2)(3/4)]/(1/2)=3/4. Therefore P(X=1,Z=1|Y=1)=(3/4)(4/5)=0.60. Marginally, P(X=1,Z=1)=P(X=1)[P(Y=1|X=1)P(Z=1|Y=1)+P(Y=0|X=1)P(Z=1|Y=0)]=(1/2)[(3/4)(4/5)+(1/4)(1/5)]=0.325. Why the other options are wrong: (A) incorrectly assumes X and Z are marginally independent, giving 0.5·0.5=0.25. (C) reports P(Z=1|Y=1) rather than the joint conditional probability and also substitutes the wrong marginal. (D) reverses the two requested quantities.",
+      "difficulty": "hard",
+      "source": "ch2-independence-03"
+    },
+    {
+      "question": "Let C be a fair Bernoulli variable. Conditional on C, U, V and N are mutually independent, with P(U=1|C=0)=0.2, P(U=1|C=1)=0.8, P(V=1|C)=1/2 and P(N=1|C)=0.2. Define A=U, B=V and D=U XOR N. Which statement is correct?",
+      "options": [
+        "A and B, and B and D, are conditionally independent given C, but A and D are not; when C=1, their joint probability is 0.64 while the product of their marginals is 0.544.",
+        "A and D are conditionally independent given C because N is independent of U.",
+        "A and B are conditionally dependent given C because both are defined using variables whose distributions depend on C.",
+        "B and D are conditionally dependent given C because D is constructed using U."
+      ],
+      "answer": 0,
+      "explanation": "Answer (A). Given C, V is independent of (U,N), so B is independent of both A and D; hence A⊥B|C and B⊥D|C. But independent noise does not make a noisy copy independent of its source. When C=1, P(A=1)=0.8 and P(D=1)=0.8(0.8)+0.2(0.2)=0.68. Also P(A=1,D=1)=P(U=1,N=0)=0.8(0.8)=0.64, whereas the product of marginals is 0.8(0.68)=0.544. Thus A and D are dependent given C. Conditional independence is not transitive. Why the other options are wrong: (B) independent noise does not erase the dependence between U and U XOR N. (C) conditioning on C fixes the stratum, and U and V are explicitly independent within it. (D) B=V is independent of (U,N) given C, so it is independent of any function of U and N, including D.",
+      "difficulty": "hard",
+      "source": "ch2-independence-04"
+    },
+    {
+      "question": "Let 0<P(C)<1. Suppose A and B are conditionally independent given C and also given Cᶜ. Write p=P(C), a₁=P(A|C), a₀=P(A|Cᶜ), b₁=P(B|C), and b₀=P(B|Cᶜ). Which expression equals Cov(1_A,1_B)?",
+      "options": [
+        "p(1-p)(a₁-a₀)(b₁-b₀)",
+        "p a₁b₁+(1-p)a₀b₀",
+        "p(1-p)(a₁-a₀+b₁-b₀)",
+        "0, because A and B are conditionally independent in both strata"
+      ],
+      "answer": 0,
+      "explanation": "Use the law of total covariance. The expected conditional covariance is zero because A and B are independent in each stratum. The remaining term is the covariance of the conditional means: p a₁b₁+(1-p)a₀b₀ − [p a₁+(1-p)a₀][p b₁+(1-p)b₀] = p(1-p)(a₁-a₀)(b₁-b₀). Thus conditional independence in both strata does not force marginal independence: the two conditional success rates can move together or in opposite directions. Why the other options are wrong: (B) is E[1_A1_B], not its covariance. (C) omits the product of the two between-stratum changes. (D) confuses independence within each stratum with independence after the strata are mixed.",
+      "difficulty": "hard",
+      "source": "ch2-independence-05"
     }
   ],
   "gamblers-ruin": [
@@ -3762,6 +3949,72 @@ export const finalQuizBank: Record<string, QuizItem[]> =
       "difficulty": "hard",
       "source": "new-V03"
     }
+    ,
+    {
+          "question": "Sources B₁,B₂,B₃ have probabilities 0.5, 0.3, 0.2 and conditional defect rates 0.1, 0.4, 0.8. Which pair equals (P(D), P(B₃|D))?",
+          "options": [
+                "(0.43, 16/43)",
+                "(0.33, 8/33)",
+                "(0.33, 16/33)",
+                "(0.43, 8/43)"
+          ],
+          "answer": 2,
+          "explanation": "Answer (C). Total probability gives P(D)=0.5(0.1)+0.3(0.4)+0.2(0.8)=0.33. The joint probability P(B₃∩D)=0.2(0.8)=0.16, so Bayes gives P(B₃|D)=0.16/0.33=16/33. Multiplying the posterior by P(D) recovers 0.16. Why the other options are wrong: (A) miscomputes the weighted defect rate and posterior numerator. (B) uses 0.08 rather than the correct joint mass 0.16 for source B₃. (D) combines the incorrect total 0.43 with the incorrect numerator 0.08.",
+          "difficulty": "hard",
+          "source": "ch2-total-probability-01"
+    },
+    {
+          "question": "Let B₁,…,Bₙ be a finite partition and let P(E)>0. Which condition is essential for Bayes' posterior probabilities ΣᵢP(Bᵢ|E) to equal 1 by the law of total probability?",
+          "options": [
+                "The Bᵢ are pairwise disjoint and their union is Ω",
+                "The Bᵢ are mutually independent",
+                "All prior probabilities P(Bᵢ) are equal",
+                "Each conditional probability P(E|Bᵢ) is greater than 1/2"
+          ],
+          "answer": 0,
+          "explanation": "Answer (A). Because the Bᵢ form a partition, the events E∩Bᵢ are pairwise disjoint and their union is E. Hence ΣᵢP(Bᵢ|E)=ΣᵢP(E∩Bᵢ)/P(E)=P(E)/P(E)=1. This proof remains valid even when some P(Bᵢ)=0; it avoids writing P(E|Bᵢ), which is not defined by the elementary ratio when P(Bᵢ)=0. Independence and equal priors are unnecessary. Why the other options are wrong: (B) independence among partition cells is not required; pairwise disjointness is part of the partition. (C) prior probabilities need not be equal. (D) no lower bound on individual conditional likelihoods is needed; normalisation follows from the disjoint exhaustive decomposition.",
+          "difficulty": "hard",
+          "source": "ch2-total-probability-02"
+    },
+    {
+      "question": "A system has three components. A hidden operating mode M is chosen with probabilities P(M=A)=1/2, P(M=B)=1/3 and P(M=C)=1/6. Conditional on the mode, component failures F₁,F₂,F₃ are independent. Their failure probabilities are (0.1,0.2,0.3) in mode A, (0.2,0.4,0.1) in mode B, and (0.5,0.1,0.2) in mode C. The system fails if at least two components fail. Which ordered pair equals (the true system-failure probability, the value obtained by incorrectly treating the three unconditional component failures as independent)?",
+      "options": [
+        "(0.1153, 0.1258)",
+        "(0.1258, 0.1153)",
+        "(0.1153, 0.1153)",
+        "(0.1500, 0.1258)"
+      ],
+      "answer": 0,
+      "explanation": "Answer (A). In a mode with independent failure probabilities p₁,p₂,p₃, the probability of at least two failures is p₁p₂+p₁p₃+p₂p₃−2p₁p₂p₃. This gives 0.098 in mode A, 0.124 in mode B and 0.150 in mode C. Total probability therefore gives (1/2)(0.098)+(1/3)(0.124)+(1/6)(0.150)=173/1500≈0.1153. The unconditional failure marginals are P(F₁)=0.2, P(F₂)=0.25 and P(F₃)=13/60. If these were incorrectly treated as independent, the at-least-two formula would give 151/1200≈0.1258. The hidden common mode induces marginal dependence, so conditional independence cannot be carried across the mixture. Why the other options are wrong: (B) reverses the true and naive values. (C) incorrectly assumes mixing preserves independence. (D) uses the mode-C failure probability as the overall answer rather than weighting all modes.",
+      "difficulty": "hard",
+      "source": "ch2-total-probability-03"
+    },
+    {
+      "question": "A latent quality parameter X is uniformly distributed on [0,1]. Conditional on X=x, an inspection succeeds with probability x². Let E denote the event that the inspection succeeds. Which ordered pair equals (P(E), P(X>1/2|E))?",
+      "options": [
+        "(1/3, 7/8)",
+        "(1/3, 7/24)",
+        "(1/4, 7/8)",
+        "(1/3, 1/2)"
+      ],
+      "answer": 0,
+      "explanation": "Answer (A). The continuous law of total probability gives P(E)=∫₀¹P(E|X=x)f_X(x)dx=∫₀¹x²dx=1/3. The joint probability P(X>1/2,E)=∫₁/₂¹x²dx=7/24. Therefore P(X>1/2|E)=(7/24)/(1/3)=7/8. The success event strongly favours larger latent quality values. Why the other options are wrong: (B) gives the joint probability P(X>1/2,E), not the posterior conditional probability. (C) replaces E[X²] by (E[X])², which is not the average conditional success probability. (D) reports the prior probability P(X>1/2), ignoring the information supplied by success.",
+      "difficulty": "hard",
+      "source": "ch2-total-probability-04"
+    },
+    {
+      "question": "A one-hour arrival process is in a calm regime with probability 2/3 and a turbulent regime with probability 1/3. The regime is selected once for the whole hour. Conditional on the regime, the arrival count N is Poisson with rate 1 per hour in the calm regime and 3 per hour in the turbulent regime. Which ordered pair equals (P(N=0), P(turbulent|N=0))?",
+      "options": [
+        "((2e⁻¹+e⁻³)/3, 1/(2e²+1))",
+        "(e⁻⁵ᐟ³, 1/3)",
+        "((2e⁻¹+e⁻³)/3, 1/3)",
+        "(e⁻¹, 1/(2e²+1))"
+      ],
+      "answer": 0,
+      "explanation": "Answer (A). Conditional on a regime with Poisson rate λ, P(N=0|λ)=e⁻λ. Total probability gives P(N=0)=(2/3)e⁻¹+(1/3)e⁻³=(2e⁻¹+e⁻³)/3. Bayes' rule then gives P(turbulent|N=0)=[(1/3)e⁻³]/[(2/3)e⁻¹+(1/3)e⁻³]=1/(2e²+1). A quiet interval is evidence for the lower-rate regime. Why the other options are wrong: (B) replaces the random regime by its mean rate 5/3; a mixed-Poisson count is not generally Poisson with the mean rate, and the observation should update the regime probability. (C) gets the marginal quiet probability but leaves the posterior at its prior 1/3. (D) uses only the calm-regime quiet probability and omits the turbulent branch from total probability.",
+      "difficulty": "hard",
+      "source": "ch2-total-probability-05"
+    }
   ],
   "bayes": [
     {
@@ -3773,7 +4026,7 @@ export const finalQuizBank: Record<string, QuizItem[]> =
         "1"
       ],
       "answer": 0,
-      "explanation": "Answer (A). P(head and double-headed) = ½·1 = ½. P(head and fair) = ½·½ = ¼. P(double-headed | head) = (1/2)/(3/4) = 2/3. Why the others are wrong: (B) 1/4 is the chance of picking the double-headed coin and then also something else. It is not a conditional probability. (C) This is the prior: two coins, equally likely. A head is evidence for the double-headed coin. (D) A head is possible with the fair coin too, so the answer cannot be 1.",
+      "explanation": "Answer (A). P(head and double-headed) = ½·1 = ½. P(head and fair) = ½·½ = ¼. P(double-headed | head) = (1/2)/(3/4) = 2/3. Why the others are wrong: (B) 1/4 is the joint probability of choosing the fair coin and then observing heads, one of the two paths contributing to P(head). It is not the posterior probability of the double-headed coin. (C) This is the prior: two coins, equally likely. A head is evidence for the double-headed coin. (D) A head is possible with the fair coin too, so the answer cannot be 1.",
       "difficulty": "easy",
       "source": "repair-348"
     },
@@ -3894,6 +4147,46 @@ export const finalQuizBank: Record<string, QuizItem[]> =
       "difficulty": "hard",
       "source": "new-G02"
     }
+    ,
+    {
+          "question": "A hypothesis H has prior probability 0.02. Two signals each have likelihood ratio 4, and they are conditionally independent both given H and given Hᶜ. What is P(H|E₁∩E₂)?",
+          "options": [
+                "16/65",
+                "16/49",
+                "4/53",
+                "0.32"
+          ],
+          "answer": 0,
+          "explanation": "Answer (A). Prior odds are 0.02/0.98=1/49. Conditional independence under both H and Hᶜ makes the joint likelihood ratio 4·4=16. Posterior odds are 16/49, which converts to probability 16/(16+49)=16/65. Why the other options are wrong: (B) is the posterior odds, not the posterior probability. (C) uses only one signal: prior odds 1:49 become 4:49, giving 4/53; the second independent signal supplies another factor of 4. (D) multiplies the prior probability 0.02 directly by 16. Likelihood ratios multiply prior odds, not prior probabilities.",
+          "difficulty": "hard",
+          "source": "ch2-bayes-01"
+    },
+    {
+          "question": "Let P(H)=1/2. Under H, P(E₁=1,E₂=1|H)=0.25. Under Hᶜ, the joint probability is 0.4, while each marginal probability is 0.5. What is P(H|E₁=E₂=1)?",
+          "options": [
+                "5/13",
+                "1/2",
+                "1/4",
+                "5/8"
+          ],
+          "answer": 0,
+          "explanation": "Answer (A). With equal priors, Bayes gives 0.25·0.5/[0.25·0.5+0.4·0.5]=0.25/0.65=5/13. The signals are independent under H but not under Hᶜ, since 0.4≠0.5·0.5. Multiplying their marginal likelihood ratios is therefore invalid. Why the other options are wrong: (B) leaves the prior unchanged despite the unequal joint likelihoods. (C) uses only the likelihood under H and ignores the competing Hᶜ likelihood. (D) is the joint likelihood ratio 0.25/0.4=5/8, not the posterior probability. With equal prior odds, that likelihood ratio gives posterior probability 5/(5+8)=5/13.",
+          "difficulty": "hard",
+          "source": "ch2-bayes-02"
+    },
+    {
+      "question": "An unknown Bernoulli success probability θ has prior density f(θ)=12θ(1−θ)² on 0<θ<1. Conditional on θ, observations are independent Bernoulli(θ). You observe three successes and one failure. What is the posterior predictive probability that the next observation is a success?",
+      "options": [
+        "5/9",
+        "3/4",
+        "2/5",
+        "4/7"
+      ],
+      "answer": 0,
+      "explanation": "Answer (A). The prior density is proportional to θ(1−θ)². The likelihood of three successes and one failure is proportional to θ³(1−θ), so the posterior density is proportional to θ⁴(1−θ)³, a Beta(5,4) density. The predictive probability is the posterior mean of θ, equivalently the ratio of the two beta integrals: ∫₀¹12θ⁵(1−θ)³dθ / ∫₀¹12θ⁴(1−θ)³dθ = B(6,4)/B(5,4)=5/9. Why the other options are wrong: (B) 3/4 is the observed fraction of successes; it ignores the prior and posterior uncertainty. (C) 2/5 is the prior mean, before seeing the four observations. (D) 4/7 is the posterior mode, not the posterior mean needed for a one-step predictive probability.",
+      "difficulty": "hard",
+      "source": "ch2-bayes-03"
+    }
   ],
   "bayesian-inference": [
     {
@@ -4012,6 +4305,19 @@ export const finalQuizBank: Record<string, QuizItem[]> =
       "explanation": "Answer (C). The posterior is Gamma(shape 2 + 8, rate 1 + 2) = Gamma(10, 3), with mean 10/3 ≈ 3.33. Why the others are wrong: (A) This is the sample mean (3 + 5)/2. The prior pulls the estimate towards 2. (B) This is the prior mean, the value before seeing the data. (D) Uses (2 + 8)/2, leaving the prior’s rate of 1 out of the denominator.",
       "difficulty": "hard",
       "source": "new-G07"
+    },
+    {
+      "question": "A Poisson rate λ has a Gamma(shape 2, rate 1) prior. Counts of 3 and 5 are observed over two separate unit-length intervals. What is the posterior predictive variance of the count in a future interval of length 2?",
+      "options": [
+        "20/3",
+        "100/9",
+        "10/3",
+        "40/9"
+      ],
+      "answer": 1,
+      "explanation": "Answer (B). The posterior is Gamma(shape 2+3+5, rate 1+2)=Gamma(10,3). For a future exposure t=2, the conditional count has mean and variance 2λ. The law of total variance gives Var(K|data)=E[2λ|data]+Var(2λ|data)=2(10/3)+4(10/9)=100/9. Why the other options are wrong: (A) This is the plug-in Poisson variance using λ=E[λ|data]=10/3; it omits uncertainty about λ. (C) This is the posterior mean rate, not the expected count over two time units. (D) This is only Var(2λ|data), omitting the conditional Poisson variance E[2λ|data].",
+      "difficulty": "hard",
+      "source": "new-BAYES-10"
     }
   ],
   "discrete-distributions": [
@@ -4289,6 +4595,19 @@ export const finalQuizBank: Record<string, QuizItem[]> =
       "explanation": "Chebyshev gives P(|X−E[X]|≥6)≤Var(X)/6²=9/36=1/4. The first two moments do not determine a normal distribution, an exact tail probability or nonnegativity. Why the other options are wrong: (A) the first two moments do not determine a normal law. (C) Chebyshev gives an upper bound, not an exact tail probability. (D) a variable with mean 4 and variance 9 can take negative values.",
       "difficulty": "medium",
       "source": "priority-dist-04"
+    },
+    {
+      "question": "An event has an unknown persistent regime. At the start, regimes A and B are equally likely. Conditional on A, each day's event occurs independently with probability 1/4; conditional on B, it occurs independently with probability 3/4. Given that the event did not occur on either of the first two days, what is the probability it also does not occur on day three?",
+      "options": [
+        "0.625",
+        "0.700",
+        "0.750",
+        "0.500"
+      ],
+      "answer": 1,
+      "explanation": "After two non-occurrences, Bayes' rule gives P(A|no event twice) = (1/2)(3/4)^2 / [(1/2)(3/4)^2 + (1/2)(1/4)^2] = 9/10. The predictive probability of another non-occurrence is therefore (9/10)(3/4) + (1/10)(1/4) = 7/10. Why the other options are wrong: (A) updates the regime after only one non-occurrence, giving posterior weight 3/4 on A and predictive probability 5/8. (C) assumes regime A is known. (D) incorrectly leaves the regime weights at 1/2 after observing the two non-occurrences.",
+      "difficulty": "hard",
+      "source": "priority-dist-05"
     }
   ],
   "negative-binomial": [
@@ -5423,6 +5742,58 @@ export const finalQuizBank: Record<string, QuizItem[]> =
       "difficulty": "hard",
       "source": "new-CF-03",
       "explanation": "Lévy's continuity theorem turns pointwise convergence of characteristic functions to a function continuous at zero into convergence in distribution to the uniquely determined limiting law. It does not imply almost-sure or probability convergence, nor convergence of expectations. Why the other options are wrong: (A) Pointwise characteristic-function convergence does not imply almost-sure convergence. (B) It does not imply convergence in probability either. (D) Expectations may fail to exist or converge even when distributions converge."
+    },
+    {
+      "question": "A batch-arrival model has N ~ Poisson(2) batches, independent of the IID batch sizes Y₁,Y₂,…, each equal to 1 or 2 with probability 1/2 each. For S=Y₁+⋯+Y_N (and S=0 when N=0), which triple is (E[S], Var(S), P(S=0))?",
+      "options": [
+        "(3, 5, e⁻²)",
+        "(3, 1/2, e⁻²)",
+        "(2, 5, e⁻²)",
+        "(3, 5, e⁻¹)"
+      ],
+      "answer": 0,
+      "difficulty": "hard",
+      "source": "new-GF-APPLICATION-01",
+      "explanation": "For a compound-Poisson sum, E[S]=λE[Y] and Var(S)=λE[Y²], provided N is Poisson and the IID marks are independent of N. Here E[Y]=3/2 and E[Y²]=5/2, so the mean is 3 and the variance is 5. Since every mark is positive, S=0 exactly when N=0, giving e⁻². Why the other options are wrong: (B) uses λVar(Y) and omits the variance contribution from the random batch count; (C) uses λ instead of λE[Y] for the mean; (D) uses e⁻¹ rather than P(N=0)=e⁻²."
+    },
+    {
+      "question": "Let N have P(N=n)=2⁻⁽ⁿ⁺¹⁾ for n=0,1,… . Given N, let X₁,…,X_N be IID Bernoulli(1/3), independent of N, and put S=ΣᵢXᵢ. Which pair is (E[S], P(S=2))?",
+      "options": [
+        "(1/3, 3/64)",
+        "(1/2, 1/8)",
+        "(1/3, 1/16)",
+        "(2/3, 3/64)"
+      ],
+      "answer": 0,
+      "difficulty": "hard",
+      "source": "new-GF-RANDOM-SUM-01",
+      "explanation": "The count PGF is G_N(u)=1/(2−u), while one mark has PGF H(s)=2/3+s/3. Random-sum composition gives G_S(s)=G_N(H(s))=3/(4−s)=(3/4)Σₖ₌₀∞(s/4)^k. Thus P(S=2)=3/64. Also E[S]=G′_S(1)=1/3, agreeing with E[N]E[X₁]=1·(1/3). Why the other options are wrong: (B) substitutes E[N]=2 rather than 1; (C) misreads the coefficient of s²; (D) doubles the mean by using the wrong mean for N."
+    },
+    {
+      "question": "Which construction proves that the marginal distributions of X and Y do not determine the distribution of X+Y, even when both marginals are Bernoulli(1/2)?",
+      "options": [
+        "In one model set Y=X; in another set Y=1−X, with X~Bernoulli(1/2).",
+        "Use independent Bernoulli(1/2) variables in both models.",
+        "Change the marginal law of Y while keeping X fixed.",
+        "Keep the joint law fixed but change the names of X and Y."
+      ],
+      "answer": 0,
+      "difficulty": "hard",
+      "source": "new-GF-DEPENDENCE-COUNTEREXAMPLE-01",
+      "explanation": "Both constructions have Bernoulli(1/2) marginals. Under Y=X, X+Y is 0 or 2 with equal probabilities; under Y=1−X, X+Y=1 almost surely. The marginal PGFs are identical across the two models, but the sum laws differ because the joint dependence structure differs. This is a counterexample to any claim that marginal transforms alone determine a sum. Why the other options are wrong: (B) gives only one coupling; (C) changes a marginal, so it does not establish non-identifiability from fixed marginals; (D) relabelling does not change a distribution."
+    },
+    {
+      "question": "Let Xₙ~Poisson(n) and Zₙ=(Xₙ−n)/√n. Its characteristic function is φₙ(t)=exp(n(exp(it/√n)−1−it/√n)). What is the correct limiting argument as n→∞?",
+      "options": [
+        "Taylor expansion gives n(exp(it/√n)−1−it/√n)→−t²/2; Lévy's continuity theorem then gives Zₙ⇒N(0,1).",
+        "The Poisson variables converge almost surely to a standard normal variable.",
+        "The characteristic functions converge to exp(−|t|), so Zₙ converges to a Cauchy law.",
+        "The means and variances alone imply almost-sure convergence to N(0,1)."
+      ],
+      "answer": 0,
+      "difficulty": "hard",
+      "source": "new-GF-POISSON-CLT-01",
+      "explanation": "For fixed t, expand e^{it/√n}=1+it/√n−t²/(2n)+O(n⁻³ᐟ²). After subtracting the linear term and multiplying by n, the exponent tends to −t²/2. Hence φₙ(t)→e^{−t²/2}, the characteristic function of N(0,1), which is continuous at zero. Lévy's continuity theorem yields convergence in distribution. It does not assert almost-sure convergence. Matching means and variances alone would not establish a distributional limit."
     }
   ],
   "joint-distributions": [
@@ -6312,7 +6683,7 @@ export const finalQuizBank: Record<string, QuizItem[]> =
       "source": "new-W35"
     },
     {
-      "question": "A one-sided test of H₀: μ = 0 against H₁: μ = 1 uses 9 observations with σ = 1 and rejects when the sample mean exceeds 1.645/3 (a 5% level test). If μ is really 1, what is the probability that the test rejects?",
+      "question": "Nine IID normal observations with known standard deviation σ = 1 are used for a one-sided z-test of H₀: μ = 0 against H₁: μ = 1. The test rejects when the sample mean exceeds 1.645/3 (a 5% level test). If μ is really 1, what is the probability that the test rejects?",
       "options": [
         "0.050",
         "0.088",
@@ -6340,7 +6711,7 @@ export const finalQuizBank: Record<string, QuizItem[]> =
   ],
   "likelihood-estimation": [
     {
-      "question": "X₁, X₂, X₃, X₄ are independent with variance 8. The quantity S² = (1/4) Σ (Xᵢ − X̄)² divides by 4 instead of 3. What is E[S²]?",
+      "question": "X₁, X₂, X₃, X₄ are IID with variance 8. The quantity S² = (1/4) Σ (Xᵢ − X̄)² divides by 4 instead of 3. What is E[S²]?",
       "options": [
         "2.00",
         "6.00",
@@ -6459,7 +6830,7 @@ export const finalQuizBank: Record<string, QuizItem[]> =
       "source": "new-H37"
     },
     {
-      "question": "Observations have mean μ and standard deviation 3. For the average X̄ of 36 independent observations, approximately what is P(|X̄ − μ| < 0.5)?",
+      "question": "IID observations have mean μ and standard deviation 3. Using the central limit theorem, approximately what is P(|X̄ − μ| < 0.5) for the average X̄ of 36 observations?",
       "options": [
         "0.317",
         "0.383",
@@ -6472,7 +6843,7 @@ export const finalQuizBank: Record<string, QuizItem[]> =
       "source": "new-H38"
     },
     {
-      "question": "X₁, …, X₄₉ are independent with mean 2 and variance 9. Approximately, what is P(X₁ + … + X₄₉ > 110)?",
+      "question": "X₁, …, X₄₉ are IID with mean 2 and variance 9. Using the central limit theorem, approximately what is P(X₁ + … + X₄₉ > 110)?",
       "options": [
         "0.000",
         "0.500",
@@ -6863,7 +7234,7 @@ export const finalQuizBank: Record<string, QuizItem[]> =
         "4"
       ],
       "answer": 3,
-      "explanation": "Answer (D). For a fair walk started at i between absorbing barriers 0 and N, the expected duration is i(N − i) = 2 × 2 = 4. Why the others are wrong: (A) This is the distance to either barrier. A random walk takes longer than a straight run. (B) Takes 2 × 4. The formula is (distance to one barrier) × (distance to the other) = 2 × 2. (C) A guess with no calculation behind it.",
+      "explanation": "Answer (D). For a fair walk started at i between absorbing barriers 0 and N, the expected duration is i(N − i) = 2 × 2 = 4. Why the others are wrong: (A) This is the distance to either barrier. A random walk takes longer than a straight run. (B) Takes 2 × 4. The formula is (distance to one barrier) × (distance to the other) = 2 × 2. (C) Adds the conditional expected durations from the two possible first-step states instead of averaging them. By symmetry each neighbouring state has expected remaining duration 3, so their conditional expectations must be averaged, not summed.",
       "difficulty": "medium",
       "source": "new-R26"
     },
@@ -7619,6 +7990,32 @@ export const finalQuizBank: Record<string, QuizItem[]> =
       "explanation": "Answer (D). The expected waiting time is Σ 2^k over every length k for which the first k tosses of the pattern equal its last k tosses. For HTHT: k = 4 (the whole pattern) and k = 2 (HT matches HT). So E = 2⁴ + 2² = 20. Why the others are wrong: (A) Uses 2⁴, the expected wait for a pattern with no self-overlap. HTHT overlaps itself, which delays the first arrival. (B) Adds 2¹ for an overlap of length 1. HTHT overlaps itself by 2 tosses (HT), not by 1. (C) Adds 2^k for every length k from 1 to 4. Only lengths where the start of the pattern equals its end count.",
       "difficulty": "hard",
       "source": "new-K24"
+    },
+    {
+      "question": "Let ε take values −1 and +1 with equal probability, let F₀ be trivial and F₁=F₂=σ(ε), and define M₀=0, M₁=ε, M₂=0. Which statement correctly diagnoses the claim that E[Mₙ]=E[M₀] for every n is sufficient for (Mₙ) to be a martingale?",
+      "options": [
+        "The claim is correct because all three expectations are zero.",
+        "The claim is false: E[M₂|F₁]=0 while M₁=ε, so the martingale identity fails.",
+        "The claim is correct because the process is integrable and adapted.",
+        "The claim fails only because M₁ and M₂ are not independent."
+      ],
+      "answer": 1,
+      "explanation": "This is an adapted, integrable process and E[M₀]=E[M₁]=E[M₂]=0. But a martingale must satisfy E[M₂|F₁]=M₁ almost surely. Since F₁ reveals ε and M₂ is identically zero, E[M₂|F₁]=0, whereas M₁=ε∈{−1,+1}; the identity fails on every outcome. Thus constant expectations are necessary for an integrable martingale, but they are not sufficient. Why the other options are wrong: (A) Equality of unconditional means does not imply the required conditional-mean identity. (C) Adaptedness and integrability are also necessary, but do not replace the martingale condition. (D) Independence is not required; the counterexample fails because the conditional expectation is not the current value.",
+      "difficulty": "hard",
+      "source": "new-MART-09"
+    },
+    {
+      "question": "A two-period trading desk holds position q₁=2 before observing the first innovation ξ₁, where ξ₁ is equally likely to be −1 or +1. After observing ξ₁, it chooses q₂=3 if ξ₁=+1 and q₂=1 if ξ₁=−1. The second innovation satisfies E[ξ₂|F₁]=0 and E[ξ₂²|F₁]=4. With cumulative P&L Π=2ξ₁+q₂ξ₂, what are E[Π] and Var(Π)?",
+      "options": [
+        "E[Π]=0 and Var(Π)=24",
+        "E[Π]=0 and Var(Π)=20",
+        "E[Π]=2 and Var(Π)=24",
+        "E[Π]=0 and Var(Π)=44"
+      ],
+      "answer": 0,
+      "explanation": "The positions are predictable: q₁ is fixed and q₂ is F₁-measurable. Therefore E[2ξ₁]=0 and E[q₂ξ₂]=E[q₂E[ξ₂|F₁]]=0, so E[Π]=0. For the variance, the first-period term has variance 4E[ξ₁²]=4. The cross term has expectation zero because E[ξ₂|F₁]=0. The second-period contribution is E[q₂²ξ₂²]=E[q₂²E[ξ₂²|F₁]]=4E[q₂²]=4(9/2+1/2)=20. Hence Var(Π)=4+20=24. No independence between ξ₁ and ξ₂ is assumed; the conditional moment statements are sufficient. Why the other options are wrong: (B) omits the first-period P&L variance. (C) treats a position chosen from past information as if it could create a positive conditional mean in the next zero-mean innovation. (D) sums the two possible squared positions without weighting by their probabilities.",
+      "difficulty": "hard",
+      "source": "new-MART-10"
     }
   ],
   "mcmc": [

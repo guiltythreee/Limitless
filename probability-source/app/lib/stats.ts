@@ -1,5 +1,5 @@
 import type { Difficulty } from "../content";
-import { questionByKey } from "./questions";
+import { activeQuestionByKey } from "./questions";
 import { dayKey, type Attempt, type State } from "./store";
 import { dailyGoalInfo, recentGoalDays } from "../../../shared/studies/engine/goals";
 import { PERIODS, periodStart, startOfDay } from "../../../shared/studies/engine/time";
@@ -15,7 +15,7 @@ export type Scope = { kind: "all" } | { kind: "rank"; rank: number } | { kind: "
 
 const DAY = 86_400_000;
 export function inScope(a: Attempt, scope: Scope): boolean {
-  const q = questionByKey[a.q];
+  const q = activeQuestionByKey[a.q];
   if (!q) return false;
   if (scope.kind === "rank") return q.rank === scope.rank;
   if (scope.kind === "lesson") return q.lessonId === scope.id;
@@ -44,7 +44,7 @@ export function summarize(list: Attempt[]): Summary {
 }
 export function byDifficulty(list: Attempt[]): Record<Difficulty, Summary> {
   const out = {} as Record<Difficulty, Summary>;
-  for (const d of ["easy", "medium", "hard"] as Difficulty[]) out[d] = summarize(list.filter((a) => questionByKey[a.q]?.difficulty === d));
+  for (const d of ["easy", "medium", "hard"] as Difficulty[]) out[d] = summarize(list.filter((a) => activeQuestionByKey[a.q]?.difficulty === d));
   return out;
 }
 

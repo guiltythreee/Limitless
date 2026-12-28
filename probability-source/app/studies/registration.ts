@@ -1,5 +1,5 @@
 import { lessons, pathways, coverageAreas } from "../content";
-import { allQuestions } from "../lib/questions";
+import { activeQuestions } from "../lib/questions";
 import {
   activitySnapshot,
   completedSnapshot,
@@ -135,7 +135,7 @@ export const PROBABILITY_STUDIES_REGISTRATION = {
         ? stored.value.completed.filter((id): id is string => typeof id === "string")
         : [],
     );
-    const questionLesson = new Map(allQuestions.map((question) => [question.key, question.lessonId]));
+    const questionLesson = new Map(activeQuestions.map((question) => [question.key, question.lessonId]));
     const validQuestionIds = new Set(questionLesson.keys());
     const attempts = Array.isArray(stored.value.attempts)
       ? stored.value.attempts.filter((attempt): attempt is { q: string; ts: number } =>

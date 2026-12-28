@@ -69,12 +69,14 @@ export const probabilityDepthAdditions: Record<string, Partial<Lesson>> = {
     body: [
       "A stationary distribution is a fixed point of the transition operator, not automatically the distribution reached from every initial state. For a finite chain, irreducibility guarantees a unique stationary distribution; irreducibility together with aperiodicity guarantees convergence to it from every starting state. If periodicity or reducibility is present, the stationary equations can still have solutions while the time-t distribution fails to converge or depends on the initial state.",
       "Detailed balance is a useful sufficient condition for stationarity: if πᵢpᵢⱼ=πⱼpⱼᵢ for every pair of states and π is a probability vector, then summing over i gives (πP)ⱼ=πⱼ. It is not necessary for stationarity, and it should not be assumed merely because a transition matrix looks symmetric.",
-      "For a target set B, a hitting probability hᵢ=Pᵢ(T_B<T_C) satisfies hᵢ=Σⱼpᵢⱼhⱼ away from the boundary, with h=1 on B and h=0 on C. Expected hitting times satisfy mᵢ=1+Σⱼpᵢⱼmⱼ on transient states, with m=0 on the target. Boundary conditions are part of the problem; omitting them leaves an underdetermined system."
+      "For a target set B, a hitting probability hᵢ=Pᵢ(T_B<T_C) satisfies hᵢ=Σⱼpᵢⱼhⱼ away from the boundary, with h=1 on B and h=0 on C. Expected hitting times satisfy mᵢ=1+Σⱼpᵢⱼmⱼ on transient states, with m=0 on the target. Boundary conditions are part of the problem; omitting them leaves an underdetermined system.",
+      "For a finite irreducible chain with stationary distribution π, the mean first positive return time to state i, starting from i, is 1/πᵢ. Periodicity does not invalidate this expected-return identity, even though a periodic chain may fail to converge in distribution. This is a return-time theorem, not a formula for the hitting time from an arbitrary starting state."
     ],
     formulas: [
       { label: "Detailed balance", text: "πᵢ pᵢⱼ = πⱼ pⱼᵢ ⇒ πP = π" },
       { label: "Hitting probability", text: "hᵢ = Σⱼ pᵢⱼ hⱼ, with boundary values fixed on target sets" },
-      { label: "Expected hitting time", text: "mᵢ = 1 + Σⱼ pᵢⱼ mⱼ, with m=0 on the target" }
+      { label: "Expected hitting time", text: "mᵢ = 1 + Σⱼ pᵢⱼ mⱼ, with m=0 on the target" },
+      { label: "Mean return time", text: "Eᵢ[Tᵢ⁺] = 1/πᵢ for a finite irreducible chain" }
     ],
     examples: [
       {
@@ -84,6 +86,15 @@ export const probabilityDepthAdditions: Record<string, Partial<Lesson>> = {
           "Writing π=(a,1−a), the equation πP=π gives (1−a,a)=(a,1−a), hence a=1/2.",
           "Starting in state 1, the chain is certainly in state 1 at even times and state 2 at odd times.",
           "The distribution therefore oscillates and does not converge, despite the stationary distribution (1/2,1/2). The chain is irreducible but periodic with period 2."
+        ]
+      },
+      {
+        title: "Mean return time from stationary mass",
+        problem: "A two-state chain has P(1→1)=0.9 and P(2→1)=0.5. Starting in state 1, find the expected number of steps until the first positive return to state 1.",
+        steps: [
+          "Stationary flow balance gives 0.1π₁=0.5π₂, so π₁:π₂=5:1 and π₁=5/6.",
+          "For a finite irreducible chain, Kac's return-time identity gives E₁[T₁⁺]=1/π₁=6/5.",
+          "A first-step check agrees: with probability 0.9 the return takes one step; with probability 0.1 the chain moves to state 2 and needs two further steps on average, giving 0.9·1+0.1·3=1.2."
         ]
       },
       {
@@ -104,12 +115,19 @@ export const probabilityDepthAdditions: Record<string, Partial<Lesson>> = {
       "A useful construction runs backward from a terminal quantity H. If H is integrable and Fₙ is an increasing information sequence, then Mₙ=E[H|Fₙ] is a martingale: the tower property gives E[Mₙ₊₁|Fₙ]=E[E[H|Fₙ₊₁]|Fₙ]=E[H|Fₙ]=Mₙ. This is the canonical way to turn a future payoff or target into a sequence of progressively refined forecasts.",
       "The bounded optional-stopping result can be proved directly. If τ≤N is a stopping time, then M_τ−M₀=Σₖ₌₀ᴺ⁻¹ 1_{τ>k}(Mₖ₊₁−Mₖ). The event {τ>k} is known at time k, so it is Fₖ-measurable. Taking expectations, each summand has expectation zero by the martingale property, and therefore E[M_τ]=E[M₀].",
       "For bounded stopping times S≤T, the same reasoning applied to the martingale after time S gives E[M_T|F_S]=M_S under the usual discrete-time integrability setup. This is optional sampling: it compares two information-respecting random times, not arbitrary times chosen after seeing the future.",
-      "Unbounded stopping requires additional hypotheses. Almost-sure finiteness of τ and integrability of M_τ do not by themselves justify E[M_τ]=E[M₀]. Uniform integrability of the stopped family is one sufficient route; other optional-stopping theorems impose conditions on increments, duration or bounds. Always identify the exact theorem before substituting a random time."
+      "A stopping time is a random time whose occurrence can be determined from information available by that time: {τ≤n}∈Fₙ for every n. Equivalently, at date n one can decide whether stopping has already occurred without looking at future observations. This is why {τ>n}∈Fₙ appears in the bounded-stopping proof. A time chosen using a future value is generally not a stopping time for the given filtration, even if its numerical value is finite.",
+      "The bounded optional-sampling statement can be made conditional. If S≤T≤N are stopping times and M is an integrable martingale, then E[M_T|F_S]=M_S almost surely. Here F_S is the information available at S, defined by A∈F_S when A∩{S≤n}∈Fₙ for every n. Taking expectations recovers E[M_T]=E[M_S]. The conditional form is stronger: it says that after observing the process up to S, the conditional forecast of its value at T is its value at S.",
+      "For an unbounded stopping time τ, a precise sufficient route is to prove that the stopped sequence {M_{τ∧n}: n≥0} is uniformly integrable and that τ<∞ almost surely. Each τ∧n is bounded, so E[M_{τ∧n}]=E[M₀]. Also M_{τ∧n}→M_τ almost surely. Uniform integrability upgrades this almost-sure convergence to L¹ convergence, hence E[M_{τ∧n}]→E[M_τ] and E[M_τ]=E[M₀]. The uniform-integrability condition is on the stopped sequence, not merely on each individual M_{τ∧n}.",
+      "A useful sufficient condition for uniform integrability is a deterministic integrable bound |M_{τ∧n}|≤Y for every n, where E[Y]<∞; dominated convergence then applies directly. This is the logic in bounded-exit examples: if the stopped process remains in a fixed bounded interval, its terminal values are dominated. Other optional-stopping theorems use different hypotheses, such as bounded increments together with an integrable stopping time. These criteria are not interchangeable; state and verify the one actually used.",
+      "The converse warning is important. For an integrable martingale, E[Mₙ]=E[M₀] at every deterministic n follows by taking expectations of the conditional-mean identity. But equality of unconditional expectations does not imply the conditional identity and therefore does not characterize martingales. A process can be adapted and integrable, have constant means, and still fail E[Mₙ₊₁|Fₙ]=Mₙ."
     ],
     formulas: [
-      { label: "Martingale definition", text: "Mₙ is adapted, integrable, and E[Mₙ₊₁|Fₙ]=Mₙ" },
+      { label: "Martingale definition", text: "Mₙ is adapted, E[|Mₙ|]<∞, and E[Mₙ₊₁|Fₙ]=Mₙ" },
       { label: "Doob martingale", text: "Mₙ=E[H|Fₙ] ⇒ E[Mₙ₊₁|Fₙ]=Mₙ" },
-      { label: "Bounded optional stopping", text: "τ≤N and M martingale ⇒ E[Mτ]=E[M₀]" }
+      { label: "Stopping time", text: "{τ≤n}∈Fₙ for every n" },
+      { label: "Bounded optional stopping", text: "τ≤N and M martingale ⇒ E[Mτ]=E[M₀]" },
+      { label: "Bounded optional sampling", text: "S≤T≤N ⇒ E[M_T|F_S]=M_S" },
+      { label: "UI criterion for unbounded stopping", text: "τ<∞ a.s. and {M_{τ∧n}} uniformly integrable ⇒ E[Mτ]=E[M₀]" }
     ],
     examples: [
       {
@@ -128,6 +146,15 @@ export const probabilityDepthAdditions: Record<string, Partial<Lesson>> = {
           "Write Mτ−M₀ as the finite sum Σₖ₌₀ᴺ⁻¹1_{τ>k}(Mₖ₊₁−Mₖ).",
           "Because τ is a stopping time, {τ>k}∈Fₖ. Therefore E[1_{τ>k}(Mₖ₊₁−Mₖ)]=E[1_{τ>k}E[Mₖ₊₁−Mₖ|Fₖ]]=0.",
           "Every term has zero expectation, so E[Mτ−M₀]=0 and E[Mτ]=E[M₀]. The measurability of the indicator is the crucial step."
+        ]
+      },
+      {
+        title: "Constant means do not imply the martingale property",
+        problem: "Let ε be equally likely to be −1 or +1, let F₀ be trivial and F₁=F₂=σ(ε), and define M₀=0, M₁=ε, M₂=0. Check adaptedness, integrability, unconditional means and the martingale identity.",
+        steps: [
+          "Each Mₙ is integrable and Fₙ-measurable. Also E[M₀]=E[M₁]=E[M₂]=0, so the unconditional means are constant.",
+          "At n=1, however, F₁ already reveals ε and M₂ is identically zero. Thus E[M₂|F₁]=0 almost surely.",
+          "Since M₁=ε∈{−1,+1}, E[M₂|F₁]≠M₁ on every outcome. The process is not a martingale. Constant unconditional means are necessary but not sufficient."
         ]
       }
     ]
@@ -549,18 +576,37 @@ export const probabilityDepthAdditions: Record<string, Partial<Lesson>> = {
 
   "generating-functions": {
     body: [
-      "The characteristic function φ_X(t)=E[e^(itX)] exists for every real t for every real-valued random variable X, because |e^(itX)|=1. Unlike an MGF, it never requires an exponential moment. It uniquely determines the probability distribution, including for heavy-tailed variables whose MGF is infinite away from zero.",
-      "Independence turns sums into products: if X and Y are independent, φ_{X+Y}(t)=φ_X(t)φ_Y(t). This is the Fourier-transform analogue of the MGF and PGF product rules. It also explains why characteristic functions are useful for sums even when no density or MGF is available.",
+      "The probability generating function of a nonnegative integer-valued X is G_X(s)=E[s^X]=Σₖ₌₀∞P(X=k)sᵏ for 0≤s≤1. Its coefficients are the point probabilities, so P(X=k)=[sᵏ]G_X(s). Differentiating gives factorial moments rather than ordinary moments: G_X⁽ʳ⁾(1−)=E[(X)ᵣ] when that factorial moment is finite, where (X)ᵣ=X(X−1)…(X−r+1). In particular, E[X]=G′(1−) and Var(X)=G″(1−)+G′(1−)−(G′(1−))². The left-limit notation matters when the radius of convergence does not extend beyond 1.",
+      "An MGF M_X(t)=E[e^(tX)] is useful only on the set of t for which the expectation is finite. If it is finite on an open interval containing zero, differentiation at zero recovers moments and the MGF uniquely determines the law. A formal expression that diverges for every nonzero t near zero is not an MGF on a neighbourhood of zero; in that case the characteristic function remains available, but its derivatives need not encode finite moments.",
+      "Transforms turn independent sums into products because e^(t(X+Y))=e^(tX)e^(tY) and s^(X+Y)=s^Xs^Y. Independence is the factorisation hypothesis. Without it, the marginal transforms alone do not determine the transform of the sum; the joint law is needed. The same warning applies to characteristic functions.",
+      "Random sums are handled by composition. If N is a nonnegative integer-valued count and Y₁,Y₂,… are IID nonnegative integer-valued marks independent of N, then S=Σᵢ₌₁ᴺYᵢ has PGF G_S(s)=G_N(G_Y(s)). Conditional on N=n, the transform is G_Y(s)ⁿ; averaging over N gives the composition. For N∼Poisson(λ), this becomes G_S(s)=exp(λ(G_Y(s)−1)), the compound-Poisson PGF.",
+      "Independent thinning is a different substitution. If each of N objects is retained independently with probability p, then the retained count K has G_K(s)=G_N(1−p+ps), because each original object contributes a factor 1−p+ps. In particular, if N is Poisson with mean λ, then K is Poisson with mean pλ. Composition describes random marks per arrival; substitution describes independent keep-or-discard decisions.",
+      "Characteristic functions provide the universal alternative: φ_X(t)=E[e^(itX)] exists for every real t for every real-valued X because |e^(itX)|=1. Unlike an MGF, it never requires an exponential moment and uniquely determines the distribution, including heavy-tailed laws. Existence of φ_X does not imply that E[X] or Var(X) is finite.",
+      "Independence turns sums into products: if X and Y are independent, φ_{X+Y}(t)=φ_X(t)φ_Y(t). This is the Fourier-transform analogue of the MGF and PGF product rules. It explains why characteristic functions are useful for sums even when no density or MGF is available.",
       "Lévy's continuity theorem connects characteristic functions to convergence in distribution. If φ_{Xₙ}(t) converges pointwise to φ(t) for every t and φ is continuous at zero, then φ is a characteristic function and Xₙ converges in distribution to the law it determines. Conversely, convergence in distribution implies pointwise convergence of characteristic functions.",
       "Characteristic functions also give a concise proof of the IID central limit theorem. For centered, variance-one X, finite second moment yields φ_X(u)=1−u²/2+o(u²) as u→0. For Sₙ=X₁+···+Xₙ, independence gives φ_{Sₙ/√n}(t)=[φ_X(t/√n)]ⁿ→e^(−t²/2), the standard-normal characteristic function. Lévy's theorem then gives Sₙ/√n⇒N(0,1)."
     ],
     formulas: [
+      { label: "Probability generating function", text: "G_X(s)=ΣₖP(X=k)sᵏ, 0≤s≤1" },
+      { label: "PGF factorial moments", text: "G_X⁽ʳ⁾(1−)=E[(X)ᵣ], when finite" },
+      { label: "Random-sum PGF", text: "Nonnegative integer-valued IID marks independent of N ⇒ G_S(s)=G_N(G_Y(s))" },
+      { label: "Independent thinning", text: "K|N∼Binomial(N,p) ⇒ G_K(s)=G_N(1−p+ps)" },
+      { label: "Compound-Poisson PGF", text: "N∼Poisson(λ) ⇒ G_S(s)=exp(λ(G_Y(s)−1))" },
       { label: "Characteristic function", text: "φ_X(t)=E[e^(itX)], |φ_X(t)|≤1" },
       { label: "Independent sum", text: "X ⟂ Y ⇒ φ_{X+Y}(t)=φ_X(t)φ_Y(t)" },
       { label: "Lévy continuity theorem", text: "φ_{Xₙ}(t)→φ(t) ∀t and φ continuous at 0 ⇒ Xₙ⇒X" },
       { label: "IID CLT characteristic-function limit", text: "[φ_X(t/√n)]ⁿ→e^(−t²/2), for E[X]=0 and Var(X)=1" }
     ],
     examples: [
+      {
+        title: "A compound-Poisson total with random batch sizes",
+        problem: "Arrivals follow a Poisson process with mean count 4 over the observation period. Each arrival independently contributes Y units, where P(Y=0)=0.2, P(Y=1)=0.5 and P(Y=2)=0.3. Find the PGF, mean and variance of the total S.",
+        steps: [
+          "The mark PGF is G_Y(s)=0.2+0.5s+0.3s². Since the arrival count N is Poisson(4) and independent of the IID marks, G_S(s)=G_N(G_Y(s))=exp(4(G_Y(s)−1))=exp(2(s−1)+1.2(s²−1)).",
+          "The mark moments are E[Y]=0.5+2(0.3)=1.1 and E[Y²]=0.5+4(0.3)=1.7. For a compound-Poisson sum, E[S]=4E[Y]=4.4 and Var(S)=4E[Y²]=6.8.",
+          "The variance uses the second raw moment of Y, not Var(Y) alone. The random number of arrivals contributes extra variation; using 4Var(Y) would omit that count uncertainty."
+        ]
+      },
       {
         title: "Characteristic-function proof of the CLT",
         problem: "Let X₁,X₂,… be IID with mean 0 and variance 1. If φ is their common characteristic function, show that the characteristic function of Sₙ/√n converges to e^(−t²/2).",
@@ -711,4 +757,400 @@ export const probabilityDepthAdditions: Record<string, Partial<Lesson>> = {
       }
     ]
   },
+
+
+
+
+
+
+
+
+
 };
+
+const probabilityChapter2DepthAdditions: Record<string, Partial<Lesson>> = {
+  "conditional": {
+    body: [
+      "Conditioning on B with P(B)>0 defines a new probability measure P_B(A)=P(A∩B)/P(B). Nonnegativity and normalization are immediate. If A₁,A₂,… are pairwise disjoint, then Aᵢ∩B remain disjoint and their union is (⋃ᵢAᵢ)∩B; countable additivity of P therefore gives countable additivity of P_B. Every probability identity can consequently be reused inside the conditioned model.",
+      "The chain rule is repeated application of the definition, not an independence assumption: P(A₁∩⋯∩Aₙ)=P(A₁)P(A₂|A₁)⋯P(Aₙ|A₁∩⋯∩Aₙ₋₁), whenever the conditional terms are defined. Changing the order changes the conditioning sets. Replacing a conditional factor by a marginal probability requires a separately established independence condition.",
+      "For a finite or countable partition {Bᵢ}, the sets A∩Bᵢ are disjoint and cover A. Thus P(A)=ΣᵢP(A∩Bᵢ)=ΣᵢP(A|Bᵢ)P(Bᵢ). A zero-probability cell contributes P(A∩Bᵢ)=0; the ratio P(A|Bᵢ) is not defined by the elementary formula on that cell.",
+      "If P(B)=0, P(A|B) is not defined by P(A∩B)/P(B); writing 0/0 or cancelling a zero probability is invalid. Conditioning on a continuously distributed variable taking one exact value instead requires a regular conditional law or conditional density.",
+      "Assuming P(A)>0 and P(B)>0, P(A|B) and P(B|A) have different denominators and answer different questions. Their connection is P(A|B)P(B)=P(B|A)P(A), because both sides equal P(A∩B)."
+    ],
+    formulas: [
+      { label: "Conditional probability measure", text: "P_B(A)=P(A∩B)/P(B), P(B)>0" },
+      { label: "Chain rule", text: "P(A₁∩⋯∩Aₙ)=P(A₁)∏ₖ₌₂ⁿP(Aₖ|A₁∩⋯∩Aₖ₋₁)" },
+      { label: "Partition decomposition", text: "P(A)=Σᵢ:P(Bᵢ)>0 P(A|Bᵢ)P(Bᵢ)" }
+    ],
+    examples: [
+      {
+        title: "Deriving the chain rule without independence",
+        problem: "Suppose P(A)=1/2, P(B|A)=2/3 and P(C|A∩B)=1/4. Find P(A∩B∩C), and explain why multiplying the marginal probabilities is unjustified.",
+        steps: [
+          "Apply the definition successively: P(A∩B∩C)=P(A)P(B|A)P(C|A∩B).",
+          "Substitution gives (1/2)(2/3)(1/4)=1/12.",
+          "The product of the three marginal probabilities would require suitable independence assumptions, none of which are given."
+        ]
+      }
+    ]
+  },
+  "conditional-independence": {
+    body: [
+      "For events A and B and C with P(C)>0, conditional independence means P(A∩B|C)=P(A|C)P(B|C). Equivalently, A and B are independent under the conditional probability measure P_C. For random variables, the corresponding statement is factorisation of their conditional joint law into conditional marginals.",
+      "A latent common cause can make conditionally independent observations dependent after the state is hidden. If S is a discrete latent state, then P(A∩B)=ΣₛP(A|S=s)P(B|S=s)P(S=s), whereas P(A)P(B) multiplies two separately averaged likelihoods. An average of products is not generally the product of averages.",
+      "Conditioning can also create dependence between variables that were initially independent. For independent fair bits X,Y, conditioning on C={X≠Y} leaves only (0,1) and (1,0); each conditional marginal is 1/2, but P(X=1,Y=1|C)=0. The conditional joint law therefore does not factorise.",
+      "Pairwise independence does not imply mutual independence. Mutual independence of a family requires the product identity for every finite subfamily, not merely for pairs. Likewise, conditional independence must always name the conditioning event or information σ-algebra and the events or variables for which factorisation is required."
+    ],
+    formulas: [
+      { label: "Conditional independence", text: "P(A∩B|C)=P(A|C)P(B|C), P(C)>0" },
+      { label: "Latent-state mixture", text: "P(A∩B)=ΣₛP(A|S=s)P(B|S=s)P(S=s)" },
+      { label: "Mutual independence", text: "P(⋂ᵢAᵢ)=∏ᵢP(Aᵢ) for every finite subfamily" }
+    ],
+    examples: [
+      {
+        title: "A common cause induces dependence",
+        problem: "A fair latent state S is 0 or 1. Given S, X and Y are independent Bernoulli variables with success probability 0.1 for S=0 and 0.9 for S=1. Find their marginal success probabilities, their joint success probability and their covariance.",
+        steps: [
+          "Each marginal success probability is (0.1+0.9)/2=0.5.",
+          "Conditional independence gives P(X=1,Y=1)=(0.1²+0.9²)/2=0.41.",
+          "Cov(X,Y)=E[XY]−E[X]E[Y]=0.41−0.25=0.16. They are independent given S but positively dependent when S is hidden."
+        ]
+      }
+    ]
+  },
+  "total-probability": {
+    body: [
+      "For a finite or countable partition {Bᵢ}, the sets A∩Bᵢ are disjoint and their union is A. Countable additivity gives P(A)=ΣᵢP(A∩Bᵢ)=ΣᵢP(A|Bᵢ)P(Bᵢ). The weights P(Bᵢ) sum to one; an unweighted average is valid only for equal-probability partition cells.",
+      "Bayes' formula follows by dividing P(Bⱼ∩A)=P(A|Bⱼ)P(Bⱼ) by P(A), provided P(A)>0. The denominator includes every route that could produce the evidence. Posterior probabilities over a partition sum to one because their numerators partition the evidence event.",
+      "The same decomposition applies to expectations: for integrable X and a discrete state S, E[X]=ΣₛE[X|S=s]P(S=s). If X is square-integrable, the variance decomposition is Var(X)=E[Var(X|S)]+Var(E[X|S]).",
+      "Conditional independence inside each latent regime does not generally survive mixing. Compute the event probability within each regime first, then average those regime-specific probabilities. Multiplying unconditional marginal probabilities can give the wrong joint probability."
+    ],
+    formulas: [
+      { label: "Countable total probability", text: "P(A)=Σᵢ:P(Bᵢ)>0 P(A|Bᵢ)P(Bᵢ)" },
+      { label: "Bayes from a partition", text: "P(Bⱼ|A)=P(A|Bⱼ)P(Bⱼ)/Σᵢ:P(Bᵢ)>0 P(A|Bᵢ)P(Bᵢ)" },
+      { label: "Total expectation", text: "E[X]=E[E[X|S]]" },
+      { label: "Total variance", text: "Var(X)=E[Var(X|S)]+Var(E[X|S])" }
+    ],
+    examples: [
+      {
+        title: "A mixture changes dependence",
+        problem: "Two equally likely regimes have independent component failures within each regime. Each component fails with probability 0.1 in regime 1 and 0.9 in regime 2. Find the unconditional probability both fail and compare it with the product of the marginal failure probabilities.",
+        steps: [
+          "Each marginal failure probability is (0.1+0.9)/2=0.5.",
+          "The joint failure probability is the regime-weighted average (0.1²+0.9²)/2=0.41.",
+          "The product of the marginal probabilities is 0.25, not 0.41. Conditional independence within regimes does not imply unconditional independence."
+        ]
+      }
+    ]
+  },
+  "bayes": {
+    body: [
+      "For a finite or countable hypothesis partition {Hᵢ}, Bayes' theorem gives P(Hⱼ|E)=P(E|Hⱼ)P(Hⱼ)/ΣᵢP(E|Hᵢ)P(Hᵢ), provided P(E)>0. The prior is the probability before the evidence, the likelihood describes the evidence under a hypothesis, and the denominator normalizes across all hypotheses.",
+      "For two hypotheses with positive prior probabilities and P(E|Hᶜ)>0, posterior odds equal prior odds multiplied by the likelihood ratio P(E|H)/P(E|Hᶜ). If a likelihood is zero, use Bayes' probability formula directly and check whether the posterior is a boundary value. With several signals, likelihood ratios multiply only when the signals are conditionally independent under both H and Hᶜ. Independence under just one hypothesis is insufficient.",
+      "For a continuous parameter θ with prior density π(θ) and likelihood L(θ;x), the posterior density is proportional to L(θ;x)π(θ), with normalizing constant ∫L(u;x)π(u)du. This constant must be finite and positive for a proper posterior. Posterior prediction averages future sampling probabilities over uncertainty in θ.",
+      "Bayesian arithmetic cannot repair a misspecified hypothesis set or likelihood. Check that the hypotheses are exhaustive, the likelihood corresponds to the actual observation mechanism, and the evidence has positive marginal probability. A hypothesis assigned zero prior probability remains impossible under the resulting model."
+    ],
+    formulas: [
+      { label: "Bayes' theorem", text: "P(H|E)=P(E|H)P(H)/P(E), P(E)>0" },
+      { label: "Posterior odds", text: "Odds(H|E)=Odds(H)×P(E|H)/P(E|Hᶜ)" },
+      { label: "Continuous posterior", text: "π(θ|x)=L(θ;x)π(θ)/∫L(u;x)π(u)du" }
+    ],
+    examples: [
+      {
+        title: "Sequential updating with conditionally independent signals",
+        problem: "A hypothesis has prior probability 0.1. Two signals are conditionally independent given the hypothesis and its complement. Each has likelihood ratio 3. Find the posterior probability after both signals.",
+        steps: [
+          "The prior odds are 0.1/0.9=1/9.",
+          "Conditional independence under both hypotheses makes the joint likelihood ratio 3×3=9.",
+          "The posterior odds are 1:1, so the posterior probability is 1/2. Without the stated conditional independence, multiplying likelihood ratios would not be justified."
+        ]
+      }
+    ]
+  }
+};
+
+for (const [lessonId, addition] of Object.entries(probabilityChapter2DepthAdditions)) {
+  const existing = probabilityDepthAdditions[lessonId];
+  if (!existing) throw new Error("Missing Probability depth-addition target: " + lessonId);
+  existing.body = [...(existing.body ?? []), ...(addition.body ?? [])];
+  existing.formulas = [...(existing.formulas ?? []), ...(addition.formulas ?? [])];
+  existing.examples = [...(existing.examples ?? []), ...(addition.examples ?? [])];
+}
+
+
+const probabilityFoundationDepthAdditions: Record<string, Partial<Lesson>> = {
+  "axioms": {
+    body: [
+      "A probability space is a triple (Ω, F, P). The sample space Ω contains the possible outcomes; F is a σ-algebra of measurable events, closed under complements and countable unions; and P is a probability measure on F. In a finite elementary model one usually takes F to be the power set of Ω. In general, not every subset of Ω is required to be measurable.",
+      "The third Kolmogorov axiom is countable additivity: for every sequence of pairwise disjoint events A₁,A₂,… in F, P(⋃ₙAₙ)=ΣₙP(Aₙ). Finite additivity is a consequence, not a substitute. Countable additivity is what controls limits of increasing or decreasing event sequences and rules out certain finitely additive assignments on infinite spaces.",
+      "Several useful inequalities follow from the axioms. If A⊆B, write B as the disjoint union A∪(B\\A) to obtain P(A)≤P(B). For arbitrary A and B, disjointly decompose A∪B into A and B\\A to obtain P(A∪B)=P(A)+P(B\\A)≤P(A)+P(B). Combining this with P(A∪B)≤1 gives max(0,P(A)+P(B)−1)≤P(A∩B)≤min(P(A),P(B)).",
+      "Continuity is a consequence of countable additivity. If Aₙ increases to A, then P(Aₙ) increases to P(A). If Aₙ decreases to A and P(A₁)<∞, then P(Aₙ) decreases to P(A). The second condition is automatic for probability spaces because P(A₁)≤1. These facts justify passing from finite approximations to limiting events.",
+      "A probability-zero event need not be empty. A singleton under a continuous distribution is nonempty but has probability zero. A countable union of null events is still null by countable additivity; an uncountable union need not be. For example, every singleton {x} in [0,1] has uniform probability zero, while their uncountable union is the whole interval and has probability one."
+    ],
+    formulas: [
+      { label: "Probability space", text: "(Ω, F, P), with F a σ-algebra and P a probability measure" },
+      { label: "Countable additivity", text: "Aᵢ∩Aⱼ=∅ (i≠j) ⇒ P(⋃ₙAₙ)=ΣₙP(Aₙ)" },
+      { label: "Fréchet bounds", text: "max(0,P(A)+P(B)−1) ≤ P(A∩B) ≤ min(P(A),P(B))" },
+      { label: "Continuity from below", text: "Aₙ↑A ⇒ P(Aₙ)↑P(A)" },
+      { label: "Continuity from above", text: "Aₙ↓A ⇒ P(Aₙ)↓P(A)" }
+    ],
+    examples: [
+      {
+        title: "A countable null set and an uncountable union",
+        problem: "Let U be Uniform(0,1). Explain why P(U is rational)=0 even though the rationals in (0,1) are dense, and why this does not imply P(U∈(0,1))=0.",
+        steps: [
+          "The rationals in (0,1) can be listed as q₁,q₂,…, and each singleton {qₙ} has probability zero under a continuous uniform law.",
+          "Countable additivity gives P(U∈Q∩(0,1))=ΣₙP(U=qₙ)=0.",
+          "The interval (0,1) is an uncountable union of singleton events. Countable additivity does not say that an arbitrary uncountable union of null events is null; indeed P(U∈(0,1))=1."
+        ]
+      },
+      {
+        title: "Continuity of probability along increasing events",
+        problem: "Let U be Uniform(0,1), and for n≥1 set Aₙ=(0,1−1/(n+1)]. Find limₙP(Aₙ) and identify the limiting event.",
+        steps: [
+          "The events increase: Aₙ⊆Aₙ₊₁, and their union is (0,1).",
+          "P(Aₙ)=1−1/(n+1), which increases to 1.",
+          "Continuity from below gives limₙP(Aₙ)=P(⋃ₙAₙ)=P(U∈(0,1))=1."
+        ]
+      }
+    ]
+  },
+  "events-operations": {
+    body: [
+      "Set operations can be translated into indicator identities. For every outcome, 1_(A∩B)=1_A1_B, 1_(A∪B)=1_A+1_B−1_A1_B, and 1_(A\\B)=1_A(1−1_B). These are pointwise identities, so taking expectations converts them into probability identities without requiring independence.",
+      "The symmetric difference A△B=(A\\B)∪(B\\A) is the event that exactly one of A and B occurs. Its two pieces are disjoint, giving P(A△B)=P(A)+P(B)−2P(A∩B). In particular, P(A△B)=0 means the two event indicators agree almost surely; it does not necessarily mean A and B are literally identical as sets.",
+      "For three events, inclusion–exclusion follows by adding their indicators and correcting for overlaps: P(A∪B∪C)=ΣP(Aᵢ)−ΣP(Aᵢ∩Aⱼ)+P(A∩B∩C). The triple intersection is added back because it was subtracted once too many after the pairwise corrections.",
+      "For any finite collection, the union bound P(⋃ᵢAᵢ)≤ΣᵢP(Aᵢ) follows by comparing indicators pointwise: 1_(⋃Aᵢ)≤Σ1_Aᵢ. No independence assumption is involved. The bound may be loose when events overlap heavily, but it remains valid under arbitrary dependence.",
+      "De Morgan's laws reverse unions and intersections under complements: (⋃ᵢAᵢ)ᶜ=⋂ᵢAᵢᶜ and (⋂ᵢAᵢ)ᶜ=⋃ᵢAᵢᶜ. Translate the verbal event before using a formula: 'none' is a complement of a union, 'at least one' is a union, and 'exactly one' is a symmetric-difference-type event."
+    ],
+    formulas: [
+      { label: "Indicator of a union", text: "1_(A∪B)=1_A+1_B−1_A1_B" },
+      { label: "Symmetric difference", text: "P(A△B)=P(A)+P(B)−2P(A∩B)" },
+      { label: "Three-event inclusion–exclusion", text: "P(A∪B∪C)=ΣP(Aᵢ)−ΣP(Aᵢ∩Aⱼ)+P(A∩B∩C)" },
+      { label: "Union bound", text: "P(⋃ᵢAᵢ)≤ΣᵢP(Aᵢ)" }
+    ],
+    examples: [
+      {
+        title: "Covariance of event indicators",
+        problem: "Suppose P(A)=0.55, P(B)=0.40 and P(A∪B)=0.75. Find Cov(1_A,1_B) and determine whether A and B are independent.",
+        steps: [
+          "Inclusion–exclusion gives P(A∩B)=0.55+0.40−0.75=0.20.",
+          "Since E[1_A]=P(A), E[1_B]=P(B), and 1_A1_B=1_(A∩B), the covariance is P(A∩B)−P(A)P(B).",
+          "Thus Cov(1_A,1_B)=0.20−(0.55)(0.40)=−0.02. The events are not independent because the intersection probability differs from the product 0.22."
+        ]
+      },
+      {
+        title: "A union bound without independence",
+        problem: "Twenty components each fail with probability 0.02. Their failures may be dependent. Give a guaranteed upper bound on the probability that at least one fails.",
+        steps: [
+          "Let Fᵢ be the failure event of component i. The event of any failure is ⋃ᵢFᵢ.",
+          "The union bound applies under arbitrary dependence: P(⋃ᵢFᵢ)≤ΣᵢP(Fᵢ)=20(0.02)=0.40.",
+          "The expression 1−0.98²⁰ would require mutual independence and is not justified by the information supplied."
+        ]
+      }
+    ]
+  },
+  "random-permutations": {
+    body: [
+      "Let Iᵢ=1 if position i is fixed and 0 otherwise, and X=ΣᵢIᵢ. For a uniform permutation, P(Iᵢ=1)=1/n, so E[X]=1. For i≠j, P(Iᵢ=Iⱼ=1)=(n−2)!/n!=1/[n(n−1)], which is not (1/n)². Thus fixed-point indicators are positively dependent even though their sum has a simple expectation.",
+      "The covariance of two distinct fixed-point indicators is 1/[n²(n−1)]. Therefore Var(X)=ΣVar(Iᵢ)+Σᵢ≠ⱼCov(Iᵢ,Iⱼ)=(n−1)/n+1/n=1 for n≥2. Treating the indicators as independent would instead give (n−1)/n and miss the covariance contribution.",
+      "A stronger identity is the factorial-moment formula E[(X)ₖ]=1 for 0≤k≤n, where (X)ₖ=X(X−1)…(X−k+1). There are (n)ₖ ordered k-tuples of distinct positions, and the probability that all are fixed is (n−k)!/n!=1/(n)ₖ. Summing their indicators gives expectation one. This identity yields P(X=0)→e⁻¹ and, more generally, convergence of the fixed-point count to a Poisson(1) law.",
+      "Cycle counts are different from fixed-point counts. A cycle of length one is a fixed point, but a permutation has cycles of every possible length. Mark k as a cycle-start when it is the smallest label in its cycle. Its probability is 1/k, so the expected total number of cycles is Hₙ=Σₖ₌₁ⁿ1/k, which grows like log n rather than remaining equal to one.",
+      "For a fixed pair {i,j}, the probability that they form a 2-cycle is (n−2)!/n!=1/[n(n−1)]. Summing over the C(n,2) possible pairs gives an expected number of swaps equal to 1/2. This is a cycle-count expectation, not the expected number of fixed points.",
+      "The 100-prisoner cycle-following strategy succeeds exactly when the random permutation has no cycle longer than 50. The failure events 'there is a cycle of length k' for k>50 are disjoint, and the probability of a k-cycle is 1/k. Hence the success probability is 1−Σₖ₌₅₁¹⁰⁰1/k. This conclusion depends on following the permutation cycles; opening 50 arbitrary boxes has a completely different success probability."
+    ],
+    formulas: [
+      { label: "Fixed-point count", text: "X=ΣᵢIᵢ; E[X]=1; Var(X)=1 (n≥2)" },
+      { label: "Joint fixed-point probability", text: "P(Iᵢ=Iⱼ=1)=1/[n(n−1)] (i≠j)" },
+      { label: "Factorial moments", text: "E[(X)ₖ]=1, 0≤k≤n" },
+      { label: "Expected number of cycles", text: "E[Cₙ]=Hₙ=Σₖ₌₁ⁿ1/k" },
+      { label: "Expected number of 2-cycles", text: "E[Sₙ]=C(n,2)/[n(n−1)]=1/2" }
+    ],
+    examples: [
+      {
+        title: "Why the fixed-point variance is one",
+        problem: "A uniform permutation of six objects is selected. Find the variance of its number of fixed points without assuming that fixed-point indicators are independent.",
+        steps: [
+          "Let Iᵢ indicate that object i is fixed. Then E[Iᵢ]=1/6 and Var(Iᵢ)=5/36.",
+          "For i≠j, P(Iᵢ=Iⱼ=1)=4!/6!=1/30, so Cov(Iᵢ,Iⱼ)=1/30−1/36=1/180.",
+          "There are six individual variances and 30 ordered covariance terms: Var(X)=6(5/36)+30(1/180)=5/6+1/6=1."
+        ]
+      },
+      {
+        title: "Expected number of cycles",
+        problem: "Find the expected number of cycles in a uniformly random permutation of ten labels.",
+        steps: [
+          "For each k, let Jₖ indicate that k is the smallest label in its cycle.",
+          "The probability that k is a cycle-start is 1/k, so E[Jₖ]=1/k.",
+          "By linearity, E[C₁₀]=1+1/2+⋯+1/10=H₁₀≈2.929. This is distinct from the expected fixed-point count, which is exactly one."
+        ]
+      }
+    ]
+  }
+};
+
+for (const [lessonId, addition] of Object.entries(probabilityFoundationDepthAdditions)) {
+  const existing = probabilityDepthAdditions[lessonId] ?? {};
+  existing.body = [...(existing.body ?? []), ...(addition.body ?? [])];
+  existing.formulas = [...(existing.formulas ?? []), ...(addition.formulas ?? [])];
+  existing.examples = [...(existing.examples ?? []), ...(addition.examples ?? [])];
+  probabilityDepthAdditions[lessonId] = existing;
+}
+
+
+const probabilityTailBoundDepthAdditions: Record<string, Partial<Lesson>> = {
+  "concentration-inequalities": {
+    body: [
+      "Markov's inequality follows from the pointwise bound X≥a·1_{X≥a} for X≥0 and a>0. Taking expectations gives aP(X≥a)≤E[X]. It needs no variance or independence, but it can be weak because it uses only the first moment.",
+      "Chebyshev applies Markov to (X−μ)², giving P(|X−μ|≥t)≤σ²/t² when the variance is finite. For independent observations with common variance σ², Var(X̄ₙ)=σ²/n and the sample-mean bound is σ²/(nt²). Identical distribution is not essential to the variance calculation; independence and the variance sum are the key requirements.",
+      "Cantelli's inequality is the one-sided variance bound P(X−μ≥t)≤σ²/(σ²+t²), for t>0. It is sharper than two-sided Chebyshev for a single upper tail and is sharp: an appropriate two-point distribution with the specified mean and variance attains equality. A normality assumption is not needed.",
+      "Hoeffding uses more information than Chebyshev. For independent variables Xᵢ∈[aᵢ,bᵢ], P(Σ(Xᵢ−E[Xᵢ])≥t)≤exp(−2t²/Σ(bᵢ−aᵢ)²); the two-sided version has an additional factor 2. Boundedness and independence are essential. Identical distribution is not required, and the range widths—not just the means—control the exponent.",
+      "Choose a bound from the assumptions actually available. Markov needs nonnegativity and a mean; Chebyshev needs finite variance; Cantelli gives a one-sided variance bound; Hoeffding needs independent bounded variables. Bounds may be conservative and can be capped at 1, but they are never exact probabilities merely because equality holds in a numerical substitution."
+    ],
+    formulas: [
+      { label: "Markov", text: "P(X≥a)≤E[X]/a, X≥0, a>0" },
+      { label: "Chebyshev", text: "P(|X−μ|≥t)≤σ²/t²" },
+      { label: "Cantelli", text: "P(X−μ≥t)≤σ²/(σ²+t²), t>0" },
+      { label: "Hoeffding for independent bounded sums", text: "P(S−E[S]≥t)≤exp(−2t²/Σᵢ(bᵢ−aᵢ)²)" }
+    ],
+    examples: [
+      {
+        title: "A sharp one-sided variance bound",
+        problem: "A nonnegative random variable has mean 10 and variance 4. Find the best universal upper bound on P(X≥16) using only these moments, and show it can be attained.",
+        steps: [
+          "The threshold is 6 above the mean. Cantelli gives P(X−10≥6)≤4/(4+36)=0.1.",
+          "Place probability 0.1 at 16 and probability 0.9 at 28/3. The mean is 0.1(16)+0.9(28/3)=10.",
+          "The variance is 0.1(6²)+0.9((−2/3)²)=3.6+0.4=4, and P(X≥16)=0.1. Therefore the bound is attained and cannot be improved from these moment constraints alone."
+        ]
+      }
+    ]
+  },
+  "chernoff-hoeffding": {
+    body: [
+      "For any t>0 for which the moment-generating function M_S(t)=E[e^{tS}] is finite, Markov applied to e^{tS} gives P(S≥a)≤e^{−ta}M_S(t). Taking the infimum over t>0 gives the Chernoff bound. If the MGF is infinite for every admissible t, this method gives no finite improvement over the trivial probability bound.",
+      "If S=ΣᵢXᵢ and the summands are independent, M_S(t)=∏ᵢM_{Xᵢ}(t). This factorisation is the main reason Chernoff bounds are effective for sums. Without independence, the MGF of the sum generally does not factor into the product of marginal MGFs.",
+      "When the optimum is attained in the interior, differentiate −ta+log M_S(t); the minimizing t solves (d/dt)log M_S(t)=a. This says the tilted distribution has mean at the threshold. A boundary infimum must also be considered, and the optimizing t depends on the threshold and the distribution.",
+      "For a lower tail, use t<0 (or apply the upper-tail method to −S). For a two-sided deviation, bound the upper and lower tails separately and add them. Do not insert a factor of two into a one-sided bound.",
+      "Hoeffding is distribution-robust once independence and bounded ranges are known. Chernoff can be sharper when the MGF is known because it uses the full distributional structure. For a Binomial(n,p) variable, the optimized Chernoff bound at nq with q>p is exp(−nD(q∥p)), where D(q∥p)=q log(q/p)+(1−q)log((1−q)/(1−p)). The multiplicative form is a reparameterisation in terms of the relative excess δ=q/p−1.",
+      "An exponential upper bound can still be numerically loose, especially for moderate deviations. Compare it with exact probabilities, a normal approximation where justified, or a simpler moment bound when possible. The best bound is the strongest one whose assumptions are actually satisfied, not the one with the most elaborate name."
+    ],
+    formulas: [
+      { label: "Chernoff via the MGF", text: "P(S≥a)≤infₜ>₀ exp(−ta)M_S(t)" },
+      { label: "Independent sum MGF", text: "M_{ΣXᵢ}(t)=∏ᵢM_{Xᵢ}(t)" },
+      { label: "Binomial relative-entropy bound", text: "P(Bin(n,p)≥nq)≤exp(−nD(q∥p)), q>p" },
+      { label: "Bernoulli multiplicative upper tail", text: "P(S≥(1+δ)μ)≤[e^δ/(1+δ)^(1+δ)]^μ, δ>0" }
+    ],
+    examples: [
+      {
+        title: "Optimising a Poisson Chernoff bound",
+        problem: "Let X be Poisson with mean 5. Use its MGF to bound P(X≥10) by the Chernoff method.",
+        steps: [
+          "The Poisson MGF is M_X(t)=exp(5(eᵗ−1)). The bound is exp(−10t+5(eᵗ−1)).",
+          "Differentiate the exponent: −10+5eᵗ=0, so the minimizer is t=log 2.",
+          "Substitution gives exp(−10 log 2+5)=e⁵/2¹⁰=e⁻⁵(e/2)¹⁰≈0.145. This is an upper bound, not the exact tail probability."
+        ]
+      },
+      {
+        title: "A Gaussian Chernoff bound",
+        problem: "For Z standard normal, use the MGF to bound P(Z≥2).",
+        steps: [
+          "M_Z(t)=exp(t²/2), so the Chernoff exponent is −2t+t²/2.",
+          "The derivative −2+t vanishes at t=2, the minimizer over t>0.",
+          "The bound is exp(−2)≈0.135. The exact normal tail is smaller; the MGF method supplies a valid exponential bound rather than an equality."
+        ]
+      }
+    ]
+  }
+};
+
+for (const [lessonId, addition] of Object.entries(probabilityTailBoundDepthAdditions)) {
+  const existing = probabilityDepthAdditions[lessonId] ?? {};
+  existing.body = [...(existing.body ?? []), ...(addition.body ?? [])];
+  existing.formulas = [...(existing.formulas ?? []), ...(addition.formulas ?? [])];
+  existing.examples = [...(existing.examples ?? []), ...(addition.examples ?? [])];
+  probabilityDepthAdditions[lessonId] = existing;
+}
+
+
+const probabilityJointLawDepthAdditions: Record<string, Partial<Lesson>> = {
+  "joint-transformations": {
+    body: [
+      "For a continuously differentiable bijection g:D→E with a continuously differentiable inverse and nonzero Jacobian determinant almost everywhere, the change-of-variables theorem gives f_(U,V)(u,v)=f_(X,Y)(g⁻¹(u,v))|det Dg⁻¹(u,v)| on E. Equivalently, the inverse-Jacobian magnitude is the reciprocal of |det Dg| evaluated at the inverse point. The transformed density is zero outside the image E.",
+      "The support is part of the transformation. First map the original region D through g, or express the inverse constraints in terms of (u,v); only then write the transformed density. A formula with the right Jacobian but the wrong support generally fails to integrate to one and describes a different random vector.",
+      "A many-to-one transformation requires summing contributions from every inverse branch. In one dimension, when g is differentiable and its domain can be partitioned into monotone branches, f_U(u)=Σ_{x:g(x)=u} f_X(x)/|g'(x)| over regular preimages. Omitting a branch loses probability mass. Critical points where the derivative vanishes require separate care, although isolated critical points often have probability zero under an absolutely continuous input law.",
+      "For a scalar monotone differentiable transformation U=g(X), the CDF method is often safer: compute F_U(u)=P(g(X)≤u), taking care to reverse the inequality when g is decreasing, then differentiate where a density exists. The Jacobian formula is the density version of the same probability-preserving argument.",
+      "Independence of transformed coordinates is not automatic. It follows when the transformed joint density factors as a product of marginal densities on a product support. A factorised expression on a non-product support is not sufficient. Conversely, the sum and ratio of two IID exponential variables are independent because the transformed density factors on u>0, 0<v<1.",
+      "Polar coordinates illustrate the geometry: for independent standard normal X,Y, the transformation X=R cosΘ, Y=R sinΘ has inverse-Jacobian magnitude r. The joint density becomes (r/(2π))e^(−r²/2), which factors into a Rayleigh radial density and a Uniform(0,2π) angular density. Thus R and Θ are independent."
+    ],
+    formulas: [
+      { label: "Two-dimensional change of variables", text: "f_(U,V)(u,v)=f_(X,Y)(g⁻¹(u,v))|det Dg⁻¹(u,v)|" },
+      { label: "Many-to-one scalar transform", text: "f_U(u)=Σ_{x:g(x)=u} f_X(x)/|g'(x)|" },
+      { label: "Monotone scalar transform", text: "f_U(u)=f_X(g⁻¹(u))/|g'(g⁻¹(u))|" },
+      { label: "Polar Jacobian", text: "dx dy = r dr dθ" }
+    ],
+    examples: [
+      {
+        title: "A many-to-one square transformation",
+        problem: "Let X be Uniform(−1,1) and U=X². Derive the density of U.",
+        steps: [
+          "For 0<u<1 there are two inverse branches, x=√u and x=−√u. The original density is 1/2 on (−1,1).",
+          "Each branch contributes (1/2)/|2x|=1/(4√u). Both branches must be included.",
+          "Therefore f_U(u)=1/(2√u) for 0<u<1 and zero otherwise. Its integral is one; keeping only one branch would incorrectly give total mass 1/2."
+        ]
+      },
+      {
+        title: "The radial and angular parts of a Gaussian vector",
+        problem: "Let X,Y be independent standard normal variables. Transform to R=√(X²+Y²) and Θ=atan2(Y,X). Find the joint density and determine whether R and Θ are independent.",
+        steps: [
+          "The inverse map is x=r cosθ, y=r sinθ, with r>0 and 0≤θ<2π. The absolute Jacobian is r.",
+          "The original joint density is (1/(2π))exp(−(x²+y²)/2), so the transformed density is (r/(2π))exp(−r²/2).",
+          "This factors as [r exp(−r²/2)]·[1/(2π)] on the product support. Hence R is Rayleigh, Θ is Uniform(0,2π), and they are independent."
+        ]
+      }
+    ]
+  },
+  "sums-convolution": {
+    body: [
+      "Convolution is a consequence of independence, not a generic rule for adding random variables. For independent discrete X,Y, sum over all valid decompositions x+y=s. For independent continuous variables, integrate f_X(x)f_Y(s−x) over the intersection of the two supports. If X and Y are dependent, their joint law is needed; multiplying marginal probabilities or densities is invalid.",
+      "For dependent continuous variables with joint density f_(X,Y), the CDF of S=X+Y is F_S(s)=∫∫_{x+y≤s}f_(X,Y)(x,y)dxdy. Differentiating this expression where justified gives the density. This formulation makes the dependence and support constraints explicit.",
+      "For independent variables, moment-generating functions multiply wherever the relevant expectations are finite: M_(X+Y)(t)=M_X(t)M_Y(t). Characteristic functions always exist and multiply under independence, so they can be used when an MGF does not exist. These transform identities are alternatives to direct convolution, not replacements for checking independence.",
+      "The difference X−Y has density f_(X−Y)(s)=∫f_X(x)f_Y(x−s)dx for independent continuous variables. The sign in the second density matters; it is the density of −Y evaluated at s−x, equivalently f_Y(x−s).",
+      "Several families are closed under independent addition. Poisson parameters add; normal means and variances add; Gamma shape parameters add when the rate is common; and sums of independent Bernoulli variables with the same success probability are binomial. If the parameters do not satisfy the closure conditions, the family need not be preserved."
+    ],
+    formulas: [
+      { label: "Discrete convolution", text: "P(X+Y=s)=ΣₓP(X=x)P(Y=s−x), independent X,Y" },
+      { label: "Continuous convolution", text: "f_(X+Y)(s)=∫f_X(x)f_Y(s−x)dx, independent X,Y" },
+      { label: "Dependent-sum CDF", text: "F_(X+Y)(s)=∫∫_{x+y≤s}f_(X,Y)(x,y)dxdy" },
+      { label: "Independent MGF product", text: "M_(X+Y)(t)=M_X(t)M_Y(t), where finite" },
+      { label: "Independent difference density", text: "f_(X−Y)(s)=∫f_X(x)f_Y(x−s)dx" }
+    ],
+    examples: [
+      {
+        title: "Why dependence changes the sum law",
+        problem: "Let X be Bernoulli(1/2) and set Y=X, so X and Y are perfectly dependent. Find the distribution of S=X+Y and compare it with the convolution that would result if the two Bernoulli variables were independent.",
+        steps: [
+          "Because Y=X, S=2X. Thus P(S=0)=1/2, P(S=2)=1/2, and P(S=1)=0.",
+          "If X and Y were independent Bernoulli(1/2), convolution would instead give probabilities 1/4, 1/2, 1/4 at 0, 1, 2.",
+          "The marginal distributions alone do not determine the sum distribution. The dependence structure is essential."
+        ]
+      },
+      {
+        title: "A difference of two independent uniforms",
+        problem: "Let X,Y be independent Uniform(0,1). Find the density of D=X−Y.",
+        steps: [
+          "Use f_D(d)=∫f_X(x)f_Y(x−d)dx. Both densities equal one only when 0<x<1 and 0<x−d<1.",
+          "For 0<d<1, the valid interval is d<x<1, of length 1−d. For −1<d<0, it is 0<x<1+d, of length 1+d.",
+          "Therefore f_D(d)=1−|d| for −1<d<1 and zero elsewhere. The density is triangular and integrates to one."
+        ]
+      }
+    ]
+  }
+};
+
+for (const [lessonId, addition] of Object.entries(probabilityJointLawDepthAdditions)) {
+  const existing = probabilityDepthAdditions[lessonId] ?? {};
+  existing.body = [...(existing.body ?? []), ...(addition.body ?? [])];
+  existing.formulas = [...(existing.formulas ?? []), ...(addition.formulas ?? [])];
+  existing.examples = [...(existing.examples ?? []), ...(addition.examples ?? [])];
+  probabilityDepthAdditions[lessonId] = existing;
+}

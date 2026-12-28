@@ -179,33 +179,32 @@ Validation boundary: the passing PR #580 workflow is historical implementation e
 
 ## Probability content and audit refresh — 26 December 2026
 
-**Working PR:** [#1542](https://github.com/guiltythreee/Limitless/pull/1542)  
-**Verified source head:** `9119993e1a9d33271c6bf540221b5bd62acd520a`  
-**State:** Draft and unmerged. The Probability export workflow's publish job was skipped; no production deployment was initiated.
+**Historical PR context:** [#1542](https://github.com/guiltythreee/Limitless/pull/1542), source head at the time: `9119993e1a9d33271c6bf540221b5bd62acd520a`. PR #1542 remains draft and unmerged; its Probability artifacts have been reconciled against current `main` in the Chapter 2 audit.  
+**Current Chapter 2 implementation:** [PR #1589](https://github.com/guiltythreee/Limitless/pull/1589), draft and unmerged. No production deployment has been initiated.
 
 ### Current source inventory
 
 - Coverage ledger: **35 areas** — 10 Core, 17 Elective, 7 Enrichment and 1 Planned.
 - Canonical catalogue: **63 lessons** — 32 Core, 24 Elective and 7 Enrichment.
 - All 63 published lessons map to exactly one coverage area; no duplicate or unresolved lesson references remain.
-- Active assessment bank: **631 items across 63 lessons** — 590 multiple-choice items (including 9 multi-select items) and 41 numeric-response items.
+- Active assessment bank: **639 items across 63 lessons** — 600 multiple-choice items (including 9 multi-select items) and 39 numeric-response items. The historical catalogue contains **647 entries** (606 MCQ and 41 numeric-response), with eight archived items (six MCQs and two numeric-response items).
 - Current difficulty labels: 68 Easy, 314 Medium and 249 Hard. These are difficulty labels, not cognitive-demand categories; they do **not** establish the requested conceptual / routine / multi-step / unfamiliar-application / proof-counterexample / mixed-advanced distribution.
 - Five learning pathways are defined over the shared lesson catalogue. A new regression test checks that every lesson assigned to a coverage area is present in each pathway named by that area. The audit found and corrected 15 omissions; the current mismatch count is zero.
 
 ### Mathematical and assessment verification added
 
-The Probability question/grading test suite now contains 37 top-level tests covering, among other things:
+The Probability question/grading test suite now contains 67 top-level tests covering, among other things:
 
 - Numeric-response precision, rounding intervals and independently calculated numeric answer keys.
 - Multi-select answer sets, partial-credit grading, invalid/duplicate selections and printed answer labels.
-- 123 unique MCQs across 125 source-ID-pinned independent cold-solve assertions across counting, conditioning, Bayes, distributions, conditional expectation, order statistics, generating functions, stochastic processes, reliability, inference, Monte Carlo, Brownian motion, OU processes, copulas, heavy tails, MCMC, limit theorems and concentration inequalities.
-- Independent calculations for all 41 numeric-response items and a cross-check of 479 printed answer labels against active answer keys, with no mismatches.
+- 131 unique MCQs across 133 source-ID-pinned independent cold-solve assertions across counting, conditioning, Bayes, distributions, conditional expectation, order statistics, generating functions, stochastic processes, reliability, inference, Monte Carlo, Brownian motion, OU processes, copulas, heavy tails, MCMC, limit theorems and concentration inequalities.
+- Independent calculations for all 41 catalogue numeric-response items (40 active and one archived) and a cross-check of 487 printed answer labels against active answer keys, with no mismatches.
 - Assumptions behind unbounded stopping-time identities and limiting arguments in optional-stopping examples.
 - The shrinking-interval Uniform(0,1) example's support boundary and continuity-from-above reasoning.
 - The distinction between mutually exclusive defect types and an exhaustive partition: an item may have none of the listed defect types.
 - Exact coverage-to-pathway alignment.
 
-These checks materially improve confidence, but they do not mean that every one of the 631 questions has been independently cold-solved. The six-category cognitive-demand mix also remains unmeasured because the bank currently records difficulty rather than those cognitive categories.
+These checks materially improve confidence, but they do not mean that every one of the 639 questions has been independently cold-solved. The six-category cognitive-demand mix also remains unmeasured because the bank currently records difficulty rather than those cognitive categories.
 
 ### Scope boundary
 
@@ -239,8 +238,11 @@ No lesson IDs, question IDs, pathways' stable IDs, grading semantics or learner 
 
 - Targeted independent cold-solve audit now covers **136 questions across eleven complete lesson banks**. The lesson-by-lesson derivations are in `docs/PROBABILITY_TARGETED_COLD_SOLVE_AUDIT_2026-12-26.md`.
 - Repeated exercise patterns were diversified while preserving stable question IDs: conditional probability, covariance of indicators, conditional inclusion–exclusion, and permutation cycle-type counting replaced near-duplicate calculation variants.
-- The question/grading test file now has **52 top-level tests**.
+- The question/grading test file now has **67 top-level tests**.
 - This is not full-bank certification. The six-category cognitive-demand audit, full manual review of all remaining questions, accessibility/first-use review, and scheduled spaced retrieval remain outstanding.
 - Difficulty labels remain 68 Easy, 314 Medium and 249 Hard; they are not substitutes for the requested cognitive-demand classification.
 
-The older 17 December checkpoint and the earlier 26 December sections above are historical snapshots. The current working branch remains PR #1542, draft and unmerged.
+The older 17 December checkpoint and the earlier 26 December sections above are historical snapshots. The current Chapter 2 work is PR #1589, draft and unmerged. PR #1542 remains a stale, unmerged draft; its Probability content is already represented on current `main`, with the differences and non-imported legacy-file deletions documented in `docs/PROBABILITY_CHAPTER2_QUESTION_BANK_AUDIT_2026-12-26.md`.
+
+
+The current Chapter 2 bank-quality pass has also archived a fourth misplaced/repetitive item, `conditional-independence:9` (a standalone diagnostic-test posterior), and appended `conditional-independence:27` (`ch2-independence-05`), which derives the exact marginal covariance formula for two events that are independent within each stratum of a binary partition. The active Chapter 2 total remains 69; its provisional primary-demand classification is now 6 conceptual, 16 routine, 28 multi-step, 9 unfamiliar applications, 7 proofs/counterexamples, and 3 mixed-advanced. This remains a targeted audit, not a full-bank quality certification.
