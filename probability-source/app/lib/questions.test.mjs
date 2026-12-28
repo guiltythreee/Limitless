@@ -67,6 +67,12 @@ test("set theory does not infer measurability from countability alone", () => {
   assert.doesNotMatch(theory, /For countable Ω this is automatic/);
 });
 
+test("set theory archives the definition-recall duplicate", () => {
+  assert.equal(activeQuestionByKey["set-theory:9"], undefined);
+  const archived = archivedQuestions.find(({ key }) => key === "set-theory:9");
+  assert.equal(archived.item.source, "priority-set-05");
+});
+
 test("every published Probability lesson has a non-empty assessment bank", () => {
   for (const lesson of lessons) {
     assert.ok(lesson.quiz.length > 0, lesson.id);
@@ -221,12 +227,12 @@ test("Gamma-Poisson posterior prediction includes parameter uncertainty", () => 
 });
 
 test("the curated final bank covers every Probability lesson", () => {
-  assert.equal(activeQuestions.length, 616);
+  assert.equal(activeQuestions.length, 615);
   assert.equal(allQuestions.length, 666);
-  assert.equal(archivedQuestions.length, 50);
+  assert.equal(archivedQuestions.length, 51);
   assert.equal(new Set(activeQuestions.map(({ item }) => item.source)).size, 616);
   assert.equal(new Set(allQuestions.map(({ item }) => item.source)).size, 666);
-  assert.equal(activeQuestions.filter(({ item }) => !item.numericAnswer).length, 585);
+  assert.equal(activeQuestions.filter(({ item }) => !item.numericAnswer).length, 584);
   assert.equal(activeQuestions.filter(({ item }) => !!item.numericAnswer).length, 31);
   assert.equal(allQuestions.filter(({ item }) => !item.numericAnswer).length, 625);
   assert.equal(allQuestions.filter(({ item }) => !!item.numericAnswer).length, 41);
@@ -510,11 +516,11 @@ test("shrinking Uniform(0,1) intervals handle the initial support truncation", (
 
 
 test("the curated Probability bank has complete schemas and worked distractor rationales", () => {
-  assert.equal(activeQuestions.length, 616);
+  assert.equal(activeQuestions.length, 615);
   const numeric = activeQuestions.filter(({ item }) => item.numericAnswer);
   const multipleChoice = activeQuestions.filter(({ item }) => !item.numericAnswer);
   assert.equal(numeric.length, 31);
-  assert.equal(multipleChoice.length, 585);
+  assert.equal(multipleChoice.length, 584);
 
   for (const { item } of numeric) {
     assert.equal(item.options.length, 0, item.source);
