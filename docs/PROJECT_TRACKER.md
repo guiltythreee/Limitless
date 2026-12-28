@@ -4400,3 +4400,11 @@ Branch `claude/probability-chapter-1`. All 15 sequence 09 lessons gained an open
 - Results: `C_z=1.0204`; uncorrected `Ra=1.000 nm`, `Rq=1.225 nm`; corrected `Ra=1.020 nm`, `Rq=1.250 nm`. The lesson distinguishes profile `Ra/Rq` (ISO 21920-2) from areal `Sa/Sq` (ISO 25178-2) and retains tip convolution, force deformation, filtering and lateral-calibration caveats.
 - Added ISO references and regression checks; regenerated MT255 L5 bundle. It retains 4 sections / 2 examples / 6 exercises, with 9 formula entries. Backup `backup/mt255-before-afm-calibration-20261228` preserves pre-AFM head `b591ffa0e870a709d72cbd4ddbcc360eb29db608`.
 - Remaining MT255 quantitative gap is AAS/hyphenated methods plus independent specialist review and visual-asset provenance.
+
+
+### MT255 AAS standard-addition calculation — 28 December 2026
+
+- Added standard-addition theory and a four-point synthetic Cu dataset to MT255 L4. Four 10.00 mL aliquots were brought to 25.00 mL with 0–3 mL of 10.0 mg L⁻¹ standard; absorbances 0.210, 0.290, 0.370, 0.450.
+- Linear response: `A=0.0800V_s+0.210`; x-intercept `−2.625 mL`; original digest concentration `C_x=2.625 mg L⁻¹`. Assumptions/limits (linear response, constant final volume and matrix, unresolved chemical/spectral interference) are explicit.
+- Regenerated MT255 L4 bundle, added regression assertions and updated cold-solve key. Backup `backup/mt255-before-aas-standard-addition-20261228` preserves pre-change head `f278280e6da6fbd740aa94bc788d0a6922e73ab9`.
+- Remaining MT255 work is quantitative hyphenated-method validation, independent review and visual-asset provenance.
