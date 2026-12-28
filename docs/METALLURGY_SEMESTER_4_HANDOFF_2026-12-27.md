@@ -147,3 +147,11 @@
 - Explicitly limits the correction to linear response and effectively constant matrix; it does not remove unresolved chemical/spectral interference or non-linearity.
 - Regenerated MT255 L4 learner bundle, added tests and updated cold-solve key. Backup `backup/mt255-before-aas-standard-addition-20261228` preserves head `f278280e6da6fbd740aa94bc788d0a6922e73ab9`.
 - MT255 AAS and AFM/XPS quantitative tasks now have concrete numerical coverage; remaining: hyphenated-method datasets, licensed/original visual assets and independent academic review.
+
+
+## MT255 hyphenated-method quantitative increment — 28 December 2026
+
+- L2 GC–MS exercise uses internal-standard calibration `A_A/A_IS=0.250C_A+0.020`; measured ratio 0.520 and 4× dilution give 2.00 mg L⁻¹ diluted and 8.00 mg L⁻¹ original.
+- L2 TGA–MS exercise uses `CaCO₃→CaO+CO₂`: 20.00 mg sample, 8.60 mg observed mass loss, 8.79 mg theoretical CO₂ loss, 43.0% observed loss and 97.8% apparent decomposition. m/z=44 is not treated as calibrated gas mass; reference fragmentation pattern, blank, transfer delay and gas-response calibration are required.
+- Added formulae, regression assertions, regenerated MT255 L2 bundle and updated cold-solve key. Backup `backup/mt255-before-hyphenated-datasets-20261228` preserves pre-change head `4196ae32df5464732db0e429d16fcff61a45559d`.
+- Quantitative MT255 methods now cover XPS, AFM, AAS, GC–MS and TGA–MS. Remaining: independent subject review and licensed/original microscopy/scanning-probe visual assets.
