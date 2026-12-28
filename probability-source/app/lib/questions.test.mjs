@@ -35,6 +35,14 @@ test("event operations derives finite inclusion-exclusion without independence a
   assert.ok(lesson.formulas.some((formula) => formula.label === "Finite inclusion–exclusion"));
 });
 
+test("event operations keeps the applied inclusion-exclusion item and archives its formula-only repeat", () => {
+  const retained = activeQuestionByKey["events-operations:4"];
+  assert.equal(retained.item.source, "new-R11");
+  assert.equal(activeQuestionByKey["events-operations:7"], undefined);
+  const archived = archivedQuestions.find(({ key }) => key === "events-operations:7");
+  assert.equal(archived.item.source, "priority-event-02");
+});
+
 test("every published Probability lesson has a non-empty assessment bank", () => {
   for (const lesson of lessons) {
     assert.ok(lesson.quiz.length > 0, lesson.id);
