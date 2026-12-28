@@ -197,12 +197,12 @@ export const theoryAdditions: Record<string, Addition> = {
   "de-morgan": {
     body: [
       "Theorem 1.10.1 (De Morgan’s laws). As set identities, for any indexed family of subsets Aᵢ ⊆ Ω, (⋃Aᵢ)ᶜ = ⋂Aᵢᶜ and (⋂Aᵢ)ᶜ = ⋃Aᵢᶜ. If the Aᵢ are events in a σ-algebra F, the resulting union and intersection are guaranteed to be events when the family is finite or countable; an arbitrary uncountable union or intersection need not be measurable. In words: not (at least one) = none; not (all) = at least one fails.",
-      "Proof. ω ∈ (⋃Aᵢ)ᶜ ⇔ ω ∉ Aᵢ for every i ⇔ ω ∈ Aᵢᶜ for every i ⇔ ω ∈ ⋂Aᵢᶜ. For the second law apply the first to the events Aᵢᶜ and take complements: (⋃Aᵢᶜ)ᶜ = ⋂Aᵢ, hence ⋃Aᵢᶜ = (⋂Aᵢ)ᶜ.",
+      "Proof. ω ∈ (⋃Aᵢ)ᶜ ⇔ ω ∉ Aᵢ for every i ⇔ ω ∈ Aᵢᶜ for every i ⇔ ω ∈ ⋂Aᵢᶜ. For the second law apply the first set identity to the subsets Aᵢᶜ and take complements: (⋃Aᵢᶜ)ᶜ = ⋂Aᵢ, hence ⋃Aᵢᶜ = (⋂Aᵢ)ᶜ.",
       "Probabilistic corollaries. P(none of A₁, …, Aₙ) = 1 − P(⋃Aᵢ), and P(not all of A₁, …, Aₙ) = 1 − P(⋂Aᵢ).",
       "The complement trick. “At least one” is a union and is usually messy (overlaps!). Its complement “none” is an intersection and is usually clean. Whenever you see “at least one”, compute “none” and subtract from 1.",
     ],
     formulas: [
-      { label: "Infinite or finite families", text: "(⋃ Aᵢ)ᶜ = ⋂ Aᵢᶜ,  (⋂ Aᵢ)ᶜ = ⋃ Aᵢᶜ" },
+      { label: "Set identities (any index set)", text: "(⋃ Aᵢ)ᶜ = ⋂ Aᵢᶜ,  (⋂ Aᵢ)ᶜ = ⋃ Aᵢᶜ" },
       { label: "The complement trick", text: "P(at least one) = 1 − P(none)" },
     ],
     examples: [
