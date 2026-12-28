@@ -5,7 +5,7 @@
 ## Current bank status
 
 - Historical catalogue: **666 questions** across 63 published lessons.
-- Current active bank: **616 questions** — 585 multiple-choice and 31 numeric-response.
+- Current active bank: **615 questions** — 584 multiple-choice and 31 numeric-response.
 - Archived for historical resolution: **48 questions** — 38 multiple-choice and 10 numeric-response.
 - An earlier 638-question active baseline was independently cold-solved before the first targeted retirement passes. Later additions have separate, scoped verification records: all 9 martingale questions, all 12 generating-functions questions, and the two latest equally-likely additions have been independently re-derived and regression-checked. This is not a claim that every current question, explanation, distractor, or learning flow has received a fresh end-to-end audit.
 - Correct answer keys are necessary but not sufficient for study readiness. This audit does not yet certify every explanation, distractor, lesson exposition, accessibility path, or cognitive-demand classification.
@@ -1175,7 +1175,7 @@ The original array position and key `events-operations:3` remain in the historic
 | Proofs and counterexamples | 0 | No standalone assessed proof or counterexample. |
 | Mixed advanced | 0 | No mixed-advanced item. |
 
-No replacement was added: this was a genuine duplicate, and the reduced bank is preferable to preserving a redundant routine question. The lesson's exposition and worked union-bound application remain separate from the assessment classification. The updated source-derived catalogue is **666 historical entries, 616 active (585 MCQ, 31 numeric-response), and 50 archived (40 MCQ, 10 numeric-response)**. Exact-head CI remains the validation gate.
+No replacement was added: this was a genuine duplicate, and the reduced bank is preferable to preserving a redundant routine question. The lesson's exposition and worked union-bound application remain separate from the assessment classification. The updated source-derived catalogue is **666 historical entries, 615 active (584 MCQ, 31 numeric-response), and 51 archived (41 MCQ, 10 numeric-response)**. Exact-head CI remains the validation gate.
 
 The lesson exposition was also strengthened without adding another quiz item: it now derives the union bound from the pointwise inequality `1_(⋃Aᵢ) ≤ Σ1_(Aᵢ)` and taking expectations. It states the finite-family equality criterion precisely: equality holds iff every pairwise intersection is null (equivalently, at most one event occurs almost surely), which is weaker than literal set-theoretic disjointness. The adjacent quant-lens wording now says that the union bound *underlies* the Bonferroni correction, rather than equating the bound with the correction. Regression assertions cover the derivation, equality condition and terminology.
 
