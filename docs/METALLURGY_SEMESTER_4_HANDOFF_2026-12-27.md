@@ -96,3 +96,12 @@
 - Added ANSYS CFX WSGG and D.N. Trivic (2004) references. Rebuilt MT251 L4 bundle; 4 sections, 25 formulas, 2 examples, 6 exercises and checkpoint retained. Updated regression and cold-solve key.
 - A stale test from the pre-Jakob L3 implementation still expected the removed supplied-coefficient `K_bank` formula; it was replaced with a regression that rejects the superseded shortcut. Backup `backup/mt251-jakob-stale-assertion-before-fix-20261228` preserves the failing pre-fix head.
 - Exact-head CI and generator check remain pending. No merge, export publication or Worker deployment. Lectern remains out of scope.
+
+
+## MT251 extraction efficiency and ladle-teeming increment — 28 December 2026
+
+- Backup `backup/mt251-before-ladle-and-stage-efficiency-20261228` preserves pre-increment head `cf8850e49e37eaba3ddb31a38410c8230f1dc392`.
+- L5 extraction practice now calculates three ideal stages for the 10% raffinate target and estimates five physical stages at an assumed overall stage efficiency of 0.70. This is explicitly a preliminary count, not a detailed tray or contactor design.
+- L6 adds Torricelli discharge and variable-head drain time for a simplified ladle: `Q_i=8.52×10⁻³ m³ s⁻¹`, `ṁ_i=59.7 kg s⁻¹`, and 233.5 s to fall from 1.50 m to 0.30 m. Constant area/density/C_d, open discharge and negligible free-surface velocity are assumed; nozzle wear/blockage, slag, vortexing and geometry changes are excluded.
+- Updated authored source, learner JSON L5/L6, content regression assertions and cold-solve key. Both lesson contracts retain 4 sections / 2 examples / 6 exercises / checkpoint. L5 formula count 14; L6 formula count 10.
+- MT251's identified content gaps are now substantially covered. Remaining gates: independent specialist review, cohort syllabus confirmation, exact-head generator/CI and visual/browser acceptance. No merge or deployment. Lectern remains out of scope.
