@@ -449,9 +449,9 @@ XPS is surface-sensitive because photoelectrons lose energy as they travel throu
 
 A survey spectrum identifies elements; high-resolution spectra examine selected core levels and chemical states. Peak areas are corrected using relative sensitivity factors to estimate atomic fractions. A simplified expression is
 `x_i=(I_i/S_i)/Σ_j(I_j/S_j)`,
-where `I_i` is a background-corrected peak area and `S_i` is a sensitivity factor. The result is semi-quantitative unless acquisition, background, transmission and matrix effects are controlled.
+where `I_i) is a background-corrected peak area and `S_i) is a sensitivity factor. The result is semi-quantitative unless acquisition, background, transmission and matrix effects are controlled.
 
-Chemical shifts arise because local bonding changes the electron binding energy. Peak fitting must use physically defensible line shapes, backgrounds, spin-orbit constraints and charge referencing. Do not assign a chemical state from a small energy difference without considering calibration, charging and known reference behaviour. A survey spectrum establishes which elements are detected; it does not determine their chemical states. For a high-resolution fit, report the background model, line shape, energy reference, fitted component positions, widths and areas, and apply spin-orbit splitting/area constraints where the level requires them. Do not add components solely to improve the residual or invent a fit from a list of peak positions. The common hydrocarbon C 1s reference near `284.8 eV` is conditional: use it only when the adventitious-carbon component is credible and the sample is not differentially charging. For insulating or multiphase surfaces, a single carbon shift may not correct every region. Cross-check every assigned core level against the survey spectrum and reference data; do not fit an element that the survey does not support.
+Chemical shifts arise because local bonding changes the electron binding energy. Peak fitting must use physically defensible line shapes, backgrounds, spin-orbit constraints and charge referencing. Do not assign a chemical state from a small energy difference without considering calibration, charging and known reference behaviour.
 
 ### 5.3 AFM and STM measure surface topography through different interactions
 
@@ -475,7 +475,6 @@ Surface preparation is critical. Cleaning can remove contamination but also remo
 
 - XPS binding energy: `E_B=hν-E_K-φ`.
 - Simplified sensitivity-corrected atomic fraction: `x_i=(I_i/S_i)/Σ_j(I_j/S_j)`.
-- Survey atomic ratio for a selected pair: `r_{O/Al}=x_O/x_Al` (a trend indicator, not an oxide stoichiometry by itself).
 - AFM: cantilever response is calibrated to infer surface height.
 - STM: tunnelling current depends strongly on tip–sample separation and electronic structure.
 - Surface sensitivity: photoelectron escape depth limits the XPS sampling depth.
@@ -523,10 +522,8 @@ Thus the estimated surface composition is `42.9 at.% A` and `57.1 at.% B` for th
 5. **Why can sputter cleaning change an XPS chemical-state result?**  
    Ion bombardment can reduce oxides, preferentially remove elements, create defects or mix layers.
 
-6. **Use the synthetic MT255-P5 XPS survey data. The cleaned surface has `66 at.% Al`, `24 at.% O` and `10 at.% C`; the oxidised surface has `48 at.% Al`, `45 at.% O` and `7 at.% C`. The corresponding high-resolution peak-position cues are Al 2p `74.2 eV`, O 1s `531.0 eV` and C 1s `284.8 eV`. Calculate `O/Al` for both surfaces and the multiplicative increase. State whether the oxidised surface can be called stoichiometric `Al₂O₃` from these data, whether a Fe 2p component is justified, and what additional information is needed for a defensible high-resolution fit.**  
-   Cleaned surface: `r_{O/Al}=24/66=0.364`. Oxidised surface: `r_{O/Al}=45/48=0.9375≈0.938`. The ratio increases by `0.9375/0.3636≈2.58` times. This supports an oxygen-enrichment trend, but the survey ratio is not the `O/Al=3/2=1.50` stoichiometry of pure `Al₂O₃`; do not claim a single stoichiometric phase from it. The C 1s peak is consistent with the carbon detected in both surveys, while no Fe is present in either survey, so an Fe 2p fit component is not justified. The three supplied binding-energy cues are not spectra and cannot determine component areas or oxidation-state fractions. A defensible fit requires the raw high-resolution spectra, energy calibration/charge-reference justification, background model, line shape, FWHM, physically constrained components and reference data. Treat C 1s at `284.8 eV` as a conditional charge reference, not an automatic correction for differential charging.
-
-**XPS references:** [NIST X-ray Photoelectron Spectroscopy Database (SRD 20)](https://srdata.nist.gov/xps/DataDef), for binding-energy data, calibration and data-quality fields; and the Caltech Materials & Molecular Research Center [practical guides to XPS charge referencing](https://mmrc.caltech.edu/XPS%20Info/Practical%20Guides%20to%20XPS/XPS%20guide%20charge%20neutralization.pdf) and [curve fitting](https://mmrc.caltech.edu/XPS%20Info/Practical%20Guides%20to%20XPS/XPS%20guide%20%20Curve%20fitting.pdf).
+6. **Why does an STM image not represent purely geometric height?**  
+   Tunnelling current also depends on local electronic density of states and tip–sample electronic structure.
 
 ### Checkpoint
 
