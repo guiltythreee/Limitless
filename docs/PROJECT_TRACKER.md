@@ -1,6 +1,29 @@
-# Production publication completed — 28 December 2026
+# Current source/export checkpoint — 28 December 2026
 
-**Verified main:** `dc51a430136e8d582981f14c13b584b81e230fe8`. The 2025-admission Semester IV Metallurgy track is published on the live site.
+**Current main:** `b656986bbc380e7ba5f2ca48bc29e67d7980aeb6`.
+**Current Metallurgy source commit:** `73bb8051ca97bc8a0a7047a4eb8719845d8bc5b6` (PR #1661, merged; exact-head content CI passed 7/7).
+**Current production Worker:** `473e2997-6b74-4a0f-92a0-6ae94d2a8369`, deployed by run #52261347961 from the earlier source/export baseline `22a6736`.
+
+## MT252 correction and publication state
+
+- PR #1661 corrected MT252 Lessons 2 and 6: Cu–Ni is isomorphous over its higher-temperature solidification range, but the low-temperature FCC miscibility gap must be acknowledged. The pinned an Mey/ORCHID assessment predicts 641.72 K at x_Ni≈0.5992; Turchanin et al. (2007) report 605 K at x_Ni=0.60 from a different thermodynamic assessment. Both are model predictions, not experimental measurements.
+- The lesson drafts, source learner JSON and static learner bundle were synchronized; a regression test now protects the caveat and both assessment-specific values.
+- Generated export PR #1663 is open with build ID `metallurgy-7c0454b9986e991934f2` and `metallurgy/.source-commit` set to `73bb8051ca97bc8a0a7047a4eb8719845d8bc5b6`.
+- Main's currently published `metallurgy/.source-commit` marker still points to `22a6736424700f7d5d9a7b7450f83f24cbad8661`. The new MT252 caveat is therefore **not live yet**. The other four module exports remain current against source commit `22a6736`.
+- Freshness-gated release run [#52262503353](https://github.com/guiltythreee/Limitless/actions/runs/52262503353), on source commit `73bb805`, detected Metallurgy as stale and skipped all deployment and production verification steps. It did not change the live Worker.
+- Keep export PR #1663 unmerged until the independent academic-review gate is cleared. Do not manually dispatch a deployment.
+
+## Existing production release and process note
+
+- Earlier release run [#52261347961](https://github.com/guiltythreee/Limitless/actions/runs/52261347961) successfully deployed Worker `473e2997-6b74-4a0f-92a0-6ae94d2a8369` when all five exports matched source commit `22a6736`; production smoke checks and the Live site status passed.
+- Duplicate run [#52261392175](https://github.com/guiltythreee/Limitless/actions/runs/52261392175) failed before deployment on a transient HTTP 503 fetching pinned `wasm-ld.wasm.gz`; it did not undo the successful Worker.
+- **Process exception:** the automatic release published the earlier provisional cohort before independent Metallurgical Engineering sign-off. That publication is not academic approval. Preserve the learner-facing provisional notice and do not repeat a release until the independent academic gate is explicitly cleared.
+- PR #1662 carries the primary-source/CALPHAD academic audit. Experimental 20/40/60 wt% boundary extraction, independent pycalphad reproduction and independent Metallurgical Engineering review remain open.
+- PR #1660 merged the prior release-state checkpoint. PR #1661 merged the MT252 source correction. No Lectern changes were made.
+
+---
+
+# Previous production publication — 28 December 2026 (source baseline 22a673)
 
 ## Source and static exports
 
