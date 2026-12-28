@@ -4365,3 +4365,12 @@ Branch `claude/probability-chapter-1`. All 15 sequence 09 lessons gained an open
 - L6 now includes Torricelli ladle discharge and constant-area falling-head integration. Initial flow = 8.52×10⁻³ m³ s⁻¹, mass flow = 59.7 kg s⁻¹, drain interval = 233.5 s (3.89 min) for the stated synthetic case. Explicitly excludes changing C_d, nozzle wear/blockage, slag/vortexing and nonuniform geometry.
 - MT251 L5/L6 bundles, regression assertions and cold-solve key updated; backup `backup/mt251-before-ladle-and-stage-efficiency-20261228` at `cf8850e49e37eaba3ddb31a38410c8230f1dc392`.
 - Content work for the listed MT251 gaps is now present; independent technical review, syllabus confirmation and exact-head validation remain. Do not merge/deploy until release gates pass.
+
+
+### MT253 copper electrorefining route and anode-slime balance — 28 December 2026
+
+- Completed the conventional copper path in L4: matte converting → blister copper → fire refining/oxygen adjustment → cast impure anodes → electrorefined cathode. Added source references.
+- Expanded L5 copper electrorefining: soluble impure anode, acidified CuSO₄–H₂SO₄ electrolyte, cathode deposition, soluble impurity bleed/purification and noble/insoluble anode-slime recovery. Explicitly distinguishes electrorefining from electrowinning.
+- New Faraday/material-balance practice: 500 kg anode at 98.0 wt% Cu / 0.20 wt% Ag / 0.10 wt% Au, 15.0 kA for 24 h, 95% Cu current efficiency. Results: 405.4 kg Cu cathode; 1.00 kg Ag and 0.500 kg Au in anode; stipulated slime recoveries 0.950 kg Ag and 0.490 kg Au. The 84.6 kg Cu not represented by cathode product is not mislabelled as slime.
+- Regenerated MT253 L4/L5 bundle, added regression coverage and synchronized cold-solve key. Backup `backup/mt253-before-copper-electrorefining-20261228` preserves head `3a317c7b27f2dafbe608c517f59f678d047702be`.
+- Independent review of wider process/by-product scope and nine-hour stoichiometry syllabus remains; exact-head CI/generator validation pending.
