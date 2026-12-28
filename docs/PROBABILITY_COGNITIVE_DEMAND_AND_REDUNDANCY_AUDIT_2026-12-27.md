@@ -1112,3 +1112,12 @@ Current proportions are approximately **15.8% conceptual, 32.8% routine, 39.9% m
 - Added `axioms:12` / `new-AXIOMS-CONTINUITY-PROOF-01`: select the valid proof that an increasing event sequence satisfies (P(A_n)\to P(\bigcup_n A_n)). The solution defines disjoint increments (D_1=A_1), (D_n=A_n\\setminus A_{n-1}), applies countable additivity to their union, and identifies (P(A_n)) with the finite partial sums.
 - The Axioms bank now has 11 active items: 5 conceptual, 2 routine, 2 multi-step, 0 unfamiliar applications, 2 proofs/counterexamples, and 0 mixed advanced. No item was added merely to satisfy a quota.
 - Catalogue after the addition: **664 historical**, **617 active** (586 MCQ, 31 numeric-response), **47 archived** (37 MCQ, 10 numeric-response).
+
+
+
+### Exact-head regression and generated-catalogue reconciliation — 28 December
+- The first exact-head run after the multinomial redesign exposed stale bank-count assertions: the assembled catalogue has **663 historical questions**, **616 active** (585 MCQ, 31 numeric-response), and **47 archived** (37 MCQ, 10 numeric-response). The source bank and active/archived key set are the count authorities; older 665/618/47 and 586/587-MCQ snapshots were stale.
+- Updated the regression assertions to those assembled counts, corrected the archived combinations key to its actual source ID, and retained the Chapter 2 archive breakdown (11 archived: 9 MCQ and 2 numeric-response).
+- Regenerated the Studies catalogue's changed multinomial lesson description so its committed output matches the registration source.
+- The previous exact-head run also passed shared study-engine tests, site navigation, open-source tooling, visual acceptance, and guideline checks. It failed Build Probability on the stale count assertions and failed catalogue-consuming workflows because the generated Studies catalogue was stale. These results are historical for that prior SHA; the new exact-head run must verify the corrections.
+- PR #1589 remains draft and unmerged. No production export, publish, migration, or deployment was initiated.
