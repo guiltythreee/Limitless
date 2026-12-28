@@ -53,6 +53,8 @@ test("all six Semester 4 courses expose and grade all 216 MCQs in Chromium", asy
   const page = await browser.newPage();
   const pageErrors = [];
   page.on("pageerror", (error) => pageErrors.push(error.message));
+  let correctResults = 0;
+  let incorrectResults = 0;
   const legacyDraft = JSON.stringify({ "l1:q1": "pre-existing written draft" });
   await page.addInitScript((value) => {
     localStorage.setItem("mm-mt251-practice-v1", value);
@@ -72,6 +74,8 @@ test("all six Semester 4 courses expose and grade all 216 MCQs in Chromium", asy
       const mcq = getSemesterFourMCQ(courseCode + "-l" + (Math.floor(question / 6) + 1) + "-" + (question % 6 + 1));
       assert.ok(mcq, courseCode + " question " + (question + 1) + " must have a keyed answer");
       const expectCorrect = question % 2 === 0;
+      if (expectCorrect) correctResults += 1;
+      else incorrectResults += 1;
       const selectedIndex = expectCorrect ? mcq.correctIndex : (mcq.correctIndex + 1) % 4;
       await page.getByRole("radio").nth(selectedIndex).check();
       assert.equal(await checkButton.isDisabled(), false, courseCode + " question " + (question + 1) + " must enable grading after selection");
@@ -96,6 +100,8 @@ test("all six Semester 4 courses expose and grade all 216 MCQs in Chromium", asy
     assert.equal(savedCount, 36, courseCode + " must persist all 36 graded answers");
   }
 
+  assert.equal(correctResults, 108, "half of all 216 keyed answers must be selected correctly");
+  assert.equal(incorrectResults, 108, "half of all 216 keyed answers must be selected incorrectly");
   const preservedDraft = await page.evaluate(() => localStorage.getItem("mm-mt251-practice-v1"));
   assert.equal(preservedDraft, legacyDraft, "the previous written draft must remain untouched");
   assert.deepEqual(pageErrors, [], "Semester 4 MCQ routes should not introduce browser page errors");
