@@ -136,11 +136,11 @@ A CALPHAD calculation predicts a phase boundary that differs from an experimenta
 
 ### MT252-P2 — Cu–Ni isomorphous solidification
 
-- **Aim:** Predict phase compositions and fractions along a cooling path.
-- **Synthetic dataset:** Bulk compositions `20, 40, 60 wt% Ni`; instructor-supplied liquidus/solidus coordinates at selected temperatures.
-- **Tasks:** Draw tie lines; calculate α and liquid compositions/fractions; construct a cooling-path table; explain coring and homogenisation.
-- **Deliverables:** Annotated diagrams, lever-rule calculations and microstructure prediction.
-- **Assessment:** Tie-line interpretation (25%), calculations (25%), microstructure reasoning (25%), limitations (15%), clarity (10%).
+- **Aim:** Predict phase compositions and phase amounts along an equilibrium cooling path for a real binary isomorphous system.
+- **Primary experimental sources:** Use Ananthasivan et al. (2009, DOI 10.1016/j.jallcom.2007.12.075; reported ±2 K temperature uncertainty) and the experimental points in Turchanin et al. (2007, DOI 10.1007/s11106-007-0073-x). Obtain the full numeric table/figure before extracting 20/40/60 wt% Ni boundaries. The Iowa State 35 wt% Ni example is only a worked schematic; DoITPoMS is only a teaching illustration and is explicitly not a primary scientific source.
+- **Tasks:** Digitise liquidus/solidus intersections for bulk compositions 20, 40 and 60 wt% Ni at selected temperatures; report graph-reading uncertainty and the composition basis. Draw tie lines; calculate α and liquid compositions and mass fractions; convert compositions to mole fraction before comparison with CALPHAD; construct a cooling-path table; explain coring and homogenisation.
+- **Deliverables:** Annotated experimental phase-boundary figure/table, extraction table with source, temperature, composition basis and uncertainty, lever-rule calculations and microstructure prediction. Include the separately labelled ORCHID model values only as a model cross-check, not as experimental reference data.
+- **Assessment:** Tie-line interpretation (25%), calculations (25%), microstructure reasoning (25%), source/basis/uncertainty limitations (15%), clarity (10%).
 
 ### MT252-P3 — Al–Si casting microstructure
 
@@ -166,12 +166,14 @@ A CALPHAD calculation predicts a phase boundary that differs from an experimenta
 - **Deliverables:** Ternary composition plot, isopleth, phase-fraction calculation, invariant-reaction annotation and a provenance/limitations note.
 - **Assessment:** Composition geometry (15%), phase-balance solution (25%), isopleth construction (20%), phase-rule/reaction interpretation (20%), limitations and reproducibility (20%).
 
-### MT252-P6 — Compare experimental and CALPHAD equilibrium
+### MT252-P6 — Compare experimental/reference and CALPHAD equilibrium
 
-- **Aim:** Compare an experimentally supplied binary diagram with a pycalphad calculation.
-- **Synthetic dataset:** A permitted open thermodynamic database, selected binary composition range, temperature grid and a supplied experimental transition table.
-- **Tasks:** Record database and phase selection; calculate equilibrium; plot predicted phase fields; compare selected boundaries; identify database/kinetic/experimental limitations.
-- **Deliverables:** Reproducible script, phase diagram, comparison table and model-validation note.
+- **Aim:** Compare the real Cu–Ni reference diagram with a reproducible CALPHAD calculation and distinguish experimental evidence from model output.
+- **Database:** `CuNi-92Mey-LB.tdb`, pinned to ORCHID's `v2026.10` source tag and SHA-256 `7e52adda858e302168ae26b5abfe17f4726ccbfaaff0880abcad5b38e3f559e1`; original assessment S. an Mey (1992). The corresponding published ORCHID-Diagrams `v2026.10.1` JSON records pycalphad 0.11.2 and is documented in the project data pack.
+- **Experimental benchmark:** Ananthasivan et al. (2009) and the experimental points in Turchanin et al. (2007). DoITPoMS and the Iowa State lecture schematic are teaching resources only. ORCHID temperatures are model predictions, not experimental data.
+- **Reproduction protocol:** The pinned ORCHID `v2026.10` generator uses pycalphad `BinaryStrategy`, all parsed TDB phases, `x_Ni = (0, 1, 0.02)`, `T = (300, 2500, 10 K)`, `P = 101325 Pa` and `N = 1`; its companion stable-phase grid uses `x_step = 0.01` and `T_step = 10 K`. The upstream scripts rely on pycalphad default solver settings.
+- **Tasks:** Verify the TDB checksum; independently execute the pinned protocol with pycalphad 0.11.2; record exact package versions and any deviations; plot predicted phase fields; compare boundaries with the extracted Ananthasivan/Turchanin experimental data; check phase-fraction and bulk-composition closure; report sensitivity to phase selection and database assumptions. The precomputed ORCHID JSON may be used to cross-check results, but must not be described as the student's independent calculation.
+- **Deliverables:** Reproducible script/environment record, TDB provenance/checksum, calculated phase diagram, comparison table, closure checks and model/reference limitations.
 - **Assessment:** Reproducibility (20%), correct setup (25%), comparison (25%), limitations (20%), communication (10%).
 
 ---
