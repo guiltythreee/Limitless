@@ -136,11 +136,11 @@ A CALPHAD calculation predicts a phase boundary that differs from an experimenta
 
 ### MT252-P2 — Cu–Ni isomorphous solidification
 
-- **Aim:** Predict phase compositions and fractions along a cooling path.
-- **Synthetic dataset:** Bulk compositions `20, 40, 60 wt% Ni`; instructor-supplied liquidus/solidus coordinates at selected temperatures.
-- **Tasks:** Draw tie lines; calculate α and liquid compositions/fractions; construct a cooling-path table; explain coring and homogenisation.
-- **Deliverables:** Annotated diagrams, lever-rule calculations and microstructure prediction.
-- **Assessment:** Tie-line interpretation (25%), calculations (25%), microstructure reasoning (25%), limitations (15%), clarity (10%).
+- **Aim:** Predict phase compositions and phase amounts along an equilibrium cooling path for a real binary isomorphous system.
+- **Reference:** Use the University of Cambridge DoITPoMS Cu–Ni phase diagram. The project data pack contains two approximate 35 wt% Ni tie-line examples from Iowa State University lecture notes as a worked calculation check; they are schematic teaching coordinates, not raw experimental measurements, and their temperatures are not stated.
+- **Tasks:** Digitise liquidus/solidus intersections for bulk compositions 20, 40 and 60 wt% Ni at selected temperatures; report graph-reading uncertainty and the composition basis. Draw tie lines; calculate α and liquid compositions and mass fractions; convert compositions to mole fraction before comparison with CALPHAD; construct a cooling-path table; explain coring and homogenisation.
+- **Deliverables:** Annotated DoITPoMS diagram, digitisation table with temperature/composition basis/uncertainty, lever-rule calculations and microstructure prediction. Include the separately labelled ORCHID model values only as a model cross-check, not as experimental reference data.
+- **Assessment:** Tie-line interpretation (25%), calculations (25%), microstructure reasoning (25%), source/basis/uncertainty limitations (15%), clarity (10%).
 
 ### MT252-P3 — Al–Si casting microstructure
 
@@ -166,12 +166,13 @@ A CALPHAD calculation predicts a phase boundary that differs from an experimenta
 - **Deliverables:** Ternary composition plot, isopleth, phase-fraction calculation, invariant-reaction annotation and a provenance/limitations note.
 - **Assessment:** Composition geometry (15%), phase-balance solution (25%), isopleth construction (20%), phase-rule/reaction interpretation (20%), limitations and reproducibility (20%).
 
-### MT252-P6 — Compare experimental and CALPHAD equilibrium
+### MT252-P6 — Compare experimental/reference and CALPHAD equilibrium
 
-- **Aim:** Compare an experimentally supplied binary diagram with a pycalphad calculation.
-- **Synthetic dataset:** A permitted open thermodynamic database, selected binary composition range, temperature grid and a supplied experimental transition table.
-- **Tasks:** Record database and phase selection; calculate equilibrium; plot predicted phase fields; compare selected boundaries; identify database/kinetic/experimental limitations.
-- **Deliverables:** Reproducible script, phase diagram, comparison table and model-validation note.
+- **Aim:** Compare the real Cu–Ni reference diagram with a reproducible CALPHAD calculation and distinguish experimental evidence from model output.
+- **Database:** `CuNi-92Mey-LB.tdb`, pinned to ORCHID's `v2026.10` source tag and SHA-256 `7e52adda858e302168ae26b5abfe17f4726ccbfaaff0880abcad5b38e3f559e1`; original assessment S. an Mey (1992). The corresponding published ORCHID-Diagrams `v2026.10.1` JSON records pycalphad 0.11.2 and is documented in the project data pack.
+- **Reference:** DoITPoMS Cu–Ni phase diagram; the Iowa State 35 wt% Ni lecture example is a secondary teaching cross-check. ORCHID temperatures are model predictions, not experimental data.
+- **Tasks:** Verify the TDB checksum; record phase selection, composition basis, pressure, temperature grid and software version; independently calculate equilibrium; plot predicted phase fields; compare boundaries with DoITPoMS digitisation; check phase-fraction and bulk-composition closure; report sensitivity to phase selection and database assumptions. The precomputed ORCHID JSON may be used to cross-check results, but must not be described as the student's independent calculation.
+- **Deliverables:** Reproducible script/environment record, TDB provenance/checksum, calculated phase diagram, comparison table, closure checks and model/reference limitations.
 - **Assessment:** Reproducibility (20%), correct setup (25%), comparison (25%), limitations (20%), communication (10%).
 
 ---
