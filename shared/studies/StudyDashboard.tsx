@@ -1,5 +1,4 @@
-/** @jsxRuntime classic */
-/** @jsx h */
+
 
 
 export type StudyGoalSnapshot = {
