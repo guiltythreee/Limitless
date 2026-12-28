@@ -535,3 +535,44 @@ A post-remediation comparison of the authored MT251 exercise prompts against `do
 - MT251 L6 now applies the Torricelli/orifice relation to ladle teeming and integrates the variable-head drain equation for a constant-area bath. With the supplied steel density, 50 mm nozzle and `C_d=0.80`, initial flow is 8.52×10⁻³ m³ s⁻¹ (59.7 kg s⁻¹), and the head falls from 1.50 m to 0.30 m in 233.5 s (3.89 min). The model is explicitly limited: no changing discharge coefficient, nozzle erosion/clogging, slag entrainment, vortexing or nonuniform geometry.
 - Added an NPTEL orifice-flow reference. Regenerated MT251 L5 and L6 bundles; L5 has 14 formulas, L6 has 10, and both retain four theory sections, two worked examples, six exercises and a checkpoint. Regression and cold-solve keys updated.
 - Backup `backup/mt251-before-ladle-and-stage-efficiency-20261228` preserves the pre-increment head `cf8850e49e37eaba3ddb31a38410c8230f1dc392`. Exact-head generator and CI remain pending.
+
+
+## Secondary numerical verification — 28 December 2026
+
+The following calculations were independently recomputed from the learner-facing inputs and equations in the current PR source. This is an arithmetic, dimensional and assumption-consistency pass; it is **not** independent Metallurgical Engineering subject-matter approval or certification of the teaching scope.
+
+### MT251 — Transport Phenomena
+
+- **L4 WSGG radiation:** using the stated illustrative coefficients and (p_gL=0.20\;\mathrm{bar\,m}), recomputation gives \(\varepsilon_g=0.3082449\), \(\alpha_g=0.2861551\) and \(q''=29.5956\;\mathrm{kW\,m^{-2}}\). The rounded learner values (0.3082, 0.2862 and 29.6 kW m⁻²) are consistent. The absorptivity weights are correctly evaluated at the stated 800 K irradiation-source temperature.
+- **L4 shell-and-tube screen:** both stream duties independently give 62.7 kW; counter-current LMTD is 42.4509 K; the stated 1–2 correction equation gives \(F_T=0.926243\); outside area is 3.18923 m²; 14 tubes provide 3.35145 m². Seven parallel tubes per pass give 0.44216 m s⁻¹ and \(Re=9.239\times10^3\); the stated Blasius/Darcy calculation gives 1.78891 kPa. These match the learner key after rounding. The shell-side and mechanical-design exclusions remain material and are correctly disclosed.
+- **L5 extraction:** for the stated Kremser factor \(E=2\), residual fractions are 1/7 after two ideal stages and 1/15 after three. Three ideal stages meet the 0.10 target; \(\lceil3/0.70\rceil=5\) is arithmetically correct as a preliminary physical-stage estimate only.
+- **L6 ladle teeming:** the stated 50 mm nozzle and \(C_d=0.80\) give initial flow 8.5215×10⁻³ m³ s⁻¹ and mass flow 59.65 kg s⁻¹. The reported 233.5 s drain time is consistent with the stated constant-area model and its 1.20 m² ladle area. It remains a screening model, not a plant teeming schedule.
+
+### MT253 — Extractive Metallurgy
+
+- **P3 copper matte balance:** independently recomputed from 225 kg Fe oxidised and 285 kg S oxidised: FeO 289.4601 kg; stoichiometric SiO₂ 121.0375 kg; O₂ 348.8646 kg; N₂ 1,148.4102 kg; SO₂ 569.4045 kg. Unrounded input and output totals are 2,618.3123 kg and 2,618.3147 kg respectively, a 0.0024 kg difference from the rounded stream reporting. The stated closure is consistent within the declared <0.01 kg tolerance. The imposed 5% Cu-equivalent loss is a model assumption, not a predicted plant partition.
+- **L5 copper electrorefining:** Faraday's law with 15.0 kA, 24.0 h, 95% current efficiency and Cu molar mass 63.546 g mol⁻¹ gives 405.440 kg cathode Cu. The stated anode inventories and slime recoveries (1.00 kg Ag, 0.500 kg Au; 0.950 kg Ag and 0.490 kg Au in slime) are arithmetically consistent. The remaining 84.6 kg Cu is correctly not assigned wholly to slime because the other stream inventories are unspecified.
+
+### MT254 — Characterisation
+
+- **L6 relativistic SAED example:** using the supplied relativistic wavelength 2.51 pm and 1.00 m camera length gives spacings 0.202419 nm and 0.143429 nm. Their ratio is 1.41129; the two BCC lattice-parameter estimates are 0.286264 nm and 0.286857 nm, with mean 0.28656 nm. The learner values are consistent within input rounding. The text correctly treats the indexing as a candidate requiring further reflections and corroboration.
+
+### MT255 — Instrumental Methods
+
+- **L2 GC–MS:** \((0.520-0.020)/0.250=2.00\;\mathrm{mg\,L^{-1}}\) in the diluted sample; applying the stated dilution factor gives 8.00 mg L⁻¹ in the original.
+- **L2 TGA–MS:** the theoretical CO₂ loss from 20.00 mg CaCO₃ is 8.7941 mg; the observed mass-loss fraction is 43.0%; the apparent decomposition fraction is 97.793%. These round to 8.79 mg, 43.0% and 97.8%. The text correctly avoids treating m/z=44 intensity as an absolute gas-mass measurement without calibrated response.
+- **L4 AAS standard addition:** the supplied four points give \(A=0.0800V_s+0.210\), x-intercept −2.625 mL and original digest concentration 2.625 mg L⁻¹ under the stated fixed-volume, linear-response assumptions.
+- **L5 AFM:** the eight-point profile gives \(R_a=1.000\) nm and \(R_q=1.224745\) nm before correction. The step-height factor is 100/98=1.020408; corrected values are 1.0204 nm and 1.2497 nm, consistent with the rounded 1.020 nm and 1.250 nm.
+- **L5 XPS:** cleaned and oxidised O/Al ratios are 0.363636 and 0.9375; the increase is 2.5781×. The conclusion is appropriately limited to oxygen enrichment and does not infer stoichiometric Al₂O₃ or an unsupported Fe 2p component.
+
+### MT256 — Measurements and Control
+
+- **L3 pyrometry:** the supplied Wien-approximation inputs give an actual temperature of approximately 1,431 K, consistent with the learner key.
+- **L3 Type K thermocouple:** the local linearised deviation is −75.6/38.981 = −1.939 °C, giving approximately 998.1 °C. The lesson correctly requires the NIST inverse reference function and probe-specific certificate/tolerance checks before acceptance.
+
+### Validation and remaining approval
+
+- Exact PR head checked: `9ebef0ef333eab494db32bdf600dc7c66197ffed`.
+- Its 29 associated pull-request workflow runs are terminal: 24 successful, 2 failed, 1 cancelled and 2 skipped. The two failures are earlier Agent PR evidence-gate attempts; the later evidence-gate run succeeded. Metallurgy regression, content regression, question-quality, Visual Guidelines Gate, Site Visual Quality Acceptance and Open-source tooling validation succeeded on this head.
+- The numerical recomputations above do not close the separate subject-review gate. The provisional outcomes, official course-scope/reference mapping, worked-example quality metadata, practical MATLAB/LabVIEW execution, and original/licensed microscopy and scanning-probe assets still require the review evidence described in this audit.
+- No merge, static-export publication or production Worker deployment is implied by this verification.
