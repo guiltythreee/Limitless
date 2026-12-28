@@ -65,6 +65,8 @@ export const rank09: Lesson[] = [
       "One detail matters: the options at a later stage may depend on earlier choices, but their number must not. If you pick a president and then a different person as secretary, the second stage always has one fewer option, whoever was picked first.",
       "A permutation is an ordered arrangement. To line up n different objects there are n choices for the first spot, n − 1 for the second, and so on, giving n! = n × (n − 1) × … × 2 × 1 arrangements. By convention 0! = 1.",
       "If you fill only k spots out of n objects, in order, you get n × (n − 1) × … × (n − k + 1) = n! / (n − k)! ways. Choosing with replacement is different: if every one of the k picks can be any of the n things, you get nᵏ.",
+      "Restrictions on positions can be handled by a one-to-one encoding. If two specified objects must be adjacent in a line, bind them into one block: arrange that block with the other n−2 objects in (n−1)! ways, then choose either of the two internal orders. There are therefore 2(n−1)! favourable arrangements out of n!, giving probability 2/n in a uniformly random linear order. For a circle with n≥3, the corresponding count is 2(n−2)! out of (n−1)!, giving 2/(n−1).",
+      "When some visible objects are identical, first count labelled versions and then remove the artificial labels. If multiplicities are n₁,…,nᵣ, each visible arrangement has exactly n₁!⋯nᵣ! labelled versions, so divide by that product. With restrictions, verify that every valid visible arrangement still has the same number of labelled versions before using this division.",
     ],
     formulas: [
       { label: "Multiplication rule", text: "n₁ × n₂ × ··· × nᵣ" },
@@ -96,6 +98,16 @@ export const rank09: Lesson[] = [
           "Glue Asha and Ben into one block. Now there are 4 things to arrange: the block and the 3 other friends. That gives 4! = 24 orders.",
           "Inside the block, Asha and Ben can swap places: 2 ways.",
           "By the multiplication rule, 24 × 2 = 48 arrangements.",
+        ],
+      },
+      {
+        title: "Repeated letters with two simultaneous restrictions",
+        problem: "The letters of TRADER are arranged as visible strings. How many arrangements have A and E non-adjacent and T before D?",
+        steps: [
+          "There are 6!/2! = 360 visible arrangements because the two R's are indistinguishable.",
+          "For A and E adjacent, bind them into a block with 2 internal orders. The five objects have 5!/2! arrangements, so 2 × 5!/2! = 120 are adjacent.",
+          "Thus 360 − 120 = 240 arrangements have A and E non-adjacent.",
+          "Swapping T and D pairs every arrangement in this set with exactly one arrangement in which D precedes T. Exactly half satisfy T before D: 240/2 = 120.",
         ],
       },
     ],
