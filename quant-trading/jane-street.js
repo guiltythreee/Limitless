@@ -60,6 +60,11 @@ function render() {
   }));
 }
 
+// Remember that this tab came from the plan, so other pages can offer the way back.
+document.addEventListener("click", (event) => {
+  if (!event.target.closest?.("a.js-open, .js-phase li a")) return;
+  try { window.sessionStorage.setItem("limitless.plan.active", "1"); } catch { /* the browser back button still works */ }
+});
 render();
 window.addEventListener("pageshow", render);
 window.addEventListener("storage", (event) => { if (event.key === PLAN_KEY) render(); });
