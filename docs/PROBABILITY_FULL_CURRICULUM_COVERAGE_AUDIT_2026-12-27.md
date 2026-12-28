@@ -18,7 +18,7 @@ The following checks were performed directly against the branch source files:
 - The active bank contains **586 multiple-choice** and **31 numeric-response** questions; the historical catalogue contains **625 multiple-choice** and **41 numeric-response** entries, as recorded in the canonical source header and README.
 - The 11 archived Chapter 2 questions remain in the historical catalogue; they are not part of active practice.
 
-This establishes structural reconciliation only. It does not establish that the 618 active questions are all pedagogically distinct, well-distracted, or appropriately demanding; answer-key verification is recorded separately.
+This establishes structural reconciliation only. It does not establish that the 617 active questions are all pedagogically distinct, well-distracted, or appropriately demanding; answer-key verification is recorded separately.
 
 ## Scope inventory
 
