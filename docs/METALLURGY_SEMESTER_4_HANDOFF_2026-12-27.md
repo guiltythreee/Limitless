@@ -1,3 +1,35 @@
+# Current verified checkpoint — 28 December 2026 (Semester IV source integration and production gate)
+
+**Verified main:** `43940d6f7981725fbaf7ed272bf0a84f4e0b9bcc`. This checkpoint supersedes the older Semester 4 handoff and any statement that PR #1597 remains open or that no integration has occurred.
+
+## Current repository and PR state
+
+- The original Semester 4 PR **#1597 is closed**. Its current-main replacement, **PR #1646**, merged on 28 December at source commit `22a6736424700f7d5d9a7b7450f83f24cbad8661`.
+- PR #1651, which carried the separate integration snapshot `0ebe517794a3e3adc5478f9ac89596f090b73a1d`, is closed and unmerged. Its branch `release/metallurgy-semester-4-2025-20261228` is 1 commit ahead and 3 behind current main. Do not merge it wholesale: its `metallurgy-source/app/semester-four-courses.ts` weakens the learner-facing notice by removing “Provisional — awaiting independent academic review”, and its reference-registration assertion weakens the required lesson capability contract. Current main retains the stronger provisional notice and the stricter assertion.
+- The 2025 cohort scope is retained. MT251–MT256 must remain labelled provisional pending independent Metallurgical Engineering academic review and must not be presented as the 2026–27 Semester IV curriculum.
+
+## Source and generated export
+
+- Current main contains the Semester 4 source integration at `22a6736424700f7d5d9a7b7450f83f24cbad8661`.
+- Generated export commit `43940d6f7981725fbaf7ed272bf0a84f4e0b9bcc` is on main. `metallurgy/.source-commit` points to the exact source commit above.
+- All six generated direct course route HTML files exist under `metallurgy/semester-four/mt251/` through `mt256/`. Each contains the 2025 cohort, provisional-review and 2026–27 exclusion notice. The Metallurgy export freshness check confirms source commit `22a6736424700f7d5d9a7b7450f83f24cbad8661` and deterministic build ID `metallurgy-fdb350e26ff9eb9d885f`.
+- The original source branch's reported validation (19 successful, 1 intentionally skipped, 0 failed) is historical evidence. Do not represent it as a fresh full-suite run on merged commit `22a673`; no complete exact-head suite for that merged commit was surfaced in this checkpoint.
+
+## Production release state
+
+- Cloudflare release workflow run [#52260120352](https://github.com/guiltythreee/Limitless/actions/runs/52260120352) completed its export-freshness job successfully.
+- Metallurgy is fresh. Probability, Logical Reasoning, Statistics and Linear Algebra are stale relative to their current source inputs. With `AUTO_RELEASE=true`, the workflow intentionally skips deployment until all five exports are fresh.
+- The Worker deployment and production smoke steps were skipped. The `Live site` status remains pending. **The Semester 4 export is committed to main but is not verified as live in production; no new Worker version was published by this run.**
+- Do not bypass the freshness gate. The next release action is to complete the four existing generated-export PRs (or otherwise bring those four exports current through their owning workflows), then allow the protected release workflow to deploy and verify the six Metallurgy routes on the live site. This is a separate cross-module release dependency; do not merge unrelated exports without their own exact-head validation.
+
+## Reuse decision and next action
+
+- **Decision: Take/Borrow.** The implementation already extends the canonical Metallurgy registration, shared lesson loader/parser/LessonView and practice workspace, Degree Planner catalogue and curriculum-quality profile system. No competing architecture or new dependency is needed.
+- Preserve current main's provisional notice and capability assertions. Do not merge the stale integration branch.
+- Next: clear the four export-freshness blockers through their owning PRs/workflows, then verify the live Semester 4 landing page and all six direct course routes. Keep independent academic review outstanding and the learner-facing provisional label in place.
+
+---
+
 ## MT251 Jakob tube-bank pressure-drop increment — 27 December 2026
 
 - Backup `backup/mt251-vacuum-assertion-before-fix-20261227` preserves the pre-fix head `b09d04ed080b8b480f0ad40324816ebc0b84acbb`.
