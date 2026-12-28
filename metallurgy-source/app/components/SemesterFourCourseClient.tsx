@@ -10,6 +10,7 @@ import { loadCourseLessons } from "../platform/course-lessons";
 import { useCourseLessons } from "../platform/useCourseLessons";
 import { loadTheme, saveTheme } from "../lib/progress";
 import { SEMESTER_FOUR_COURSES, SEMESTER_FOUR_CURRICULUM_SCOPE_NOTE } from "../semester-four-courses";
+import { getSemesterFourMCQ } from "../semester-four-assessments";
 
 export default function SemesterFourCourseClient({ courseCode }: { courseCode: string }) {
   const course = SEMESTER_FOUR_COURSES.find((item) => item.code === courseCode);
@@ -59,13 +60,19 @@ export default function SemesterFourCourseClient({ courseCode }: { courseCode: s
 
   const { items, error, retry } = useCourseLessons(load, Boolean(course));
   const practiceItems = useMemo<CoursePracticeItem[]>(() => (items ?? []).flatMap((item) =>
-    (item.lesson.exercises ?? []).map((exercise, index) => ({
-      id: `${item.topicId}:q${index + 1}`,
-      lessonTitle: item.lesson.title,
-      prompt: exercise.prompt,
-      solution: exercise.solution,
-    })),
-  ), [items]);
+    (item.lesson.exercises ?? []).flatMap((exercise, index) => {
+      const id = `${course?.code.toLowerCase()}-${item.topicId}-${index + 1}`;
+      const mcq = getSemesterFourMCQ(id);
+      return mcq ? [{
+        id,
+        lessonTitle: item.lesson.title,
+        prompt: exercise.prompt,
+        solution: exercise.solution,
+        options: mcq.options,
+        correctIndex: mcq.correctIndex,
+      }] : [];
+    }),
+  ), [course, items]);
   const current = items?.find((item) => item.topicId === activeTopic) ?? items?.[0];
   const currentIndex = course?.topics.findIndex((topic) => topic.id === (current?.topicId ?? activeTopic)) ?? 0;
 
@@ -106,7 +113,7 @@ export default function SemesterFourCourseClient({ courseCode }: { courseCode: s
           <div className="semester-sidebar-note">
             <span>COURSE</span>
             <strong>{course.title}</strong>
-            <small>Six lessons · Worked examples · Solved practice · Checkpoints</small>
+            <small>Six lessons · Worked examples · MCQ practice · Checkpoints</small>
           </div>
         </aside>
         <main className="semester-main">

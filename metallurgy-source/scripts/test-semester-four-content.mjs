@@ -167,12 +167,14 @@ assert.match(lessonView, /lesson\.checkpoint/, "the reader must render the lesso
 assert.ok(courseClient.includes("CoursePracticeWorkspace"), "each Semester 4 course must expose the shared practice workspace");
 assert.ok(courseClient.includes("item.lesson.exercises"), "the workspace must use authored exercises");
 assert.ok(courseClient.includes('setMode("practice")'), "learners must be able to enter practice mode");
-assert.ok(practiceWorkspace.includes("mm-${courseCode.toLowerCase()}-practice-v1"), "each course must have an isolated browser draft key");
+assert.ok(practiceWorkspace.includes("mm-${courseCode.toLowerCase()}-mcq-practice-v1"), "each course must have an isolated MCQ answer key");
 assert.ok(practiceWorkspace.includes("localStorage.getItem(storageKey)"), "existing drafts must be restored");
 assert.ok(practiceWorkspace.includes("localStorage.setItem(storageKey"), "practice drafts must be saved locally");
-assert.ok(practiceWorkspace.includes("Reveal model solution"), "solutions must be learner-revealed");
+assert.ok(practiceWorkspace.includes("Check answer") && practiceWorkspace.includes("type=\"radio\""), "practice must use selectable, automatically checkable MCQs");
+assert.ok(practiceWorkspace.includes("Explanation") && practiceWorkspace.includes("current.solution"), "the authored worked explanation must appear after grading");
+assert.ok(!practiceWorkspace.includes("<textarea"), "practice must not request ungradable written solutions");
 assert.ok(practiceWorkspace.includes("items[index]"), "only the current question should be rendered");
-console.log("Semester 4 lessons: 36 lessons, 72 worked examples, 216 solved practice items, 36 checkpoints and six dedicated practice workspaces passed.");
+console.log("Semester 4 lessons: 36 lessons, 72 worked examples, 216 MCQ practice items, 36 checkpoints and six dedicated practice workspaces passed.");
 
 
 // MT254 syllabus-critical coverage added during the 2026-12-27 remediation.
