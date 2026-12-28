@@ -2068,10 +2068,13 @@ test("absorbing-chain hitting probabilities and expected times use correct bound
   assert.match(absorption.explanation, /no closed class can trap the process outside the absorbing sets/);
 
   // Independent first-step solution for the separate three-state absorption item.
-  const e1 = 1 + 0.5 * (1 + 0.25 * e1Placeholder());
-  function e1Placeholder() { return 4; }
+  // E1 = 1 + 0.5 E1 + 0.5 E2 and E2 = 1 + 0.25 E1.
+  const e1 = 1.5 / 0.375;
+  const e2 = 1 + 0.25 * e1;
   assert.equal(markovDuration.options[markovDuration.answer], "4.0");
   assert.equal(e1, 4);
+  assert.equal(e2, 2);
+  assert.ok(Math.abs((1 + 0.5 * e1 + 0.5 * e2) - e1) < 1e-12);
 });
 
 test("Markov-chain lesson distinguishes recurrence classes, Kac return times and hitting-time equations", () => {
