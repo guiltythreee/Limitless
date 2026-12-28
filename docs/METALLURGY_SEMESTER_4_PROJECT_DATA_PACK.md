@@ -559,6 +559,6 @@ These are generated model values, not measurements. Use them to fit/check a seco
 ## Data-pack readiness
 
 - The datasets above close several gaps identified in the cold-solve audit.
-- MT252-P2 and MT252-P6 still require a cited Cu–Ni reference diagram or a versioned permitted thermodynamic database and experimental comparison table.
+- MT252-P2 now has a cited Cu–Ni reference diagram and a source-derived 35 wt% Ni tie-line cold-solve; the 20/40/60 wt% Ni tie-line digitisation, temperatures, composition-basis conversion and graph-reading uncertainty remain learner/project tasks. MT252-P6 now has a version-pinned, checksum-verified and attribution-cleared Cu–Ni TDB; its reproducible pycalphad run, phase/composition closure, sensitivity checks and comparison against the independent reference diagram remain outstanding.
 - Any image-based project must include a licensed/created image, meaningful alt text and a tabular/text alternative. Synthetic descriptions do not count as actual micrographs.
 - Physical experiments require local SOPs, risk assessment, calibrated apparatus and instructor supervision. These synthetic datasets support analytical exercises only.
