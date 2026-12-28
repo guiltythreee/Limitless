@@ -552,7 +552,7 @@ export const finalQuizBank: Record<string, QuizItem[]> =
     },
 
     {
-      "question": "For n distinct objects in a uniformly random linear order, what is the probability that two specified objects are adjacent?",
+      "question": "For n≥2 distinct objects in a uniformly random linear order, what is the probability that two specified objects are adjacent?",
       "options": ["1/n", "2/n", "2/(n−1)", "2/n!"],
       "answer": 1,
       "explanation": "Let the specified objects form one block. The block and the other n−2 objects can be arranged in (n−1)! ways, and the two objects inside the block can be ordered in 2 ways. Thus there are 2(n−1)! favourable permutations among n! total permutations, giving 2(n−1)!/n! = 2/n. The formula is for a linear order, not a circle. Why the other options are wrong: (A) Counts only one of the two internal orders. (C) Is the corresponding circular-table expression for n≥3. (D) Confuses a probability with an unnormalised count.",
