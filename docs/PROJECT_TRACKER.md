@@ -4357,3 +4357,11 @@ Branch `claude/probability-chapter-1`. All 15 sequence 09 lessons gained an open
 - Added ANSYS CFX and Trivic (2004) references; the exercise does not claim a full furnace radiative-transfer solution or real fitted coefficients.
 - MT251 L4 now has 25 formulas and retains 2 examples / 6 exercises. Bundle and regression updated; cold-solve key synchronized. Backup `backup/mt251-before-wsgg-radiation-20261228` preserves head `cef80ad902d6bbc28fa93566119ea8e09d178193`.
 - Exact-head CI/generator validation pending. Keep PR #1597 draft, unmerged and undeployed.
+
+
+### MT251 extraction efficiency and ladle teeming — 28 December 2026
+
+- L5 now calculates a preliminary physical-stage count from the ideal-stage result and a supplied overall stage efficiency: 3 ideal stages / 0.70 → 5 physical stages. Clearly marked as a screening estimate; equipment-specific efficiency/hydraulic design remains required.
+- L6 now includes Torricelli ladle discharge and constant-area falling-head integration. Initial flow = 8.52×10⁻³ m³ s⁻¹, mass flow = 59.7 kg s⁻¹, drain interval = 233.5 s (3.89 min) for the stated synthetic case. Explicitly excludes changing C_d, nozzle wear/blockage, slag/vortexing and nonuniform geometry.
+- MT251 L5/L6 bundles, regression assertions and cold-solve key updated; backup `backup/mt251-before-ladle-and-stage-efficiency-20261228` at `cf8850e49e37eaba3ddb31a38410c8230f1dc392`.
+- Content work for the listed MT251 gaps is now present; independent technical review, syllabus confirmation and exact-head validation remain. Do not merge/deploy until release gates pass.
