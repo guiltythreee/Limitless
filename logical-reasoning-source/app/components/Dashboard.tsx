@@ -1,7 +1,8 @@
 "use client";
 
+import type { ReactNode } from "react";
 import { setGoal, useStore } from "../lib/store";
-import { PERIODS, byDifficulty, fmtTime, goalInfo, history, select, summarize, type Period, type Scope } from "../lib/stats";
+import { PERIODS, byDifficulty, fmtTime, goalInfo, history, select, summarize, type Scope } from "../lib/stats";
 import { DayBars, DiffBars } from "./Charts";
 import { StudyGoalCard, StudyStatsPanel, StudyStreakCard } from "../../../shared/studies/StudyDashboard";
 
@@ -16,7 +17,7 @@ export function StreakCard() {
 }
 
 /** Subject-owned data and statistics are adapted into the shared dashboard presentation. */
-export function StatsPanel({ scope, poolSize, scopeControl }: { scope: Scope; poolSize: number; scopeControl?: React.ReactNode }) {
+export function StatsPanel({ scope, poolSize, scopeControl }: { scope: Scope; poolSize: number; scopeControl?: ReactNode }) {
   const store = useStore();
   return (
     <StudyStatsPanel
