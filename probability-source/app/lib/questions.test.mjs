@@ -1610,8 +1610,15 @@ test("independent cold-solve audit covers sample spaces and equally likely eleme
   assert.equal(proof.options[proof.answer], "Every fibre T⁻¹({s}) is either contained in E or disjoint from E.");
   assert.match(proof.explanation, /E = T⁻¹\(C\)/);
   assert.match(proof.explanation, /constant on every fibre/);
-  assert.match(lessons.find(({ id }) => id === "sample-space").body.join(" "), /not every subset of an arbitrary infinite Ω is necessarily measurable/i);
-  assert.match(lessons.find(({ id }) => id === "sample-space").body.join(" "), /union of complete fibres/);
+  const sampleSpaceTheory = lessons.find(({ id }) => id === "sample-space").body.join(" ");
+  assert.match(sampleSpaceTheory, /not every subset of an arbitrary infinite Ω is necessarily measurable/i);
+  assert.match(sampleSpaceTheory, /union of complete fibres/);
+  assert.match(sampleSpaceTheory, /If Ω is countable and F = 2\^Ω, every probability is the sum of its point masses/);
+  assert.match(sampleSpaceTheory, /Countability of Ω alone does not imply F = 2\^Ω/);
+  assert.match(sampleSpaceTheory, /they may be continuous, atomic, or mixed/);
+  assert.match(sampleSpaceTheory, /Under a continuous distribution on \(0, ∞\), every individual price has probability zero/);
+  const axiomsTheory = lessons.find(({ id }) => id === "axioms").body.join(" ");
+  assert.match(axiomsTheory, /partial sums nc would be unbounded/);
 });
 
 
