@@ -212,7 +212,7 @@ test("production smoke covers all six provisional 2025 Semester IV course routes
   assert.match(verifier, /const semesterFourCourseCode = path\.match/);
   assert.ok(verifier.includes("semester-four-scope-note"),
     "each Semester IV course page must expose its scope notice");
-  assert.ok(verifier.includes("Provisional 2025 NITK curriculum track — awaiting independent academic review."),
+  assert.match(verifier, /Provisional 2025 NITK curriculum track — awaiting independent academic review/,
     "production smoke must retain the pending-review notice");
   assert.ok(verifier.includes("this is not the Semester 4 plan for students admitted from AY 2026–27."),
     "production smoke must exclude the 2026–27 cohort from this 2025 curriculum");
