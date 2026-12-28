@@ -253,24 +253,7 @@ const quantCss = readFileSync(new URL("./quant-trading.css", import.meta.url), "
 assert.ok(html.includes("<!-- academic-breadcrumb:start -->") && html.includes("<!-- academic-breadcrumb:end -->"), "Quant preserves the generated academic breadcrumb contract");
 assert.match(quantCss, /\.quant-breadcrumb > a:first-child,\s*\.quant-breadcrumb > a:first-child \+ span\s*\{\s*display:\s*none/s, "the redundant breadcrumb home item is hidden without modifying generated markup");
 assert.equal((html.match(/href="\.\.\/#interdisciplinary-paths"/g) ?? []).length, 1, "the breadcrumb keeps the distinct Interdisciplinary Exploration route once");
-assert.doesNotMatch(js,/career-course-gaps|gapsToAuthor/,"career UI must not render internal course-gap inventory");
-assert.ok(html.includes('id="career-focus"')&&html.includes('id="career-diagnostic"')&&html.includes('id="career-stage-list"'));
-assert.ok(/<aside[^>]*hidden/.test(html),"the 48-topic sidebar must be hidden in the first-use career view");
-assert.ok(/id="quant-overview"[^>]*hidden/.test(html),"the topic explorer must not compete with the recommended career action");
-assert.ok(js.includes("renderCareerTrack()")&&js.includes("renderCareerDiagnostic()")&&js.includes("scoreCareerDiagnostic()"));
-assert.ok(js.includes("openCareerTopic")&&js.includes("returnToCareerTrack"));
-const diagnosticStart=js.indexOf("function scoreCareerDiagnostic()");
-const diagnosticEnd=js.indexOf("\n}",diagnosticStart);
-assert.ok(diagnosticStart>=0&&diagnosticEnd>diagnosticStart,"diagnostic scorer must exist");
-assert.doesNotMatch(js.slice(diagnosticStart,diagnosticEnd),/localStorage|sessionStorage/,"diagnostic answers/results remain session-only");
-assert.ok(js.includes("readQuantCareerProgress")&&js.includes("setQuantCareerStageReady"),"only explicit stage readiness uses the dedicated progress adapter");
-assert.ok(js.includes("limitless.quant.career-track.v1"),"the page listens for the one canonical career progress key");
-assert.ok(js.includes("Review your answers and explanations")&&js.includes("question.explanation"),"the diagnostic must teach from answer review");
 assert.equal(QUANT_CAREER_PROGRESS_KEY,"limitless.quant.career-track.v1");
-assert.ok(html.includes('id="career-progress-summary"')&&html.includes('../supabase/cloud-sync.js'));
-assert.ok(html.includes('class="quant-primary" href="../probability/studies/"'));
-assert.ok(html.includes('id="career-start-diagnostic" class="quant-secondary"'));
-assert.ok(js.includes('if(stage.id!=="probability")'),"the first stage must not duplicate the hero's primary action");
 assert.ok(js.includes('supportingContent(mount,"Supplementary study notes")'));
 assert.ok(js.includes("Progressive hints") && js.includes("Common wrong turn"), "curriculum renderer must expose hints and misconception feedback when authored");
 
@@ -295,11 +278,6 @@ assert.ok(js.includes('QUANT_LAB_SOLUTIONS[lab.solutionKey || (index===0?topicId
 
 assert.ok(js.includes('supportingContent(mount,"Additional labs and problem sets")'));
 assert.ok(js.includes('supportingContent(mount,"External resources and how to use them")'));
-assert.ok(html.includes('../metallurgy/study-path/'),"the career track must preserve the parallel Metallurgy study path");
-assert.ok(js.includes('quant-career-stage-more'),"stage requirements and supporting subjects must be progressively disclosed");
-assert.ok(js.includes('Requirements, practice and readiness gate'),"the expanded stage must group supporting detail behind one disclosure");
-assert.ok(js.includes('Optional baseline check'),"the baseline diagnostic remains optional, not a competing primary action");
-assert.ok(js.includes('limitless:cloud-sync-hydrated')&&js.includes('data-career-stage-ready'));
 {
   const values = new Map();
   const storage = {
@@ -520,4 +498,13 @@ assert.match(factorCourse.lessons[4].teach.join(" "), /multiple testing/i);
   });
   assert.ok(searchSections(documents, "girsanov").some((hit) => hit.path.includes("ch14")));
   assert.equal(searchSections(documents, "zzzqqq").length, 0);
+}
+
+// The home page is the Jane Street progress bar, the textbook, search and the library.
+{
+  const { readFileSync } = await import("node:fs");
+  const page = readFileSync(new URL("./index.html", import.meta.url), "utf8");
+  for (const id of ["prep-progress", "library-search", "stage-cards"]) assert.ok(page.includes(`id="${id}"`), id);
+  assert.ok(page.includes('href="jane-street.html"') && page.includes('href="reader.html"'));
+  assert.ok(!page.includes('id="career-focus"'), "the old career-track page is gone");
 }

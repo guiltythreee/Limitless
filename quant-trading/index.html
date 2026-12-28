@@ -28,6 +28,7 @@
   </header>
   <div class="quant-shell quant-shell--career-focus">
     <aside class="quant-sidebar" aria-label="Quant Trading topics" hidden>
+      <button id="all-topics" class="quant-back-button" type="button">← Quant home</button>
       <div class="quant-sidebar-heading"><span>EXPLORE</span><strong>Topics</strong></div>
       <label class="quant-search"><span aria-hidden="true">⌕</span><input id="topic-search" type="search" placeholder="Find a topic…" autocomplete="off"></label>
       <nav id="topic-navigation" class="quant-topic-navigation" role="tablist" aria-orientation="vertical" aria-label="Topic tabs"></nav>
@@ -37,10 +38,12 @@
       <!-- academic-breadcrumb:start -->
       <nav class="quant-breadcrumb" aria-label="Breadcrumb"><a href="../">Limitless</a><span>/</span><a href="../#interdisciplinary-paths">Interdisciplinary Exploration</a><span>/</span><strong>Quant Trading</strong></nav>
       <!-- academic-breadcrumb:end -->
+      <div id="quant-home">
       <section class="quant-career-focus" aria-labelledby="jane-street-title">
-        <div class="quant-section-kicker">TARGET: JANE STREET</div>
-        <h2 id="jane-street-title">Not sure what to study? Start here</h2>
-        <p class="quant-overview-intro">Today's three tasks, chosen for you, in order.</p>
+        <div class="quant-section-kicker">JANE STREET PREP</div>
+        <h2 id="jane-street-title">What to study today</h2>
+        <progress id="prep-progress" value="0" max="1" aria-label="Jane Street prep progress"></progress>
+        <p class="quant-overview-intro" role="status"><span id="prep-count"></span> <span id="prep-next"></span></p>
         <p class="quant-overview-intro"><a href="jane-street.html">Open today's plan →</a></p>
       </section>
       <section class="quant-career-focus" aria-labelledby="textbook-title">
@@ -49,44 +52,14 @@
         <p class="quant-overview-intro">43 chapters in six parts, from calculus to interview questions, with worked solutions.</p>
         <p class="quant-overview-intro"><a href="reader.html">Open the textbook →</a></p>
       </section>
-      <section id="career-focus" class="quant-career-focus" aria-labelledby="career-focus-title">
-        <div class="quant-career-heading">
-          <div class="quant-section-kicker">YOUR RECOMMENDED CAREER TRACK</div>
-          <h2 id="career-focus-title">HFT Quantitative Trader</h2>
-          <p>A focused route into systematic trading and market making. Start with the skills used in trading interviews, then build market knowledge and research evidence.</p>
-        </div>
-        <section class="quant-career-start" aria-labelledby="career-start-title">
-          <div><div class="quant-section-kicker">RECOMMENDED NEXT ACTION</div><h3 id="career-start-title">Begin with probability</h3>
-            <p>Build the probability and expected-value foundation used throughout quantitative trading. Take the optional baseline check when you want to identify gaps across probability, coding, statistics and market mechanics.</p></div>
-          <div class="quant-career-start-actions">
-            <a class="quant-primary" href="../probability/studies/">Start the Probability course</a>
-            <button id="career-start-diagnostic" class="quant-secondary" type="button">Optional baseline check</button>
-          </div>
-        </section>
-        <form id="career-diagnostic" class="quant-career-diagnostic" hidden>
-          <div class="quant-resource-heading"><div><div class="quant-section-kicker">BASELINE CHECK</div><h3>Work each question before choosing</h3></div><span class="quant-resource-type">12 questions · 4 areas</span></div>
-          <p class="quant-resource-use">Choose one answer per question. The result identifies a study priority, not an aptitude score or recruitment prediction.</p>
-          <div id="career-diagnostic-questions"></div>
-          <div class="quant-career-form-actions"><button class="quant-primary" type="submit">Score my baseline</button><button id="career-cancel-diagnostic" class="quant-secondary" type="button">Close</button></div>
-        </form>
-        <section id="career-diagnostic-results" class="quant-career-results" aria-live="polite" hidden></section>
-        <section class="quant-career-sequence" aria-labelledby="career-sequence-title">
-          <div class="quant-section-kicker">STUDY ROUTE</div><h3 id="career-sequence-title">Your study route</h3>
-          <p>Follow the next lesson or open the full route when you want to see what comes later.</p>
-          <div id="career-progress-summary" class="quant-career-progress-summary" role="status" aria-live="polite"></div>
-          <details class="learner-disclosure"><summary>View full route</summary><div id="career-stage-list" class="quant-career-stage-list learner-disclosure__body"></div></details>
-        </section>
-        <details class="quant-career-extra"><summary>Study-time split · protect CGPA first</summary><div id="career-study-schedule"></div><div id="career-weekly-routine"></div><p class="quant-career-note">Keep Metallurgy as a strong parallel foundation. Use the <a href="../metallurgy/study-path/">Metallurgy Study Path</a> for the subject curriculum and the <a href="../metallurgy/degree-planner/">Degree Planner</a> for courses actually registered and CGPA scenarios. Quant preparation must fit around the degree workload, not displace it.</p></details>
-        <details class="quant-career-extra"><summary>Other quant roles · only branch when the evidence supports it</summary><div id="career-alternatives"></div></details>
-        <details class="quant-career-extra"><summary>Advanced mathematics · deepen after the core</summary><div id="career-advanced-math"></div></details>
-        <details class="quant-career-extra"><summary>Why this career target · actual hiring evidence</summary><div id="career-role-evidence"></div></details>
-        <button id="career-open-library" class="quant-career-library-button" type="button">Explore the full Quant Trading library</button>
-      </section>
-      <section id="quant-overview" class="quant-overview" aria-labelledby="overview-title" hidden>
-        <div class="quant-overview-heading"><div><div class="quant-section-kicker">REFERENCE LIBRARY</div><h2 id="overview-title">Explore all Quant Trading topics</h2><p class="quant-overview-intro">Use this library when you need a specific concept. Follow the career sequence for the recommended order.</p></div><button id="back-to-career" class="quant-back-button" type="button">← Back to career track</button></div>
-        
+      <section id="library" class="quant-overview" aria-labelledby="overview-title">
+        <div class="quant-overview-heading"><div><div class="quant-section-kicker">LIBRARY</div><h2 id="overview-title">Explore all Quant Trading topics</h2></div></div>
+        <label class="quant-search"><span aria-hidden="true">⌕</span><input id="library-search" type="search" placeholder="Search topics, lessons, chapters…" autocomplete="off" aria-label="Search the library"></label>
+        <p id="library-status" role="status"></p>
+        <ul id="library-results"></ul>
         <div id="stage-cards" class="quant-stage-grid"></div>
       </section>
+      </div>
       <section id="stage-detail" class="quant-stage-detail" hidden aria-labelledby="stage-title"><div class="quant-stage-detail-top"><button id="back-to-stages" class="quant-back-button" type="button">← All stages</button><span id="stage-topic-count" class="quant-topic-index"></span></div><div id="stage-kicker" class="quant-section-kicker"></div><h2 id="stage-title"></h2><p id="stage-description" class="quant-overview-intro"></p><div id="stage-topic-list" class="quant-stage-topic-list"></div><section id="stage-math" class="quant-resources" aria-label="Supporting mathematics" hidden></section></section>
       <section id="topic-detail" class="quant-topic-detail" role="tabpanel" hidden aria-live="polite" aria-labelledby="topic-title">
         <div class="quant-detail-top"><button id="back-to-stage" class="quant-back-button" type="button">← Back to stage topics</button><div><div id="topic-stage" class="quant-section-kicker"></div><div id="topic-index" class="quant-topic-index"></div></div><span class="quant-topic-badge">TOPIC</span></div>
@@ -100,7 +73,7 @@
         <section id="topic-labs" class="quant-resources quant-labs" aria-label="Labs and problem sets" hidden></section>
         <div class="quant-topic-footer"><button id="previous-topic" type="button" class="quant-secondary">← Previous topic</button><button id="next-topic" type="button" class="quant-primary">Next topic →</button></div>
       </section>
-      <footer class="quant-footer">Limitless · Quant Trading <span>Follow the recommended HFT trader sequence, or use the topic library when needed.</span></footer>
+      <footer class="quant-footer">Limitless · Quant Trading <span>Follow the Jane Street plan, or use the library when you need one topic.</span></footer>
     </main>
   </div>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
