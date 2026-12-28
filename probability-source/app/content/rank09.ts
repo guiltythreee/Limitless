@@ -219,9 +219,16 @@ export const rank09: Lesson[] = [
       "In general, suppose n objects contain n₁ of one kind, n₂ of another, up to nᵣ of the last kind, with n₁ + … + nᵣ = n. The number of distinct arrangements is the multinomial coefficient n! / (n₁! n₂! ··· nᵣ!).",
       "The same number answers a different-looking question: in how many ways can n different people be split into labelled groups of sizes n₁, …, nᵣ? Hand the people labels one by one, using n₁ copies of label 1, n₂ copies of label 2, and so on. Each arrangement of the labels is exactly one split.",
       "Be careful when the groups are not labelled. Splitting 8 people into two unlabelled teams of 4 counts every split twice (team A and team B can swap), so the answer is C(8, 4) / 2 = 35, not 70.",
+      "The same coefficient counts sequences of independent categorical trials. If each trial falls in exactly one of r categories with probabilities p₁,…,pᵣ, and Nⱼ is the count in category j, then for nonnegative n₁,…,nᵣ summing to n, P(N₁=n₁,…,Nᵣ=nᵣ) = n!/(n₁!···nᵣ!) × p₁ⁿ¹···pᵣⁿʳ. Every sequence with those counts has the same probability p₁ⁿ¹···pᵣⁿʳ, and the multinomial coefficient counts how many such sequences there are. The probabilities must sum to 1, and the count vector must sum to n.",
+      "The category counts are not independent, because their sum is fixed at n. Writing Nⱼ as a sum of trial indicators gives E[Nⱼ]=npⱼ and Var(Nⱼ)=npⱼ(1−pⱼ). For j≠k, the two category indicators on the same trial cannot both equal 1, so their covariance is −pⱼpₖ; indicators from different trials are independent. Therefore Cov(Nⱼ,Nₖ)=−npⱼpₖ. This negative covariance is a structural property of a multinomial count vector, not an accident of a particular example.",
+      "A useful conditional reduction follows by combining categories. For distinct categories a and b, conditional on Nₐ+Nᵦ=m, the split is binomial: Nₐ | (Nₐ+Nᵦ=m) ~ Binomial(m, pₐ/(pₐ+pᵦ)), provided pₐ+pᵦ>0. Once we know which m trials fell into the combined category, each has conditional probability pₐ/(pₐ+pᵦ) of being a. The original total number of trials no longer enters this conditional split.",
     ],
     formulas: [
       { label: "Distinct arrangements", text: "n! / (n₁! n₂! ··· nᵣ!)" },
+      { label: "Multinomial probability", text: "P(N₁=n₁,…,Nᵣ=nᵣ) = n!/(n₁!···nᵣ!) × ∏ⱼ pⱼⁿʲ,  Σnⱼ=n" },
+      { label: "Category-count mean and variance", text: "E[Nⱼ]=npⱼ; Var(Nⱼ)=npⱼ(1−pⱼ)" },
+      { label: "Distinct-category covariance", text: "Cov(Nⱼ,Nₖ)=−npⱼpₖ  (j≠k)" },
+      { label: "Conditional category split", text: "Nₐ | (Nₐ+Nᵦ=m) ~ Binomial(m, pₐ/(pₐ+pᵦ))" },
       { label: "Multinomial theorem", text: "(x₁ + ··· + xᵣ)ⁿ = Σ [n! / (n₁!···nᵣ!)] x₁^(n₁) ··· xᵣ^(nᵣ)" },
     ],
     examples: [
