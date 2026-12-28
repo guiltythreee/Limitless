@@ -4,9 +4,9 @@
 
 ## Current bank status
 
-- Historical catalogue: **664 questions** across 63 published lessons.
+- Historical catalogue: **665 questions** across 63 published lessons.
 - Current active bank: **617 questions** — 586 multiple-choice and 31 numeric-response.
-- Archived for historical resolution: **47 questions** — 37 multiple-choice and 10 numeric-response.
+- Archived for historical resolution: **48 questions** — 38 multiple-choice and 10 numeric-response.
 - An earlier 638-question active baseline was independently cold-solved before the first targeted retirement passes. Later additions have separate, scoped verification records: all 9 martingale questions, all 12 generating-functions questions, and the two latest equally-likely additions have been independently re-derived and regression-checked. This is not a claim that every current question, explanation, distractor, or learning flow has received a fresh end-to-end audit.
 - Correct answer keys are necessary but not sufficient for study readiness. This audit does not yet certify every explanation, distractor, lesson exposition, accessibility path, or cognitive-demand classification.
 
@@ -1137,4 +1137,4 @@ Current proportions are approximately **15.8% conceptual, 32.8% routine, 39.9% m
 - Retired `sample-space:3` / `new-S02`, a one-step same-number dice count that duplicated the elementary ordered-dice enumeration already represented by the retained sum-7 item. Its original key remains in the historical catalogue.
 - Added `new-SAMPLESPACE-OBSERVATION-01`, an observation-model application identifying which event is exactly recoverable from a parity-only record, and `new-SAMPLESPACE-FIBRE-PROOF-01`, proving the necessary-and-sufficient complete-fibre criterion.
 - The active section now has **10 questions** after one retirement and two additions: the section now contains a distinct observation-modelling application and a proof-level criterion rather than another elementary dice count. The new proof and application are not a claim that the entire section or Probability curriculum is study-ready.
-- Catalogue after the additions/retirement: **665 historical**, **618 active** (587 MCQ, 31 numeric-response), and **48 archived** (38 MCQ, 10 numeric-response). Exact-head CI is required before treating the regression changes as validated.
+- Catalogue after the additions/retirement: **665 historical**, **617 active** (586 MCQ, 31 numeric-response), and **48 archived** (38 MCQ, 10 numeric-response). Exact-head CI is required before treating the regression changes as validated.
