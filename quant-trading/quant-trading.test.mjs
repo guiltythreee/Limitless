@@ -442,3 +442,25 @@ assert.match(factorCourse.lessons[4].teach.join(" "), /multiple testing/i);
   assert.equal(resolveLink("../solutions/ch14_solutions_a.md#x", "chapters/ch14_change_of_measure_girsanov.md"), "reader.html?doc=solutions/ch14_solutions_a.md#x");
   assert.match(resolveLink("../quantkit/python/README.md", "chapters/GLOSSARY.md"), /^https:\/\/github\.com\/zcoderz\//);
 }
+
+{
+  const lesson = QUANT_CURRICULUM["options-derivatives"].lessons.find((item) => item.title.includes("Changing measure"));
+  assert.ok(lesson, "Options course must include the change-of-measure lesson");
+  assert.deepEqual(
+    ["warm-up", "interview", "hard"].map((level) => lesson.exercises.filter((problem) => problem.level === level).length),
+    [3, 6, 3],
+  );
+  assert.equal(new Set([...lesson.worked, ...lesson.exercises].map((problem) => problem.id)).size, 15);
+  assert.ok([...lesson.worked, ...lesson.exercises].every((problem) => problem.a && problem.hints.length === 3 && problem.commonWrong));
+}
+
+{
+  const lesson = QUANT_CURRICULUM["options-derivatives"].lessons.find((item) => item.title.includes("Feynman"));
+  assert.ok(lesson, "Options course must include the fundamental-theorems and Feynman-Kac lesson");
+  assert.deepEqual(
+    ["warm-up", "interview", "hard"].map((level) => lesson.exercises.filter((problem) => problem.level === level).length),
+    [3, 6, 3],
+  );
+  assert.equal(new Set([...lesson.worked, ...lesson.exercises].map((problem) => problem.id)).size, 15);
+  assert.ok([...lesson.worked, ...lesson.exercises].every((problem) => problem.a && problem.hints.length === 3 && problem.commonWrong));
+}
