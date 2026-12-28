@@ -206,7 +206,7 @@ test("read-only Worker resolution is limited to the active tracker checkpoint", 
   const activeCheckpoint = projectTracker.split(/^## /m, 1)[0];
   const currentWorkerLine = activeCheckpoint.split(/\\r?\\n/).find(line => line.startsWith("**Current production Worker:** \`"));
   assert.ok(currentWorkerLine, "the active checkpoint must declare the current production Worker");
-  assert.match(readOnlyProductionSmokeWorkflow, /sed -n '1,\/\^## \/p' docs\\/PROJECT_TRACKER\\.md/);
+  assert.ok(readOnlyProductionSmokeWorkflow.includes("sed -n '1,/^## /p' docs/PROJECT_TRACKER.md"));
   assert.doesNotMatch(readOnlyProductionSmokeWorkflow, /grep -m1 'Deployed Worker version:'/,
     "historical deployment entries must not be used as the current Worker");
 });
