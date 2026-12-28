@@ -1,3 +1,13 @@
+# Superseding release checkpoint — 28 December 2026, 08:56 UTC
+
+**Verified main:** `dc51a430136e8d582981f14c13b584b81e230fe8`.
+
+The four exports that were stale in the earlier checkpoint have now been regenerated and merged: Statistics (#1653), Probability (#1654), and Linear Algebra (#1656), with Logical Reasoning refreshed in the same mainline sequence. Metallurgy was already refreshed by #1655. All five current module exports are now present on main. Their source commits and generated export commits are recorded in mainline history; the Semester 4 Metallurgy source remains pinned by `metallurgy/.source-commit` to `22a6736424700f7d5d9a7b7450f83f24cbad8661`.
+
+The freshness-gated release dispatch for this exact main head is run [#52261092132](https://github.com/guiltythreee/Limitless/actions/runs/52261092132). At this checkpoint it is **pending**; its job has not started. Therefore this update confirms export freshness and mainline integration only. It does **not** claim a Cloudflare Worker deployment, a new Worker version, or successful production-route smoke verification. Keep the learner-facing 2025 cohort and provisional academic-review notices unchanged. Independent Metallurgical Engineering review remains outstanding.
+
+---
+
 # Current verified checkpoint — 28 December 2026 (Semester IV source integration and production gate)
 
 **Verified main:** `43940d6f7981725fbaf7ed272bf0a84f4e0b9bcc`. This checkpoint supersedes the older Semester 4 handoff and any statement that PR #1597 remains open or that no integration has occurred.
