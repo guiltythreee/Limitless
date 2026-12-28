@@ -43,7 +43,7 @@
 
   /* ---------- the rules ---------- */
   var MODES = {
-    test80: { name: '80 in 8', desc: '80 questions in 8 minutes. The test-style run.', count: 80, seconds: 480, usesTier: true, minSample: 60 },
+    test80: { name: 'Tier 80', desc: '80 questions in 8 minutes. The test-style run.', count: 80, seconds: 480, usesTier: true, minSample: 60 },
     blitz: { name: 'Tier Blitz', desc: '2 minutes. Answer as many as you can.', seconds: 120, usesTier: true, minSample: 25 },
     limitless: { name: 'Limitless', desc: 'Endless. Lose all your lives and it ends. The tier climbs as you score.', usesTier: false, forcePenalty: 'sudden' },
     drill: { name: 'Weak-Spot Drill', desc: '40 questions aimed at your weak skills, or any skill you pick.', count: 40, usesTier: true }
@@ -64,7 +64,7 @@
   var PENALTY_NOTES = {
     practice: 'Best for learning a new tier: no fear, just reps.',
     fair: 'Recommended for daily training.',
-    strict: 'Use for the 80 in 8 test run. The real test’s marking rules are not confirmed, so this is a practice guess.',
+    strict: 'Use for a Tier 80 test run. The real test’s marking rules are not confirmed, so this is a practice guess.',
     escalating: 'Stops panic streaks: the third wrong answer in a row hurts.',
     sudden: 'Best for Abyss and Limitless.'
   };
@@ -1621,7 +1621,7 @@
       try {
         var data = JSON.parse(reader.result);
         if (data && data.app === 'limitless-math-profile') {
-          $('io-note').textContent = 'That is a weak-spot analysis. Use “Upload analysis” in the coach panel at the top.';
+          $('io-note').textContent = 'That is a weak-spot analysis. Use “Upload analysis” in the coach panel under Progress.';
           return;
         }
         if (!S.isValidProgressFile(data)) throw new Error('not a progress file');
@@ -1817,6 +1817,27 @@
     }
   });
   document.querySelector('.arena').addEventListener('click', function () { answerBox.focus(); });
+
+  /* menu tabs: Practice opens first; arrow keys move between tabs */
+  var tabButtons = Array.prototype.slice.call(document.querySelectorAll('.math-tab'));
+  function openTab(button) {
+    tabButtons.forEach(function (b) {
+      var on = b === button;
+      b.setAttribute('aria-selected', on ? 'true' : 'false');
+      b.tabIndex = on ? 0 : -1;
+      $(b.getAttribute('aria-controls')).hidden = !on;
+    });
+  }
+  tabButtons.forEach(function (button, i) {
+    button.addEventListener('click', function () { openTab(button); });
+    button.addEventListener('keydown', function (e) {
+      var to = e.key === 'ArrowRight' ? i + 1 : e.key === 'ArrowLeft' ? i - 1 : e.key === 'Home' ? 0 : e.key === 'End' ? tabButtons.length - 1 : null;
+      if (to === null) return;
+      e.preventDefault();
+      var next = tabButtons[(to + tabButtons.length) % tabButtons.length];
+      openTab(next); next.focus();
+    });
+  });
 
   /* small hook for automated tests; harmless for players */
   window.MathGame = {

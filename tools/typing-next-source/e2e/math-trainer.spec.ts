@@ -1,6 +1,9 @@
 import { expect, test } from "@playwright/test";
 import { readFile } from "node:fs/promises";
 
+const openTab = (page: import("@playwright/test").Page, name: string) =>
+  page.getByRole("tab", { name }).click();
+
 const RUNS_KEY = "limitless.math.v1.runs";
 const ATTEMPTS_KEY = "limitless.math.v1.attempts";
 
@@ -86,6 +89,7 @@ test("Maths Trainer exports and imports retention metadata through a real browse
   expect(persistedSource.runs).toContainEqual(sourceRun);
   expect(persistedSource.attempts).toContainEqual(sourceAttempt);
   await expect(sourcePage.locator("#retention-review-panel")).toBeHidden();
+  await openTab(sourcePage, "Progress");
   await expect(sourcePage.getByRole("heading", { name: "Your records" })).toBeVisible();
 
   const exportButton = sourcePage.getByRole("button", { name: "Export progress" });
@@ -215,6 +219,7 @@ test("Maths Trainer first-use check is keyboard operable and fits a mobile viewp
   const response = await page.goto("/tools/math/", { waitUntil: "domcontentloaded" });
   expect(response?.status()).toBe(200);
   await expect(page.getByRole("heading", { name: "Math Trainer" })).toBeVisible();
+  await openTab(page, "Learn");
   await expect(page.getByRole("button", { name: "Check my starting point" })).toBeVisible();
 
   const initialOverflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
@@ -279,15 +284,14 @@ test("Maths Trainer coach and session settings stay secondary until requested", 
   expect(await page.locator("#coach-learning-disclosure").evaluate((element) => (element as HTMLDetailsElement).open)).toBe(false);
   await expect(page.locator("#retention-review-panel")).toBeHidden();
 
-  const adaptiveTop = await adaptive.evaluate((element) => element.getBoundingClientRect().top);
-  const coachTop = await coach.evaluate((element) => element.getBoundingClientRect().top);
-  expect(adaptiveTop).toBeLessThan(coachTop);
+  await expect(coach).toBeHidden();
 
   await options.locator("summary").click();
   expect(await options.evaluate((element) => (element as HTMLDetailsElement).open)).toBe(true);
   await expect(page.getByRole("radiogroup", { name: "Mode" })).toBeVisible();
   await expect(page.getByRole("button", { name: "Start selected session" })).toBeVisible();
 
+  await openTab(page, "Progress");
   await page.locator("#coach-profile-tools summary").click();
   await expect(page.getByRole("button", { name: "Export coach profile" })).toBeVisible();
   await expect(page.locator('label[for="file-profile"]')).toBeVisible();
@@ -319,6 +323,7 @@ test("Maths Trainer reveals skill diagnosis only when a learner opens it", async
   }, attempts);
   await page.reload({ waitUntil: "domcontentloaded" });
 
+  await openTab(page, "Progress");
   const detail = page.locator("#coach-evidence-details");
   await expect(detail).toBeVisible();
   expect(await detail.evaluate((element) => (element as HTMLDetailsElement).open)).toBe(false);
@@ -357,6 +362,7 @@ test("Maths Trainer saves the completed check-in and opens adaptive practice fro
     localStorage.setItem("limitless.math.v1.assessments", JSON.stringify([assessment]));
   }, { run: existingRun, attempt: existingAttempt, assessment: existingAssessment });
 
+  await openTab(page, "Learn");
   await page.getByRole("button", { name: "Check my starting point" }).click();
   await expect(page.getByRole("heading", { name: "Maths check-in" })).toBeVisible();
   for (let index = 0; index < 18; index += 1) {
@@ -442,6 +448,7 @@ test("Maths Trainer preserves inconclusive confirmation history across another r
   }, draft);
 
   await page.reload({ waitUntil: "domcontentloaded" });
+  await openTab(page, "Learn");
   const resume = page.getByRole("button", { name: "Resume check-in" });
   await expect(resume).toBeVisible();
   await resume.click();
@@ -449,8 +456,10 @@ test("Maths Trainer preserves inconclusive confirmation history across another r
   await expect(page.locator("#assessment-skill")).toBeVisible();
 
   await page.getByRole("button", { name: "Pause and return later" }).click();
+  await openTab(page, "Learn");
   await expect(page.getByRole("button", { name: "Resume check-in" })).toBeVisible();
   await page.reload({ waitUntil: "domcontentloaded" });
+  await openTab(page, "Learn");
   await page.getByRole("button", { name: "Resume check-in" }).click();
   await expect(page.locator("#assessment-progress")).toContainText("Targeted confirmation · 3 of 3");
 
@@ -471,8 +480,10 @@ test("Maths Trainer preserves inconclusive confirmation history across another r
     row.questionFingerprint === "confirm-prior-1").result).toBe("wrong");
 
   await page.getByRole("button", { name: "Save check-in and return" }).click();
+  await openTab(page, "Learn");
   await expect(page.getByRole("button", { name: "Resume check-in" })).toBeVisible();
   await page.reload({ waitUntil: "domcontentloaded" });
+  await openTab(page, "Learn");
   await page.getByRole("button", { name: "Resume check-in" }).click();
   await expect(page.getByRole("button", { name: /Gather more evidence: Multiplication/ })).toBeVisible();
 
@@ -559,7 +570,9 @@ test("Math Trainer offline app reloads and supports first-use practice without n
   console.log("Offline Math Trainer runtime diagnostics:", JSON.stringify({ offlineRuntime, pageErrors, consoleErrors, failedRequests }));
   expect(offlineRuntime.rewards).toBe("object");
   expect(failedRequests.some(url => url.includes("/shared/rewards.mjs") || url.includes("/shared/studies/intelligence.mjs"))).toBe(false);
+  await openTab(page, "Progress");
   await expect(page.locator("#math-learning-insights")).toContainText("Concept mastery across your training history", { timeout: 10_000 });
+  await openTab(page, "Learn");
   await page.getByRole("button", { name: "Check my starting point" }).click();
   const afterClick = await page.evaluate(() => ({
     screenHidden: document.getElementById("screen-assessment")?.hidden,

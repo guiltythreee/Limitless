@@ -12,8 +12,14 @@ const adaptive = html.indexOf('id="adaptive-plan-panel"');
 const assessment = html.indexOf('class="panel assessment-entry"');
 const coach = html.indexOf('id="coach-panel"');
 const options = html.indexOf('id="practice-options"');
-assert.ok(adaptive >= 0 && assessment > adaptive && coach > assessment && options > coach,
-  'the first-use path must lead with practice, then offer assessment, coaching and optional settings');
+const panel = name => html.indexOf('id="tab-' + name + '"');
+assert.ok(panel('practice') >= 0 && panel('quant') > panel('practice') && panel('learn') > panel('quant') && panel('progress') > panel('learn'),
+  'tabs must run Practice, Quant Tests, Learn, Progress');
+assert.ok(adaptive > panel('practice') && options > adaptive && options < panel('quant'),
+  'the first tab must lead with adaptive practice, then optional settings');
+assert.ok(assessment > panel('learn') && assessment < panel('progress') && coach > panel('progress'),
+  'assessment belongs under Learn and coaching under Progress');
+assert.match(html, /id="tab-btn-practice"[^>]*aria-selected="true"/, 'Practice must open first');
 
 assert.match(html, /<details class="panel practice-options" id="practice-options">/,
   'mode, tier, scoring and timer controls must be collapsed by default');

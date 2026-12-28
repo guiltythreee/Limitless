@@ -45,7 +45,7 @@
 
 # Current work — 28 December 2026 (Maths Trainer Quant Prep)
 
-Branch `feat/math-quant-prep` (base `751b90a`), not merged or deployed. Answers now need Enter (or the on-screen button) so typing no longer reveals a correct answer. Adds Quant Prep: 2-minute benchmark, multiple-choice 80 in 8, number sequences, missing number (`tools/math/quant-engine.js`, `quant.js`). Scores are kept under `limitless.math.v1.quant`, included in progress export/import, not in cloud sync. Checked: maths Node tests and a local Chromium run of each mode. `test-math-offline-dependency-closure.cjs` already failed on the base commit (cloud-sync source assertion). Not run: repository Playwright acceptance suite, Cloudflare verification.
+Branch `feat/math-quant-prep` (base `751b90a`), not merged or deployed. Answers now need Enter (or the on-screen button) so typing no longer reveals a correct answer. Adds Quant Prep: 2-minute benchmark, multiple-choice 80 in 8, number sequences, missing number (`tools/math/quant-engine.js`, `quant.js`). Scores are kept under `limitless.math.v1.quant`, included in progress export/import, not in cloud sync. Checked: maths Node tests and a local Chromium run of each mode. `test-math-offline-dependency-closure.cjs` already failed on the base commit (cloud-sync source assertion). The menu is now split into Practice, Quant Tests, Learn and Progress tabs, and the typed "80 in 8" mode is labelled Tier 80. Maths Trainer Playwright suite passed 10/10 locally after the tab change. Not run: Cloudflare verification.
 
 # Current verified checkpoint — 26 December 2026 (Mathematics policy and Logical Reasoning export merged; Probability audit ongoing)
 
