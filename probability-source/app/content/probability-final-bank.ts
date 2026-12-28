@@ -2120,17 +2120,17 @@ export const finalQuizBank: Record<string, QuizItem[]> =
       "source": "M42"
     },
     {
-      "question": "An observer records only T(ω), the parity (odd or even) of a die roll ω ∈ {1,2,3,4,5,6}. Which event about the original roll can be decided exactly from this record?",
+      "question": "Three venues fill orders independently with probabilities 1/2, 1/3 and 1/4. A dashboard records only the total number T of filled venues, not their identities. Which statement is correct?",
       "options": [
-        "The result is at most 3.",
-        "The result is prime.",
-        "The result is in {1, 2, 4}.",
-        "The result is in {2, 4, 6}."
+        "The event that venue 1 fills is determined by T and has probability 1/2.",
+        "The event that at least two venues fill is determined by T and has probability 7/24.",
+        "The event that exactly venues 1 and 2 fill is determined by T and has probability 1/8.",
+        "The event that venue 3 fills is determined by T and has probability 1/4."
       ],
-      "answer": 3,
-      "difficulty": "medium",
+      "answer": 1,
+      "difficulty": "hard",
       "source": "new-SAMPLESPACE-OBSERVATION-01",
-      "explanation": "An event is determined by the record precisely when it is a union of complete parity fibres. The event {2,4,6} is exactly the even fibre, so the record decides it. Each other option splits at least one fibre: {1,2,3} includes some but not all even and odd outcomes; {2,3,5} includes only part of each parity class; and {1,2,4} includes only part of each class. A recorded parity therefore cannot decide any of those events."
+      "explanation": "The underlying outcomes are the eight labelled fill patterns in Ω={0,1}³, while T is their total number of fills. The event {T≥2} is a union of complete fibres T⁻¹({2}) and T⁻¹({3}), so the dashboard determines it. Its probability is the sum of the four disjoint patterns with at least two fills: (1/2)(1/3)(3/4) + (1/2)(2/3)(1/4) + (1/2)(1/3)(1/4) + (1/2)(1/3)(1/4) = 1/8 + 1/12 + 1/24 + 1/24 = 7/24. The other events depend on venue identities and split a fibre: for example, when T=1 the patterns 100, 010 and 001 cannot be distinguished. Their stated probabilities may be correct, but they are not recoverable from T alone."
     },
     {
       "question": "Let T: Ω → S be the information recorded by an observer. Which condition is necessary and sufficient for an event E ⊆ Ω to be determined exactly by T?",
