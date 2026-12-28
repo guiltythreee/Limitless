@@ -557,3 +557,16 @@ The earlier “real Cu–Ni reference/database” discovery blocker is partly su
 - ORCHID `v2026.10.1` licensing/notice documents identify the SGTE binary collection as CC BY 4.0 and require attribution to B. Hallstedt (2025) and the original assessment. Cite S. an Mey (1992), Hallstedt (2025), ORCHID-Diagrams DOI `10.5281/zenodo.24909113` and ORCHID data DOI `10.5281/zenodo.24909111`.
 
 **Remaining gates:** independently digitise the DoITPoMS boundaries at 20/40/60 wt% Ni; execute a reproducible pycalphad calculation with explicit conditions; compare model and reference temperatures with uncertainty; verify phase and bulk-composition closure and phase-selection sensitivity; obtain independent Metallurgical Engineering review.
+
+
+### Experimental-source quality correction — 28 December 2026
+
+The previous draft treated the DoITPoMS Cu–Ni phase diagram as the independent quantitative reference. That was too strong. DoITPoMS explicitly states that its phase diagrams are for teaching and should not be relied on as primary scientific data. It remains useful as a pedagogical visual only.
+
+A better primary benchmark has been identified: Ananthasivan et al. (2009), *Journal of Alloys and Compounds* 468, 275–279, DOI 10.1016/j.jallcom.2007.12.075. The paper experimentally determined Cu–Ni solidus/liquidus across the composition range and reports ±2 K temperature uncertainty; full numeric tables are not accessible in the publisher abstract/ResearchGate metadata retrieved during this review. Do not invent the 20/40/60 wt% values; obtain the full paper or a digitizable author/publisher figure.
+
+Turchanin et al. (2007), DOI 10.1007/s11106-007-0073-x, provides a second independent literature source. Its Figure 1 plots experimental points from four cited earlier studies and calculated curves separately; Figure 2 is a Cu-rich enlargement. The article describes the experimental methods behind those points and notes differences between older and newer solidus datasets. It is suitable for a traceable digitisation if the full figure is obtained at sufficient resolution.
+
+A separate 2008 *Journal of Manufacturing Engineering* paper by Rukmangathan and Vijayan was inspected but not adopted as the quantitative benchmark: its Table 2 gives solidus 1494 K and liquidus 1454 K at nominal 20.58 wt% Ni, an impossible ordering. The table also reports carbon contamination up to 0.2072 wt% in one alloy. The temperatures must not be silently swapped or used without source correction.
+
+**Corrected status:** Cu–Ni CALPHAD model extraction is documented, but no experimental 20/40/60 wt% boundary values have yet been validated against primary literature. P2/P6 experimental comparison remains open.
