@@ -295,6 +295,9 @@ assert.ok(mt252Bundle.l2.sections.some((section) => section.body.includes("congr
 assert.ok(mt252Bundle.l3.sections.some((section) => section.body.includes("more than one invariant point")), "MT252 must teach multiple binary invariant points");
 assert.ok(mt252Bundle.l5.sections.some((section) => section.body.includes("isopleth")) && mt252Bundle.l5.sections.some((section) => section.body.includes("L → α+β+γ")), "MT252 must teach ternary isopleths and invariant reactions");
 assert.ok(mt252Bundle.l6.sections.some((section) => section.body.includes("Cu–Zn") && section.body.includes("Al–Cu")) && mt252Bundle.l6.sections.some((section) => section.body.includes("EPMA/WDS")), "MT252 must include commercial binary systems and experimental determination methods");
+assert.ok(mt252SourceText.includes("641.72 K") && mt252SourceText.includes("605 K"), "MT252 source must distinguish the two assessment-specific Cu-Ni miscibility-gap predictions");
+assert.ok(mt252Bundle.l2.sections[3].body.includes("Cu–Ni") && mt252Bundle.l2.sections[3].body.includes("low-temperature FCC miscibility gap"), "MT252 must qualify the Cu-Ni isomorphous example by temperature range");
+assert.ok(mt252Bundle.l6.sections[1].body.includes("641.72 K") && mt252Bundle.l6.sections[1].body.includes("605 K") && mt252Bundle.l6.sections[1].body.includes("model predictions"), "MT252 must label both Cu-Ni miscibility-gap critical points as assessment-specific model predictions");
 const mt252ProjectBriefs = readSource(new URL("../../docs/METALLURGY_SEMESTER_4_ASSESSMENT_AND_PROJECT_BRIEFS.md", import.meta.url), "utf8");
 const mt252ProjectData = readSource(new URL("../../docs/METALLURGY_SEMESTER_4_PROJECT_DATA_PACK.md", import.meta.url), "utf8");
 assert.ok(mt252ProjectBriefs.includes("MT252-P5 — Ternary sections, isopleths and invariant reactions"), "MT252-P5 must assess ternary isopleths and invariant reactions");
