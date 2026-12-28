@@ -1498,7 +1498,7 @@ export const finalQuizBank: Record<string, QuizItem[]> =
       "source": "new-W08"
     },
     {
-      "question": "For n independent categorical trials, let N_a and N_b count two distinct categories with probabilities p_a and p_b. Which identity holds for their covariance?",
+      "question": "For n IID categorical trials, let N_a and N_b count two distinct categories with probabilities p_a and p_b. Which identity holds for their covariance?",
       "options": ["−n p_a p_b", "−p_a p_b", "n p_a p_b", "0"],
       "answer": 0,
       "explanation": "Write N_a=Σᵣ Iᵣ and N_b=Σᵣ Jᵣ, where Iᵣ and Jᵣ mark categories a and b on trial r. For the same trial, IᵣJᵣ=0, so Cov(Iᵣ,Jᵣ)=0−p_ap_b=−p_ap_b. Indicators from different trials are independent, so their cross-covariances vanish. Summing the n same-trial terms gives Cov(N_a,N_b)=−n p_a p_b. The negative sign expresses competition between distinct categories in a fixed number of trials. The identity assumes independent trials with the same category probabilities.",
