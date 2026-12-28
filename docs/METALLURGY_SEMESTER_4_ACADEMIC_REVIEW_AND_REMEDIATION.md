@@ -580,3 +580,12 @@ A further source-mapping defect was found in ORCHID's released `literature/syste
 The pinned ORCHID-Diagrams JSON contains a low-temperature FCC_A1/FCC_A1#2 coexistence boundary. Its maximum boundary temperature is 641.72 K; at that point the two composition branches are x_Ni=0.59401 and 0.60445, giving a critical composition near 0.59923. This is the model critical point from the an Mey (1992) TDB as calculated by the ORCHID/pycalphad v2026.10.1 workflow.
 
 Turchanin et al. (2007) report a different **calculated** critical point, 605 K at x_Ni=0.60, from their own thermodynamic assessment. The 36.72 K difference is an assessment/model difference, not evidence of two measured critical temperatures. The MT252 learner text should describe Cu–Ni as isomorphous over its normal solidification range, while explicitly avoiding the claim of complete solid solubility at every temperature. Any quoted low-temperature critical point must name its assessment/database.
+
+
+### Semester 4 MCQ practice conversion — 28 December 2026
+
+PR #1669 replaces the written-working textarea in the Semester 4 Practice workspace with single-correct MCQs for all 216 existing exercises (36 each in MT251–MT256). The original exercise stems and worked explanations remain in the canonical lesson bundles. Learners select one of four options, submit it for automatic grading, and receive correctness feedback plus the worked explanation. Answer selections/results use a new course-scoped browser-local key; the former written-draft key is left untouched.
+
+The deterministic structural regression checks all 216 mappings, four unique options, valid answer keys, complete course/lesson coverage, answer-position distribution and absence of written-answer inputs. The implementation does not add a separate formal exam or progress system.
+
+**Academic status:** the MCQ keys and distractors are authored against the current lesson exercises, but they have not yet received independent subject-matter sample review. This remains a review requirement; passing automated tests is not academic approval. The 2025 cohort restriction and provisional status remain unchanged.
