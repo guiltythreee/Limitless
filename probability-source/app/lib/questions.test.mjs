@@ -178,14 +178,14 @@ test("Gamma-Poisson posterior prediction includes parameter uncertainty", () => 
 });
 
 test("the curated final bank covers every Probability lesson", () => {
-  assert.equal(activeQuestions.length, 616);
-  assert.equal(allQuestions.length, 663);
+  assert.equal(activeQuestions.length, 617);
+  assert.equal(allQuestions.length, 664);
   assert.equal(archivedQuestions.length, 47);
-  assert.equal(new Set(activeQuestions.map(({ item }) => item.source)).size, 616);
-  assert.equal(new Set(allQuestions.map(({ item }) => item.source)).size, 663);
-  assert.equal(activeQuestions.filter(({ item }) => !item.numericAnswer).length, 585);
+  assert.equal(new Set(activeQuestions.map(({ item }) => item.source)).size, 617);
+  assert.equal(new Set(allQuestions.map(({ item }) => item.source)).size, 664);
+  assert.equal(activeQuestions.filter(({ item }) => !item.numericAnswer).length, 586);
   assert.equal(activeQuestions.filter(({ item }) => !!item.numericAnswer).length, 31);
-  assert.equal(allQuestions.filter(({ item }) => !item.numericAnswer).length, 622);
+  assert.equal(allQuestions.filter(({ item }) => !item.numericAnswer).length, 623);
   assert.equal(allQuestions.filter(({ item }) => !!item.numericAnswer).length, 41);
 });
 
@@ -1320,7 +1320,8 @@ test("independent cold-solve audit covers probability axioms and countable addit
     E15: 0, "new-Z02": 0, E27: 3, M27: 2, M29: 0, M44: 2,
     "new-Z01": 1, "new-Z03": 1,
     "priority-axioms-01": 1, "priority-axioms-02": 1,
-    "priority-axioms-03": 2, "priority-axioms-04": 2
+    "priority-axioms-03": 2, "priority-axioms-04": 2,
+    "new-AXIOMS-CONTINUITY-PROOF-01": 1
   };
   for (const [source, answer] of Object.entries(expectedKeys)) {
     assert.ok(items.has(source), source + " must remain in the active bank");
@@ -1334,6 +1335,11 @@ test("independent cold-solve audit covers probability axioms and countable addit
   assert.equal((1 / 4) / (1 - 1 / 4), 1 / 3);
   assert.equal(2 ** -1 + 2 ** -2 + 2 ** -3, 7 / 8);
   assert.equal(0 + 0 + 0, 0); // Every singleton has zero mass; countable additivity gives zero to their union.
+  const continuityProof = items.get("new-AXIOMS-CONTINUITY-PROOF-01");
+  assert.equal(continuityProof.answer, 1);
+  assert.match(continuityProof.explanation, /pairwise disjoint/);
+  assert.match(continuityProof.explanation, /partial sums/);
+  assert.equal(1 - 1 / 2 ** 4, 15 / 16); // A simple increasing-event partial-sum check.
 });
 
 
