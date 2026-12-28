@@ -22,7 +22,11 @@ for (const courseCode of courseCodes) {
       assert.equal(new Set(item.options).size, 4, `${id} has duplicate options`);
       assert.ok(item.options.every((option) => typeof option === "string" && option.trim()), `${id} has an empty option`);
       assert.ok(Number.isInteger(item.correctIndex) && item.correctIndex >= 0 && item.correctIndex <= 3, `${id} has an invalid key`);
+      assert.ok(lesson.exercises[index].prompt.trim(), `${id} must retain its question stem`);
       assert.ok(lesson.exercises[index].solution.trim(), `${id} must retain its worked explanation`);
+      const raw = SEMESTER_FOUR_MCQ[id];
+      assert.equal(item.options[item.correctIndex], raw.options[raw.correctIndex], `${id} option rotation detached the answer key`);
+      assert.deepEqual(getSemesterFourMCQ(id), item, `${id} option order must be deterministic`);
       answerPositions[item.correctIndex] += 1;
       answerSequence.push(item.correctIndex);
       total += 1;
