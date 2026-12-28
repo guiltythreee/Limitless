@@ -62,6 +62,7 @@ export const retiredQuestionKeys: ReadonlySet<string> = new Set([
   "counting:2", // duplicates the exact five-person adjacent-pair block calculation already worked in the counting lesson; retain the general linear-adjacency probability theorem.
   "combinations:0", // same-suit two-card probability is a context/parameter variant of the retained two-category hypergeometric foundation at combinations:1.
   "combinations:2", // restricted committee count repeats the lesson’s worked committee example and the counting lesson’s restricted-committee calculation.
+  "multinomials:1", // another direct repeated-letter coefficient calculation; retain the richer four-category MISSISSIPPI arrangement.
   "generating-functions:11", // numeric parity substitution duplicates the retained general parity-extraction identity at generating-functions:8.
 ]);
 
