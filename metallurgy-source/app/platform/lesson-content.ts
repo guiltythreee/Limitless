@@ -67,6 +67,13 @@ export function parseLessonFile(raw: unknown, topicId: string): Parsed<Lesson> {
   const sections = list(raw.sections, "sections", parseSection, problems);
   const formulas = list(raw.formulas, "formulas", parseFormula, problems);
   const examples = list(raw.examples, "examples", parseExample, problems);
+  const exercises = list(raw.exercises, "exercises", (item, at, issues) => {
+    if (!isObj(item)) return void issues.push(`${at}: must be an object`), null;
+    if (!nonEmpty(item.prompt)) return void issues.push(`${at}: missing "prompt"`), null;
+    if (typeof item.solution !== "string") return void issues.push(`${at}: missing "solution" text`), null;
+    return { prompt: item.prompt as string, solution: item.solution };
+  }, problems);
+  if (raw.checkpoint !== undefined && !nonEmpty(raw.checkpoint)) problems.push('"checkpoint" must be non-empty text');
   let memorise: string[] = [];
   if (raw.memorise !== undefined) {
     if (!Array.isArray(raw.memorise) || raw.memorise.some((m) => !nonEmpty(m))) problems.push('"memorise" must be a list of text');
@@ -86,6 +93,8 @@ export function parseLessonFile(raw: unknown, topicId: string): Parsed<Lesson> {
       formulas,
       memorise,
       examples,
+      ...(raw.exercises !== undefined ? { exercises } : {}),
+      ...(raw.checkpoint !== undefined ? { checkpoint: raw.checkpoint as string } : {}),
     },
     problems,
   };
