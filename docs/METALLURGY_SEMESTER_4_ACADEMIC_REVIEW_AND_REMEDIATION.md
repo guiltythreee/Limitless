@@ -19,7 +19,7 @@ The six-course set is a substantial authored draft, not a syllabus-complete or i
 | Course | Review decision | Principal release blockers |
 |---|---|---|
 | MT251 — Transport Phenomena | Core text coverage expanded; selected engineering-design calculations added | Ergun correction, five-row Zukauskas inline/staggered heat-transfer selection, choked convergent-divergent nozzle mass-flow/exit-state design, finite-difference transient field and graphical McCabe–Thiele stage construction added; pressure-drop correlation selection, specialist vacuum-pump selection, gas-load/outgassing, participating-gas radiation, heat-exchanger sizing and real-stage efficiency remain |
-| MT252 — Phase Diagrams | Needs external reference and independent review | Hume–Rothery/intermediate-phase and ternary isopleth/reaction content added; real Cu–Ni reference/database, quantitative validation and independent review remain |
+| MT252 — Phase Diagrams | Reference/database discovery closed; quantitative model cross-check added; independent validation still open | Hume–Rothery/intermediate-phase and ternary isopleth/reaction content added; 35 wt% Ni teaching tie lines and pinned ORCHID Cu–Ni model boundaries recorded; DoITPoMS 20/40/60 wt% digitisation, independent pycalphad reproduction, sensitivity/closure checks and independent subject review remain |
 | MT253 — Principles of Extractive Metallurgy | Not ready | Halide metallurgy, magnesium, lead, ISP, cadmium recovery, nickel refining and deeper stoichiometry; P3's synthetic copper matte balance is now specified and closed, pending exact-head validation |
 | MT254 — X-ray Diffraction & Electron Microscopy | Not ready | Core text coverage expanded; licensed/original SEM/TEM/SAED imagery, deeper quantitative practice, exact-head validation and independent review remain |
 | MT255 — Instrumental Methods of Analysis | Not ready | Core theory and five-material project coverage expanded; validated quantitative datasets, P5 XPS fitting/charge-referencing validation, exact-head validation and independent review remain |
@@ -535,3 +535,25 @@ A post-remediation comparison of the authored MT251 exercise prompts against `do
 - MT251 L6 now applies the Torricelli/orifice relation to ladle teeming and integrates the variable-head drain equation for a constant-area bath. With the supplied steel density, 50 mm nozzle and `C_d=0.80`, initial flow is 8.52×10⁻³ m³ s⁻¹ (59.7 kg s⁻¹), and the head falls from 1.50 m to 0.30 m in 233.5 s (3.89 min). The model is explicitly limited: no changing discharge coefficient, nozzle erosion/clogging, slag entrainment, vortexing or nonuniform geometry.
 - Added an NPTEL orifice-flow reference. Regenerated MT251 L5 and L6 bundles; L5 has 14 formulas, L6 has 10, and both retain four theory sections, two worked examples, six exercises and a checkpoint. Regression and cold-solve keys updated.
 - Backup `backup/mt251-before-ladle-and-stage-efficiency-20261228` preserves the pre-increment head `cf8850e49e37eaba3ddb31a38410c8230f1dc392`. Exact-head generator and CI remain pending.
+
+
+## MT252 Cu–Ni reference and published CALPHAD model extraction — 28 December 2026
+
+The earlier “real Cu–Ni reference/database” discovery blocker is partly superseded by a traceable source and a published model-output extraction. This does not complete the experimental comparison or the independent calculation.
+
+### P2 — Reference-derived 35 wt% Ni cooling example
+
+- The Iowa State MAT E 2150 *Phase Equilibria 2* lecture notes (PDF page 65) show a 35 wt% Ni Cu–Ni equilibrium-cooling schematic. At state c, liquid = 32 wt% Ni and α = 46 wt% Ni; at state d, liquid = 24 wt% Ni and α = 43 wt% Ni. These are approximate teaching coordinates, not raw experimental data; the source does not provide the two tie-line temperatures.
+- The wt%-basis lever rule gives mass fractions: state c (f_{\alpha,m}=0.2143), (f_{L,m}=0.7857); state d (f_{\alpha,m}=0.5789), (f_{L,m}=0.4211). Converting the phase compositions to mole fraction and then converting phase masses to moles gives molar phase fractions 0.2162/0.7838 and 0.5827/0.4173 respectively.
+- Bulk 20/35/40/60 wt% Ni converts to (x_{Ni}=0.213013/0.368280/0.419207/0.618905), using (M_{Ni}=58.6934\;\mathrm{g\,mol^{-1}}) and (M_{Cu}=63.546\;\mathrm{g\,mol^{-1}}).
+- The independent DoITPoMS 20/40/60 wt% tie-line intersections, temperatures and graph-reading uncertainties remain to be digitised. Do not infer temperatures for the Iowa State state-c/state-d schematic.
+
+### P6 — Pinned ORCHID model and interpolated boundaries
+
+- TDB: `CuNi-92Mey-LB.tdb`, ORCHID `v2026.10` tag, SHA-256 `7e52adda858e302168ae26b5abfe17f4726ccbfaaff0880abcad5b38e3f559e1`; its header identifies S. an Mey (1992).
+- Published model data: ORCHID-Diagrams `v2026.10.1`, `phase-diagrams/sgte/CuNi-92Mey-LB.json`; metadata records pycalphad 0.11.2, status `ok`, 300–2500 K, and stable labels FCC_A1, LIQUID and FCC_A1+LIQUID.
+- The JSON's liquid and FCC_A1 boundary arrays were linearly interpolated against (x_{Ni}) after converting bulk wt% Ni to mole fraction. The resulting model liquidus/solidus pairs are: 20 wt% Ni, 1200.50/1164.07 °C; 35 wt% Ni, 1266.93/1216.70 °C; 40 wt% Ni, 1285.42/1233.86 °C; 60 wt% Ni, 1347.07/1305.74 °C.
+- The published JSON is a pycalphad-derived result and a useful model cross-check, **not an independent pycalphad run performed for this project**. Its metadata does not expose the calculation pressure or complete solver settings; a reproduction must establish and record these rather than assume them.
+- ORCHID `v2026.10.1` licensing/notice documents identify the SGTE binary collection as CC BY 4.0 and require attribution to B. Hallstedt (2025) and the original assessment. Cite S. an Mey (1992), Hallstedt (2025), ORCHID-Diagrams DOI `10.5281/zenodo.24909113` and ORCHID data DOI `10.5281/zenodo.24909111`.
+
+**Remaining gates:** independently digitise the DoITPoMS boundaries at 20/40/60 wt% Ni; execute a reproducible pycalphad calculation with explicit conditions; compare model and reference temperatures with uncertainty; verify phase and bulk-composition closure and phase-selection sensitivity; obtain independent Metallurgical Engineering review.
