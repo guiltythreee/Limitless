@@ -1983,3 +1983,14 @@ test("continuity from above retains its finite-first-measure hypothesis", () => 
   assert.equal(activeQuestionByKey["continuity:7"].key, "continuity:7");
   assert.equal(activeQuestions.filter((question) => question.lessonId === "continuity").length, 8);
 });
+
+test("continuity criterion states the probability-measure hypotheses explicitly", () => {
+  const lesson = lessons.find((candidate) => candidate.id === "continuity");
+  assert.ok(lesson, "missing continuity lesson");
+  assert.ok(lesson.body.some((paragraph) => paragraph.includes(
+    "Let P be a nonnegative, finitely additive set function on F with P(Ω) = 1"
+  )), "continuity-at-empty characterization must retain non-negativity and normalization");
+  assert.ok(!lesson.body.some((paragraph) => paragraph.includes(
+    "Let P be finitely additive with P(Ω) = 1."
+  )), "the incomplete probability-measure hypothesis must not return");
+});
