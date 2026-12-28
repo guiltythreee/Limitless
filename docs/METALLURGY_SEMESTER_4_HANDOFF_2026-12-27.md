@@ -171,7 +171,7 @@
 
 ## Follow-up checkpoint — 28 December 2026, after MT252 reference integration
 
-- Current PR #1597 head: `4671622c47f34b64df39813e3605c28e860663dd`. PR is open, ready for review (`draft=false`) and GitHub reports it mergeable. It has not been merged or deployed.
+- Code-bearing PR checkpoint: `9ebef0ef333eab494db32bdf600dc7c66197ffed`. The documentation-only commits described here advance the PR branch without changing application source or learner bundles. PR #1597 is open, ready for review (`draft=false`) and GitHub reports it mergeable; it has not been merged or deployed.
 - The seven commits after code-bearing head `9ebef0ef333eab494db32bdf600dc7c66197ffed` modify only four documentation files: the academic review, assessment/project briefs, handoff and project data pack. No application source, learner JSON bundle, generator or test code changed; the successful code-bearing CI therefore remains applicable.
 - The current-main comparison contains 44 changed paths and no Quant Trading paths. The PR's older 205-file listing includes paths already identical to current main; it is not the effective current-main diff.
 - The MT252-P2 project pack and brief now cite the DoITPoMS Cu–Ni reference diagram and include two approximate 35 wt% Ni tie-line examples from Iowa State University lecture notes. Lever-rule fractions (0.2143/0.7857 and 0.5789/0.4211) were recomputed and both close to 35.0 wt% Ni.
