@@ -1044,7 +1044,7 @@ li { margin: 0.22rem 0; }
 .course-mcq-feedback h4 { margin: .85rem 0 .35rem; font-size: .85rem; color: var(--mutedgold); }
 .course-mcq-feedback p,.course-mcq-feedback div { color: var(--dim); line-height: 1.6; }
 .course-practice-count { display: grid; gap: .2rem; text-align: right; }
-.course-practice-count small { color: var(--faint); font-size: .72rem; }
+.course-practice-count small { color: var(--faint); font-size: 12px; }
 @media (max-width: 620px) {
   .course-practice-header { align-items: flex-start; flex-direction: column; }
   .course-practice-count { text-align: left; }
