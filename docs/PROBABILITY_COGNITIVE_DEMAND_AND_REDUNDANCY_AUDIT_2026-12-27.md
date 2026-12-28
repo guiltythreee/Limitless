@@ -82,7 +82,7 @@ Potentially repetitive items require mathematical comparison of the solution pat
 
 ## Readiness statement
 
-Probability is **answer-key verified across the full current active bank**, but it is not yet certified study-ready. The twenty-two documented repetitive items have been retired. A full cognitive-demand, distractor, solution, exposition, and accessibility review is still required before calling the curriculum complete.
+Probability has substantial answer-key verification from the independently cold-solved pre-retirement bank and later scoped checks for additions, but the current 615-question bank has not received a fresh end-to-end cold-solve as a whole. It is not certified study-ready: a complete current-head review of cognitive demand, distractors, solutions, exposition, and accessibility is still required.
 
 
 ## First-pass bank classifications
