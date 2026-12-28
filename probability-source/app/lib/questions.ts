@@ -59,6 +59,7 @@ export const retiredQuestionKeys: ReadonlySet<string> = new Set([
   "generating-functions:7", // Poisson buyer thinning duplicates the retained explicit Poisson-thinning identity.
   "equally-likely:1", // two-person birthday collision is a small-parameter instance of the birthday-collision problem retained in Occupancy and Coupon Collecting.
   "equally-likely:9", // another two-dice prime-sum count repeats the sum-frequency enumeration already exercised by the retained dice-sum and three-dice counting questions.
+  "counting:2", // duplicates the exact five-person adjacent-pair block calculation already worked in the counting lesson; retain the general linear-adjacency probability theorem.
   "generating-functions:11", // numeric parity substitution duplicates the retained general parity-extraction identity at generating-functions:8.
 ]);
 
