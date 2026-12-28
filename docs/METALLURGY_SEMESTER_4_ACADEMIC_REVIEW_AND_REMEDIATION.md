@@ -18,12 +18,12 @@ The six-course set is a substantial authored draft, not a syllabus-complete or i
 
 | Course | Review decision | Principal release blockers |
 |---|---|---|
-| MT251 — Transport Phenomena | Core text coverage expanded; selected engineering-design calculations added | Ergun correction, five-row Zukauskas inline/staggered heat-transfer selection, choked convergent-divergent nozzle mass-flow/exit-state design, finite-difference transient field and graphical McCabe–Thiele stage construction added; pressure-drop correlation selection, specialist vacuum-pump selection, gas-load/outgassing, participating-gas radiation, heat-exchanger sizing and real-stage efficiency remain |
-| MT252 — Phase Diagrams | Needs external reference and independent review | Hume–Rothery/intermediate-phase and ternary isopleth/reaction content added; real Cu–Ni reference/database, quantitative validation and independent review remain |
-| MT253 — Principles of Extractive Metallurgy | Not ready | Halide metallurgy, magnesium, lead, ISP, cadmium recovery, nickel refining and deeper stoichiometry; P3's synthetic copper matte balance is now specified and closed, pending exact-head validation |
-| MT254 — X-ray Diffraction & Electron Microscopy | Not ready | Core text coverage expanded; licensed/original SEM/TEM/SAED imagery, deeper quantitative practice, exact-head validation and independent review remain |
-| MT255 — Instrumental Methods of Analysis | Not ready | Core theory and five-material project coverage expanded; validated quantitative datasets, P5 XPS fitting/charge-referencing validation, exact-head validation and independent review remain |
-| MT256 — Measurements and Control | Core text coverage expanded; practical/software validation pending | MATLAB/LabVIEW access and execution evidence, independent subject review, cohort confirmation and exact-head CI remain |
+| MT251 — Transport Phenomena | Core coverage and selected quantitative applications expanded; arithmetic checks passed | Full shell-side/mechanical exchanger design, equipment-specific vacuum-pump selection, model applicability and independent subject review remain |
+| MT252 — Phase Diagrams | Needs reference integration and independent review | A versioned open Cu–Ni CALPHAD assessment has been identified; pinning it in the project pack, running/reproducing the calculation, experimental comparison and independent review remain |
+| MT253 — Principles of Extractive Metallurgy | Not ready for academic release | Copper matte balance and electrorefining calculations are now specified and arithmetically checked; deeper lead/ISP, magnesium/halide and cadmium process treatment plus independent subject review remain |
+| MT254 — X-ray Diffraction & Electron Microscopy | Not ready for academic release | SAED numerical example is arithmetically checked; licensed/original SEM/TEM/SAED assets, further quantitative depth and independent subject review remain |
+| MT255 — Instrumental Methods of Analysis | Not ready for academic release | GC–MS, TGA–MS, AAS, AFM and XPS numerical examples are arithmetically checked; real instrument datasets, XPS fitting/charge-reference validation and independent subject review remain |
+| MT256 — Measurements and Control | Core text coverage expanded; practical/software validation pending | Local MATLAB/LabVIEW access and execution evidence plus independent subject review remain; 2025 curriculum applicability and exact-head CI have been confirmed |
 
 **Evidence limitation:** the 216 practice items were cold-solved by the author. This is an author self-audit, not independent subject review or independent cold-solvability certification. These findings do not claim external Metallurgical Engineering approval.
 
@@ -576,3 +576,20 @@ The following calculations were independently recomputed from the learner-facing
 - Its 29 associated pull-request workflow runs are terminal: 24 successful, 2 failed, 1 cancelled and 2 skipped. The two failures are earlier Agent PR evidence-gate attempts; the later evidence-gate run succeeded. Metallurgy regression, content regression, question-quality, Visual Guidelines Gate, Site Visual Quality Acceptance and Open-source tooling validation succeeded on this head.
 - The numerical recomputations above do not close the separate subject-review gate. The provisional outcomes, official course-scope/reference mapping, worked-example quality metadata, practical MATLAB/LabVIEW execution, and original/licensed microscopy and scanning-probe assets still require the review evidence described in this audit.
 - No merge, static-export publication or production Worker deployment is implied by this verification.
+
+
+## MT252 Cu–Ni reference discovery — 28 December 2026
+
+A reproducible open CALPHAD source has now been identified; the previous statement that no versioned Cu–Ni database had been found is superseded.
+
+- **ORCHID Cu–Ni system record, release 2026.10:** https://data.orchid-project.org/systems/CU-NI.html
+- **Candidate TDB:** `CuNi-92Mey-LB.tdb`, assessed by S. an Mey, “Thermodynamic re-evaluation of the Cu–Ni system,” *CALPHAD* 16 (1992), 255–260.
+- **SHA-256:** `7e52adda858e302168ae26b5abfe17f4726ccbfaaff0880abcad5b38e3f559e1`.
+- **Calculation provenance:** ORCHID reports binary phase diagrams calculated with pycalphad 0.11.2 from the SGTE binary collection (B. Hallstedt, *CALPHAD* 89 (2025), 102833; CC BY 4.0). ORCHID classifies these diagrams as **model** evidence, not experimental measurements. The phase registry lists LIQUID, FCC_A1, BCC_A2 and HCP_A3; the four published calculated diagrams report FCC_A1 and LIQUID as the stable phases over their stated ranges.
+- **Experimental/teaching cross-check:** the University of Cambridge DoITPoMS interactive Cu–Ni diagram (https://www.doitpoms.ac.uk/miclib/phase_diagrams.php?id=11) provides a real-system phase-diagram reference. Iowa State University MAT E 2150 lecture notes also show the Cu–Ni liquidus/solidus and illustrative tie-line compositions for a 35 wt% Ni cooling path (https://faculty.sites.iastate.edu/tec/files/inline-files/L16%20-%20Phase%20Equilibria%202.pdf, pp. 65–69). Those lecture-note readings are approximate teaching values, not a substitute for a traceable experimental evaluation.
+
+**What this closes:** a permitted, version-pinned Cu–Ni thermodynamic assessment is now available as a candidate for MT252-P6, with its original assessment and checksum recorded.
+
+**What remains:** the TDB must be pinned in the project pack with its attribution and exact file hash; the pycalphad calculation must be executed with the chosen components, phases, pressure, temperature/composition grid and software version recorded; phase-fraction/composition closure and sensitivity to phase selection must be checked; and the calculated diagram must be compared against a separately identified experimental/reference diagram. MT252-P2 still needs a documented, reproducible set of tie-line coordinates and composition basis. Do not describe the ORCHID calculated diagram as experimental data.
+
+The dated sections below preserve the state of work at their respective checkpoints. Where their earlier “pending” statements conflict with the 28 December validation addenda, the latest addendum and exact-head evidence take precedence. The overall academic-release decision remains **not approved** until independent subject review and the remaining course-specific evidence gates are completed.
