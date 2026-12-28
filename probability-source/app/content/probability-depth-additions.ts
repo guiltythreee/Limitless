@@ -917,14 +917,10 @@ const probabilityFoundationDepthAdditions: Record<string, Partial<Lesson>> = {
   },
   "events-operations": {
     body: [
-      "Set operations can be translated into indicator identities. For every outcome, 1_(A∩B)=1_A1_B, 1_(A∪B)=1_A+1_B−1_A1_B, and 1_(A\\B)=1_A(1−1_B). These are pointwise identities, so taking expectations converts them into probability identities without requiring independence.",
       "The symmetric difference A△B=(A\\B)∪(B\\A) is the event that exactly one of A and B occurs. Its two pieces are disjoint, giving P(A△B)=P(A)+P(B)−2P(A∩B). In particular, P(A△B)=0 means the two event indicators agree almost surely; it does not necessarily mean A and B are literally identical as sets.",
-      "For three events, inclusion–exclusion follows by adding their indicators and correcting for overlaps: P(A∪B∪C)=ΣP(Aᵢ)−ΣP(Aᵢ∩Aⱼ)+P(A∩B∩C). The triple intersection is added back because it was subtracted once too many after the pairwise corrections.",
-      "For any finite collection, the union bound P(⋃ᵢAᵢ)≤ΣᵢP(Aᵢ) follows by comparing indicators pointwise: 1_(⋃Aᵢ)≤Σ1_Aᵢ. No independence assumption is involved. The bound may be loose when events overlap heavily, but it remains valid under arbitrary dependence.",
-      "De Morgan's laws reverse unions and intersections under complements: (⋃ᵢAᵢ)ᶜ=⋂ᵢAᵢᶜ and (⋂ᵢAᵢ)ᶜ=⋃ᵢAᵢᶜ. Translate the verbal event before using a formula: 'none' is a complement of a union, 'at least one' is a union, and 'exactly one' is a symmetric-difference-type event."
+      "For complements of unions and intersections, use De Morgan’s laws from the dedicated De Morgan lesson. Translate the verbal event precisely before choosing a set operation: “none” is a complement of a union, “at least one” is a union, and “exactly one” is a symmetric-difference event."
     ],
     formulas: [
-      { label: "Indicator of a union", text: "1_(A∪B)=1_A+1_B−1_A1_B" },
       { label: "Symmetric difference", text: "P(A△B)=P(A)+P(B)−2P(A∩B)" },
       { label: "Three-event inclusion–exclusion", text: "P(A∪B∪C)=ΣP(Aᵢ)−ΣP(Aᵢ∩Aⱼ)+P(A∩B∩C)" },
       { label: "Union bound", text: "P(⋃ᵢAᵢ)≤ΣᵢP(Aᵢ)" }
@@ -932,20 +928,20 @@ const probabilityFoundationDepthAdditions: Record<string, Partial<Lesson>> = {
     examples: [
       {
         title: "Covariance of event indicators",
-        problem: "Suppose P(A)=0.55, P(B)=0.40 and P(A∪B)=0.75. Find Cov(1_A,1_B) and determine whether A and B are independent.",
+        problem: "Suppose P(A)=0.60, P(B)=0.50 and P(A∪B)=0.80. Find Cov(1_A,1_B) and determine whether A and B are independent.",
         steps: [
-          "Inclusion–exclusion gives P(A∩B)=0.55+0.40−0.75=0.20.",
+          "Inclusion–exclusion gives P(A∩B)=0.60+0.50−0.80=0.30.",
           "Since E[1_A]=P(A), E[1_B]=P(B), and 1_A1_B=1_(A∩B), the covariance is P(A∩B)−P(A)P(B).",
-          "Thus Cov(1_A,1_B)=0.20−(0.55)(0.40)=−0.02. The events are not independent because the intersection probability differs from the product 0.22."
+          "Thus Cov(1_A,1_B)=0.30−(0.60)(0.50)=0. The intersection equals the product of the marginals, so A and B are independent. For two events, zero covariance of their indicators is equivalent to independence."
         ]
       },
       {
         title: "A union bound without independence",
-        problem: "Twenty components each fail with probability 0.02. Their failures may be dependent. Give a guaranteed upper bound on the probability that at least one fails.",
+        problem: "Twelve components each fail with probability 0.025. Their failures may be dependent. Give a guaranteed upper bound on the probability that at least one fails.",
         steps: [
           "Let Fᵢ be the failure event of component i. The event of any failure is ⋃ᵢFᵢ.",
-          "The union bound applies under arbitrary dependence: P(⋃ᵢFᵢ)≤ΣᵢP(Fᵢ)=20(0.02)=0.40.",
-          "The expression 1−0.98²⁰ would require mutual independence and is not justified by the information supplied."
+          "The union bound applies under arbitrary dependence: P(⋃ᵢFᵢ)≤ΣᵢP(Fᵢ)=12(0.025)=0.30.",
+          "The expression 1−0.975¹² would require mutual independence and is not justified by the information supplied."
         ]
       }
     ]
