@@ -197,7 +197,7 @@ test("read-only production smoke resolves the exact deployed Worker version from
   assert.ok(!readOnlyProductionSmokeWorkflow.includes("e31fea6e-f3c8-4ad8-803e-7fdec205605f"),
     "the read-only smoke must not retain a stale hard-coded Worker version");
   const activeCheckpoint = projectTracker.split(/^## /m, 1)[0];
-  const currentWorkerLine = activeCheckpoint.split(/\r?\n/).find(line => line.startsWith("**Current production Worker:** `"));
+  const currentWorkerLine = activeCheckpoint.split("\n").find(line => line.startsWith("**Current production Worker:** "));
   assert.ok(currentWorkerLine && /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i.test(currentWorkerLine),
     "the active project-tracker checkpoint must record a valid current production Worker version");
 });
