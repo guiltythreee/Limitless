@@ -2017,7 +2017,7 @@ test("finite irreducible Markov-chain return-time items satisfy Kac identity and
   // Three-state chain: π = (1/4, 1/2, 1/4); from 0, first return takes 1 + E₁,
   // where E₁ = 1 + E₂/2 and E₂ = 1 + E₁, so E₁ = 3 and E₀⁺ = 4.
   assert.equal(threeState.options[threeState.answer], "4");
-  const e1 = 1 + (1 + 0) / 2 / (1 - 0.5);
+  const e1 = (1 + 0.5) / (1 - 0.5);
   assert.equal(e1, 3);
   assert.equal(1 + e1, 4);
 
