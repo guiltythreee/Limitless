@@ -45,8 +45,23 @@ try {
       });
       if (!response?.ok()) throw new Error("Subject route failed: HTTP " + (response?.status() ?? "no response"));
       await page.waitForLoadState("networkidle", { timeout: 12000 }).catch(() => {});
-      await page.getByRole("group", { name: "Study workspace navigation" }).getByRole("button", { name: "Study progress" }).click();
-      await page.getByRole("heading", { name: "Your Daily Goal" }).waitFor({ state: "visible", timeout: 10000 });
+      const workspace = page.getByRole("group", { name: "Study workspace navigation" });
+      await workspace.getByRole("button", { name: "Study progress" }).click();
+      const goalHeading = page.getByRole("heading", { name: "Your Daily Goal" });
+      try {
+        await goalHeading.waitFor({ state: "visible", timeout: 10000 });
+      } catch (error) {
+        const diagnostic = {
+          subject: subject.id,
+          url: page.url(),
+          pageTitle: await page.title(),
+          visibleText: (await page.locator("body").innerText()).slice(0, 5000),
+          browserErrors: errors,
+          workspaceText: await workspace.innerText().catch(() => "workspace unavailable"),
+        };
+        await page.screenshot({ path: path.join(outputDir, subject.id + "-navigation-failure.png"), fullPage: true }).catch(() => {});
+        throw new Error("Dashboard did not render after Study progress navigation: " + JSON.stringify(diagnostic) + "; " + error.message);
+      }
       await page.getByRole("heading", { name: "History of Qs Solved" }).waitFor({ state: "visible", timeout: 10000 });
       await page.getByRole("heading", { name: "Progress", exact: true }).waitFor({ state: "visible", timeout: 10000 });
 
