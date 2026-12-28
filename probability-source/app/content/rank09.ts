@@ -211,8 +211,8 @@ export const rank09: Lesson[] = [
 
   {
     id: "multinomials", rank: 9, title: "Repeated Items & Multinomials", minutes: 14,
-    description: "Count arrangements when some objects look identical, and splits into groups.",
-    objective: "Count distinct arrangements with repeated items, and divisions into labelled groups.",
+    description: "Count repeated-item arrangements and labelled group splits, then model category counts in IID trials.",
+    objective: "Derive multinomial counts, probabilities, moments, and conditional category splits.",
     body: [
       "What if some objects look the same? The word LEVEL has 5 letters, but swapping its two L’s, or its two E’s, gives the same word. If we treated every letter as different we would overcount.",
       "The method: first count as if every object were different (5! = 120 here). Each real arrangement was then counted once for every way of shuffling identical letters among themselves: 2! for the L’s and 2! for the E’s. Divide those out: 5! / (2! × 2! × 1!) = 30.",
