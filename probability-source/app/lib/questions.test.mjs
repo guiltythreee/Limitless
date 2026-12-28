@@ -32,7 +32,12 @@ test("event operations derives finite inclusion-exclusion without independence a
   assert.match(theory, /requires no independence assumptions/);
   assert.match(theory, /For three events this is P\(A∪B∪C\)/);
   assert.match(theory, /For an infinite sequence, do not substitute an infinite product or series without additional justification/);
+  assert.match(theory, /The union bound from indicators/);
+  assert.match(theory, /equality holds exactly when N≤1 almost surely/);
+  assert.match(theory, /P\(Aᵢ∩Aⱼ\)=0 for every i≠j/);
   assert.ok(lesson.formulas.some((formula) => formula.label === "Finite inclusion–exclusion"));
+  const axioms = lessons.find((candidate) => candidate.id === "axioms");
+  assert.ok(axioms.body.join("\\n").includes("The union bound underlies the Bonferroni correction"));
 });
 
 test("event operations keeps the applied inclusion-exclusion item and archives its formula-only repeat", () => {
