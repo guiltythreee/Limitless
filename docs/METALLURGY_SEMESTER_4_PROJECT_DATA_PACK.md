@@ -125,7 +125,7 @@ The ordinary lever rule applied to the wt% Ni endpoints gives **mass fractions**
 | c | 35 | 32 | 46 | 0.2143 | 0.7857 | 0.2162 | 0.7838 |
 | d | 35 | 24 | 43 | 0.5789 | 0.4211 | 0.5827 | 0.4173 |
 
-For state c, (f_{\alpha,m}=(35-32)/(46-32)=3/14); for state d, (f_{\alpha,m}=(35-24)/(43-24)=11/19). In each case (f_{L,m}=1-f_{\alpha,m}), and the mass-basis balance reproduces 35 wt% Ni.
+For state c, `f_alpha,m = (35-32)/(46-32) = 3/14`; for state d, `f_alpha,m = (35-24)/(43-24) = 11/19`. In each case `f_L,m = 1 - f_alpha,m`, and the mass-basis balance reproduces 35 wt% Ni.
 
 Convert a phase composition from mass fraction (w_{Ni}) to mole fraction using
 (x_{Ni}=(w_{Ni}/M_{Ni})/[w_{Ni}/M_{Ni}+(1-w_{Ni})/M_{Cu}]),
@@ -138,7 +138,7 @@ Bulk-composition conversion for the project alloys:
 
 | Bulk composition | 20 wt% Ni | 35 wt% Ni | 40 wt% Ni | 60 wt% Ni |
 | --- | ---: | ---: | ---: | ---: |
-| Mole fraction (x_{Ni}) | 0.2130 | 0.3683 | 0.4192 | 0.6189 |
+| Mole fraction x_Ni | 0.2130 | 0.3683 | 0.4192 | 0.6189 |
 
 The 20, 40 and 60 wt% Ni project intersections must still be digitised from the DoITPoMS diagram. Record the temperature, whether each composition is wt% or mole fraction, the phase-boundary endpoint, the graph scale and the reading uncertainty. These values are not supplied by the 35 wt% teaching schematic.
 
