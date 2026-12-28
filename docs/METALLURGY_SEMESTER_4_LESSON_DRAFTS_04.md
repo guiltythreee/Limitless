@@ -38,6 +38,12 @@ Thermal radiation is electromagnetic energy emitted by matter. For a small grey 
 `Q̇=εσA(T_s⁴-T_sur⁴)`,
 where `ε` is emissivity and `σ=5.670×10⁻⁸ W m⁻² K⁻⁴`. Absolute temperature in kelvin is required. Radiation rises strongly with temperature because of the fourth-power dependence. A real furnace may involve view factors, participating gases and multiple surfaces; the simple enclosure model is an estimate, not a full furnace radiation network.
 
+Combustion gases are participating media: `CO₂` and `H₂O` absorb and emit in molecular bands, so a single grey-surface relation does not represent the gas spectrum. The weighted-sum-of-grey-gases (WSGG) model replaces the spectrum with a clear window and several fictitious grey gases. For a uniform gas path,
+`ε_g=Σ_{i=1}^{N_g}a_{e,i}(T_g)[1-exp(-k_i p_gL)]`,
+where `p_g` is the sum of the participating-species partial pressures and `L` is the mean beam path. The clear-gas term has `k_0=0`; the clear and absorbing weights together sum to one. Emissivity weights depend on gas temperature. Gas absorptivity for incoming wall radiation is instead
+`α_g=Σ_{i=1}^{N_g}a_{a,i}(T_g,T_w)[1-exp(-k_i p_gL)]`,
+where `T_w` is the irradiation-source temperature; the absorptivity weights can depend on both gas and source temperatures. Therefore, do not set `α_g=ε_g` automatically when the wall and gas temperatures differ. For a uniform gas slab exchanging with a black wall of unit view factor, the simplified net gas-to-wall flux is `q''=ε_gσT_g⁴−α_gσT_w⁴`. Real furnace analysis additionally needs spatially varying gas temperature/composition, wall emissivity/view factors, soot or particle radiation where present, and a radiative-transfer solution. Use coefficients fitted for the actual gas mixture and temperature range; the coefficients in the practice exercise below are explicitly illustrative teaching data, not a literature fit.
+
 ### 4.4 Metallurgical applications and model selection
 
 Heat-transfer models support furnace sizing, refractory selection, casting cooling estimates, heat treatment and thermal protection. The dominant mechanism changes with the process: conduction through a refractory, convection to a cooling fluid and radiation across a hot furnace chamber can act simultaneously. Build a resistance network only when the physical paths and boundary conditions justify it.
@@ -60,6 +66,8 @@ Casting solidification time is often estimated with Chvorinov's rule `t_s=B(V/A)
 
 **Design references:** NPTEL, [*Process Design of Heat Exchanger*, Module 1](https://archive.nptel.ac.in/content/storage2/courses/103103027/pdf/mod1.pdf) (shell-and-tube thermal sizing and 1–2 LMTD correction); NPTEL, [*Heat Exchangers*, Module 8](https://archive.nptel.ac.in/content/storage2/courses/103103032/module8/lec35/1.html) (multipass LMTD correction and assumptions); and [*Heat Exchanger Design and Optimization*](https://www.intechopen.com/chapters/79390) (Kern-method shell-side relations). These support preliminary teaching calculations only; use the applicable TEMA/API requirements and a detailed mechanical design for real equipment.
 
+**Participating-gas radiation references:** [ANSYS CFX Theory Guide, §8.6.3](https://ansyshelp.ansys.com/public/Views/Secured/corp/v271/en/cfx_thry/cfxRadiWeig.html) (WSGG representation and `CO₂/H₂O` contributors); D.N. Trivic, “Modeling of 3-D non-gray gases radiation by coupling the finite volume method with weighted sum of gray gases model,” *International Journal of Heat and Mass Transfer* 47 (2004), 1367–1382, [doi:10.1016/j.ijheatmasstransfer.2003.09.027](https://doi.org/10.1016/j.ijheatmasstransfer.2003.09.027), especially Eqs. (19) and (22) for separate emissivity and irradiation-temperature-dependent absorptivity weights.
+
 Radiation between real surfaces requires emissivity, view factors and surface resistances. A radiation shield reduces net exchange by adding radiative resistance; multiple shields can reduce transfer further if their emissivity and geometry are known. Participating furnace gases can absorb and emit radiation, so a surface-to-surface grey enclosure model is not sufficient for every furnace. Use a gas-radiation model or validated furnace correlation where required.
 
 For a casting, latent heat released during solidification changes the energy balance. A simple sensible-heat cooling calculation cannot predict a solidification plateau unless latent heat and phase-change behaviour are included. For refractory design, conductivity can vary with temperature and porosity; a constant-`k` model should be labelled as an approximation. Report whether temperatures are surface, bulk-fluid or furnace-gas values.
@@ -75,6 +83,9 @@ For a casting, latent heat released during solidification changes the energy bal
 - Convection: `Q̇=hA(T_s-T_∞)`.
 - Dittus–Boelter (turbulent internal flow): `Nu=0.023Re^0.8Pr^n` (`n≈0.4` heating, `0.3` cooling; check applicability).
 - Grey-surface radiation to a large enclosure: `Q̇=εσA(T_s⁴-T_sur⁴)`.
+- WSGG gas emissivity: `ε_g=Σ_{i=1}^{N_g}a_{e,i}(T_g)[1-exp(-k_i p_gL)]` (clear gas: `k_0=0`; all weights sum to one).
+- WSGG gas absorptivity: `α_g=Σ_{i=1}^{N_g}a_{a,i}(T_g,T_w)[1-exp(-k_i p_gL)]`; evaluate irradiation weights at the source temperature.
+- Net WSGG flux to a black wall: `q''=ε_gσT_g⁴−α_gσT_w⁴`.
 - Critical insulation radius, cylinder: `r_c=k_ins/h`; sphere: `r_c=2k_ins/h`.
 - Semi-infinite solid surface-step solution: `(T−T_i)/(T_s−T_i)=erfc[x/(2√(α_t t))]`.
 - Explicit 1-D finite-difference Fourier number: `Fo=α_tΔt/(Δx)²` (simple scheme stable for `Fo≤1/2`).
@@ -149,8 +160,8 @@ At `25 s`, the near-surface node has cooled substantially while the insulated fa
 3. **A solid has `k=20 W m⁻¹ K⁻¹`, density `8000 kg m⁻³` and heat capacity `500 J kg⁻¹ K⁻¹`. Find thermal diffusivity.**  
    `α_t=20/(8000×500)=5.0×10⁻⁶ m² s⁻¹`.
 
-4. **A grey surface of area `1.0 m²` and emissivity `0.80` is at `800 K` inside a large enclosure at `300 K`. Estimate net radiative heat transfer using `σ=5.670×10⁻⁸ W m⁻² K⁻⁴`.**  
-   `Q̇=εσA(T_s⁴−T_sur⁴)=0.80(5.670×10⁻⁸)(1.0)(4.015×10¹¹)≈18,230 W=18.2 kW`. Use kelvin in the fourth-power relation.
+4. **Participating-gas radiation using supplied WSGG teaching coefficients.** A uniform `CO₂/H₂O` gas path has combined participating-gas partial pressure `p_g=0.20 bar` and mean beam length `L=1.0 m`. The gas is at `T_g=1200 K` and exchanges radiation with a black wall at `T_w=800 K`, with unit view factor. For this exercise only, use the following illustrative coefficients (they are not a published fit): clear-gas weight `a_e,0=0.30`; emissivity weights `a_e,1=0.25`, `a_e,2=0.45`; absorptivity weights for irradiation from the wall `a_a,0=0.25`, `a_a,1=0.35`, `a_a,2=0.40`; and absorption coefficients `k_0=0`, `k_1=0.50 (bar m)⁻¹`, `k_2=5.0 (bar m)⁻¹`. Calculate gas emissivity, gas absorptivity and net radiative heat flux to the wall. Use `σ=5.670×10⁻⁸ W m⁻² K⁻⁴`.**  
+   `p_gL=0.20 bar m`; the clear-gas term contributes zero because `k_0=0`. The emissivity weights sum to one and give `ε_g=0.25(1−e⁻⁰·¹)+0.45(1−e⁻¹)=0.3082`. The absorptivity weights also sum to one, but are evaluated for irradiation from the `800 K` wall: `α_g=0.35(1−e⁻⁰·¹)+0.40(1−e⁻¹)=0.2862`. Thus `q''=ε_gσT_g⁴−α_gσT_w⁴=0.3082(5.670×10⁻⁸)(1200⁴)−0.2862(5.670×10⁻⁸)(800⁴)=29.6 kW m⁻²` to the black wall. Do not replace `α_g` by `ε_g`: the irradiation source temperature changes the absorptivity weights. This idealised result excludes soot, scattering, nonuniform gas fields and wall-reflection effects.
 
 5. **An explicit one-dimensional finite-difference model uses `α_t=5.0×10⁻⁶ m² s⁻¹`, grid spacing `Δx=0.010 m` and time step `Δt=5.0 s`. Calculate the Fourier number and the maximum time step allowed by `Fo≤1/2`. Is the chosen step stable?**  
    `Fo=α_tΔt/(Δx)²=(5.0×10⁻⁶×5.0)/(0.010)²=0.25`. The maximum stable time step is `Δt_max=0.5(Δx)²/α_t=10.0 s`; the chosen `5.0 s` step satisfies the stability limit.
