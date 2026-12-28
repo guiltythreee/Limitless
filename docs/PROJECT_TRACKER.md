@@ -1,3 +1,11 @@
+# Release-state addendum — 28 December 2026
+
+**Main has advanced to** `dc51a430136e8d582981f14c13b584b81e230fe8` since the checkpoint below. The new mainline commit publishes the Linear Algebra export; current main now contains generated exports for all five modules (Probability, Logical Reasoning, Statistics, Linear Algebra and Metallurgy).
+
+A fresh Cloudflare release dispatch is associated with this exact main head: [run #52261092132](https://github.com/guiltythreee/Limitless/actions/runs/52261092132). At the latest inspection it was still pending, with no completed deployment result or production smoke evidence. Do not claim publication until this run completes and the live routes are checked.
+
+---
+
 # Current verified checkpoint — 28 December 2026 (Semester IV integration and release state)
 
 **Verified main:** `4343368c951b377597e18a1df23a55446decac69`. This checkpoint supersedes older Semester 4 handoff statements that PR #1597 remains open or that no integration has occurred.
