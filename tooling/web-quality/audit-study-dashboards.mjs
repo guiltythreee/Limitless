@@ -14,7 +14,8 @@ const page = await context.newPage();
 const failures = [];
 
 try {
-  await page.addInitScript((goals) => {
+  await page.goto(baseUrl, { waitUntil: "domcontentloaded" });
+  await page.evaluate((goals) => {
     for (const [key, goal] of Object.entries(goals)) {
       localStorage.setItem(key, JSON.stringify({
         completed: [], tests: [], attempts: [], rewardLedger: [],
@@ -25,7 +26,8 @@ try {
 
   for (const subject of subjects) {
     const errors = [];
-    page.on("pageerror", (error) => errors.push(error.message));
+    const onPageError = (error) => errors.push(error.message);
+    page.on("pageerror", onPageError);
     await page.goto(new URL(subject.path, baseUrl).href, { waitUntil: "networkidle" });
 
     const workspace = page.getByRole("group", { name: "Study workspace navigation" });
@@ -65,9 +67,10 @@ try {
 
     const chart = page.locator('section[aria-label="Qs Attempted"]');
     await chart.locator("svg g").first().hover();
-    await page.getByText("Easy", { exact: true }).waitFor();
+    await chart.locator(".pointer-events-none").getByText("Easy", { exact: true }).waitFor();
 
     assert.deepEqual(errors, [], subject.name + " has no uncaught browser errors");
+    page.off("pageerror", onPageError);
     console.log("PASS " + subject.name + ": goal persistence/isolation, period selection, chart hover");
   }
 } catch (error) {
