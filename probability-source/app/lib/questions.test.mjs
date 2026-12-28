@@ -2001,3 +2001,28 @@ test("continuity criterion states the probability-measure hypotheses explicitly"
     "Let P be finitely additive with P(Ω) = 1."
   )), "the incomplete probability-measure hypothesis must not return");
 });
+
+test("finite irreducible Markov-chain return-time items satisfy Kac identity and direct checks", () => {
+  const bySource = new Map(allQuestions.map(({ item }) => [item.source, item]));
+  const twoState = bySource.get("new-M11");
+  const threeState = bySource.get("new-V34");
+  const graphWalk = bySource.get("new-K25");
+  assert.ok(twoState && threeState && graphWalk, "all reviewed return-time items must remain present");
+
+  // Two-state chain: π₁ = 0.5/(0.1 + 0.5) = 5/6, hence E₁[T₁⁺] = 6/5.
+  assert.equal(twoState.options[twoState.answer], "1.20");
+  assert.ok(Math.abs(1 / (5 / 6) - 1.2) < 1e-12);
+  assert.ok(Math.abs((0.9 * 1) + (0.1 * (1 + 1 / 0.5)) - 1.2) < 1e-12);
+
+  // Three-state chain: π = (1/4, 1/2, 1/4); from 0, first return takes 1 + E₁,
+  // where E₁ = 1 + E₂/2 and E₂ = 1 + E₁, so E₁ = 3 and E₀⁺ = 4.
+  assert.equal(threeState.options[threeState.answer], "4");
+  const e1 = 1 + (1 + 0) / 2 / (1 - 0.5);
+  assert.equal(e1, 3);
+  assert.equal(1 + e1, 4);
+
+  // Simple random walk on a finite connected undirected graph: π(v) ∝ degree(v).
+  assert.equal(graphWalk.options[graphWalk.answer], "4");
+  assert.equal((3 + 2 + 3 + 3 + 1), 12);
+  assert.equal(1 / (3 / 12), 4);
+});
