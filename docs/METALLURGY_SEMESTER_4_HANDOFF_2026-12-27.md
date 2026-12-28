@@ -139,3 +139,11 @@
 - Added profile `Ra/Rq` formulae and ISO 21920-2:2021 reference; distinguished these from areal `Sa/Sq` under ISO 25178-2:2021. Retained tip convolution, force-deformation, filtering/evaluation-length and lateral calibration caveats.
 - Rebuilt MT255 L5, added regression assertions and updated cold-solve key. Structure remains 4 sections / 2 examples / 6 exercises; 9 formulas.
 - Backup `backup/mt255-before-afm-calibration-20261228` preserves head `b591ffa0e870a709d72cbd4ddbcc360eb29db608`. Remaining MT255 quantitative gap is AAS/hyphenated methods and independent review.
+
+
+## MT255 AAS standard-addition increment — 28 December 2026
+
+- MT255 L4 now includes the standard-addition method and a four-point synthetic Cu calibration for a matrix-rich steel digest. With 10.00 mL sample aliquots, 0–3 mL of 10.0 mg L⁻¹ standard, constant 25.00 mL final volume and absorbances 0.210–0.450, the line is `A=0.0800V_s+0.210`; x-intercept `−2.625 mL`; digest concentration `2.625 mg L⁻¹`.
+- Explicitly limits the correction to linear response and effectively constant matrix; it does not remove unresolved chemical/spectral interference or non-linearity.
+- Regenerated MT255 L4 learner bundle, added tests and updated cold-solve key. Backup `backup/mt255-before-aas-standard-addition-20261228` preserves head `f278280e6da6fbd740aa94bc788d0a6922e73ab9`.
+- MT255 AAS and AFM/XPS quantitative tasks now have concrete numerical coverage; remaining: hyphenated-method datasets, licensed/original visual assets and independent academic review.
