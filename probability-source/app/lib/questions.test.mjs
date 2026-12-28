@@ -218,6 +218,13 @@ test("martingale requires conditional expectations, not only constant unconditio
   assert.deepEqual(grade(item, [0]), { score: 0, status: "incorrect" });
 });
 
+test("conditional Poisson arrival times distinguish IID unordered times from ordered statistics", () => {
+  const item = allQuestions.map(({ item }) => item).find((candidate) => candidate.source === "new-N33");
+  assert.ok(item, "missing conditional Poisson-arrival question");
+  assert.match(item.explanation, /unordered arrival times are IID Uniform\(0, 1\)/);
+  assert.match(item.explanation, /ordered arrival times are their order statistics/);
+});
+
 test("Gamma-Poisson posterior prediction includes parameter uncertainty", () => {
   const item = questionByKey["bayesian-inference:9"].item;
   assert.equal(item.source, "new-BAYES-10");
