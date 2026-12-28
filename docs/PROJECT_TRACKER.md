@@ -4,6 +4,8 @@
 
 ## Metallurgy Semester 4 — repository state
 
+- Follow-up documentation PR #1657 was reopened after its first Agent PR evidence-gate failure. Root cause: the PR description lacked the required `## Reuse Decision` section; it now explicitly records `External candidates: none — local-only reuse decision` because no external software implementation/dependency is adopted. The rerun is queued at last check; do not treat it as passed until its job completes.
+
 - PR #1646, `feat(metallurgy): publish provisional Semester 4 2025 cohort`, is merged as `22a6736424700f7d5d9a7b7450f83f24cbad8661`. The six-course MT251–MT256 implementation is on main. Learner-facing pages retain the provisional academic-review notice and the 2025 admission-cohort restriction.
 - Superseded PR #1597 is closed unmerged. Do not revive or merge its stale branch.
 - Documentation follow-up PR #1657 is open from `docs/metallurgy-sem4-calphad-reference-20261228`. It updates the Cu–Ni project data pack, MT252 project briefs, academic review and handoff. It contains no application source, learner bundle, generator or test changes.
@@ -11,8 +13,8 @@
 
 ## Static exports and deployment gate
 
-- Merge-triggered builds created separate generated-output PRs: #1653 Statistics, #1654 Probability, #1655 Metallurgy and #1656 Linear Algebra. These PRs are not merged.
-- The automatic Cloudflare workflow (#52257604840) completed its static-export freshness check successfully, but the Worker/static-asset deployment, Worker-version capture and production-route verification steps were skipped. No production Worker deployment occurred.
+- Generated-output PRs #1653 Statistics, #1654 Probability, #1655 Metallurgy and #1656 Linear Algebra have all merged. Current main is `dc51a430136e8d582981f14c13b584b81e230fe8`.
+- The freshness-gated Cloudflare release workflow for this new mainline head is pending (run #52261092132 at last check). Do not claim production publication until its deployment, Worker-version capture and production-route verification steps have completed successfully.
 - Keep all four export PRs unmerged until the remaining academic and release gates are cleared. Merging them would make the export set fresh and could enable the automatic release workflow.
 
 ## MT252 Cu–Ni academic status
