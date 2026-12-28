@@ -1,5 +1,3 @@
-/** @jsxRuntime classic */
-/** @jsx h */
 
 type DayBar = { day: string; label: string; total: number; correct: number };
 
