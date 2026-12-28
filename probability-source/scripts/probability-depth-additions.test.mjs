@@ -216,7 +216,7 @@ test("stochastic-process additions preserve theorem assumptions and boundary cas
   assert.ok(poisson.body.some((p) => p.includes("successive inter-arrival times are IID exponential")));
   assert.ok(poisson.body.some((p) => p.includes("second raw moment")));
   assert.ok(martingales.body.some((p) => p.includes("Uniform integrability")));
-  assert.ok(martingales.body.some((p) => p.toLowerCase().includes("almost-sure finiteness")));
+  assert.ok(martingales.body.some((p) => p.includes("τ<∞ almost surely")));
   assert.ok(martingales.body.some((p) => p.includes("{τ≤n}∈Fₙ")));
   assert.ok(martingales.body.some((p) => p.includes("E[M_T|F_S]=M_S")));
   assert.ok(martingales.body.some((p) => p.includes("upgrades this almost-sure convergence to L¹ convergence")));
