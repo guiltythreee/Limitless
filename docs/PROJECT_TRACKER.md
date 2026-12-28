@@ -4392,3 +4392,11 @@ Branch `claude/probability-chapter-1`. All 15 sequence 09 lessons gained an open
 - Added NIST XPS Database and Caltech practical XPS fitting/charge-reference sources. Regenerated MT255 L5 bundle; retained 4 sections / 2 examples / 6 exercises; updated regression and cold-solve key.
 - Backup `backup/mt255-xps-audit-before-20261228` preserves pre-change head `aa1719e9ada26e2c27f9fe42d86d744fedab8156`. The two intended content edits were briefly written to the default branch because a branch argument was omitted; I immediately backed up that transient state and restored both main files to the exact pre-change blob SHAs. All intended edits are now on the PR branch only. No lasting main content difference.
 - Remaining MT255 work: quantitative hyphenated-method/AFM/AAS dataset validation and independent specialist review. Exact-head CI pending.
+
+
+### MT255 AFM calibration and roughness increment — 28 December 2026
+
+- Added AFM vertical-axis correction `C_z=h_std/h_meas`, profile `Ra` and `Rq` equations, and an 8-point leveled height profile tied to a 100.0 nm step standard measured as 98.0 nm.
+- Results: `C_z=1.0204`; uncorrected `Ra=1.000 nm`, `Rq=1.225 nm`; corrected `Ra=1.020 nm`, `Rq=1.250 nm`. The lesson distinguishes profile `Ra/Rq` (ISO 21920-2) from areal `Sa/Sq` (ISO 25178-2) and retains tip convolution, force deformation, filtering and lateral-calibration caveats.
+- Added ISO references and regression checks; regenerated MT255 L5 bundle. It retains 4 sections / 2 examples / 6 exercises, with 9 formula entries. Backup `backup/mt255-before-afm-calibration-20261228` preserves pre-AFM head `b591ffa0e870a709d72cbd4ddbcc360eb29db608`.
+- Remaining MT255 quantitative gap is AAS/hyphenated methods plus independent specialist review and visual-asset provenance.
