@@ -188,6 +188,8 @@ test("production smoke verifies EPUB reader, vendor licenses and offline app-she
 
 test("read-only production smoke resolves the exact deployed Worker version from the project tracker", () => {
   assert.ok(readOnlyProductionSmokeWorkflow.includes("Resolve exact deployed Worker version from Project Tracker"));
+  assert.ok(readOnlyProductionSmokeWorkflow.includes('"docs/PROJECT_TRACKER.md"'),
+    "changes to the active production Worker checkpoint must rerun the read-only smoke");
   assert.ok(readOnlyProductionSmokeWorkflow.includes("sed -n '1,/^## /p' docs/PROJECT_TRACKER.md"));
   assert.ok(readOnlyProductionSmokeWorkflow.includes("grep -m1 'Current production Worker:'"));
   assert.ok(!readOnlyProductionSmokeWorkflow.includes("grep -m1 'Deployed Worker version:'"),
@@ -200,15 +202,6 @@ test("read-only production smoke resolves the exact deployed Worker version from
   const currentWorkerLine = activeCheckpoint.split("\n").find(line => line.startsWith("**Current production Worker:** "));
   assert.ok(currentWorkerLine && /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i.test(currentWorkerLine),
     "the active project-tracker checkpoint must record a valid current production Worker version");
-});
-
-test("read-only Worker resolution is limited to the active tracker checkpoint", () => {
-  const activeCheckpoint = projectTracker.split(/^## /m, 1)[0];
-  const currentWorkerLine = activeCheckpoint.split(/\\r?\\n/).find(line => line.startsWith("**Current production Worker:** \`"));
-  assert.ok(currentWorkerLine, "the active checkpoint must declare the current production Worker");
-  assert.ok(readOnlyProductionSmokeWorkflow.includes("sed -n '1,/^## /p' docs/PROJECT_TRACKER.md"));
-  assert.doesNotMatch(readOnlyProductionSmokeWorkflow, /grep -m1 'Deployed Worker version:'/,
-    "historical deployment entries must not be used as the current Worker");
 });
 
 test("production smoke covers all six provisional 2025 Semester IV course routes", () => {
