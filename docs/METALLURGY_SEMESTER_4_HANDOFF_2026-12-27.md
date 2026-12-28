@@ -122,3 +122,12 @@
 - Added the relativistic wavelength formula, current ISO 25498:2025 reference, electron-diffraction reference and regression checks. The example states that two rings do not prove the phase; more reflections/zone-axis and independent composition/phase evidence are required.
 - Rebuilt MT254 L6 learner bundle; 4 sections / 2 examples / 6 exercises retained. Updated cold-solve key. Licensed/original SEM/TEM/SAED visual datasets remain a separate open requirement.
 - No merge or deployment pending exact-head CI and academic review.
+
+
+## MT255-P5 XPS consistency and fitting increment — 28 December 2026
+
+- MT255-P5 survey rows close exactly to 100 at.% each. High-resolution cues Al 2p 74.2 eV, O 1s 531.0 eV and C 1s 284.8 eV match elements present in both surveys; no Fe 2p component is justified.
+- Added O/Al ratios: cleaned 0.364; oxidised 0.938; 2.58× increase. This is an oxygen-enrichment trend, not proof of stoichiometric Al₂O₃. Peak-position cues are explicitly not treated as a full spectrum or a fitted chemical-state model.
+- Lesson 5 now covers background/line-shape/FWHM/component constraints and conditional C 1s charge referencing. Corrected sensitivity-factor notation, added NIST and Caltech references, replaced exercise 6 with the numerical survey consistency task, regenerated MT255 L5 and updated regression/cold-solve key.
+- Main was restored exactly to the pre-change blobs after two writes were accidentally sent to the default branch; the transient state is preserved at `backup/mt255-xps-accidental-main-state-20261228`. The actual feature changes are on `docs/metallurgy-semester-4-clean-20261226`.
+- Remaining MT255 tasks: quantitative hyphenated-method/AFM/AAS datasets and independent review. No merge/deployment.
