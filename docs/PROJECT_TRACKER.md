@@ -4348,3 +4348,12 @@ Branch `claude/probability-chapter-1`. All 15 sequence 09 lessons gained an open
 - The lesson explicitly does not claim shell-side Δp or complete mechanical design. Baffle geometry, clearances, shell-side friction-factor data, vibration/expansion and code checks remain required for real equipment.
 - Updated the generated MT251 L4 bundle and source regression; synchronized the L4 cold-solve answer. Backup: `backup/mt251-before-heat-exchanger-design-20261228` at `474b3141893a4b1582ff288d495e2969b0cecda5`.
 - Exact-head CI is pending; keep PR #1597 draft/unmerged/undeployed. Independent academic review and cohort applicability remain release gates.
+
+
+### MT251 Lesson 4 participating-gas radiation — 28 December 2026
+
+- Added WSGG theory for participating CO₂/H₂O gas, clear spectral window, sum-to-one weights, gas emissivity, source-temperature-dependent absorptivity and net gas-to-black-wall flux.
+- Replaced the grey-surface practice item with a bounded calculation using explicitly illustrative, non-literature-fit coefficients: ε_g = 0.3082; α_g = 0.2862 at an 800 K irradiation source; net flux = 29.6 kW m⁻².
+- Added ANSYS CFX and Trivic (2004) references; the exercise does not claim a full furnace radiative-transfer solution or real fitted coefficients.
+- MT251 L4 now has 25 formulas and retains 2 examples / 6 exercises. Bundle and regression updated; cold-solve key synchronized. Backup `backup/mt251-before-wsgg-radiation-20261228` preserves head `cef80ad902d6bbc28fa93566119ea8e09d178193`.
+- Exact-head CI/generator validation pending. Keep PR #1597 draft, unmerged and undeployed.
