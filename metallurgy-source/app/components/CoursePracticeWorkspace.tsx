@@ -122,7 +122,7 @@ export default function CoursePracticeWorkspace({
       <div className="course-practice-context">{current.lessonTitle}</div>
       <article className="course-practice-question">
         <div className="course-practice-prompt" dangerouslySetInnerHTML={{ __html: mdToHtml(current.prompt) }} />
-        <fieldset className="course-mcq-options">
+        <fieldset className="course-mcq-options" aria-label={courseCode + " question " + (index + 1) + " answer choices"}>
           <legend>Select one answer</legend>
           {current.options.map((option, optionIndex) => {
             const isSelected = selectedIndex === optionIndex;
