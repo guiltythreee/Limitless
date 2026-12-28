@@ -202,6 +202,15 @@ test("read-only production smoke resolves the exact deployed Worker version from
     "the active project-tracker checkpoint must record a valid current production Worker version");
 });
 
+test("read-only Worker resolution is limited to the active tracker checkpoint", () => {
+  const activeCheckpoint = projectTracker.split(/^## /m, 1)[0];
+  const currentWorkerLine = activeCheckpoint.split(/\\r?\\n/).find(line => line.startsWith("**Current production Worker:** \`"));
+  assert.ok(currentWorkerLine, "the active checkpoint must declare the current production Worker");
+  assert.match(readOnlyProductionSmokeWorkflow, /sed -n '1,\/\^## \/p' docs\\/PROJECT_TRACKER\\.md/);
+  assert.doesNotMatch(readOnlyProductionSmokeWorkflow, /grep -m1 'Deployed Worker version:'/,
+    "historical deployment entries must not be used as the current Worker");
+});
+
 test("production smoke covers all six provisional 2025 Semester IV course routes", () => {
   assert.ok(routesBlock, "production verifier must declare its route list");
   for (const course of ["mt251", "mt252", "mt253", "mt254", "mt255", "mt256"]) {
