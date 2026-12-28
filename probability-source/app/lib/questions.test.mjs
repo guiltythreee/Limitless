@@ -1318,6 +1318,10 @@ test("independent cold-solve audit covers probability axioms and countable addit
   const axiomsLesson = lessons.find(({ id }) => id === "axioms");
   assert.ok(axiomsLesson, "the axioms lesson is published");
   assert.match(axiomsLesson.objective, /countable additivity/);
+  assert.ok(axiomsLesson.body.some((paragraph) => /A probability space is a triple \(Ω, 𝓕, P\)/.test(paragraph)),
+    "the lesson must define the probability space and its measurable event collection");
+  assert.ok(axiomsLesson.formulas.some(({ label, text }) => label === "Axiom 3" && /⋃ₙAₙ/.test(text) && /ΣₙP\(Aₙ\)/.test(text)),
+    "the displayed third axiom must be countable additivity, not only its two-event special case");
   assert.ok(axiomsLesson.body.some((paragraph) => /for every sequence A₁,A₂,… of pairwise disjoint events/.test(paragraph)),
     "the introductory axioms lesson must state the countable, not merely finite, additivity axiom");
   assert.equal(activeQuestions.filter(({ lessonId }) => lessonId === "axioms").length, 11,
