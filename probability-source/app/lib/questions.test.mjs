@@ -197,12 +197,12 @@ test("Gamma-Poisson posterior prediction includes parameter uncertainty", () => 
 });
 
 test("the curated final bank covers every Probability lesson", () => {
-  assert.equal(activeQuestions.length, 618);
+  assert.equal(activeQuestions.length, 617);
   assert.equal(allQuestions.length, 666);
-  assert.equal(archivedQuestions.length, 48);
+  assert.equal(archivedQuestions.length, 49);
   assert.equal(new Set(activeQuestions.map(({ item }) => item.source)).size, 618);
   assert.equal(new Set(allQuestions.map(({ item }) => item.source)).size, 666);
-  assert.equal(activeQuestions.filter(({ item }) => !item.numericAnswer).length, 587);
+  assert.equal(activeQuestions.filter(({ item }) => !item.numericAnswer).length, 586);
   assert.equal(activeQuestions.filter(({ item }) => !!item.numericAnswer).length, 31);
   assert.equal(allQuestions.filter(({ item }) => !item.numericAnswer).length, 625);
   assert.equal(allQuestions.filter(({ item }) => !!item.numericAnswer).length, 41);
@@ -486,11 +486,11 @@ test("shrinking Uniform(0,1) intervals handle the initial support truncation", (
 
 
 test("the curated Probability bank has complete schemas and worked distractor rationales", () => {
-  assert.equal(activeQuestions.length, 618);
+  assert.equal(activeQuestions.length, 617);
   const numeric = activeQuestions.filter(({ item }) => item.numericAnswer);
   const multipleChoice = activeQuestions.filter(({ item }) => !item.numericAnswer);
   assert.equal(numeric.length, 31);
-  assert.equal(multipleChoice.length, 587);
+  assert.equal(multipleChoice.length, 586);
 
   for (const { item } of numeric) {
     assert.equal(item.options.length, 0, item.source);
@@ -1682,7 +1682,7 @@ test("Chapter 2 additions preserve every pre-existing question index", () => {
   assert.equal(archivedChapter2.filter((question) => question.item.numericAnswer).length, 2);
   assert.equal(archivedChapter2.filter((question) => !question.item.numericAnswer).length, 9);
   assert.equal(archivedQuestions.filter((question) => question.item.numericAnswer).length, 10);
-  assert.equal(archivedQuestions.filter((question) => !question.item.numericAnswer).length, 38);
+  assert.equal(archivedQuestions.filter((question) => !question.item.numericAnswer).length, 39);
   assert.equal(new Set(chapter2.map((question) => question.item.source)).size, 67);
   const expectedKeys = {
     "ch2-conditional-01": "conditional:19",
@@ -1710,7 +1710,7 @@ test("Chapter 2 additions preserve every pre-existing question index", () => {
   assert.equal(bySource.get("ch2-conditional-04"), "conditional:22");
   assert.equal(bySource.get("repair-348"), "bayes:0");
   assert.equal(bySource.get("bayes-foundations-b06"), "conditional-independence:11");
-  for (const key of ["conditional:15", "conditional:16", "conditional-independence:9", "conditional-independence:10", "conditional-independence:11", "total-probability:2", "total-probability:6", "total-probability:7", "total-probability:9", "bayes:5", "distributions:9", "gamma-beta-distributions:1", "negative-binomial:3", "negative-binomial:5", "random-variables:3", "bayesian-inference:1", "simpson-prosecutor:1", "simpson-prosecutor:12", "simpson-prosecutor:14", "occupancy-coupon:1", "occupancy-coupon:11", "occupancy-coupon:14", "occupancy-coupon:3", "bayes:2", "gamblers-ruin:1", "events-operations:6", "probability-counting:5", "de-morgan:11", "de-morgan:4", "probability-counting:0", "exhaustive-partitions:5", "axioms:8", "axioms:11", "random-permutations:7", "generating-functions:2", "generating-functions:3", "generating-functions:4", "generating-functions:5", "generating-functions:6", "generating-functions:7", "generating-functions:11", "equally-likely:1", "equally-likely:9"]) {
+  for (const key of ["conditional:15", "conditional:16", "conditional-independence:9", "conditional-independence:10", "conditional-independence:11", "total-probability:2", "total-probability:6", "total-probability:7", "total-probability:9", "bayes:5", "distributions:9", "gamma-beta-distributions:1", "negative-binomial:3", "negative-binomial:5", "random-variables:3", "bayesian-inference:1", "simpson-prosecutor:1", "simpson-prosecutor:12", "simpson-prosecutor:14", "occupancy-coupon:1", "occupancy-coupon:11", "occupancy-coupon:14", "occupancy-coupon:3", "bayes:2", "gamblers-ruin:1", "events-operations:6", "events-operations:7", "probability-counting:5", "de-morgan:11", "de-morgan:4", "probability-counting:0", "exhaustive-partitions:5", "axioms:8", "axioms:11", "random-permutations:7", "generating-functions:2", "generating-functions:3", "generating-functions:4", "generating-functions:5", "generating-functions:6", "generating-functions:7", "generating-functions:11", "equally-likely:1", "equally-likely:9"]) {
     assert.ok(retiredQuestionKeys.has(key));
     assert.equal(activeQuestions.some((question) => question.key === key), false);
     assert.equal(activeQuestionByKey[key], undefined);
