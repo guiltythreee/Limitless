@@ -179,13 +179,13 @@ test("Gamma-Poisson posterior prediction includes parameter uncertainty", () => 
 
 test("the curated final bank covers every Probability lesson", () => {
   assert.equal(activeQuestions.length, 617);
-  assert.equal(allQuestions.length, 661);
-  assert.equal(archivedQuestions.length, 44);
+  assert.equal(allQuestions.length, 663);
+  assert.equal(archivedQuestions.length, 46);
   assert.equal(new Set(activeQuestions.map(({ item }) => item.source)).size, 617);
-  assert.equal(new Set(allQuestions.map(({ item }) => item.source)).size, 661);
+  assert.equal(new Set(allQuestions.map(({ item }) => item.source)).size, 663);
   assert.equal(activeQuestions.filter(({ item }) => !item.numericAnswer).length, 586);
   assert.equal(activeQuestions.filter(({ item }) => !!item.numericAnswer).length, 31);
-  assert.equal(allQuestions.filter(({ item }) => !item.numericAnswer).length, 620);
+  assert.equal(allQuestions.filter(({ item }) => !item.numericAnswer).length, 622);
   assert.equal(allQuestions.filter(({ item }) => !!item.numericAnswer).length, 41);
 });
 
@@ -1224,22 +1224,27 @@ test("independent cold-solve audit covers the counting and arrangement lesson", 
 });
 
 
-test("independent cold-solve audit covers the combinations and card-counting lesson", () => {
+test("independent cold-solve audit covers combinations and finite-population sampling", () => {
   const items = new Map(allQuestions.map(({ item }) => [item.source, item]));
   const expectedKeys = {
-    E67: 2, E66: 2, "new-CB1": 3, M8: 0,
-    M32: 3, M33: 0, M37: 2, "new-CB2": 0, "new-CB3": 2
+    E66: 2, M8: 0, M32: 3, M33: 0, M37: 2, "new-CB2": 0, "new-CB3": 2,
+    "new-CB-PROOF-01": 2, "new-CB-APP-01": 2
   };
   for (const [source, answer] of Object.entries(expectedKeys)) {
     assert.ok(items.has(source), source + " must remain in the active bank");
     assert.equal(items.get(source).answer, answer, source + " independently derived answer");
+  }
+  for (const [key, source] of [["combinations:0", "E67"], ["combinations:2", "new-CB1"]]) {
+    assert.equal(retiredQuestionKeys.has(key), true);
+    assert.equal(questionByKey[key].item.source, source);
+    assert.equal(activeQuestionByKey[key], undefined);
+    assert.equal(archivedQuestions.some(({ key: archivedKey }) => archivedKey === key), true);
   }
   const choose = (n, k) => {
     let v = 1;
     for (let i = 1; i <= k; i++) v = v * (n - i + 1) / i;
     return v;
   };
-  assert.ok(Math.abs(12 / 51 - 4 / 17) < 1e-12);
   assert.equal(choose(3, 1) * choose(2, 1) / choose(5, 2), 3 / 5);
   assert.ok(Math.abs(choose(4, 2) * choose(48, 3) / choose(52, 5) - 0.0399) < 0.0001);
   assert.ok(Math.abs(choose(13, 5) * 4 ** 5 / choose(52, 5) - 0.5071) < 0.0001);
@@ -1247,6 +1252,16 @@ test("independent cold-solve audit covers the combinations and card-counting les
   assert.equal(choose(6, 3) / 6 ** 3, 5 / 54);
   assert.ok(Math.abs(choose(13, 2) * choose(39, 3) / choose(52, 5) - 0.274) < 0.001);
   assert.ok(Math.abs(13 ** 4 / choose(52, 4) - 0.1055) < 0.001);
+  const N = 30, m = 6, p = m / N;
+  const cov = (m * (m - 1)) / (N * (N - 1)) - p ** 2;
+  assert.ok(Math.abs(cov + p * (1 - p) / (N - 1)) < 1e-14);
+  assert.ok(Math.abs(m * p * (1 - p) * (N - m) / (N - 1) - 4.9655172413793105) < 1e-12);
+  const total = choose(30, 6);
+  const favourable = total - choose(22, 6) - choose(23, 6) + choose(18, 6);
+  assert.equal(total, 593775);
+  assert.equal(favourable, 436779);
+  assert.equal(favourable / total, 6933 / 9425);
+  assert.ok(Math.abs(favourable / total - 0.7355968169761273) < 1e-14);
 });
 
 
