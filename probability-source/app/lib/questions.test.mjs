@@ -1324,6 +1324,9 @@ test("independent cold-solve audit covers probability axioms and countable addit
     "the displayed third axiom must be countable additivity, not only its two-event special case");
   assert.ok(axiomsLesson.body.some((paragraph) => /for every sequence A₁,A₂,… of pairwise disjoint events/.test(paragraph)),
     "the introductory axioms lesson must state the countable, not merely finite, additivity axiom");
+  assert.ok(axiomsLesson.body.some((paragraph) => /two-event special case of additivity requires disjoint events/.test(paragraph)),
+    "the applied example must distinguish the finite special case from countable additivity");
+  assert.doesNotMatch(axiomsLesson.body.join(" "), /Even three rules|Axiom 3 only applies to events/);
   assert.equal(activeQuestions.filter(({ lessonId }) => lessonId === "axioms").length, 11,
     "the active Axioms bank and its cognitive-demand audit must reconcile");
   assert.deepEqual(
