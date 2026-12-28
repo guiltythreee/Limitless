@@ -27,7 +27,7 @@ test("every published Probability lesson is represented exactly once in the cove
 test("event operations derives finite inclusion-exclusion without independence assumptions", () => {
   const lesson = lessons.find((candidate) => candidate.id === "events-operations");
   assert.ok(lesson, "missing Event Operations lesson");
-  const theory = lesson.body.join("\\n");
+  const theory = lesson.body.join("\n");
   assert.match(theory, /Finite inclusion–exclusion, derived/);
   assert.match(theory, /requires no independence assumptions/);
   assert.match(theory, /For three events this is P\\(A∪B∪C\\)/);
