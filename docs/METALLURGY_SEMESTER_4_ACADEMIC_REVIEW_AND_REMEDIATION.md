@@ -561,7 +561,7 @@ The earlier “real Cu–Ni reference/database” discovery blocker is partly su
 
 ### Experimental-source quality correction — 28 December 2026
 
-The previous draft treated the DoITPoMS Cu–Ni phase diagram as the independent quantitative reference. That was too strong. DoITPoMS explicitly states that its phase diagrams are for teaching and should not be relied on as primary scientific data. It remains useful as a pedagogical visual only.
+The previous draft treated the DoITPoMS Cu–Ni phase diagram as the independent quantitative reference. That was too strong. DoITPoMS's [Micrograph Library notice](https://www.doitpoms.ac.uk/miclib/about.php) explicitly states that its phase diagrams are for educational purposes and should not be relied on for scientific or mission-critical use. It remains useful as a pedagogical visual only.
 
 A better primary benchmark has been identified: Ananthasivan et al. (2009), *Journal of Alloys and Compounds* 468, 275–279, DOI 10.1016/j.jallcom.2007.12.075. The paper experimentally determined Cu–Ni solidus/liquidus across the composition range and reports ±2 K temperature uncertainty; full numeric tables are not accessible in the publisher abstract/ResearchGate metadata retrieved during this review. Do not invent the 20/40/60 wt% values; obtain the full paper or a digitizable author/publisher figure.
 
