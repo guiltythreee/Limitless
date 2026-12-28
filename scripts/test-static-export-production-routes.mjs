@@ -334,6 +334,7 @@ test("docs-only and release-dispatch contract changes do not request a redundant
     "GEMINI.md",
     "README.md",
     ".github/workflows/dispatch-cloudflare-deploy.yml",
+    ".github/workflows/read-only-production-smoke.yml",
     "scripts/test-static-export-production-routes.mjs",
     "scripts/verify-static-assets-production.mjs",
   ], "only repository documentation, agent instructions and release-dispatch test/policy files may be ignored");
