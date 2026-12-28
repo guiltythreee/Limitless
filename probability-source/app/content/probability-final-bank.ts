@@ -1497,6 +1497,23 @@ export const finalQuizBank: Record<string, QuizItem[]> =
       "difficulty": "medium",
       "source": "new-W08"
     }
+,
+    {
+      "question": "For n independent categorical trials, let N_a and N_b count two distinct categories with probabilities p_a and p_b. Which identity holds for their covariance?",
+      "options": ["−n p_a p_b", "−p_a p_b", "n p_a p_b", "0"],
+      "answer": 0,
+      "explanation": "Write N_a=Σᵣ Iᵣ and N_b=Σᵣ Jᵣ, where Iᵣ and Jᵣ mark categories a and b on trial r. For the same trial, IᵣJᵣ=0, so Cov(Iᵣ,Jᵣ)=0−p_ap_b=−p_ap_b. Indicators from different trials are independent, so their cross-covariances vanish. Summing the n same-trial terms gives Cov(N_a,N_b)=−n p_a p_b. The negative sign expresses competition between distinct categories in a fixed number of trials. The identity assumes independent trials with the same category probabilities.",
+      "difficulty": "hard",
+      "source": "new-MULT-PROOF-01"
+    },
+    {
+      "question": "An execution system records each of 12 independent orders as a maker fill, a taker fill, or no fill, with probabilities 0.20, 0.30, and 0.50. Given that exactly 5 orders were filled, what is the probability that exactly 3 were maker fills and 2 were taker fills?",
+      "options": ["0.2304", "0.3456", "0.1200", "0.4608"],
+      "answer": 0,
+      "explanation": "Condition on an order being filled. Its conditional probability of being a maker fill is 0.20/(0.20+0.30)=0.4, and of being a taker fill is 0.6. Given that five orders were filled, their maker/taker labels therefore have a Binomial(5,0.4) count. The required probability is C(5,3)(0.4)^3(0.6)^2=10×0.064×0.36=0.2304. Conditioning on the total filled count removes the no-fill category; using 0.2 and 0.3 directly would fail to renormalise the two remaining categories.",
+      "difficulty": "hard",
+      "source": "new-MULT-APP-01"
+    }
   ],
   "mutually-exclusive": [
     {
