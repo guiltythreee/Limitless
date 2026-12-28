@@ -1196,21 +1196,31 @@ test("independent cold-solve audit covers occupancy and coupon-collector assessm
 test("independent cold-solve audit covers the counting and arrangement lesson", () => {
   const items = new Map(allQuestions.map(({ item }) => [item.source, item]));
   const expectedKeys = {
-    E24: 3, "new-C01": 1, "new-C02": 0, "new-C03": 2,
+    E24: 3, "new-C01": 1, "new-C03": 2,
     E69: 2, E45: 3, M23: 1, M24: 1,
     "priority-count-01": 1, "priority-count-02": 1,
-    "priority-count-03": 1, "priority-count-04": 1
+    "priority-count-03": 1, "priority-count-04": 1,
+    "new-COUNT-PROOF-01": 1, "new-COUNT-APP-01": 1
   };
   for (const [source, answer] of Object.entries(expectedKeys)) {
     assert.ok(items.has(source), source + " must remain in the active bank");
     assert.equal(items.get(source).answer, answer, source + " independently derived answer");
   }
+  assert.equal(retiredQuestionKeys.has("counting:2"), true);
+  assert.equal(questionByKey["counting:2"].item.source, "new-C02");
+  assert.equal(activeQuestionByKey["counting:2"], undefined);
+  assert.equal(archivedQuestions.some(({ key }) => key === "counting:2"), true);
   assert.equal((4 * 3 * 2) / 4 ** 3, 3 / 8);
   assert.equal(26 * 25 * 24 * 10 * 9, 1404000);
   assert.equal(4 * 8 * 7 * 8 + 9 * 8 * 7, 2296);
   assert.ok(Math.abs(1 - (6 * 5 * 4) / (8 * 7 * 6) - 9 / 14) < 1e-12);
   assert.equal(2 * 24, 48);
   assert.equal(1 / (5 - 1), 0.25);
+  assert.equal((2 * factorial(5)) / factorial(6), 1 / 3);
+  assert.equal(2 * factorial(5) / 2, 120); // A/E adjacent in TRADER.
+  assert.equal((factorial(6) / 2 - 2 * factorial(5) / 2) / 2, 120); // Non-adjacent and T before D.
+  assert.equal(2 * factorial(4) / factorial(5), 2 / 5); // General adjacency probability for n=5.
+  function factorial(n) { return n <= 1 ? 1 : n * factorial(n - 1); }
 });
 
 
