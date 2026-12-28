@@ -230,7 +230,7 @@ for (const topic of ["TGA–MS", "GC–MS", "heated transfer line", "Δv=±1", "
   assert.ok(mt255BundleText.includes(topic.toLowerCase()), "MT255 learner bundle must include " + topic);
 }
 assert.ok(mt255Bundle.l2.sections.some((section) => section.body.includes("TGA–MS") && section.body.includes("transfer delay") && section.body.includes("GC–MS")), "MT255 must teach hyphenated-method coupling and interpretation limits");
-for (const name of ["GC–MS internal-standard calibration", "Stoichiometric gas mass from a 1:1 solid decomposition"]) assert.ok(mt255Bundle.l2.formulas.some((formula) => formula.name === name), "MT255 hyphenated-method formula sheet must include " + name);
+for (const name of ["GC–MS internal-standard calibration", "Stoichiometric gas mass for a one-to-one solid decomposition"]) assert.ok(mt255Bundle.l2.formulas.some((formula) => formula.name === name), "MT255 hyphenated-method formula sheet must include " + name);
 const mt255GcMs = mt255Bundle.l2.exercises[4];
 assert.ok(mt255GcMs.prompt.includes("10.00 mL") && mt255GcMs.prompt.includes("0.520") && mt255GcMs.solution.includes("8.00 mg L⁻¹"), "MT255 GC–MS practice must calculate internal-standard concentration and undo dilution");
 const mt255TgaMs = mt255Bundle.l2.exercises[5];
