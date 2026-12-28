@@ -563,16 +563,20 @@ The two additions are mathematically substantive rather than cosmetic. The finit
 
 The two uniform-interval limits are retained because one approaches the whole support while the other shrinks to a null set; they illustrate opposite continuity behaviours. The new counterexample makes the finite-first-measure assumption explicit: on ℝ, Bₙ=[n,∞) decreases to ∅ while λ(Bₙ)=∞ for every n. This does not contradict continuity of probability, where P(B₁)≤1 makes the hypothesis automatic.
 
-### Counting principles and arrangements — 12 active items
+### Counting principles and arrangements — 13 active items
 
 | Demand category | Count | Evidence/examples |
 |---|---:|---|
-| Conceptual understanding | 0 | No standalone conceptual item. |
-| Routine foundations | 6 | Ordered strings, no-repetition PINs, adjacency in a row, relative order by symmetry, and basic circular adjacency. |
-| Multi-step reasoning | 6 | Adjacent-person block counting, derangements, circular non-adjacency, parity-constrained codes, committee inclusion, and conditional repeated-letter arrangements. |
-| Unfamiliar applications | 0 | No separate unfamiliar application. |
-| Proofs/counterexamples | 0 | No standalone proof/counterexample item. |
-| Mixed advanced | 0 | No mixed advanced item. |
+| Conceptual understanding | 0 | No standalone conceptual-only item. |
+| Routine foundations | 6 | Ordered strings, no-repetition PINs, linear adjacency probability at a small n, relative-order symmetry, and circular adjacency. |
+| Multi-step reasoning | 5 | Derangements, circular non-adjacency, parity-constrained codes, committee inclusion, and conditional repeated-letter arrangements. |
+| Unfamiliar applications | 1 | TRADER arrangements combine repeated-letter multiplicity, a non-adjacency complement, and a precedence symmetry. |
+| Proofs/counterexamples | 1 | General theorem: two specified objects are adjacent with probability 2/n in a uniformly random linear permutation, proved by a block bijection. |
+| Mixed advanced | 0 | No separate mixed-advanced item. |
+
+The former new-C02 five-person block-counting question was retired because it repeated the lesson's worked example with only renamed people. Its stable historical key remains resolvable. The general adjacency theorem is retained as a proof task because it asks for the count for arbitrary n and distinguishes linear from circular arrangements.
+
+The TRADER application was independently checked: 360 visible strings in total; 120 with A/E adjacent; 240 with A/E non-adjacent; exactly half of those have T before D, giving 120. The R multiplicity is divided out in both the unrestricted and block counts, and swapping T and D is a fixed-point-free bijection on the non-adjacent subset.
 
 ### Combinations and sampling without replacement — 9 active items
 
@@ -1045,3 +1049,14 @@ Current proportions are approximately **15.8% conceptual, 32.8% routine, 39.9% m
 - The Core bank now has **348** questions: 55 conceptual, 114 routine, 139 multi-step, 14 unfamiliar applications, 9 proofs/counterexamples, and 17 mixed advanced.
 - Catalogue after this addition: **659 historical**, **616 active** (585 MCQ, 31 numeric-response), **43 archived** (33 MCQ, 10 numeric-response).
 - Added a regression check for the new source ID, answer key, stated finite-measure hypothesis and stable key. Exact-head CI remains the validation gate.
+
+
+### Counting and arrangement lesson redesign — 28 December
+- Retired counting:2 / new-C02 without replacement: its five-person adjacent-pair block count was already presented in the lesson's worked example, so it added no new reasoning demand. Historical key resolution is preserved.
+- Expanded the lesson theory with the block-count derivation for linear and circular adjacency and the equal-fibre correction required when identical objects are labelled temporarily.
+- Added new-COUNT-PROOF-01, proving the general linear adjacency probability 2/n by counting 2(n−1)! favourable permutations among n! total permutations.
+- Added new-COUNT-APP-01, a repeated-letter arrangement problem combining multiplicity correction, an adjacency complement and a precedence symmetry. Independent count: 120.
+- Counting/arrangements bank: 13 active — 6 routine, 5 multi-step, 1 unfamiliar application, 1 proof/counterexample.
+- Catalogue now reconciles to **661 historical**, **617 active** (586 MCQ, 31 numeric), and **44 archived** (34 MCQ, 10 numeric).
+- Core bank now has **349** questions: 55 conceptual, 114 routine, 138 multi-step, 15 unfamiliar applications, 10 proofs/counterexamples and 17 mixed advanced (15.8%, 32.7%, 39.5%, 4.3%, 2.9%, 4.9%). This remains far from the target distribution; this local section improvement is not a readiness certification.
+- PR #1589 remains draft and unmerged. No rebase, merge, deployment, migration or production publication was initiated.
