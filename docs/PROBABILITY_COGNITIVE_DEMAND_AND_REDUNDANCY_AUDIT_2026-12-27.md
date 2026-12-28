@@ -1139,3 +1139,22 @@ Current proportions are approximately **15.8% conceptual, 32.8% routine, 39.9% m
 - Added `new-SAMPLESPACE-OBSERVATION-01`, a multi-step observation-model application using a total-fill dashboard, where the event of at least two fills is recoverable and its probability is derived as 7/24, and `new-SAMPLESPACE-FIBRE-PROOF-01`, proving the necessary-and-sufficient complete-fibre criterion.
 - The active section now has **10 questions** after one retirement and two additions: the section now contains a distinct observation-modelling application and a proof-level criterion rather than another elementary dice count. The new proof and application are not a claim that the entire section or Probability curriculum is study-ready.
 - Catalogue after the additions/retirement: **666 historical**, **617 active** (586 MCQ, 31 numeric-response), and **49 archived** (39 MCQ, 10 numeric-response). This is the source-derived count after the Event Operations redundancy retirement; exact-head CI is required before treating the regression changes as validated.
+
+## Event Operations targeted review — 28 December 2026
+
+The active bank was reviewed item by item after comparing its two three-event inclusion–exclusion questions. The formula-only probability substitution at `events-operations:7` (`priority-event-02`) is now archived; the count-based application at `events-operations:4` (`new-R11`) remains the canonical three-set calculation. The archived array position and stable key are preserved for historical attempts.
+
+The ten active items have this first-pass cognitive-demand classification:
+
+| Demand category | Count | Active keys and reasoning evidence |
+|---|---:|---|
+| Conceptual understanding | 4 | `events-operations:0` (subset/intersection relation); `:5` (mutual exclusivity versus independence); `:8` (why set-difference additivity needs no independence); `:10` (indicator sum as a count). |
+| Routine foundations | 2 | `:1` (two-set inclusion–exclusion in a finite population); `:3` (probability of a set difference under containment). |
+| Multi-step reasoning | 3 | `:2` (recover intersection, derive exactly-one probability, then condition); `:4` (three-set inclusion–exclusion with pairwise and triple overlap); `:9` (recover the intersection and derive covariance of indicators). |
+| Unfamiliar applications | 1 | `:11` (apply the union bound to potentially dependent component failures and distinguish a guaranteed bound from an independence formula). |
+| Proofs and counterexamples | 0 | No standalone proof or counterexample item in this bank. The lesson's finite inclusion–exclusion derivation is exposition, not an assessed proof question. |
+| Mixed advanced | 0 | No item integrates multiple advanced topics at the level required by this category. |
+
+The answer keys were independently recomputed: the two-set counts give 10 students taking neither; the conditional exactly-one probability is (5/6); the contained set difference is (0.2); the three-set union count is 87; the mutually exclusive complement is (0.1); the indicator covariance is (-0.02); and the union bound is (0.4). The remaining conceptual items were checked against their event identities and indicator definitions. Each retained distractor corresponds to a recognizable error (double-counting, omitting the triple-overlap correction, confusing conditional with unconditional probability, imposing independence without evidence, or confusing an indicator with its expectation).
+
+This is a scoped review of the ten active Event Operations questions, not a full-bank cognitive-demand certification. The bank's profile is weighted toward conceptual and multi-step reasoning, but it contains no assessed proof or mixed-advanced item; no replacement was added merely to satisfy a target percentage.
