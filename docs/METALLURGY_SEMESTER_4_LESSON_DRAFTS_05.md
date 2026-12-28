@@ -459,11 +459,13 @@ Chemical shifts arise because local bonding changes the electron binding energy.
 
 Atomic force microscopy (AFM) uses a sharp tip on a cantilever to measure forces between the tip and surface. The cantilever deflection or oscillation response is converted into a surface-height map. AFM can examine conductive and insulating surfaces and can operate in contact, tapping or non-contact modes. Tip shape, force setpoint, feedback bandwidth, vibration and surface contamination affect the result.
 
-AFM height is not a perfect copy of the surface: a finite-radius or contaminated tip broadens narrow features (tip convolution), while excessive force can deform a soft specimen. Calibrate the vertical and lateral axes with traceable step-height and pitch standards; verify the tip condition before and after a measurement when feature size is critical. Scan size, pixel density, scan rate, feedback gains, setpoint, flattening and filtering all affect the reported roughness. Report the raw or minimally processed image, scan dimensions, pixel spacing, tip/mode, calibration and processing steps. Common roughness statistics include arithmetic mean height `Ra` and root-mean-square height `Rq`; state the evaluation area and filtering convention because values are scale-dependent.
+AFM height is not a perfect copy of the surface: a finite-radius or contaminated tip broadens narrow features (tip convolution), while excessive force can deform a soft specimen. Calibrate the vertical and lateral axes with traceable step-height and pitch standards; verify the tip condition before and after a measurement when feature size is critical. Scan size, pixel density, scan rate, feedback gains, setpoint, flattening and filtering all affect the reported roughness. Report the raw or minimally processed image, scan dimensions, pixel spacing, tip/mode, calibration and processing steps. Common roughness statistics include arithmetic mean height `Ra` and root-mean-square height `Rq`; state the evaluation area and filtering convention because values are scale-dependent. For a one-dimensional, leveled profile with corrected heights `z_i`, `Ra=(1/N)Σ|z_i−z̄|` and `Rq=√[(1/N)Σ(z_i−z̄)²]`. If a certified vertical step `h_std` is measured as `h_meas`, a linear height-axis correction is `C_z=h_std/h_meas`; apply it to the measured height deviations before calculating the profile parameters. These are profile parameters under ISO 21920-2; for an areal height map, report the corresponding `Sa` and `Sq` parameters under ISO 25178-2. Do not compare profile and areal roughness values as if they were identical.
 
 Scanning tunnelling microscopy (STM) measures tunnelling current between a conductive tip and a conductive or semiconducting surface separated by a very small gap. The current depends strongly on tip–sample separation and electronic structure. STM can achieve atomic-scale contrast under suitable conditions, but it is not a general-purpose method for insulating specimens. The image reflects electronic density as well as geometric topography.
 
 In constant-current mode, a feedback loop moves the tip vertically to maintain a set tunnelling current; the recorded z motion is interpreted as apparent topography. In constant-height mode, the tip height is held approximately fixed and current variations are recorded, which is faster but is suitable only for sufficiently flat surfaces. Tunnelling current changes approximately exponentially with tip–sample separation, so vibration, thermal drift, tip condition, bias voltage and current setpoint strongly affect the image. STM requires a stable conductive path and careful electrical isolation; an apparent height feature can also reflect a change in local electronic density of states.
+
+**AFM profile-roughness reference:** [ISO 21920-2:2021](https://www.iso.org/standard/72226.html), for profile surface-texture parameters; use [ISO 25178-2:2021](https://www.iso.org/standard/74591.html) for areal surface-texture parameters.
 
 ### 5.4 Method selection, artefacts and sample handling
 
@@ -479,6 +481,9 @@ Surface preparation is critical. Cleaning can remove contamination but also remo
 - Simplified sensitivity-corrected atomic fraction: `x_i=(I_i/S_i)/Σ_j(I_j/S_j)`.
 - Survey atomic ratio for a selected pair: `r_{O/Al}=x_O/x_Al` (a trend indicator, not an oxide stoichiometry by itself).
 - AFM: cantilever response is calibrated to infer surface height.
+- AFM vertical-axis correction: `C_z=h_std/h_meas`.
+- Profile arithmetic mean roughness: `Ra=(1/N)Σ|z_i−z̄|`.
+- Profile root-mean-square roughness: `Rq=√[(1/N)Σ(z_i−z̄)²]`.
 - STM: tunnelling current depends strongly on tip–sample separation and electronic structure.
 - Surface sensitivity: photoelectron escape depth limits the XPS sampling depth.
 
@@ -519,8 +524,8 @@ Thus the estimated surface composition is `42.9 at.% A` and `57.1 at.% B` for th
 3. **Which method can measure topography on an insulating polished surface: AFM or STM?**  
    AFM; STM requires a suitable conductive or semiconducting surface.
 
-4. **What does an AFM cantilever deflection represent?**  
-   It is a calibrated response to tip–sample forces and is used by the feedback system to infer surface height.
+4. **An AFM vertical step standard has certified height `h_std=100.0 nm` and is measured as `h_meas=98.0 nm`. A leveled one-dimensional profile, measured relative to its mean plane before correction, has eight equally spaced heights `z_i=[−1.0, 0.0, 1.0, 2.0, 1.0, 0.0, −1.0, −2.0] nm`. Assuming a linear vertical scale and negligible calibration uncertainty, calculate the correction factor, uncorrected `Ra` and `Rq`, and corrected `Ra` and `Rq`. State two remaining measurement limitations.**  
+   The vertical correction factor is `C_z=h_std/h_meas=100.0/98.0=1.0204`. The profile mean is `z̄=0`. Thus `Ra=(1/8)(1+0+1+2+1+0+1+2)=1.000 nm`; `Rq=√[(1/8)(1+0+1+4+1+0+1+4)]=√1.5=1.225 nm`. Correcting the height scale gives `Ra_corr=C_zRa=1.020 nm` and `Rq_corr=C_zRq=1.250 nm`. This does not remove tip convolution or force-induced specimen deformation; filtering/evaluation length and lateral calibration must also be reported. These are line-profile `Ra/Rq` values, not areal `Sa/Sq` values.
 
 5. **Why can sputter cleaning change an XPS chemical-state result?**  
    Ion bombardment can reduce oxides, preferentially remove elements, create defects or mix layers.
