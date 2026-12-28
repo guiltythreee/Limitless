@@ -6,7 +6,7 @@
 
 - Historical catalogue: **666 questions** across 63 published lessons.
 - Current active bank: **615 questions** — 584 multiple-choice and 31 numeric-response.
-- Archived for historical resolution: **48 questions** — 38 multiple-choice and 10 numeric-response.
+- Archived for historical resolution: **51 questions** — 41 multiple-choice and 10 numeric-response.
 - An earlier 638-question active baseline was independently cold-solved before the first targeted retirement passes. Later additions have separate, scoped verification records: all 9 martingale questions, all 12 generating-functions questions, and the two latest equally-likely additions have been independently re-derived and regression-checked. This is not a claim that every current question, explanation, distractor, or learning flow has received a fresh end-to-end audit.
 - Correct answer keys are necessary but not sufficient for study readiness. This audit does not yet certify every explanation, distractor, lesson exposition, accessibility path, or cognitive-demand classification.
 
@@ -316,7 +316,7 @@ The numeric item `random-permutations:7` (`random-permutations-b09`) was retired
 - Historical catalogue: **650 questions**.
 - Archived: **34 questions** (24 multiple-choice, 10 numeric-response).
 - Active: **616 questions** (585 multiple-choice, 31 numeric-response).
-- The 638 questions active before the redundancy passes were all independently cold-solved; the 22 subsequently retired items were included in that check. All 616 remaining active questions therefore have independently checked answer keys.
+- The 638 questions active before the first redundancy passes were independently cold-solved, including the 22 subsequently retired items. Later additions and retirements have separate scoped verification records; this historical cold-solve should not be read as a fresh independent solve of all 615 questions at the current head.
 - These three banks add item-level cognitive-demand evidence, but the global 63-lesson classification and full lesson-exposition review remain incomplete.
 
 
