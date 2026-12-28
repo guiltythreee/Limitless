@@ -89,7 +89,7 @@ The ledger currently marks **34 areas expanded** and **one area planned**. “Ex
 - Scope totals and active/archived counts reconcile with the current source.
 
 **Not certified**
-- A complete independent cold-solve of all 638 questions that were active before the redundancy retirement; all 616 currently active questions remain covered.
+- A complete independent cold-solve of all 638 questions that were active before the redundancy retirement; all 615 currently active questions remain covered.
 - Full verification of every numerical answer, proof, explanation, and distractor.
 - A complete cognitive-demand classification of the active bank against the curriculum's target distribution.
 - Whether every lesson's exposition is sufficiently self-contained for a learner encountering the material for the first time.
