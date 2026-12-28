@@ -1336,6 +1336,7 @@ test("independent cold-solve audit covers probability axioms and countable addit
   assert.equal(2 ** -1 + 2 ** -2 + 2 ** -3, 7 / 8);
   assert.equal(0 + 0 + 0, 0); // Every singleton has zero mass; countable additivity gives zero to their union.
   const continuityProof = items.get("new-AXIOMS-CONTINUITY-PROOF-01");
+  assert.equal(questionByKey["axioms:12"].item.source, "new-AXIOMS-CONTINUITY-PROOF-01");
   assert.equal(continuityProof.answer, 1);
   assert.match(continuityProof.explanation, /pairwise disjoint/);
   assert.match(continuityProof.explanation, /partial sums/);
