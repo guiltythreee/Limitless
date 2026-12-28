@@ -1,10 +1,11 @@
 /** @jsxRuntime classic */
-/** @jsx React.createElement */
+/** @jsx h */
 
 type DayBar = { day: string; label: string; total: number; correct: number };
 
 /** Three bars (one per difficulty) with a hover tooltip, as in the reference dashboard. */
 export function createStudyCharts(React: any) {
+  const h = React.createElement;
   const useState = React.useState as <T>(initial: T) => [T, (value: T) => void];
 
   function DiffBars({ title, headline, sub, data, color, max }: {
