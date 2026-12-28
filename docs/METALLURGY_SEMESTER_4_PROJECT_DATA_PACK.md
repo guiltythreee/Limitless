@@ -152,16 +152,16 @@ A version-pinned, openly attributed Cu–Ni assessment and its published calcula
 - **Calculation engine recorded in the JSON:** pycalphad 0.11.2; status `ok`; temperature extent 300–2500 K; the stable labels are FCC_A1, LIQUID and FCC_A1+LIQUID. The file declares BCC_A2, FCC_A1, HCP_A3 and LIQUID in the candidate phase registry.
 - **Attribution/licence:** ORCHID's `v2026.10.1` [LICENSES.md](https://github.com/orchid-calphad/orchid-data/blob/v2026.10.1/LICENSES.md) and [NOTICE.md](https://github.com/orchid-calphad/orchid-data/blob/v2026.10.1/NOTICE.md) identify the SGTE binary collection as CC BY 4.0 and require citation of both B. Hallstedt (2025) and the original assessment. Cite S. an Mey, “Thermodynamic re-evaluation of the Cu–Ni system,” *CALPHAD* 16 (1992), 255–260, DOI [10.1016/0364-5916(92)90022-p](https://doi.org/10.1016/0364-5916(92)90022-p), and B. Hallstedt, “The SGTE collection of binary datasets,” *CALPHAD* 89 (2025), 102833, DOI [10.1016/j.calphad.2025.102833](https://doi.org/10.1016/j.calphad.2025.102833). Cite ORCHID-Diagrams v2026.10.1, DOI [10.5281/zenodo.24909113](https://doi.org/10.5281/zenodo.24909113), and the umbrella dataset, DOI [10.5281/zenodo.24909111](https://doi.org/10.5281/zenodo.24909111).
 
-The following liquidus/solidus temperatures were interpolated from the two phase-boundary arrays in that pinned JSON. The TDB composition variable is mole fraction (x_{Ni}); bulk wt% values were converted before interpolation. Temperatures are reported in °C after converting the stored kelvin values.
+The following liquidus/solidus temperatures were interpolated from the two phase-boundary arrays in that pinned JSON. The TDB composition variable is mole fraction x_Ni; bulk wt% values were converted using the atomic masses in the TDB header (Ni 58.69 and Cu 63.546 g mol⁻¹) before interpolation. Temperatures are reported in °C after converting the stored kelvin values.
 
-| Bulk composition | (x_{Ni}) | Model liquidus (°C) | Model solidus (°C) |
+| Bulk composition | x_Ni | Model liquidus (°C) | Model solidus (°C) |
 | --- | ---: | ---: | ---: |
-| 20 wt% Ni | 0.213013 | 1200.50 | 1164.07 |
-| 35 wt% Ni | 0.368280 | 1266.93 | 1216.70 |
-| 40 wt% Ni | 0.419207 | 1285.42 | 1233.86 |
-| 60 wt% Ni | 0.618905 | 1347.07 | 1305.74 |
+| 20 wt% Ni | 0.213023 | 1200.50 | 1164.08 |
+| 35 wt% Ni | 0.368294 | 1266.94 | 1216.71 |
+| 40 wt% Ni | 0.419221 | 1285.43 | 1233.87 |
+| 60 wt% Ni | 0.618918 | 1347.07 | 1305.74 |
 
-**Interpolation method:** linear interpolation of the JSON's liquid and FCC_A1 boundary arrays as functions of (x_{Ni}), independently for the liquidus and solidus branches; no fit was made to the lecture-note tie-line examples. The published JSON is an existing pycalphad-derived model result, not an independent run performed for this project. Its metadata does not expose the calculation pressure or complete solver settings; a reproduction must obtain/declare those conditions and record them rather than silently assume them.
+**Interpolation method:** linear interpolation of the JSON's liquid and FCC_A1 boundary arrays as functions of x_Ni, independently for the liquidus and solidus branches; no fit was made to the lecture-note tie-line examples. The published JSON is an existing pycalphad-derived model result, not an independent run performed for this project. Its metadata does not expose the calculation pressure or complete solver settings; a reproduction must obtain/declare those conditions and record them rather than silently assume them.
 
 **Use and limitations:** treat these temperatures as CALPHAD model predictions, not measured values. Compare them with separately digitised DoITPoMS coordinates and report the difference, composition basis, digitisation uncertainty, database/phase-selection sensitivity and any assumptions. The synthetic eutectic and ternary datasets elsewhere in this pack remain hypothetical and must never be described as Cu–Ni data.
 
