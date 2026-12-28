@@ -2124,13 +2124,13 @@ export const finalQuizBank: Record<string, QuizItem[]> =
       "options": [
         "The result is at most 3.",
         "The result is prime.",
-        "The result is in {1, 3, 5}.",
+        "The result is in {1, 2, 4}.",
         "The result is in {2, 4, 6}."
       ],
       "answer": 3,
       "difficulty": "medium",
       "source": "new-SAMPLESPACE-OBSERVATION-01",
-      "explanation": "An event is determined by the record precisely when it is a union of complete parity fibres. The event {2,4,6} is the even fibre itself, so the record decides it. Each of the other events splits at least one fibre: {1,2,3} splits both parity classes, {2,3,5} splits the odd class and even class, and {1,3,5} is the odd fibre (Correction: this option is also determined). Therefore the odd event is also determined, so the question as first worded has two correct answers."
+      "explanation": "An event is determined by the record precisely when it is a union of complete parity fibres. The event {2,4,6} is exactly the even fibre, so the record decides it. Each other option splits at least one fibre: {1,2,3} includes some but not all even and odd outcomes; {2,3,5} includes only part of each parity class; and {1,2,4} includes only part of each class. A recorded parity therefore cannot decide any of those events."
     },
     {
       "question": "Let T: Ω → S be the information recorded by an observer. Which condition is necessary and sufficient for an event E ⊆ Ω to be determined exactly by T?",
