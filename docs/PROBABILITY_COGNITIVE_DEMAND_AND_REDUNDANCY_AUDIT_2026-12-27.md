@@ -1109,7 +1109,7 @@ Current proportions are approximately **15.8% conceptual, 32.8% routine, 39.9% m
 ### Axioms of probability — continuity proof addition (28 December)
 
 - The existing lesson exposition already states the probability-space definition, countable additivity, Fréchet bounds, continuity from below/above, and the countable-versus-uncountable null-union distinction. No further theory duplication was added in this pass.
-- Added `axioms:12` / `new-AXIOMS-CONTINUITY-PROOF-01`: select the valid proof that an increasing event sequence satisfies (P(A_n)\to P(\bigcup_n A_n)). The solution defines disjoint increments (D_1=A_1), (D_n=A_n\\setminus A_{n-1}), applies countable additivity to their union, and identifies (P(A_n)) with the finite partial sums.
+- Added `axioms:12` / `new-AXIOMS-CONTINUITY-PROOF-01`: select the valid proof that an increasing event sequence satisfies `P(A_n) → P(⋃ₙ Aₙ)`. The solution defines disjoint increments `D₁ = A₁` and `Dₙ = Aₙ \\ Aₙ₋₁`, applies countable additivity to their union, and identifies `P(Aₙ)` with the finite partial sums.
 - The Axioms bank now has 11 active items: 5 conceptual, 2 routine, 2 multi-step, 0 unfamiliar applications, 2 proofs/counterexamples, and 0 mixed advanced. No item was added merely to satisfy a quota.
 - Catalogue after the addition: **664 historical**, **617 active** (586 MCQ, 31 numeric-response), **47 archived** (37 MCQ, 10 numeric-response).
 
@@ -1121,3 +1121,10 @@ Current proportions are approximately **15.8% conceptual, 32.8% routine, 39.9% m
 - Regenerated the Studies catalogue's changed multinomial lesson description so its committed output matches the registration source.
 - The previous exact-head run also passed shared study-engine tests, site navigation, open-source tooling, visual acceptance, and guideline checks. It failed Build Probability on the stale count assertions and failed catalogue-consuming workflows because the generated Studies catalogue was stale. These results are historical for that prior SHA; the new exact-head run must verify the corrections.
 - PR #1589 remains draft and unmerged. No production export, publish, migration, or deployment was initiated.
+
+
+### Exact-head status after the Axioms proof addition — 28 December
+- Latest PR head: `a2f814718cf072506e7d9c4ca2ceff716153b764`.
+- No pull-request workflow runs have appeared for this exact head at the latest poll. The new assessment item, catalogue totals, and regression assertions are therefore committed but not yet CI-validated on this head.
+- Current source-derived catalogue: **664 historical**, **617 active** (586 MCQ, 31 numeric-response), **47 archived** (37 MCQ, 10 numeric-response).
+- Branch comparison: **482 commits ahead / 229 behind `main`** (diverged). PR #1589 remains draft, open and unmerged. No rebase, merge, production publishing, migration, or deployment was initiated.
