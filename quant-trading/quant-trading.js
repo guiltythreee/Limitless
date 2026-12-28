@@ -4,6 +4,8 @@ import { QUANT_TOPIC_LABS } from "./labs.mjs";
 import { QUANT_LAB_SOLUTIONS } from "./solutions.mjs";
 import { QUANT_TOPIC_NOTES } from "./notes.mjs";
 import { QUANT_CURRICULUM } from "./curriculum.mjs";
+import { LESSON_CHAPTERS } from "./lesson-chapters.mjs";
+import { CHAPTERS } from "./library-manifest.mjs";
 import { groupQuantMathReferences } from "./math-links.mjs";
 import { QUANT_CAREER_TRACK, QUANT_CAREER_DIAGNOSTIC } from "./career-track.mjs";
 import { readQuantCareerProgress, setQuantCareerStageReady } from "./career-progress.mjs";
@@ -215,6 +217,11 @@ function renderCurriculum(topicId){
     }
     if(lesson.openingProblem&&lesson.openingProblem.solution){
       const solution=make("details","quant-qa-answer"); solution.appendChild(make("summary","","Opening problem solution")); solution.appendChild(make("p","quant-note-text",lesson.openingProblem.solution)); body.appendChild(solution);
+    }
+    const courseId=Object.keys(QUANT_CURRICULUM).find((key)=>QUANT_CURRICULUM[key]===course);
+    for(const number of LESSON_CHAPTERS[courseId]?.[index] || []){
+      const chapter=CHAPTERS.find((item)=>item.number===number);
+      const line=make("p","quant-note-text"); const anchor=make("a","","Read in the textbook: "+chapter.title+" →"); anchor.href="reader.html?doc="+chapter.path; line.appendChild(anchor); body.appendChild(line);
     }
     if(lesson.failureCase){
       const failure=make("article","quant-lab"); failure.appendChild(make("strong","quant-lab-title",lesson.failureCase.title)); failure.appendChild(make("p","quant-note-text",lesson.failureCase.text)); body.appendChild(failure);
