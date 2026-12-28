@@ -1529,6 +1529,7 @@ test("independent cold-solve audit covers sample spaces and equally likely eleme
   assert.equal(activeQuestions.some(({ item }) => item.source === "new-S02"), false);
   const observation = items.get("new-SAMPLESPACE-OBSERVATION-01");
   assert.equal(observation.options[observation.answer], "The result is in {2, 4, 6}.");
+  assert.equal(observation.options[2], "The result is in {1, 2, 4}.");
   const proof = items.get("new-SAMPLESPACE-FIBRE-PROOF-01");
   assert.equal(proof.options[proof.answer], "Every fibre T⁻¹({s}) is either contained in E or disjoint from E.");
   assert.match(proof.explanation, /E = T⁻¹\(C\)/);
