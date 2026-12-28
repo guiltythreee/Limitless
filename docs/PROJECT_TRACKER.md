@@ -4339,3 +4339,12 @@ Branch `claude/probability-chapter-1`. All 15 sequence 09 lessons gained an open
 - Removed the superseded supplied-coefficient-only `K_bank` shortcut from the authored lesson and generated MT251 formula sheet. Heat-transfer and pressure-drop correlations remain explicitly distinct.
 - Updated the academic review and handoff to replace the stale statement that a general tube-bank pressure-drop correlation was still outstanding.
 - Exact-head CI, generated-source parity and independent subject review remain release gates. No merge, export publication or production deployment.
+
+
+### MT251 Lesson 4 shell-and-tube preliminary design — 28 December 2026
+
+- Added 1–2 shell-and-tube LMTD correction, energy-balance closure, outside-area sizing, tube-count rounding, tube-side Darcy–Weisbach pressure-drop screening and a bounded Kern shell-side method overview to MT251 L4.
+- Worked design closes both stream duties at 62.7 kW; LMTD 42.45 K; F_T 0.9262; required area 3.19 m²; 14 tubes × 4.0 m give 3.35 m²; tube-side velocity 0.442 m s⁻¹; Re 9.24×10³; estimated tube-side Δp 1.79 kPa.
+- The lesson explicitly does not claim shell-side Δp or complete mechanical design. Baffle geometry, clearances, shell-side friction-factor data, vibration/expansion and code checks remain required for real equipment.
+- Updated the generated MT251 L4 bundle and source regression; synchronized the L4 cold-solve answer. Backup: `backup/mt251-before-heat-exchanger-design-20261228` at `474b3141893a4b1582ff288d495e2969b0cecda5`.
+- Exact-head CI is pending; keep PR #1597 draft/unmerged/undeployed. Independent academic review and cohort applicability remain release gates.
