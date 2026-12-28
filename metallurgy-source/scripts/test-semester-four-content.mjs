@@ -195,6 +195,12 @@ assert.ok(mt254Bundle.l2.sections.some((section) => section.body.includes("polyc
 assert.ok(!mt254SourceText.includes("calculate `d) using") && !mt254SourceText.includes("hkl) sequences"), "MT254 indexing notation must use correctly delimited d and (hkl)");
 assert.ok(mt254SourceText.includes("back focal plane") && mt254BundleText.includes("back focal plane"), "MT254 must teach TEM image-plane and back-focal-plane formation");
 assert.ok(mt254Bundle.l6.formulas.some((formula) => formula.name === "TEM image plane") && mt254Bundle.l6.formulas.some((formula) => formula.name === "TEM back focal plane"), "MT254 formula sheet must identify the TEM image and diffraction planes");
+assert.ok(mt254Bundle.l6.formulas.some((formula) => formula.name === "Relativistic electron wavelength" && formula.expr.includes("m_e")), "MT254 must expose the relativistic electron-wavelength relation");
+const mt254SaedExample = mt254Bundle.l6.examples[0];
+assert.ok(mt254SaedExample.problem.includes("200 kV") && mt254SaedExample.problem.includes("R_1=12.4 mm") && mt254SaedExample.problem.includes("R_2=17.5 mm"), "MT254 SAED example must supply accelerating voltage, camera length and two ring radii");
+assert.ok(mt254SaedExample.steps.some((step) => step.includes("0.2024 nm") && step.includes("0.1434 nm")) && mt254SaedExample.steps.some((step) => step.includes("1.411") && step.includes("0.2865 nm")), "MT254 SAED example must calculate d-spacings, test BCC ring ratios and estimate lattice parameter");
+assert.ok(mt254SaedExample.steps.some((step) => step.includes("does not by itself prove") && step.includes("additional reflections")), "MT254 SAED indexing example must state the evidence boundary and need for corroborating reflections");
+assert.ok(mt254Bundle.l6.sections[1].body.includes("ISO 25498:2025") && mt254Bundle.l6.sections[1].body.includes("relativistically corrected electron wavelength"), "MT254 SAED theory must cite current calibration and wavelength references");
 assert.ok(mt254Bundle.l3.formulas.some((formula) => formula.name === "Tetragonal spacing") && mt254Bundle.l3.formulas.some((formula) => formula.name === "Hexagonal spacing"), "MT254 must expose non-cubic spacing relations in the learner formula sheet");
 assert.ok(mt254Bundle.l4.sections.some((section) => section.body.includes("equilibrium boundary") && section.body.includes("superlattice reflections")), "MT254 must teach solvus and order-disorder evidence");
 const particleSizeFormula = mt254Bundle.l4.formulas.find((formula) => formula.name === "Particle-size median");
