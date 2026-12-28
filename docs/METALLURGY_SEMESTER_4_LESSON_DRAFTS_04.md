@@ -520,7 +520,7 @@ In graphite-furnace AAS, a small sample is heated through programmed drying, ash
 
 A calibration curve relates absorbance to concentration over a validated range. Standards should bracket the expected sample concentration, and blanks reveal contamination or background signal. Replicates assess repeatability. A sample above the calibration range should be diluted and remeasured; extrapolating far beyond the standards is not defensible.
 
-Chemical interference occurs when the analyte forms a stable compound that atomises poorly. Ionisation interference changes the fraction of neutral ground-state atoms. Physical interference arises when viscosity, surface tension or dissolved solids alter nebulisation and transport. Matrix matching, releasing/protective agents, ionisation buffers, standard additions or an alternative atomisation method may help, but the remedy must be selected for the specific analyte and matrix.
+Chemical interference occurs when the analyte forms a stable compound that atomises poorly. Ionisation interference changes the fraction of neutral ground-state atoms. Physical interference arises when viscosity, surface tension or dissolved solids alter nebulisation and transport. Matrix matching, releasing/protective agents, ionisation buffers, standard additions or an alternative atomisation method may help, but the remedy must be selected for the specific analyte and matrix. In the standard-addition method, equal sample aliquots receive increasing known analyte additions and are brought to the same final volume. Plot response against added-standard volume; extrapolation to the negative x-intercept estimates the analyte already present in the sample. For a linear response and fixed sample aliquot `V_x`, standard concentration `C_s` and x-intercept `V_{s,int}`, `C_x=C_s|V_{s,int}|/V_x`. This compensates for a constant multiplicative matrix effect only while the response remains linear and the matrix is effectively unchanged across flasks; it does not automatically remove chemical interference or non-linearity.
 
 AAS also requires correction for non-specific background absorption and scattering from molecular species or particulates. A deuterium continuum source estimates broad background near the analytical line; Zeeman correction uses a magnetic field to separate analyte absorption from background under the instrument's validated design. Neither correction is universal: check the correction range and possible over- or under-correction for the analyte and matrix. Spectral interference can arise from a nearby atomic line, molecular band or stray radiation; select an alternative analytical line, adjust the method or use a higher-resolution technique when overlap cannot be corrected reliably.
 
@@ -537,6 +537,7 @@ A result is not automatically accurate because the instrument displays several d
 - Absorbance: `A=log₁₀(I₀/I)`.
 - Linear calibration: `A=mc+b₀`.
 - Concentration from calibration: `c=(A-b₀)/m`.
+- Standard addition (fixed sample aliquot and final volume): `C_x=C_s|V_{s,int}|/V_x`.
 - Dilution factor: `DF=V_final/V_aliquot`.
 - Original solution concentration: `c_original=DF×c_measured`.
 - Spike recovery: `Recovery(%)=[(C_spiked-C_unspiked)/C_added]×100`.
@@ -589,8 +590,8 @@ The result assumes complete digestion, no contamination or analyte loss, and a v
 5. **What does a spike-recovery test assess?**  
    It checks whether a known added analyte amount is recovered through the sample preparation and measurement procedure.
 
-6. **Why should a sample outside the calibration range be diluted rather than extrapolated?**  
-   The response may no longer be linear or validated outside the standards; dilution returns the measurement to a supported range.
+6. **AAS standard addition is used for a matrix-rich steel digest. Four equal `10.00 mL` sample aliquots are each brought to `25.00 mL` after adding `0.00`, `1.00`, `2.00` and `3.00 mL` of a `10.0 mg L⁻¹` Cu standard, respectively. The measured absorbances are `0.210`, `0.290`, `0.370` and `0.450`. Assuming a linear response and constant final volume, determine the calibration line against added-standard volume, the x-intercept and the Cu concentration in the original digest aliquot. Explain one limitation of the method.**  
+   The absorbance increases by `0.080` per `1.00 mL` standard addition, so `A=0.0800V_s+0.210` with `V_s` in mL. The x-intercept is `V_{s,int}=−0.210/0.0800=−2.625 mL`. Therefore `C_x=C_s|V_{s,int}|/V_x=(10.0)(2.625)/(10.00)=2.625 mg L⁻¹` in the original digest. Standard addition compensates for a constant multiplicative matrix effect, but it does not correct non-linear response, changing matrix chemistry or unresolved spectral/chemical interference.
 
 ### Checkpoint
 
