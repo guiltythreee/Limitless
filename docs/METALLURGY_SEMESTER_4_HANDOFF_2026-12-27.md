@@ -187,4 +187,13 @@
 4. Finish exact-mainline CI and responsive/accessibility validation.
 5. Only after those gates, merge the generated static-export PRs and perform the controlled production release.
 
-The follow-up documentation changes are on PR #1657 (`docs/metallurgy-sem4-calphad-reference-20261228`), branched from the merged mainline. The Agent PR evidence gate initially failed because the PR body omitted the required `## Reuse Decision` heading; the body has been corrected to declare no external software candidates/local-only reuse, and a rerun is queued. No source code, learner bundle, generator or production artifact was modified by this documentation follow-up.
+## Follow-up checkpoint — after static-export merge and PR evidence correction
+
+- All four static-export PRs #1653–#1656 have merged; current main is `dc51a430136e8d582981f14c13b584b81e230fe8`.
+- Cloudflare freshness-gated dispatcher #52261092132 succeeded and dispatched the existing deployment workflow #52261392175. The deployment workflow remains pending; no Worker version or production-route verification is confirmed yet.
+- PR #1657 remains open and mergeable. Current branch head at this checkpoint: `284d4b1bb5929956c2e76ccb3e709a729ebe220b`.
+- The Agent PR evidence gate first failed because the PR body lacked the required Reuse Decision section. After that was added, external reuse verification passed, but the broader evidence gate found missing user-outcome, product-acceptance, ecosystem-review, architecture-reuse and validation sections. Those have now been added with explicit evidence and a local-only software reuse decision. The latest Agent PR evidence run #52261535500 was pending before the most recent documentation commit; a fresh exact-head run is required.
+- Research retrieval confirmed the Ananthasivan et al. (2009) paper reports ±2 K temperature uncertainty, but its full numeric tables are not accessible in the publisher abstract or ResearchGate record. Turchanin et al. (2007) is a compilation of experimental points from four earlier sources plus calculated curves; the article text is available through a secondary mirror, but the original high-resolution figure asset was not obtained for defensible digitisation. No 20/40/60 wt% experimental values have been invented or extracted.
+- The 2008 Rukmangathan–Vijayan table remains excluded because its 20.58 wt% Ni row has solidus 1494 K above liquidus 1454 K, and its reported carbon contamination further limits its suitability.
+- The independent pycalphad reproduction, primary experimental boundary extraction, phase/composition closure and sensitivity checks, and independent Metallurgical Engineering review remain open.
+- Lectern remains untouched. No production deployment has been claimed.
