@@ -105,3 +105,12 @@
 - L6 adds Torricelli discharge and variable-head drain time for a simplified ladle: `Q_i=8.52×10⁻³ m³ s⁻¹`, `ṁ_i=59.7 kg s⁻¹`, and 233.5 s to fall from 1.50 m to 0.30 m. Constant area/density/C_d, open discharge and negligible free-surface velocity are assumed; nozzle wear/blockage, slag, vortexing and geometry changes are excluded.
 - Updated authored source, learner JSON L5/L6, content regression assertions and cold-solve key. Both lesson contracts retain 4 sections / 2 examples / 6 exercises / checkpoint. L5 formula count 14; L6 formula count 10.
 - MT251's identified content gaps are now substantially covered. Remaining gates: independent specialist review, cohort syllabus confirmation, exact-head generator/CI and visual/browser acceptance. No merge or deployment. Lectern remains out of scope.
+
+
+## MT253 copper electrorefining remediation — 28 December 2026
+
+- Backup `backup/mt253-before-copper-electrorefining-20261228` preserves pre-change head `3a317c7b27f2dafbe608c517f59f678d047702be`.
+- L4 now connects matte converting to blister copper, fire refining and cast electrorefining anodes, completing the conventional route to cathode copper.
+- L5 now explains acidified CuSO₄–H₂SO₄ electrorefining, soluble-anode/cathode half-reactions, soluble impurity bleed, noble/insoluble anode slime and by-product recovery. The learner exercise applies Faraday's law and a supplied Ag/Au slime recovery balance: 405.4 kg Cu cathode, 0.950 kg Ag and 0.490 kg Au in slime. It does not assign the full 84.6 kg Cu non-cathode difference to slime.
+- MT253 L4/L5 learner bundles, regression assertions and cold-solve key updated. Exact-head CI and generator validation pending; independent review of remaining route/by-product breadth and nine-hour stoichiometry scope remains.
+- No merge or production deployment. Lectern remains out of scope.
