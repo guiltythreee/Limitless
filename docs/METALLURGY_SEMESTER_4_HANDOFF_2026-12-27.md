@@ -155,3 +155,35 @@
 - L2 TGA–MS exercise uses `CaCO₃→CaO+CO₂`: 20.00 mg sample, 8.60 mg observed mass loss, 8.79 mg theoretical CO₂ loss, 43.0% observed loss and 97.8% apparent decomposition. m/z=44 is not treated as calibrated gas mass; reference fragmentation pattern, blank, transfer delay and gas-response calibration are required.
 - Added formulae, regression assertions, regenerated MT255 L2 bundle and updated cold-solve key. Backup `backup/mt255-before-hyphenated-datasets-20261228` preserves pre-change head `4196ae32df5464732db0e429d16fcff61a45559d`.
 - Quantitative MT255 methods now cover XPS, AFM, AAS, GC–MS and TGA–MS. Remaining: independent subject review and licensed/original microscopy/scanning-probe visual assets.
+
+
+## Follow-up checkpoint — 28 December 2026, after provisional cohort merge
+
+### Repository and release state
+
+- PR #1646, `feat(metallurgy): publish provisional Semester 4 2025 cohort`, merged as `22a6736424700f7d5d9a7b7450f83f24cbad8661`. The six-course MT251–MT256 implementation is now on `main`; learner-facing pages retain the provisional academic-review notice and the 2025 admission-cohort restriction.
+- Superseded PR #1597 is closed unmerged. Its old branch is not the source of truth; follow-up work is being carried on a new branch from the merged mainline.
+- Mainline push validation for merge commit `22a6736`: 13 workflows completed successfully at the last check; the Open-source tooling validation workflow still had its workflow-security lint and human-review queue stage running. Metallurgy Regression Tests and Metallurgy Content Regression Tests passed.
+- The mainline build generated four separate static-export PRs: #1653 (Statistics), #1654 (Probability), #1655 (Metallurgy) and #1656 (Linear Algebra). These are generated-output PRs only; none has been merged at this checkpoint.
+- The automatic Cloudflare workflow ran after the merge. Its all-export freshness check succeeded, but the deploy, Worker-version capture, and production-route verification steps were **skipped**. The four static-export PRs remain unmerged, so no production Worker deployment has occurred. Do not merge the export PRs or trigger a manual deployment until the academic/release gate is explicitly cleared.
+- Lectern was not modified, inspected or included in the work.
+
+### MT252 Cu–Ni academic-reference follow-through
+
+- The project data pack now separates synthetic teaching data from externally attributed Cu–Ni reference/model data.
+- MT252-P2 now records the Iowa State MAT E 2150 35 wt% Ni schematic tie lines: state c L=32/α=46 wt% Ni and state d L=24/α=43 wt% Ni. The wt%-basis lever rule is explicitly labelled as mass fractions; molar phase fractions are calculated separately. The two schematic temperatures are not stated in the source and remain unknown.
+- Bulk 20/35/40/60 wt% Ni mole fractions are recorded using standard atomic masses for the reference calculations.
+- MT252-P6 now pins the original `CuNi-92Mey-LB.tdb` source at ORCHID `v2026.10`, with SHA-256 `7e52adda858e302168ae26b5abfe17f4726ccbfaaff0880abcad5b38e3f559e1`, and the corresponding ORCHID-Diagrams `v2026.10.1` JSON. The JSON records pycalphad 0.11.2 and stable FCC_A1, LIQUID and FCC_A1+LIQUID fields.
+- Liquidus/solidus model values for 20/35/40/60 wt% Ni have been extracted by linear interpolation from the published JSON arrays, using the TDB-header atomic masses. These are model results, not measured values and not an independent pycalphad run performed for Limitless.
+- The project brief now requires a separate DoITPoMS digitisation for 20/40/60 wt% Ni, with temperature, composition basis and graph-reading uncertainty. It also requires an independently executed pycalphad reproduction with explicit calculation conditions, phase/composition closure, sensitivity checks and a comparison against the experimental/reference diagram.
+- The exact pressure and complete solver settings are not exposed in the published JSON metadata. They must be established and recorded in any independent reproduction; do not silently infer them.
+
+### Remaining academic/release gates
+
+1. Digitise DoITPoMS liquidus/solidus intersections for 20/40/60 wt% Ni and record uncertainty.
+2. Run the pinned TDB independently with pycalphad 0.11.2 under explicitly recorded conditions; verify phase and bulk-composition closure and phase-selection sensitivity.
+3. Complete remaining MT251–MT256 subject-specific checks and obtain independent Metallurgical Engineering review.
+4. Finish exact-mainline CI and responsive/accessibility validation.
+5. Only after those gates, merge the generated static-export PRs and perform the controlled production release.
+
+The follow-up documentation changes are on `docs/metallurgy-sem4-calphad-reference-20261228`, branched from the merged mainline. No source code, learner bundle, generator or production artifact was modified by this documentation follow-up.
