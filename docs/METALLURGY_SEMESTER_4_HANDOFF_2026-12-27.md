@@ -176,7 +176,7 @@
 - MT252-P6 now pins the original `CuNi-92Mey-LB.tdb` source at ORCHID `v2026.10`, with SHA-256 `7e52adda858e302168ae26b5abfe17f4726ccbfaaff0880abcad5b38e3f559e1`, and the corresponding ORCHID-Diagrams `v2026.10.1` JSON. The JSON records pycalphad 0.11.2 and stable FCC_A1, LIQUID and FCC_A1+LIQUID fields.
 - Liquidus/solidus model values for 20/35/40/60 wt% Ni have been extracted by linear interpolation from the published JSON arrays, using the TDB-header atomic masses. These are model results, not measured values and not an independent pycalphad run performed for Limitless.
 - The project brief now requires a separate DoITPoMS digitisation for 20/40/60 wt% Ni, with temperature, composition basis and graph-reading uncertainty. It also requires an independently executed pycalphad reproduction with explicit calculation conditions, phase/composition closure, sensitivity checks and a comparison against the experimental/reference diagram.
-- The exact pressure and complete solver settings are not exposed in the published JSON metadata. They must be established and recorded in any independent reproduction; do not silently infer them.
+- The published JSON metadata omits pressure, but the pinned ORCHID `v2026.10` generator source specifies `P = 101325 Pa`, `N = 1`, `x = (0,1,0.02)` and `T = (300,2500,10 K)`; the companion grid builder specifies `x_step = 0.01` and `T_step = 10 K`. The scripts rely on pycalphad default solver settings. An independent reproduction remains outstanding.
 
 ### Remaining academic/release gates
 
@@ -186,4 +186,4 @@
 4. Finish exact-mainline CI and responsive/accessibility validation.
 5. Only after those gates, merge the generated static-export PRs and perform the controlled production release.
 
-The follow-up documentation changes are on `docs/metallurgy-sem4-calphad-reference-20261228`, branched from the merged mainline. No source code, learner bundle, generator or production artifact was modified by this documentation follow-up.
+The follow-up documentation changes are on PR #1657 (`docs/metallurgy-sem4-calphad-reference-20261228`), branched from the merged mainline. No source code, learner bundle, generator or production artifact was modified by this documentation follow-up.
