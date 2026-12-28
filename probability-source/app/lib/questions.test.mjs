@@ -230,7 +230,7 @@ test("the curated final bank covers every Probability lesson", () => {
   assert.equal(activeQuestions.length, 615);
   assert.equal(allQuestions.length, 666);
   assert.equal(archivedQuestions.length, 51);
-  assert.equal(new Set(activeQuestions.map(({ item }) => item.source)).size, 616);
+  assert.equal(new Set(activeQuestions.map(({ item }) => item.source)).size, 615);
   assert.equal(new Set(allQuestions.map(({ item }) => item.source)).size, 666);
   assert.equal(activeQuestions.filter(({ item }) => !item.numericAnswer).length, 584);
   assert.equal(activeQuestions.filter(({ item }) => !!item.numericAnswer).length, 31);
