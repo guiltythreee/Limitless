@@ -1079,3 +1079,20 @@ Current proportions are approximately **15.8% conceptual, 32.8% routine, 39.9% m
 - Latest PR head after the theory/formula and regression-test refinements: 3ad0d323b89eef79ebefc067342360c433ff89a8.
 - Build Probability is in progress. The remaining substantive pull-request checks are queued or pending; the evidence gate is skipped. No exact-head CI pass is claimed.
 - Branch comparison: 456 commits ahead and 55 behind main (diverged). The PR remains draft and unmerged; no rebase, merge, deployment, migration, or production publication was initiated.
+
+
+
+### Multinomial coefficients and category counts redesign — 28 December
+- Re-audited the seven active items. Retired `multinomials:1` / `new-U03`, a second direct repeated-letter coefficient calculation that added no distinct reasoning beyond the retained four-category MISSISSIPPI arrangement. Its historical key remains resolvable.
+- Expanded the lesson from repeated-item counting to the full multinomial law for IID categorical trials:
+  - derived the joint count PMF from equal-probability sequences and the multinomial coefficient;
+  - derived the means and variances of category counts;
+  - proved the negative covariance `Cov(N_a,N_b)=-n p_a p_b` for distinct categories;
+  - derived the conditional binomial split after conditioning on the combined count of two categories.
+- Added `new-MULT-PROOF-01`: derive the general covariance identity using same-trial indicator products and independence across trials.
+- Added `new-MULT-APP-01`: an execution-fill application conditioning on the total number of filled orders; the maker/taker split is Binomial(5, 0.4), giving 0.2304 for three maker and two taker fills.
+- The section now has **8 active questions**: 2 routine foundations, 4 multi-step reasoning, 1 unfamiliar application, and 1 proof/counterexample. No mixed-advanced item was added merely to fill a category.
+- Catalogue reconciles to **665 historical**, **618 active** (587 MCQ, 31 numeric-response), and **47 archived** (37 MCQ, 10 numeric-response). Core bank: **350** questions; provisional profile 55 conceptual, 112 routine, 137 multi-step, 17 unfamiliar, 12 proof/counterexample, 17 mixed advanced. This remains below the requested distribution targets, especially unfamiliar applications, proofs and mixed advanced; no readiness certification is implied.
+- Regression coverage now checks the two new source keys, answer indices, archive resolution, covariance arithmetic, conditional-binomial arithmetic, and assembled lesson theory/formulas.
+- The malformed combinations test block found by the prior exact-head CI run has been repaired. Exact-head validation after these changes is still required; no CI pass is claimed until the new head completes.
+- PR remains draft, open and unmerged. No rebase, merge, production publish, migration or deployment was initiated.
