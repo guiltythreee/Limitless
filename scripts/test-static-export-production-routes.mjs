@@ -198,6 +198,23 @@ test("read-only production smoke resolves the exact deployed Worker version from
     "the project tracker must record a valid deployed Worker version");
 });
 
+test("production smoke covers all six provisional 2025 Semester IV course routes", () => {
+  assert.ok(routesBlock, "production verifier must declare its route list");
+  for (const course of ["mt251", "mt252", "mt253", "mt254", "mt255", "mt256"]) {
+    assert.ok(
+      routesBlock[1].includes(`"/metallurgy/semester-four/${course}/"`),
+      `production smoke is missing the ${course.toUpperCase()} route`,
+    );
+  }
+  assert.match(verifier, /const semesterFourCourseCode = path\.match/);
+  assert.ok(verifier.includes("semester-four-scope-note"),
+    "each Semester IV course page must expose its scope notice");
+  assert.ok(verifier.includes("Provisional 2025 NITK curriculum track — awaiting independent academic review."),
+    "production smoke must retain the pending-review notice");
+  assert.ok(verifier.includes("this is not the Semester 4 plan for students admitted from AY 2026–27."),
+    "production smoke must exclude the 2026–27 cohort from this 2025 curriculum");
+});
+
 test("production smoke covers the MT200 practice workspace and all four published paper/solution pairs", () => {
   assert.ok(routesBlock, "production verifier must declare its route list");
   assert.ok(routesBlock[1].includes('"/metallurgy/mt200/practice/"'), "production smoke is missing the MT200 practice route");
