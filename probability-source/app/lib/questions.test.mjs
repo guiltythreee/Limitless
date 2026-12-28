@@ -178,14 +178,14 @@ test("Gamma-Poisson posterior prediction includes parameter uncertainty", () => 
 });
 
 test("the curated final bank covers every Probability lesson", () => {
-  assert.equal(activeQuestions.length, 618);
-  assert.equal(allQuestions.length, 665);
+  assert.equal(activeQuestions.length, 616);
+  assert.equal(allQuestions.length, 663);
   assert.equal(archivedQuestions.length, 47);
-  assert.equal(new Set(activeQuestions.map(({ item }) => item.source)).size, 618);
-  assert.equal(new Set(allQuestions.map(({ item }) => item.source)).size, 665);
-  assert.equal(activeQuestions.filter(({ item }) => !item.numericAnswer).length, 587);
+  assert.equal(new Set(activeQuestions.map(({ item }) => item.source)).size, 616);
+  assert.equal(new Set(allQuestions.map(({ item }) => item.source)).size, 663);
+  assert.equal(activeQuestions.filter(({ item }) => !item.numericAnswer).length, 585);
   assert.equal(activeQuestions.filter(({ item }) => !!item.numericAnswer).length, 31);
-  assert.equal(allQuestions.filter(({ item }) => !item.numericAnswer).length, 624);
+  assert.equal(allQuestions.filter(({ item }) => !item.numericAnswer).length, 622);
   assert.equal(allQuestions.filter(({ item }) => !!item.numericAnswer).length, 41);
 });
 
@@ -471,7 +471,7 @@ test("the curated Probability bank has complete schemas and worked distractor ra
   const numeric = activeQuestions.filter(({ item }) => item.numericAnswer);
   const multipleChoice = activeQuestions.filter(({ item }) => !item.numericAnswer);
   assert.equal(numeric.length, 31);
-  assert.equal(multipleChoice.length, 584);
+  assert.equal(multipleChoice.length, 585);
 
   for (const { item } of numeric) {
     assert.equal(item.options.length, 0, item.source);
@@ -1238,7 +1238,7 @@ test("independent cold-solve audit covers combinations and finite-population sam
   assert.ok(combinationLesson.body.some((paragraph) => paragraph.includes("hypergeometric distribution")));
   assert.ok(combinationLesson.body.some((paragraph) => paragraph.includes("finite-population correction")));
   assert.ok(combinationLesson.formulas.some(({ label }) => label === "Hypergeometric variance"));
-  for (const [key, source] of [["combinations:0", "E67"], ["combinations:2", "new-CB1"]]) {
+  for (const [key, source] of [["combinations:0", "E66"], ["combinations:2", "new-CB1"]]) {
     assert.equal(retiredQuestionKeys.has(key), true);
     assert.equal(questionByKey[key].item.source, source);
     assert.equal(activeQuestionByKey[key], undefined);
@@ -1615,7 +1615,7 @@ test("Chapter 2 additions preserve every pre-existing question index", () => {
   assert.equal(archivedChapter2.filter((question) => question.item.numericAnswer).length, 2);
   assert.equal(archivedChapter2.filter((question) => !question.item.numericAnswer).length, 9);
   assert.equal(archivedQuestions.filter((question) => question.item.numericAnswer).length, 10);
-  assert.equal(archivedQuestions.filter((question) => !question.item.numericAnswer).length, 33);
+  assert.equal(archivedQuestions.filter((question) => !question.item.numericAnswer).length, 37);
   assert.equal(new Set(chapter2.map((question) => question.item.source)).size, 67);
   const expectedKeys = {
     "ch2-conditional-01": "conditional:19",
