@@ -23,6 +23,8 @@ In metallurgical processes, temperature changes material properties and reaction
 
 A useful first model separates the dominant mechanisms and adds complexity only when measurements require it. For example, estimate a thermal time scale and a diffusion time scale, then compare them with the process residence time. If diffusion is slow relative to interface motion, solute gradients and microsegregation are likely. If fluid mixing is strong, bulk-liquid composition may be more uniform, but a boundary layer can remain near the interface.
 
+Ladle teeming is a useful coupled-flow application. For a large open bath discharging through a nozzle, with atmospheric pressure at the free surface and outlet and negligible free-surface velocity, a first estimate is the Torricelli relation with a discharge coefficient: `Q=C_dA_n√(2gh)`, where `h` is the vertical head from the free surface to the nozzle axis and `A_n=πd_n²/4`. The molten-metal mass flow is `ṁ=ρ_mQ`. If the bath has constant horizontal area `A_ladle`, the volume balance is `A_ladle dh/dt=-Q`; with constant `C_d` and density, integration from `h_i` to `h_f` gives `t=2A_ladle(√h_i-√h_f)/(C_dA_n√(2g))`. This is a screening model, not a ladle-flow simulation. Real teeming can involve nozzle erosion/clogging, slag entrainment, vortexing, changing discharge coefficient, thermal losses and nonuniform bath geometry; use measured or validated `C_d` and process limits for equipment design.
+
 ### 6.3 Solidification and solute redistribution
 
 At a planar solid/liquid interface, the partition coefficient is often defined as `k_p=C_s^*/C_l^*`, the ratio of equilibrium solid and liquid compositions at the interface. When `k_p<1`, the growing solid rejects solute into the liquid; when `k_p>1`, the solid preferentially incorporates it. The liquid composition ahead of the interface can therefore change as solidification proceeds.
@@ -46,6 +48,9 @@ For a casting or furnace model, report the geometry, material properties, initia
 - Sensible heat: `Q=m c_p ΔT`.
 - Latent heat: `Q_latent=m L_f`.
 - Diffusion time scale: `t_D≈L_c²/D`.
+- Ladle discharge flow rate: `Q=C_dA_n√(2gh)`.
+- Ladle teeming mass flow rate: `ṁ=ρ_mQ`.
+- Constant-area ladle drain time: `t=2A_ladle(√h_i-√h_f)/(C_dA_n√(2g))`.
 
 ### Worked example 1 — Solute enrichment during Scheil solidification
 
@@ -95,8 +100,10 @@ The solute diffusion time is much longer than the thermal diffusion time for the
 5. **Why is the Scheil model not a complete description of a real casting?**  
    It neglects solid-state diffusion and assumes complete liquid mixing and local interfacial equilibrium; real castings may violate all three.
 
-6. **Name two independent checks for a coupled transport model.**  
-   Conservation/units checks and comparison with measured temperature or composition data are two examples.
+6. **A ladle containing molten steel of density `ρ_m=7000 kg m⁻³` has a constant horizontal bath area `A_ladle=1.20 m²`. It drains through a circular nozzle of diameter `d_n=50 mm` with discharge coefficient `C_d=0.80`. The head above the nozzle axis falls from `h_i=1.50 m` to `h_f=0.30 m`. Assuming an open discharge, negligible free-surface velocity, constant density and constant `C_d`, calculate the initial volumetric flow rate, initial mass flow rate and time to reach the final head. Use `g=9.81 m s⁻²`.**  
+   Nozzle area: `A_n=πd_n²/4=π(0.050)²/4=1.963×10⁻³ m²`. Initial ideal velocity is `√(2gh_i)=√(2×9.81×1.50)=5.425 m s⁻¹`; the discharge-coefficient estimate is `v=C_d√(2gh_i)=4.340 m s⁻¹`. Thus `Q_i=C_dA_n√(2gh_i)=8.52×10⁻³ m³ s⁻¹` and `ṁ_i=ρ_mQ_i=7000(8.52×10⁻³)=59.7 kg s⁻¹`. For the falling head, `t=2A_ladle(√h_i−√h_f)/(C_dA_n√(2g))=233.5 s=3.89 min`. This idealised drain time excludes changes in `C_d`, nozzle blockage/erosion, slag entrainment, vortexing, temperature-dependent properties and nonuniform bath geometry; it is not a plant teeming schedule.
+
+**Reference for the ladle-flow screening relation:** NPTEL, [*Flow Through Orifices and Mouthpieces*, Lecture 16](https://archive.nptel.ac.in/content/storage2/courses/112104118/lecture-16/16-4_flow_orifices-mouthpieces.htm), for Bernoulli/Torricelli discharge and the coefficient of discharge. The ladle calculation is an application of that idealised orifice model, not a validated metallurgical ladle design.
 
 ### Checkpoint
 
