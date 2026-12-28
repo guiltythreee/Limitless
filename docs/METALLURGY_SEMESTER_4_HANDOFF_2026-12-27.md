@@ -131,3 +131,11 @@
 - Lesson 5 now covers background/line-shape/FWHM/component constraints and conditional C 1s charge referencing. Corrected sensitivity-factor notation, added NIST and Caltech references, replaced exercise 6 with the numerical survey consistency task, regenerated MT255 L5 and updated regression/cold-solve key.
 - Main was restored exactly to the pre-change blobs after two writes were accidentally sent to the default branch; the transient state is preserved at `backup/mt255-xps-accidental-main-state-20261228`. The actual feature changes are on `docs/metallurgy-semester-4-clean-20261226`.
 - Remaining MT255 tasks: quantitative hyphenated-method/AFM/AAS datasets and independent review. No merge/deployment.
+
+
+## MT255 AFM quantitative calibration increment — 28 December 2026
+
+- L5 now includes AFM vertical-axis calibration and profile roughness calculations using a synthetic 8-point line profile and 100.0 nm step standard measured as 98.0 nm. `C_z=1.0204`; corrected `Ra=1.020 nm`, `Rq=1.250 nm`.
+- Added profile `Ra/Rq` formulae and ISO 21920-2:2021 reference; distinguished these from areal `Sa/Sq` under ISO 25178-2:2021. Retained tip convolution, force-deformation, filtering/evaluation-length and lateral calibration caveats.
+- Rebuilt MT255 L5, added regression assertions and updated cold-solve key. Structure remains 4 sections / 2 examples / 6 exercises; 9 formulas.
+- Backup `backup/mt255-before-afm-calibration-20261228` preserves head `b591ffa0e870a709d72cbd4ddbcc360eb29db608`. Remaining MT255 quantitative gap is AAS/hyphenated methods and independent review.
