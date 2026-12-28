@@ -176,6 +176,14 @@ The following liquidus/solidus temperatures were interpolated from the two phase
 
 The published JSON is an existing pycalphad-derived model result, not an independent run performed for this project. A project reproduction should execute the pinned source protocol (or a clearly documented equivalent), record any deviations and verify the result independently.
 
+### Low-temperature FCC miscibility gap — assessment dependence
+
+The same pinned ORCHID JSON also contains a low-temperature two-FCC region (FCC_A1 + FCC_A1#2). The highest temperature on the coexistence boundary is **641.72 K**, where the two phase-composition branches approach x_Ni=0.59401 and 0.60445; their midpoint is approximately x_Ni=0.59923. This is the critical point of the pinned an Mey (1992) TDB as calculated by the published ORCHID/pycalphad workflow.
+
+Turchanin et al. (2007) report a different calculated critical point, **605 K at x_Ni=0.60**, for their thermodynamic assessment. The difference is 36.72 K. These are two model assessments, not two experimental measurements. Do not present one value as a universal experimental constant; identify the database/assessment whenever quoting a Cu–Ni miscibility-gap critical point.
+
+This low-temperature FCC miscibility gap does not invalidate the usual Cu–Ni isomorphous description in the higher-temperature solidification range. It does mean that “complete solid solubility” must not be stated as an all-temperature claim.
+
 **Use and limitations:** treat these temperatures as CALPHAD model predictions, not measured values. Compare them with separately extracted primary experimental values from Ananthasivan et al. (2009) and/or the experimental points in Turchanin et al. (2007), and report the difference, composition basis, reported measurement/digitisation uncertainty, database/phase-selection sensitivity and any assumptions. DoITPoMS remains a teaching visual only. The synthetic eutectic and ternary datasets elsewhere in this pack remain hypothetical and must never be described as Cu–Ni data.
 
 ## MT253 — Principles of Extractive Metallurgy
