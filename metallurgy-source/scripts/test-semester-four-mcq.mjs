@@ -55,6 +55,8 @@ for (const courseCode of courseCodes) {
 
 assert.equal(total, 216, "Semester 4 must expose all 36 practice questions in each of six courses");
 assert.equal(Object.keys(SEMESTER_FOUR_MCQ).length, total, "the MCQ bank must contain exactly one record per source exercise");
+const copperBalanceItem = SEMESTER_FOUR_MCQ["mt253-l6-6"];
+assert.equal(copperBalanceItem.options[copperBalanceItem.correctIndex], "No; total mass can close while copper reports to slag, residue, dust or other streams.", "MT253 Lesson 6 Question 6 must not confuse total mass closure with copper recovery");
 assert.match(workspace, /type="radio"/, "practice must use selectable multiple-choice answers");
 assert.match(workspace, /Check answer/, "practice must expose an answer-check action");
 assert.match(workspace, /aria-live="polite"/, "grading feedback must be announced accessibly");
