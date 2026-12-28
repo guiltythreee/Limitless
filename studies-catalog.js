@@ -361,7 +361,7 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
         "id": "multinomials",
         "kind": "lesson",
         "title": "Repeated Items & Multinomials",
-        "description": "Count arrangements when some objects look identical, and splits into groups.",
+        "description": "Count repeated-item arrangements and labelled group splits, then model category counts in IID trials.",
         "route": "/probability/?lesson=multinomials",
         "parentId": "probability-topic-counting-permutations-combinations-inclusion-exclusion"
       },
