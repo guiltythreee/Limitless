@@ -1,3 +1,32 @@
+# Current verified checkpoint — 28 December 2026 (Semester 4 Metallurgy provisional cohort merged; Cu–Ni academic follow-up open)
+
+**Verified main:** `22a6736424700f7d5d9a7b7450f83f24cbad8661`.
+
+## Metallurgy Semester 4 — repository state
+
+- PR #1646, `feat(metallurgy): publish provisional Semester 4 2025 cohort`, is merged as `22a6736424700f7d5d9a7b7450f83f24cbad8661`. The six-course MT251–MT256 implementation is on main. Learner-facing pages retain the provisional academic-review notice and the 2025 admission-cohort restriction.
+- Superseded PR #1597 is closed unmerged. Do not revive or merge its stale branch.
+- Documentation follow-up PR #1657 is open from `docs/metallurgy-sem4-calphad-reference-20261228`. It updates the Cu–Ni project data pack, MT252 project briefs, academic review and handoff. It contains no application source, learner bundle, generator or test changes.
+- Mainline push validation for the merge commit is complete: **14/14 workflows succeeded**, including Metallurgy Regression Tests, Metallurgy Content Regression Tests and Open-source tooling validation. On PR #1646's exact head, Site Visual Quality Acceptance and Open-source tooling validation also passed. Earlier Agent PR evidence-gate attempts included failures/cancellation, but a later rerun passed; the merged-mainline run set is fully green.
+
+## Static exports and deployment gate
+
+- Merge-triggered builds created separate generated-output PRs: #1653 Statistics, #1654 Probability, #1655 Metallurgy and #1656 Linear Algebra. These PRs are not merged.
+- The automatic Cloudflare workflow (#52257604840) completed its static-export freshness check successfully, but the Worker/static-asset deployment, Worker-version capture and production-route verification steps were skipped. No production Worker deployment occurred.
+- Keep all four export PRs unmerged until the remaining academic and release gates are cleared. Merging them would make the export set fresh and could enable the automatic release workflow.
+
+## MT252 Cu–Ni academic status
+
+- P2: the Iowa State 35 wt% Ni teaching schematic is now transcribed with the correct liquid/α endpoint labels. The wt%-basis lever-rule outputs are mass fractions; molar phase fractions are calculated separately. The schematic does not state temperatures for the two tie lines.
+- P2: DoITPoMS is teaching-only and not a primary scientific source. Primary experimental benchmarks identified: Ananthasivan et al. (2009; ±2 K reported) and Turchanin et al. (2007; experimental points plotted separately from calculated curves). Full numeric table/figure retrieval and 20/40/60 wt% extraction remain outstanding. ORCHID's CU-NI literature index also mislinks six records (five phase-transition and one partial-enthalpy) to the Copper-cobalt DOI 10.1007/s11106-007-0013-9; exclude those records pending source correction.
+- P6: `CuNi-92Mey-LB.tdb` is pinned to ORCHID `v2026.10`, SHA-256 `7e52adda858e302168ae26b5abfe17f4726ccbfaaff0880abcad5b38e3f559e1`. Matching ORCHID-Diagrams `v2026.10.1` JSON records pycalphad 0.11.2 and provides model liquidus/solidus boundaries. The extracted/interpolated values are model outputs, not experimental measurements and not an independent run performed for Limitless.
+- P6: the pinned ORCHID v2026.10 generator source supplies P=101325 Pa, N=1, x=(0,1,0.02), T=(300,2500,10 K) and the companion 0.01-composition/10 K phase grid. Independent pycalphad reproduction, phase and bulk-composition closure, sensitivity analysis, and comparison against primary experimental literature remains outstanding; the upstream scripts use default solver settings.
+- MT251–MT256 independent Metallurgical Engineering review and the remaining course-specific evidence gates remain open.
+
+Lectern was not touched. No production deployment is authorised by this checkpoint.
+
+---
+
 # Current verified checkpoint — 26 December 2026 (Probability progress and export merged; visual remediation in progress)
 
 **Verified main before this checkpoint:** `7a1920d9fbaeb110b0ff241bbbfe12a398228c15`. This section supersedes the earlier checkpoint below, which recorded the visual and open-source audits while they were still running.
