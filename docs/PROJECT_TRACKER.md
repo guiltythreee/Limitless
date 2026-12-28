@@ -7,7 +7,7 @@
 - PR #1646, `feat(metallurgy): publish provisional Semester 4 2025 cohort`, is merged as `22a6736424700f7d5d9a7b7450f83f24cbad8661`. The six-course MT251–MT256 implementation is on main. Learner-facing pages retain the provisional academic-review notice and the 2025 admission-cohort restriction.
 - Superseded PR #1597 is closed unmerged. Do not revive or merge its stale branch.
 - Documentation follow-up PR #1657 is open from `docs/metallurgy-sem4-calphad-reference-20261228`. It updates the Cu–Ni project data pack, MT252 project briefs, academic review and handoff. It contains no application source, learner bundle, generator or test changes.
-- Mainline push validation for the merge commit: Metallurgy Regression Tests and Metallurgy Content Regression Tests passed; the last observed mainline run set had 13 successful workflows and one Open-source tooling validation workflow still running/queued for its final workflow-security and human-review stages. Recheck exact status before release.
+- Mainline push validation for the merge commit is complete: **14/14 workflows succeeded**, including Metallurgy Regression Tests, Metallurgy Content Regression Tests and Open-source tooling validation. On PR #1646's exact head, Site Visual Quality Acceptance and Open-source tooling validation also passed. Earlier Agent PR evidence-gate attempts included failures/cancellation, but a later rerun passed; the merged-mainline run set is fully green.
 
 ## Static exports and deployment gate
 
