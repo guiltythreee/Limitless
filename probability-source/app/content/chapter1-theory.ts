@@ -25,12 +25,15 @@ export const theoryAdditions: Record<string, Addition> = {
       "More of the dictionary. “A implies B” is A ⊆ B, i.e. 1_A ≤ 1_B. “A and B cannot both occur” is A ∩ B = ∅, i.e. 1_A · 1_B = 0. “At least one of A₁, …, Aₙ” is ⋃Aᵢ, with indicator 1 − ∏(1 − 1_(Aᵢ)). “All of A₁, …, Aₙ” is ⋂Aᵢ, with indicator ∏ 1_(Aᵢ).",
       "Indicator calculus (Proposition 1.2.2). For events A, B, A₁, …, Aₙ: 1_(Aᶜ) = 1 − 1_A, 1_(A∩B) = 1_A 1_B, 1_(A∪B) = 1_A + 1_B − 1_A 1_B, and 1_(⋃Aᵢ) = 1 − ∏(1 − 1_(Aᵢ)). Also 1_(A△B) = |1_A − 1_B| ≡ 1_A + 1_B (mod 2). Proof: check pointwise at a fixed ω, since each side is 0 or 1. For the union formula, ω ∉ ⋃Aᵢ iff ω ∉ Aᵢ for all i iff ∏(1 − 1_(Aᵢ)(ω)) = 1.",
       "Quant lens. Indicators turn set identities into algebra and, later, probability into expectation: P(A) = E[1_A]. Expanding 1 − ∏(1 − 1_(Aᵢ)) and taking expectations gives inclusion–exclusion in one line. Whenever a counting or probability argument looks messy, ask: “can I write the quantity as a sum of indicators?”",
+      "Finite inclusion–exclusion, derived. For a finite index set I = {1, …, n}, expand the product by choosing either 1 or −1_(Aᵢ) from each factor: 1_(⋃ᵢAᵢ) = 1 − ∏ᵢ(1 − 1_(Aᵢ)) = ∑_{∅≠J⊆I}(−1)^{|J|+1}∏_{j∈J}1_(Aⱼ). The term indexed by J is the indicator of ⋂_{j∈J}Aⱼ. Taking expectations therefore gives P(⋃ᵢAᵢ) = ∑_{∅≠J⊆I}(−1)^{|J|+1}P(⋂_{j∈J}Aⱼ). This is a finite identity and requires no independence assumptions; dependence is represented by the intersection probabilities.",
+      "Reading the signs. Add all single-event probabilities, subtract all pairwise intersections, add all triple intersections, and continue with alternating signs. For three events this is P(A∪B∪C) = P(A)+P(B)+P(C) − P(A∩B) − P(A∩C) − P(B∩C) + P(A∩B∩C). The final term corrects the over-subtraction of the triple overlap. For an infinite sequence, do not substitute an infinite product or series without additional justification; use finite unions and continuity of probability where appropriate.",
     ],
     formulas: [
       { label: "Exactly one of A, B (symmetric difference)", text: "A △ B = (A \\ B) ∪ (B \\ A),  1_(A△B) = |1_A − 1_B|" },
       { label: "Indicator of a union", text: "1_(A∪B) = 1_A + 1_B − 1_A 1_B" },
       { label: "At least one of n events", text: "1_(⋃Aᵢ) = 1 − ∏ᵢ (1 − 1_(Aᵢ))" },
       { label: "Probability as expectation", text: "P(A) = E[1_A]" },
+      { label: "Finite inclusion–exclusion", text: "P(⋃ᵢAᵢ) = ∑_{∅≠J⊆{1,…,n}} (−1)^{|J|+1} P(⋂_{j∈J}Aⱼ),  n < ∞" },
     ],
   },
 
