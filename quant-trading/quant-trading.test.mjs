@@ -488,3 +488,36 @@ assert.match(factorCourse.lessons[4].teach.join(" "), /multiple testing/i);
   }
   assert.equal(resolveLink("CHAPTER_OUTLINE.md", "chapters/ch01_calculus_review_functions.md"), "reader.html");
 }
+
+// Textbook ticks and search.
+{
+  const { readFileSync } = await import("node:fs");
+  const { createRequire } = await import("node:module");
+  const { readDone, setDone, DONE_KEY } = await import("./textbook-progress.mjs");
+  const { sectionsOf, searchSections } = await import("./textbook-search.mjs");
+  const { CHAPTERS } = await import("./library-manifest.mjs");
+  const { renderDocument } = await import("./reader-render.mjs");
+  const { Marked } = await import("./vendor/marked/marked.esm.js");
+  const katex = createRequire(import.meta.url)("./vendor/katex/katex.min.js");
+
+  const values = new Map();
+  const memory = { getItem: (key) => values.get(key) ?? null, setItem: (key, value) => values.set(key, value) };
+  assert.equal(setDone(memory, "a", true), true);
+  setDone(memory, "b", true);
+  setDone(memory, "a", false);
+  assert.deepEqual([...readDone(memory)], ["b"]);
+  values.set(DONE_KEY, "not json");
+  assert.equal(readDone(memory).size, 0);
+  assert.equal(setDone({ getItem: () => null, setItem: () => { throw new Error("full"); } }, "a", true), false);
+
+  const documents = CHAPTERS.map((chapter) => {
+    const source = readFileSync(new URL(`./library/zcoderz/${chapter.path}`, import.meta.url), "utf8");
+    const sections = sectionsOf(source);
+    const { html } = renderDocument(source, chapter.path, { marked: new Marked(), katex });
+    const ids = new Set([...html.matchAll(/\sid="([^"]*)"/g)].map((match) => match[1].replace(/&amp;/g, "&")));
+    assert.deepEqual(sections.filter((section) => section.id && !ids.has(section.id)).map((section) => section.id), [], `search would link to missing headings in ${chapter.path}`);
+    return { path: chapter.path, title: chapter.title, sections };
+  });
+  assert.ok(searchSections(documents, "girsanov").some((hit) => hit.path.includes("ch14")));
+  assert.equal(searchSections(documents, "zzzqqq").length, 0);
+}
