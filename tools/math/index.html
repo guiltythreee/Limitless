@@ -75,6 +75,12 @@
         </details>
       </div>
 
+      <div class="panel" id="quant-panel">
+        <h2 class="step-title">Quant Prep</h2>
+        <p class="note">Timed practice in the style of trading-firm online tests. Formats follow what candidates report; firms do not confirm them.</p>
+        <div class="chips" id="quant-modes"></div>
+      </div>
+
       <div class="panel assessment-entry">
         <h2 class="step-title">Find your starting point</h2>
         <p class="note">Optional and untimed. Skip anything unfamiliar; one missed question is never treated as a weakness.</p>
@@ -242,6 +248,43 @@
       </div>
     </section>
 
+    <!-- ===================== QUANT PREP ===================== -->
+    <section id="screen-quant" class="screen" hidden>
+      <div class="page-head"><h1 class="page-title" id="quant-title">Quant Prep</h1></div>
+      <div id="quant-arena">
+        <div class="hud" aria-live="off">
+          <div class="hud-item"><div class="hud-label">Time left</div><div class="hud-value" id="quant-clock">2:00</div></div>
+          <div class="hud-item"><div class="hud-label">Question</div><div class="hud-value" id="quant-progress">1</div></div>
+          <div class="hud-item"><div class="hud-label">Score</div><div class="hud-value" id="quant-score">0</div></div>
+        </div>
+        <div class="arena">
+          <div class="question quant-question" id="quant-question" role="status" aria-live="polite">&nbsp;</div>
+          <div id="quant-typed">
+            <input id="quant-answer" class="answer" type="text" inputmode="decimal" autocomplete="off"
+                   autocapitalize="off" spellcheck="false" aria-label="Your answer" placeholder="Type your answer">
+            <div class="io-row answer-actions"><button class="button button-secondary small" id="quant-submit" type="button">Enter</button></div>
+          </div>
+          <div class="quant-choices" id="quant-choices"></div>
+          <div class="feedback" id="quant-feedback" aria-live="polite">&nbsp;</div>
+          <div class="io-row answer-actions">
+            <button class="button button-primary small" id="quant-continue" type="button" hidden>Continue</button>
+            <button class="button button-secondary small" id="quant-skip" type="button">Skip</button>
+            <button class="button button-secondary small" id="quant-end" type="button">End run</button>
+          </div>
+          <p class="keys-hint"><kbd>Enter</kbd> submit &nbsp;&middot;&nbsp; <kbd>1</kbd>&ndash;<kbd>4</kbd> choose &nbsp;&middot;&nbsp; <kbd>Esc</kbd> end run</p>
+        </div>
+      </div>
+      <div class="panel" id="quant-results" hidden>
+        <h2 class="step-title">Result</h2>
+        <p class="note" id="quant-summary" role="status"></p>
+        <ul id="quant-review"></ul>
+        <div class="io-row">
+          <button class="button button-primary small" id="quant-again" type="button">Go again</button>
+          <button class="button button-secondary small" id="quant-menu" type="button">Menu</button>
+        </div>
+      </div>
+    </section>
+
     <!-- ===================== RESULTS ===================== -->
     <section id="screen-results" class="screen" hidden>
       <div class="page-head">
@@ -322,6 +365,8 @@
   <script src="trick-progression.js" defer></script>
   <script src="assessment.js" defer></script>
   <script src="game.js" defer></script>
+  <script src="quant-engine.js" defer></script>
+  <script src="quant.js" defer></script>
   <script src="offline.js" defer></script>
 
   <!-- Limitless account + Supabase foundation -->

@@ -119,7 +119,7 @@
 
   /* ---------- tiny DOM helper ---------- */
 
-  var SCREENS = ['screen-menu', 'screen-assessment', 'screen-play', 'screen-results', 'screen-tricks'];
+  var SCREENS = ['screen-menu', 'screen-assessment', 'screen-play', 'screen-results', 'screen-tricks', 'screen-quant'];
   function show(id) {
     SCREENS.forEach(function (s) { $(s).hidden = (s !== id); });
     document.body.setAttribute('data-screen', id.replace('screen-', ''));
@@ -1610,7 +1610,7 @@
   function exportProgress() {
     var data = { app: 'limitless-math', version: 2, exportedAt: new Date().toISOString(),
       runs: load(KEY_RUNS, []), attempts: load(KEY_ATT, []), assessments: load(KEYS.assessments, []),
-      assessmentDraft: S.load(KEYS.assessmentDraft, null), meta: meta };
+      assessmentDraft: S.load(KEYS.assessmentDraft, null), meta: meta, quant: load(KEYS.quant, []) };
     downloadJson(data, 'limitless-math-progress-' + new Date().toISOString().slice(0, 10) + '.json');
     $('io-note').textContent = 'Exported ' + data.runs.length + ' runs.';
   }
@@ -1655,6 +1655,14 @@
           if((!currentDraft||importedAt>currentAt) && !S.save(KEYS.assessmentDraft,data.assessmentDraft)) {
             failedAreas.push('assessment draft');
           }
+        }
+        if (Array.isArray(data.quant)) {
+          var quant=load(KEYS.quant,[]),quantIds={};
+          quant.forEach(function(row){if(row&&typeof row.id==='string')quantIds[row.id]=true;});
+          data.quant.forEach(function(row){if(row&&typeof row.id==='string'&&typeof row.score==='number'&&!quantIds[row.id]){quant.push(row);quantIds[row.id]=true;}});
+          quant.sort(function(a,b){return a.ts-b.ts;});
+          if (!save(KEYS.quant,quant.slice(-200))) failedAreas.push('quant prep scores');
+          if (window.MathQuant) window.MathQuant.render();
         }
         if (data.meta && !mergeMeta(data.meta, null)) failedAreas.push('XP and learning metadata');
         // A queued retry is not proof of a durable save, so keep partial completion explicit.
@@ -1812,7 +1820,7 @@
 
   /* small hook for automated tests; harmless for players */
   window.MathGame = {
-    state: function () { return MathRunState.state(); }, prefs: prefs, MODES: MODES, meta: meta,
+    show: show, state: function () { return MathRunState.state(); }, prefs: prefs, MODES: MODES, meta: meta,
     analyse: C.analyse, prescription: C.prescription, buildProfile: buildProfile, DIFFS: DIFFS,
     startRun: startRun, startAssessment:startAssessment, assessmentState:function(){return assessmentState;}, KEYS: S.KEYS, isMastered: isMastered, trickAssessmentValid: trickAssessmentValid
   };

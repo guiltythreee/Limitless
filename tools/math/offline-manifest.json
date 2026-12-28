@@ -22,6 +22,8 @@
     "/tools/math/offline-manifest.json",
     "/tools/math/offline-sw.js",
     "/tools/math/offline.js",
+    "/tools/math/quant-engine.js",
+    "/tools/math/quant.js",
     "/tools/math/retention-review.js",
     "/tools/math/run-state.js",
     "/tools/math/skill-taxonomy.js",
