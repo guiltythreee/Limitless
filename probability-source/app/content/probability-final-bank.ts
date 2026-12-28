@@ -549,6 +549,24 @@ export const finalQuizBank: Record<string, QuizItem[]> =
       "difficulty": "medium",
       "source": "priority-count-04"
     }
+    },
+
+    {
+      "question": "For n distinct objects in a uniformly random linear order, what is the probability that two specified objects are adjacent?",
+      "options": ["1/n", "2/n", "2/(n−1)", "2/n!"],
+      "answer": 1,
+      "explanation": "Let the specified objects form one block. The block and the other n−2 objects can be arranged in (n−1)! ways, and the two objects inside the block can be ordered in 2 ways. Thus there are 2(n−1)! favourable permutations among n! total permutations, giving 2(n−1)!/n! = 2/n. The formula is for a linear order, not a circle. Why the other options are wrong: (A) Counts only one of the two internal orders. (C) Is the corresponding circular-table expression for n≥3. (D) Confuses a probability with an unnormalised count.",
+      "difficulty": "hard",
+      "source": "new-COUNT-PROOF-01"
+    },
+    {
+      "question": "The six letters of TRADER are uniformly arranged as distinct visible strings. How many arrangements have A and E non-adjacent and T before D?",
+      "options": ["60", "120", "180", "240"],
+      "answer": 1,
+      "explanation": "First count visible arrangements of TRADER, where R occurs twice: 6!/2! = 360. Treat A and E as one block to count arrangements in which they are adjacent: the block has two internal orders, and the five objects (the block, T, D, R, R) have 5!/2! arrangements, giving 2·5!/2! = 120. Therefore 360−120=240 arrangements have A and E non-adjacent. Swapping T and D is a bijection between the two equally sized classes T-before-D and D-before-T, so exactly half qualify: 240/2 = 120. Why the other options are wrong: (A) Halves the non-adjacent count twice. (C) Uses an incorrect count for the repeated R or adjacent block. (D) Counts all arrangements with A and E non-adjacent but does not impose T before D.",
+      "difficulty": "hard",
+      "source": "new-COUNT-APP-01"
+    }
   ],
   "de-morgan": [
     {
