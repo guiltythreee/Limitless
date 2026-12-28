@@ -257,6 +257,7 @@
 
     // Quant Trading career readiness.
     "limitless.quant.career-track.v1",
+    "limitless.quant.jane-street.v1",
 
     // Metallurgy.
     "mm-mt200-v1",

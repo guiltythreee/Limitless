@@ -511,3 +511,10 @@ renderOverview(); renderNavigation(); renderCareerTrack(); renderCareerDiagnosti
 window.addEventListener("limitless:cloud-sync-hydrated", updateCareerProgressUI);
 window.addEventListener("limitless:cloud-sync-status", updateCareerProgressUI);
 window.addEventListener("storage", (event) => { if (event.key === "limitless.quant.career-track.v1") updateCareerProgressUI(); }); const initial=location.hash.slice(1); if(topicById.has(initial)){careerFocus.hidden=true;careerSidebar.hidden=false;careerShell.classList.remove("quant-shell--career-focus");selectTopic(initial,false);} else if(initial.startsWith("stage-")){careerFocus.hidden=true;careerSidebar.hidden=false;careerShell.classList.remove("quant-shell--career-focus");selectStage(initial.slice(6));} else if(initial==="library"){careerFocus.hidden=true;careerSidebar.hidden=false;careerShell.classList.remove("quant-shell--career-focus");overview.hidden=false;} else {careerFocus.hidden=false;careerSidebar.hidden=true;careerShell.classList.add("quant-shell--career-focus");overview.hidden=true;}
+// Deep link to one lesson: index.html?lesson=N#topic (used by the Jane Street plan).
+const lessonParam = new URLSearchParams(location.search).get("lesson");
+if (lessonParam !== null && topicById.has(location.hash.slice(1))) {
+  const cards = document.querySelectorAll("#topic-curriculum details.quant-lesson");
+  const wanted = cards[Number(lessonParam)];
+  if (wanted) { cards.forEach((card) => { card.open = card === wanted; }); wanted.scrollIntoView({ block: "start" }); }
+}
