@@ -2,7 +2,7 @@ import type { QuizItem } from "./types";
 
 /**
  * Curated quant-prep question bank. Replaces earlier quiz sources for the lessons it covers.
- * 649 catalogue entries across 63 lessons: 608 multiple-choice items (including 9 multi-select items) and 41 numeric-response items. Thirty-three entries are retained in the historical catalogue but excluded from active practice (23 MCQs and ten numeric-response items); the active bank contains 616 items (585 multiple-choice and 31 numeric-response).
+ * 663 catalogue entries across 63 lessons: 622 multiple-choice items (including 9 multi-select items) and 41 numeric-response items. Forty-six entries are retained in the historical catalogue but excluded from active practice (36 MCQs and ten numeric-response items); the active bank contains 617 items (586 multiple-choice and 31 numeric-response).
  * Multiple-choice items carry keyed answers and worked distractor rationales; numeric items carry target/tolerance metadata.
  * Difficulty defaults to "easy" when omitted. Independent verification evidence is recorded in questions.test.mjs;
  * those targeted checks do not imply that every item has received a separate full cold-solve review.
@@ -277,7 +277,7 @@ export const finalQuizBank: Record<string, QuizItem[]> =
       "question": "A risk team selects 6 securities uniformly from a universe of 30. Eight securities carry risk flag A, seven carry risk flag B, and three carry both flags. What is the probability that the sample contains at least one security with each flag?",
       "options": ["0.7043", "0.7257", "0.7356", "0.8300"],
       "answer": 2,
-      "explanation": "Use inclusion–exclusion on the two miss-events. There are 30−8=22 securities without A, 30−7=23 without B, and 30−(8+7−3)=18 with neither flag. Out of C(30,6) equally likely samples, the probability of missing at least one flag is [C(22,6)+C(23,6)−C(18,6)]/C(30,6). Therefore P(hit A and hit B)=1−C(22,6)/C(30,6)−C(23,6)/C(30,6)+C(18,6)/C(30,6)=436779/593775=6933/9425≈0.7356. The overlap of three securities is essential: A and B are not disjoint, and the two hit-events are not independent. Why the others are wrong: (A) Omits the add-back for samples missing both flags. (B) Multiplies the two marginal hit probabilities as if the events were independent. (D) Is the probability of hitting B's complement incorrectly treated as the joint event.",
+      "explanation": "Use inclusion–exclusion on the two miss-events. There are 30−8=22 securities without A, 30−7=23 without B, and 30−(8+7−3)=18 with neither flag. Out of C(30,6) equally likely samples, the probability of missing at least one flag is [C(22,6)+C(23,6)−C(18,6)]/C(30,6). Therefore P(hit A and hit B)=1−C(22,6)/C(30,6)−C(23,6)/C(30,6)+C(18,6)/C(30,6)=436779/593775=6933/9425≈0.7356. The overlap of three securities is essential: A and B are not disjoint, and the two hit-events are not independent. Why the others are wrong: (A) Omits the add-back for samples missing both flags. (B) Multiplies the two marginal hit probabilities as if the events were independent. (D) Computes only P(hit B), ignoring whether the sample hits A.",
       "difficulty": "hard",
       "source": "new-CB-APP-01"
     }
