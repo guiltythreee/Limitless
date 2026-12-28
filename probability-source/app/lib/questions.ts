@@ -64,6 +64,7 @@ export const retiredQuestionKeys: ReadonlySet<string> = new Set([
   "combinations:2", // restricted committee count repeats the lesson’s worked committee example and the counting lesson’s restricted-committee calculation.
   "multinomials:1", // another direct repeated-letter coefficient calculation; retain the richer four-category MISSISSIPPI arrangement.
   "generating-functions:11", // numeric parity substitution duplicates the retained general parity-extraction identity at generating-functions:8.
+  "sample-space:3", // another one-step ordered-dice count; retain the sum-7 enumeration and replace this slot with the general observation-fibre criterion.
 ]);
 
 export const allQuestions: Q[] = lessons.flatMap((l) =>
