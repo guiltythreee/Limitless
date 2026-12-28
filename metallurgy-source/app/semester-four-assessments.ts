@@ -243,10 +243,10 @@ export function getSemesterFourMCQ(id: string): SemesterFourMCQ | undefined {
   const item = SEMESTER_FOUR_MCQ[id];
   if (!item) return undefined;
   let hash = 0;
-  for (const character of id.split("").reverse()) {
-    hash = (Math.imul(hash, 131) + character.charCodeAt(0)) | 0;
+  for (const character of ("limitless:" + id)) {
+    hash = (hash * 31 + character.charCodeAt(0)) | 0;
   }
-  const shift = (hash >>> 16) % 4;
+  const shift = (hash >>> 4) % 4;
   const options = [
     ...item.options.slice(shift),
     ...item.options.slice(0, shift),
