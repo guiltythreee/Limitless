@@ -19,7 +19,8 @@ export type StudyGoalSnapshot = {
 };
 
 export function createStudyDashboard(React: any) {
-  const { useMemo, useState } = React;
+  const useState = React.useState as <T>(initial: T) => [T, (value: T) => void];
+  const useMemo = React.useMemo as <T>(factory: () => T, dependencies: unknown[]) => T;
 
   function StudyGoalCard({
   goal,
