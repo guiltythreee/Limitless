@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { homepageScriptPaths } from "./homepage-script-references.mjs";
+import { createFetchWithTimeout } from "./production-smoke-fetch.mjs";
 
 const deployWorkflow = readFileSync(new URL("../.github/workflows/deploy-cloudflare.yml", import.meta.url), "utf8");
 const dispatchWorkflow = readFileSync(new URL("../.github/workflows/dispatch-cloudflare-deploy.yml", import.meta.url), "utf8");
@@ -9,6 +10,7 @@ const readOnlyProductionSmokeWorkflow = readFileSync(new URL("../.github/workflo
 const projectTracker = readFileSync(new URL("../docs/PROJECT_TRACKER.md", import.meta.url), "utf8");
 
 const verifier = readFileSync(new URL("./verify-static-assets-production.mjs", import.meta.url), "utf8");
+const fetchHelper = readFileSync(new URL("./production-smoke-fetch.mjs", import.meta.url), "utf8");
 const codeforcesAnalyticsUi = readFileSync(new URL("../codeforces-red/codeforces-analytics-ui.js", import.meta.url), "utf8");
 const routesBlock = verifier.match(/const routes = \[([\s\S]*?)\];/);
 const viewerAssetsBlock = verifier.match(/const lecternViewerAssets = \[([\s\S]*?)\];/);
@@ -315,7 +317,9 @@ test("docs-only and release-dispatch contract changes do not request a redundant
     "README.md",
     ".github/workflows/dispatch-cloudflare-deploy.yml",
     "scripts/test-static-export-production-routes.mjs",
-  ], "only repository documentation, agent instructions and release-dispatch test/policy files may be ignored");
+    "scripts/verify-static-assets-production.mjs",
+    "scripts/production-smoke-fetch.mjs",
+  ], "only repository documentation, agent instructions and release validation scripts may be ignored");
   assert.ok(!ignoredPaths.includes("**/*.md"), "module-owned markdown content must still trigger a release");
   assert.ok(!ignoredPaths.includes("metallurgy-source/**"), "course source changes must still trigger the freshness-gated release");
   assert.ok(dispatchWorkflow.includes('gh workflow run deploy-cloudflare.yml --repo "$GH_REPO" --ref main -f automatic=true'),
@@ -365,4 +369,48 @@ test("Codeforces analytics module is verified as a dynamic asset, not an HTML sc
   assert.ok(verifier.includes('{ path: "/codeforces-red/codeforces-analytics.mjs"') &&
     verifier.includes("for (const asset of codeforcesAssets)"),
     "the dynamically imported analytics module must still be fetched and content-type checked as a production asset");
+});
+
+
+test("production smoke fetch helper aborts a stalled request at its deadline", async () => {
+  let observedSignal;
+  const boundedFetch = createFetchWithTimeout((_url, options) => new Promise((_resolve, reject) => {
+    observedSignal = options.signal;
+    options.signal.addEventListener("abort", () => reject(options.signal.reason), { once: true });
+  }), 5);
+
+  // AbortSignal.timeout uses an unreferenced timer in Node. Keep the test
+  // process alive while the simulated request waits for that abort event.
+  const keepAlive = setTimeout(() => {}, 25);
+  try {
+    await assert.rejects(boundedFetch("https://limitless.example/slow"), error => error.name === "TimeoutError");
+    assert.equal(observedSignal.aborted, true, "the request signal must be aborted after the deadline");
+  } finally {
+    clearTimeout(keepAlive);
+  }
+});
+
+test("production smoke routes every request through the bounded helper and cancels rejected retry bodies", () => {
+  assert.match(fetchHelper, /AbortSignal\.timeout\(timeoutMs\)/,
+    "the shared helper must apply a finite AbortSignal timeout to each request");
+  assert.match(verifier, /createFetchWithTimeout\(\)/,
+    "the production verifier must instantiate the shared bounded fetch helper");
+  assert.equal([...verifier.matchAll(/\bfetch\(/g)].length, 0,
+    "the production verifier must not make raw unbounded fetch calls");
+  assert.match(verifier, /fetchWithTimeout\(url, \{ cache: "no-store", redirect: "follow", headers: versionHeaders \}\)/,
+    "retrying route and asset probes must use the bounded fetch wrapper");
+  assert.match(verifier, /await response\.body\?\.cancel\(\)/,
+    "a rejected retry response must release its unused response stream before retrying");
+  assert.match(verifier, /fetchWithTimeout\(new URL\("\/api\/internal\/dev-dashboard\/summary", origin\)/,
+    "the final dashboard method probe must also be bounded");
+});
+
+
+test("production smoke timeout helper rejects invalid dependencies and deadlines", () => {
+  assert.throws(() => createFetchWithTimeout(null), TypeError,
+    "the helper must reject a missing fetch implementation");
+  assert.throws(() => createFetchWithTimeout(fetch, 0), RangeError,
+    "the helper must reject a zero timeout rather than creating an unbounded request");
+  assert.throws(() => createFetchWithTimeout(fetch, 1.5), RangeError,
+    "the helper must require an integer millisecond deadline");
 });
