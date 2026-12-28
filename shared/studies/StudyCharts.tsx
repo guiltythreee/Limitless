@@ -1,6 +1,6 @@
 /// <reference path="./jsx.d.ts" />
 /** @jsxRuntime classic */
-/** @jsx h */
+/** @jsx React.createElement */
 
 
 type DayBar = { day: string; label: string; total: number; correct: number };
