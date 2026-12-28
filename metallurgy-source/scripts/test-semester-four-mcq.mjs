@@ -61,6 +61,7 @@ assert.match(workspace, /aria-live="polite"/, "grading feedback must be announce
 assert.match(workspace, /answer choices/, "the answer-choice group must have an accessible label");
 assert.doesNotMatch(workspace, /<textarea/, "Semester 4 practice must not ask learners to write solutions");
 assert.match(workspace, /mcq-practice-v1/, "MCQ answers must use a new storage key and preserve older written drafts");
+assert.match(workspace, /loadedStorageKey !== storageKey/, "course changes must finish loading the destination course before writing its answer history");
 assert.ok(!workspace.includes('mm-${courseCode.toLowerCase()}-practice-v1'), "MCQ practice must not read or overwrite the legacy written-draft key");
 assert.doesNotMatch(workspace, /localStorage\.removeItem/, "the MCQ workspace must not delete existing learner drafts");
 assert.match(client, /getSemesterFourMCQ/, "all lesson exercises must be wired to their MCQ answer keys");
