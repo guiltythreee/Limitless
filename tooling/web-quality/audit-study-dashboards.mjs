@@ -33,9 +33,7 @@ try {
     const workspace = page.getByRole("group", { name: "Study workspace navigation" });
     await workspace.getByRole("button", { name: "Study progress" }).click();
     await page.getByRole("heading", { name: "Your Daily Goal" }).waitFor();
-    await assert.doesNotReject(async () => {
-      await page.getByText("0/13 Qs", { exact: true }).waitFor();
-    }, subject.name + " renders its own stored daily goal");
+    await page.getByText("0/13 Qs", { exact: true }).waitFor();
 
     await page.getByRole("button", { name: "View more" }).click();
     await page.locator("#goal").fill("17");
