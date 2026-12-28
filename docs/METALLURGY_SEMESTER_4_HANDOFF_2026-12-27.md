@@ -1,6 +1,6 @@
 # Current source/export checkpoint — 28 December 2026
 
-**Main baseline at this checkpoint:** `5a969695de6317863a5d9cec11ea4fc1f29bd052` (this follow-up changes status documentation only).
+**Main baseline at this checkpoint:** `90853f27432b3da484dfe8ed184a406750a08b27` (this follow-up changes status documentation only).
 **Current Metallurgy source commit:** `73bb8051ca97bc8a0a7047a4eb8719845d8bc5b6` (PR #1661, merged; exact-head content CI passed 7/7).
 **Current Metallurgy export:** `e7bbef755181781d1ed9ab8834d473a420132c9d` (PR #1663, merged; `metallurgy/.source-commit` points to source commit `73bb8051ca97bc8a0a7047a4eb8719845d8bc5b6`; build ID `metallurgy-7c0454b9986e991934f2`).
 **Current production Worker:** `8a4bf9d2-1d35-4263-8cd9-b75087a15311`, deployed by Cloudflare run #52263095554 from main commit `19f8a959376808a9d517792eaced6d012e9216fc`.
@@ -12,7 +12,7 @@
 - Generated export PR #1663 merged as `e7bbef755181781d1ed9ab8834d473a420132c9d`; the export freshness gate passed and the new MT252 caveat is included in the deployed static asset tree.
 - Cloudflare run #52263095554 passed the five-export freshness check, asset policy, content registry/routes, Studies/navigation interoperability, search compatibility, Worker deployment and post-deploy production smoke checks. The deployed Worker version is `8a4bf9d2-1d35-4263-8cd9-b75087a15311`.
 - Test evidence: Metallurgy regression run #52262424324 passed; Cloudflare deployment run #52263095554 passed the export freshness gate and post-deploy smoke. Direct MT251–MT256 smoke against the current Worker is pending in PR #1664.
-- The smoke verified the published module routes, Metallurgy landing and MT200 practice/paper assets, Open Source tooling assets, Bookkeys, Maths Trainer and production search. PR #1664 adds direct GET checks for MT251–MT256 and corrects the read-only smoke resolver to read only the active checkpoint's `Current production Worker` field. The earlier read-only smoke used historical Worker `473e2997-6b74-4a0f-92a0-6ae94d2a8369`; rerun against current Worker `8a4bf9d2-1d35-4263-8cd9-b75087a15311` is pending. The resolver now reads only the active top checkpoint's `Current production Worker` field and ignores historical Worker IDs elsewhere in the tracker.
+- The smoke verified the published module routes, Metallurgy landing and MT200 practice/paper assets, Open Source tooling assets, Bookkeys, Maths Trainer and production search. PR #1664 merged direct GET checks for MT251–MT256. Read-only production smoke run #52265266000 pinned current Worker `8a4bf9d2-1d35-4263-8cd9-b75087a15311` and successfully verified all six direct routes, including their individual course identity and cohort-scope notices. PR #1666 ensures changes to this tracker trigger the read-only smoke; the resolver reads only the active top checkpoint's `Current production Worker` field and ignores historical Worker IDs.
 - PR #1662 merged the additional primary-source/CALPHAD academic audit. Experimental 20/40/60 wt% boundary extraction, independent pycalphad reproduction and independent Metallurgical Engineering review remain open.
 - The six Semester IV courses remain explicitly provisional for the 2025 admission cohort and must not be represented as the 2026–27 Semester IV curriculum. Deployment is not academic approval.
 - No Lectern implementation was changed.
