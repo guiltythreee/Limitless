@@ -1,5 +1,5 @@
 /** @jsxRuntime classic */
-/** @jsx React.createElement */
+/** @jsx h */
 
 
 export type StudyGoalSnapshot = {
@@ -19,6 +19,7 @@ export type StudyGoalSnapshot = {
 };
 
 export function createStudyDashboard(React: any) {
+  const h = React.createElement;
   const useState = React.useState as <T>(initial: T) => [T, (value: T) => void];
   const useMemo = React.useMemo as <T>(factory: () => T, dependencies: unknown[]) => T;
 
