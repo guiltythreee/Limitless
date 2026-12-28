@@ -1096,3 +1096,11 @@ Current proportions are approximately **15.8% conceptual, 32.8% routine, 39.9% m
 - Regression coverage now checks the two new source keys, answer indices, archive resolution, covariance arithmetic, conditional-binomial arithmetic, and assembled lesson theory/formulas.
 - The malformed combinations test block found by the prior exact-head CI run has been repaired. Exact-head validation after these changes is still required; no CI pass is claimed until the new head completes.
 - PR remains draft, open and unmerged. No rebase, merge, production publish, migration or deployment was initiated.
+
+
+### Exact-head validation snapshot after multinomial revision — 28 December
+- Exact PR head: `bdd5e2364ba9d16b75ef1e0eb6b50aaab99ba7b7`.
+- Eleven pull-request workflow runs have been created: Build Probability, shared-study-engine, open-source tooling, navigation, P6, content processing, guideline, dashboard security, visual acceptance and backlog workflows are pending or queued; the evidence gate is skipped. No exact-head success or failure has completed yet.
+- The push-triggered navigation contract workflow is queued.
+- Branch comparison: **474 commits ahead / 204 behind `main`** (diverged). GitHub currently reports mergeability inconsistently across refreshes; the divergence is unresolved. Do not merge or rebase as part of this content pass.
+- PR remains draft, open and unmerged. No production publish, migration or deployment has been initiated.
