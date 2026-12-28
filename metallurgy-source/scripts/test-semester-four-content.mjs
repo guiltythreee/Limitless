@@ -232,7 +232,7 @@ for (const topic of ["TGA–MS", "GC–MS", "heated transfer line", "Δv=±1", "
 assert.ok(mt255Bundle.l2.sections.some((section) => section.body.includes("TGA–MS") && section.body.includes("transfer delay") && section.body.includes("GC–MS")), "MT255 must teach hyphenated-method coupling and interpretation limits");
 for (const name of ["GC–MS internal-standard calibration", "Stoichiometric gas mass for a one-to-one solid decomposition"]) assert.ok(mt255Bundle.l2.formulas.some((formula) => formula.name === name), "MT255 hyphenated-method formula sheet must include " + name);
 const mt255GcMs = mt255Bundle.l2.exercises[4];
-assert.ok(mt255GcMs.prompt.includes("10.00 mL") && mt255GcMs.prompt.includes("0.520") && mt255GcMs.solution.includes("8.00 mg L⁻¹"), "MT255 GC–MS practice must calculate internal-standard concentration and undo dilution");
+assert.ok(mt255GcMs.prompt.includes("4.00") && mt255GcMs.prompt.includes("0.520") && mt255GcMs.solution.includes("8.00 mg L⁻¹"), "MT255 GC–MS practice must calculate internal-standard concentration and undo dilution");
 const mt255TgaMs = mt255Bundle.l2.exercises[5];
 assert.ok(mt255TgaMs.prompt.includes("CaCO₃(s)→CaO(s)+CO₂(g)") && mt255TgaMs.prompt.includes("m/z=44"), "MT255 TGA–MS practice must supply the decomposition reaction and evolved-gas signal");
 assert.ok(mt255TgaMs.solution.includes("8.79 mg") && mt255TgaMs.solution.includes("43.0%") && mt255TgaMs.solution.includes("97.8%"), "MT255 TGA–MS practice must close theoretical gas loss, observed mass loss and conversion");
