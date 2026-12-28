@@ -187,4 +187,4 @@
 4. Finish exact-mainline CI and responsive/accessibility validation.
 5. Only after those gates, merge the generated static-export PRs and perform the controlled production release.
 
-The follow-up documentation changes are on PR #1657 (`docs/metallurgy-sem4-calphad-reference-20261228`), branched from the merged mainline. No source code, learner bundle, generator or production artifact was modified by this documentation follow-up.
+The follow-up documentation changes are on PR #1658 (`docs/metallurgy-sem4-calphad-reference-current-main-20261228`), branched from current main `43940d6`. No source code, learner bundle, generator or production artifact was modified by this documentation follow-up.
