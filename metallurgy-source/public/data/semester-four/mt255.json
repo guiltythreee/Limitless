@@ -101,7 +101,7 @@
       },
       {
         "heading": "2.4 Experimental design and interpretation limits",
-        "body": "Sample mass, pan type, heating rate and atmosphere should be chosen to avoid thermal lag and unwanted reactions. A higher heating rate often shifts observed transition peaks because the sample has less time to respond and kinetic processes become more pronounced. Compare like with like when using reference data.\n\nModulated DSC can help separate reversing and non-reversing heat-flow contributions; dynamic mechanical thermal analysis (DMTA) measures mechanical response as a function of temperature and frequency. These techniques are complementary, not interchangeable. Use TGA for mass change, DSC for heat-flow/enthalpy, DTA for temperature-difference events and DMTA for viscoelastic mechanical response.\n\nIn TGA–MS, evolved gas leaves the thermobalance through a heated transfer line and enters a mass spectrometer, which separates ions by mass-to-charge ratio. The transfer line must be hot enough to limit condensation but must not alter the species being measured. MS fragmentation patterns can overlap, so identify gases using reference spectra, blanks and, where possible, certified gas standards. Check transfer delay and response time before aligning a gas signal with a TGA mass-loss step. TGA–FTIR instead identifies infrared-active evolved species from their absorption bands; water vapour and overlapping bands can complicate assignment.\n\nGC–MS first separates volatile or derivatised compounds in a gas chromatographic column and then records mass spectra for the eluting components. Retention-time standards, internal standards, calibration mixtures, blank runs and validated response factors are needed for quantitative work. A chromatographic peak and a library spectrum support an identification but do not prove it when co-elution or similar fragmentation is possible. For any hyphenated method, document the interface, transfer conditions, calibration of both instruments, blank/background treatment and the limits of the combined measurement."
+        "body": "Sample mass, pan type, heating rate and atmosphere should be chosen to avoid thermal lag and unwanted reactions. A higher heating rate often shifts observed transition peaks because the sample has less time to respond and kinetic processes become more pronounced. Compare like with like when using reference data.\n\nModulated DSC can help separate reversing and non-reversing heat-flow contributions; dynamic mechanical thermal analysis (DMTA) measures mechanical response as a function of temperature and frequency. These techniques are complementary, not interchangeable. Use TGA for mass change, DSC for heat-flow/enthalpy, DTA for temperature-difference events and DMTA for viscoelastic mechanical response.\n\nIn TGA–MS, evolved gas leaves the thermobalance through a heated transfer line and enters a mass spectrometer, which separates ions by mass-to-charge ratio. The transfer line must be hot enough to limit condensation but must not alter the species being measured. MS fragmentation patterns can overlap, so identify gases using reference spectra, blanks and, where possible, certified gas standards. Check transfer delay and response time before aligning a gas signal with a TGA mass-loss step. TGA–FTIR instead identifies infrared-active evolved species from their absorption bands; water vapour and overlapping bands can complicate assignment.\n\nGC–MS first separates volatile or derivatised compounds in a gas chromatographic column and then records mass spectra for the eluting components. Retention-time standards, internal standards, calibration mixtures, blank runs and validated response factors are needed for quantitative work. A chromatographic peak and a library spectrum support an identification but do not prove it when co-elution or similar fragmentation is possible. For any hyphenated method, document the interface, transfer conditions, calibration of both instruments, blank/background treatment and the limits of the combined measurement. In quantitative GC–MS with an internal standard, use the analyte-to-standard peak-area ratio and a calibration built with the same internal-standard level; this helps correct injection-volume and response drift but does not resolve co-elution or analyte degradation. An isotopically labelled analogue is often the strongest internal standard when available. In TGA–MS, an ion-current trace is evidence for an evolved species only after checking the fragmentation pattern, blanks and transfer delay; peak intensity is not an absolute gas mass unless the gas-path/detector response has been calibrated. A stoichiometric TGA mass-loss calculation can check whether the proposed gas accounts for the observed mass change, but overlapping or secondary reactions must still be considered."
       }
     ],
     "formulas": [
@@ -116,6 +116,14 @@
       {
         "name": "Heating rate",
         "expr": "β = dT/dt"
+      },
+      {
+        "name": "GC–MS internal-standard calibration",
+        "expr": "R=A_A/A_IS=mC_A+b₀`; `C_original=DF(R−b₀)/m"
+      },
+      {
+        "name": "Stoichiometric gas mass from a 1",
+        "expr": "1 solid decomposition: `m_gas,th=m_sample(M_gas/M_solid)`"
       }
     ],
     "memorise": [],
@@ -156,12 +164,12 @@
         "solution": "`20 mg=0.020 g`; `ΔH=0.80/0.020=40 J g⁻¹`."
       },
       {
-        "prompt": "Why must the DSC endothermic/exothermic sign convention be checked?",
-        "solution": "Instruments and software may plot endothermic heat flow upward or downward; the sign is not universal."
+        "prompt": "A GC–MS internal-standard calibration at fixed internal-standard level is `R=A_A/A_IS=0.250C_A+0.020`, with `C_A` in `mg L⁻¹`. An unknown sample is diluted by a factor of `4.00` and gives `R=0.520`. Find the analyte concentration in the diluted solution and in the original sample. State one identity limitation that the internal standard does not solve.",
+        "solution": "`C_diluted=(R−0.020)/0.250=(0.520−0.020)/0.250=2.00 mg L⁻¹`. Undo the dilution: `C_original=4.00×2.00=8.00 mg L⁻¹`. The internal standard corrects injection/response variability under the calibrated conditions; it does not prove identity or resolve co-elution with a compound having a similar retention time/fragmentation pattern."
       },
       {
-        "prompt": "Why can a higher heating rate shift an observed transition peak?",
-        "solution": "Thermal lag and finite reaction/relaxation kinetics change the measured response; the peak temperature is not always an equilibrium transition temperature."
+        "prompt": "A `20.00 mg` pure `CaCO₃` sample is heated through its decomposition step: `CaCO₃(s)→CaO(s)+CO₂(g)`. TGA records a mass loss of `8.60 mg`; the coincident TGA–MS trace has a strong `m/z=44` signal and a negligible `m/z=18` signal. Use `M_CaCO₃=100.09 g mol⁻¹` and `M_CO₂=44.01 g mol⁻¹` to calculate the theoretical CO₂ mass loss, the observed mass-loss percentage and the apparent decomposition fraction. Explain why the `m/z=44` intensity is not by itself a calibrated CO₂ mass measurement.",
+        "solution": "For the 1:1 decomposition, `m_CO₂,theory=20.00(44.01/100.09)=8.79 mg`. The observed mass-loss percentage is `8.60/20.00×100=43.0%`. Assuming the entire observed step is CO₂ loss, the apparent decomposition fraction is `8.60/8.79=0.978=97.8%`. The coincident `m/z=44` response supports CO₂ evolution when checked against a reference fragmentation pattern and blank; `m/z=18` being negligible argues against substantial water release in this step. MS ion current depends on ionisation, fragmentation, transfer efficiency and detector response, so absolute evolved-gas mass requires a calibrated gas-response method."
       }
     ],
     "checkpoint": "A TGA trace shows a mass loss and a DSC trace shows an endothermic peak over a similar temperature range. Explain what can be inferred and what additional evidence is needed before assigning a chemical reaction."
