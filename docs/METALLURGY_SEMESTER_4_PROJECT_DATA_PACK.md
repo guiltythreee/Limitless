@@ -1,6 +1,6 @@
 # Metallurgy Semester 4 — synthetic project data pack
 
-**Status:** Internal teaching-data draft. All values below are synthetic and must not be represented as NITK laboratory measurements, certified reference values or plant data.  
+**Status:** Internal project-data draft. Tables explicitly labelled synthetic are illustrative teaching data, not NITK laboratory measurements, certified reference values or plant data. External reference-derived and CALPHAD model data are separately attributed and must retain their evidence class.  
 **Companion:** `METALLURGY_SEMESTER_4_ASSESSMENT_AND_PROJECT_BRIEFS.md`.  
 **Use:** Attach the relevant dataset to its named project when that project is implemented. Where a project requires a real phase diagram, database, instrument trace, micrograph or spectrum, this pack provides a reproducible teaching surrogate or explicitly leaves the real reference as a review gate.
 
@@ -112,9 +112,79 @@ Each row reproduces the supplied A, B and C bulk mole fractions to the stated pr
 
 **Illustrative ternary invariant reaction:** at the hypothetical invariant point, use `L → α + β + γ`. Four phases coexist, so for a condensed ternary system at fixed pressure `F = C - P + 1 = 3 - 4 + 1 = 0`. The temperature and phase compositions are invariant for the selected equilibrium; the example is schematic and must not be attributed to a named alloy.
 
-### MT252-P2 and P6 — Reference data gate
+### MT252-P2 — Cu–Ni isomorphous solidification: reference-derived worked tie lines
 
-Do not substitute the hypothetical eutectic table above for Cu–Ni. These projects still require a cited Cu–Ni phase diagram or a permitted thermodynamic database plus the exact version, phase selection and composition basis. Archive the selected tie-line/transition coordinates and source metadata with the project before assigning it.
+Cu–Ni is a real isomorphous system with complete liquid/solid-solution miscibility. The Iowa State University MAT E 2150 lecture notes, *Phase Equilibria 2* (PDF page 65; the slide adapts the familiar Callister–Rethwisch teaching diagram), show a 35 wt% Ni equilibrium-cooling schematic. At cooling state c, the tie-line endpoints are liquid 32 wt% Ni and α 46 wt% Ni; at state d they are liquid 24 wt% Ni and α 43 wt% Ni. Source: [Iowa State lecture notes, Cu–Ni cooling sequence](https://faculty.sites.iastate.edu/tec/files/inline-files/L16%20-%20Phase%20Equilibria%202.pdf#page=65).
+
+**Evidence boundary:** these are approximate, reference-derived teaching coordinates from a schematic lecture example, not raw experimental measurements or a newly assessed phase diagram. The source does not state the temperatures of states c and d. Do not invent temperatures, fit phase boundaries from these two tie lines, or present the data as a quantitative experimental evaluation. DoITPoMS's [Cu–Ni phase diagram](https://www.doitpoms.ac.uk/miclib/phase_diagrams.php?id=11) is useful for a teaching illustration only. Its own [disclaimer](https://www.doitpoms.ac.uk/miclib/terms.php) explicitly says its phase diagrams are educational resources and not primary scientific data. Do not use it as the quantitative experimental benchmark.
+
+The ordinary lever rule applied to the wt% Ni endpoints gives **mass fractions**, not molar phase fractions:
+
+| Cooling state | Bulk alloy (wt% Ni) | Liquid (wt% Ni) | α solid (wt% Ni) | Mass fraction α | Mass fraction liquid | Molar fraction α | Molar fraction liquid |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| c | 35 | 32 | 46 | 0.2143 | 0.7857 | 0.2162 | 0.7838 |
+| d | 35 | 24 | 43 | 0.5789 | 0.4211 | 0.5827 | 0.4173 |
+
+For state c, `f_alpha,m = (35-32)/(46-32) = 3/14`; for state d, `f_alpha,m = (35-24)/(43-24) = 11/19`. In each case `f_L,m = 1 - f_alpha,m`, and the mass-basis balance reproduces 35 wt% Ni.
+
+Convert a phase composition from mass fraction `w_Ni` to mole fraction using `x_Ni = (w_Ni/M_Ni) / [(w_Ni/M_Ni) + (1-w_Ni)/M_Cu]`, with `M_Ni = 58.6934 g mol⁻¹` and `M_Cu = 63.546 g mol⁻¹`. Convert mass phase fractions to molar phase fractions with `y_alpha = (f_alpha,m/Mbar_alpha) / [(f_alpha,m/Mbar_alpha) + (f_L,m/Mbar_L)]`, where `Mbar_phi = (1-x_Ni,phi) M_Cu + x_Ni,phi M_Ni`.
+The mole-basis results in the table are calculated from these expressions. Do not label the wt%-basis lever-rule values as molar fractions.
+
+Bulk-composition conversion for the project alloys:
+
+| Bulk composition | 20 wt% Ni | 35 wt% Ni | 40 wt% Ni | 60 wt% Ni |
+| --- | ---: | ---: | ---: | ---: |
+| Mole fraction x_Ni | 0.2130 | 0.3683 | 0.4192 | 0.6189 |
+
+The 20, 40 and 60 wt% Ni experimental boundaries must be extracted from the primary sources identified below (Ananthasivan et al. 2009 and/or the experimental points in Turchanin et al. 2007). Record the temperature, whether each composition is wt% or mole fraction, the phase-boundary endpoint, the original figure/table, and the reported measurement or digitisation uncertainty. Do not substitute DoITPoMS or the Iowa State teaching schematic for primary experimental data.
+
+### MT252-P2/P6 — Primary experimental phase-boundary sources and source-quality controls
+
+The quantitative comparison must use traceable experimental literature, not a teaching diagram.
+
+1. **Primary full-range experimental benchmark:** K. Ananthasivan, S. Balakrishnan, I. Kaliappan, S. Anthonysamy, R. Pankajavalli and P. R. Vasudeva Rao, “Determination of solidus and liquidus in the system Cu–Ni by the spot technique,” *Journal of Alloys and Compounds* 468 (2009), 275–279, DOI [10.1016/j.jallcom.2007.12.075](https://doi.org/10.1016/j.jallcom.2007.12.075). The paper reports experimental solidus/liquidus measurements across the full composition range, with some Ni-rich solidus values also checked by DTA; the authors state a temperature-measurement uncertainty of ±2 K. The publisher abstract and method are accessible, but the full numerical data table was not available in this review. Obtain the paper's tables/figures before claiming numerical agreement or extracting 20/40/60 wt% Ni values.
+2. **Independent published experimental diagram:** M. A. Turchanin, P. G. Agraval and A. R. Abdulov, “Phase equilibria and thermodynamics of binary copper systems with 3d-metals. VI. Copper–nickel system,” *Powder Metallurgy and Metal Ceramics* 46 (2007), 467–477, DOI [10.1007/s11106-007-0073-x](https://doi.org/10.1007/s11106-007-0073-x). Figure 1 plots experimental liquidus/solidus points from four earlier sources [2–5] with calculated curves; Figure 2 enlarges the Cu-rich region. The article states that the cited experimental studies used quenched-sample X-ray microanalysis and/or thermal analysis, and discusses a roughly 30 K difference in solidus values between older and newer sources. Preserve the distinction between plotted experimental symbols and calculated solid lines.
+3. **Teaching-only material:** the Iowa State 35 wt% Ni cooling example above is a worked schematic, not raw experimental data. DoITPoMS is also explicitly educational and disclaims use as a primary scientific source. Both may support teaching explanations, but neither should be the quantitative validation dataset.
+4. **Excluded until corrected:** M. Rukmangathan and G. Vijayan, “Determination of solidus and liquidus in the binary system of copper-nickel,” *Journal of Manufacturing Engineering* 2008, Table 2, contains an internally impossible row at nominal 20.58 wt% Ni: reported solidus 1494 K exceeds reported liquidus 1454 K. The same table reports carbon in several alloys, reaching 0.2072 wt% at nominal 45.29 wt% Ni. Do not silently swap the temperatures or use this table as a clean benchmark; obtain an author correction or independently resolve the source data first. This 2008 paper is distinct from the 2009 Ananthasivan et al. article above.
+5. **ORCHID literature-index contamination:** the released `literature/systems/CU-NI.json` includes six records (five phase-transition and one partial-enthalpy record) associated with DOI `10.1007/s11106-007-0013-9`. Publisher/index records identify that DOI as Turchanin et al., “V. Copper-cobalt system,” not the Cu–Ni “VI. Copper-nickel system.” The correct Cu–Ni paper is DOI `10.1007/s11106-007-0073-x`. Do not use those misattributed CU-NI literature records as Cu–Ni phase-boundary evidence unless their source mapping is corrected. This is separate from the pinned `CuNi-92Mey-LB.tdb` assessment and its published model diagram.
+
+**Current evidence gap:** the 2009 primary article's numerical table and/or a digitizable full-range experimental figure must be obtained. Until then, the ORCHID output remains a model-to-model comparison only; the 20/40/60 wt% experimental boundary values are not yet established.
+
+### MT252-P6 — Version-pinned Cu–Ni CALPHAD model reference
+
+A version-pinned, openly attributed Cu–Ni assessment and its published calculated phase-boundary data are now available. This closes the database-discovery and checksum gates, and supplies a model cross-check; it does **not** replace an independently executed reproduction or an experimental comparison.
+
+- **TDB assessment file:** [`CuNi-92Mey-LB.tdb`, ORCHID `v2026.10` tag](https://github.com/orchid-calphad/orchid-project.org/blob/v2026.10/data/databases/sgte-binary/CuNi-92Mey-LB.tdb).
+- **TDB SHA-256:** `7e52adda858e302168ae26b5abfe17f4726ccbfaaff0880abcad5b38e3f559e1`; the tagged file header identifies S. an Mey (1992).
+- **DOI metadata note:** the published JSON's `original_source` field retains the an Mey (1992) citation but has a null DOI; the publisher record verifies DOI `10.1016/0364-5916(92)90022-p`.
+- **Published model output:** [ORCHID-Diagrams `v2026.10.1` JSON](https://github.com/orchid-calphad/orchid-data/blob/v2026.10.1/phase-diagrams/sgte/CuNi-92Mey-LB.json).
+- **Calculation engine recorded in the JSON:** pycalphad 0.11.2; status `ok`; temperature extent 300–2500 K; the stable labels are FCC_A1, LIQUID and FCC_A1+LIQUID. The file declares BCC_A2, FCC_A1, HCP_A3 and LIQUID in the candidate phase registry.
+- **Attribution/licence:** ORCHID's `v2026.10.1` [LICENSES.md](https://github.com/orchid-calphad/orchid-data/blob/v2026.10.1/LICENSES.md) and [NOTICE.md](https://github.com/orchid-calphad/orchid-data/blob/v2026.10.1/NOTICE.md) identify the SGTE binary collection as CC BY 4.0 and require citation of both B. Hallstedt (2025) and the original assessment. Cite S. an Mey, “Thermodynamic re-evaluation of the Cu–Ni system,” *CALPHAD* 16 (1992), 255–260, DOI [10.1016/0364-5916(92)90022-p](https://doi.org/10.1016/0364-5916(92)90022-p), and B. Hallstedt, “The SGTE collection of binary datasets,” *CALPHAD* 89 (2025), 102833, DOI [10.1016/j.calphad.2025.102833](https://doi.org/10.1016/j.calphad.2025.102833). Cite ORCHID-Diagrams v2026.10.1, DOI [10.5281/zenodo.24909113](https://doi.org/10.5281/zenodo.24909113), and the umbrella dataset, DOI [10.5281/zenodo.24909111](https://doi.org/10.5281/zenodo.24909111).
+
+The following liquidus/solidus temperatures were interpolated from the two phase-boundary arrays in that pinned JSON. The TDB composition variable is mole fraction x_Ni; bulk wt% values were converted using the atomic masses in the TDB header (Ni 58.69 and Cu 63.546 g mol⁻¹) before interpolation. Temperatures are reported in °C after converting the stored kelvin values.
+
+| Bulk composition | x_Ni | Model liquidus (°C) | Model solidus (°C) |
+| --- | ---: | ---: | ---: |
+| 20 wt% Ni | 0.213023 | 1200.50 | 1164.08 |
+| 35 wt% Ni | 0.368294 | 1266.94 | 1216.71 |
+| 40 wt% Ni | 0.419221 | 1285.43 | 1233.87 |
+| 60 wt% Ni | 0.618918 | 1347.07 | 1305.74 |
+
+**Interpolation and cross-check:** linear interpolation of the JSON's liquid and FCC_A1 boundary arrays as functions of x_Ni, independently for the liquidus and solidus branches; no fit was made to the lecture-note tie-line examples. The JSON stores the same boundary traversal from opposite ends in two region entries. Interpolating both traversals independently agrees to within 0.0033 °C in liquidus temperature; the solidus interpolation is identical at the stored precision at the four listed compositions. The coarse 0.01-composition/10 K phase grid also shows FCC_A1 below, FCC_A1+LIQUID within, and LIQUID above the boundary interval at sampled x_Ni≈0.21, 0.42 and 0.62. These are internal consistency checks on the published file, not independent equilibrium calculations.
+
+**Pinned calculation protocol:** the matching ORCHID project source tag `v2026.10` includes [`compute_binary_diagrams.py`](https://github.com/orchid-calphad/orchid-project.org/blob/v2026.10/tools/compute_binary_diagrams.py), which uses pycalphad `BinaryStrategy`, the TDB's parsed phase list, `X_NI = (0, 1, 0.02)`, `T = (300, 2500, 10 K)`, `P = 101325 Pa` and `N = 1`. The companion [`add_phase_grid.py`](https://github.com/orchid-calphad/orchid-project.org/blob/v2026.10/tools/add_phase_grid.py) builds the published stable-phase grid with `x_step = 0.01`, `T_step = 10 K`, the same pressure and `N`. The scripts rely on pycalphad's default numerical solver settings; no additional solver tolerances are declared in these source files. The JSON metadata alone does not expose pressure, but the pinned generator source does.
+
+The published JSON is an existing pycalphad-derived model result, not an independent run performed for this project. A project reproduction should execute the pinned source protocol (or a clearly documented equivalent), record any deviations and verify the result independently.
+
+### Low-temperature FCC miscibility gap — assessment dependence
+
+The same pinned ORCHID JSON also contains a low-temperature two-FCC region (FCC_A1 + FCC_A1#2). The highest temperature on the coexistence boundary is **641.72 K**, where the two phase-composition branches approach x_Ni=0.59401 and 0.60445; their midpoint is approximately x_Ni=0.59923. This is the critical point of the pinned an Mey (1992) TDB as calculated by the published ORCHID/pycalphad workflow.
+
+Turchanin et al. (2007) report a different calculated critical point, **605 K at x_Ni=0.60**, for their thermodynamic assessment. The difference is 36.72 K. These are two model assessments, not two experimental measurements. Do not present one value as a universal experimental constant; identify the database/assessment whenever quoting a Cu–Ni miscibility-gap critical point.
+
+This low-temperature FCC miscibility gap does not invalidate the usual Cu–Ni isomorphous description in the higher-temperature solidification range. It does mean that “complete solid solubility” must not be stated as an all-temperature claim.
+
+**Use and limitations:** treat these temperatures as CALPHAD model predictions, not measured values. Compare them with separately extracted primary experimental values from Ananthasivan et al. (2009) and/or the experimental points in Turchanin et al. (2007), and report the difference, composition basis, reported measurement/digitisation uncertainty, database/phase-selection sensitivity and any assumptions. DoITPoMS remains a teaching visual only. The synthetic eutectic and ternary datasets elsewhere in this pack remain hypothetical and must never be described as Cu–Ni data.
 
 ## MT253 — Principles of Extractive Metallurgy
 
