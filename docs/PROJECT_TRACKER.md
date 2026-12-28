@@ -20,7 +20,7 @@
 - P2: the Iowa State 35 wt% Ni teaching schematic is now transcribed with the correct liquid/α endpoint labels. The wt%-basis lever-rule outputs are mass fractions; molar phase fractions are calculated separately. The schematic does not state temperatures for the two tie lines.
 - P2: independent DoITPoMS digitisation for 20/40/60 wt% Ni, including temperatures, composition basis and graph-reading uncertainty, remains outstanding.
 - P6: `CuNi-92Mey-LB.tdb` is pinned to ORCHID `v2026.10`, SHA-256 `7e52adda858e302168ae26b5abfe17f4726ccbfaaff0880abcad5b38e3f559e1`. Matching ORCHID-Diagrams `v2026.10.1` JSON records pycalphad 0.11.2 and provides model liquidus/solidus boundaries. The extracted/interpolated values are model outputs, not experimental measurements and not an independent run performed for Limitless.
-- P6: independent pycalphad reproduction with explicit pressure/solver settings, phase and bulk-composition closure, sensitivity analysis, and comparison against the DoITPoMS reference remain outstanding.
+- P6: the pinned ORCHID v2026.10 generator source supplies P=101325 Pa, N=1, x=(0,1,0.02), T=(300,2500,10 K) and the companion 0.01-composition/10 K phase grid. Independent pycalphad reproduction, phase and bulk-composition closure, sensitivity analysis, and comparison against the DoITPoMS reference remain outstanding; the upstream scripts use default solver settings.
 - MT251–MT256 independent Metallurgical Engineering review and the remaining course-specific evidence gates remain open.
 
 Lectern was not touched. No production deployment is authorised by this checkpoint.
