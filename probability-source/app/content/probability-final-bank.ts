@@ -261,7 +261,7 @@ export const finalQuizBank: Record<string, QuizItem[]> =
     }
 ,
     {
-      "question": "A population has N objects, of which a uniformly chosen subset of size m is selected. For distinct objects i and j, let Iᵢ and Iⱼ indicate whether each is selected, and let p=m/N. Which derivation gives their covariance?",
+      "question": "For N≥2 and 0<m<N, a uniformly chosen subset of size m is selected from a population of N objects. For distinct objects i and j, let Iᵢ and Iⱼ indicate whether each is selected, and let p=m/N. Which derivation gives their covariance?",
       "options": [
         "Cov(Iᵢ,Iⱼ)=p(1−p)/(N−1), because selection events are positively associated.",
         "Cov(Iᵢ,Iⱼ)=−p(1−p), because the indicators cannot both equal one.",
