@@ -188,14 +188,37 @@ test("production smoke verifies EPUB reader, vendor licenses and offline app-she
 
 test("read-only production smoke resolves the exact deployed Worker version from the project tracker", () => {
   assert.ok(readOnlyProductionSmokeWorkflow.includes("Resolve exact deployed Worker version from Project Tracker"));
-  assert.ok(readOnlyProductionSmokeWorkflow.includes("grep -m1 'Deployed Worker version:' docs/PROJECT_TRACKER.md"));
+  assert.ok(readOnlyProductionSmokeWorkflow.includes('"docs/PROJECT_TRACKER.md"'),
+    "changes to the active production Worker checkpoint must rerun the read-only smoke");
+  assert.ok(readOnlyProductionSmokeWorkflow.includes("sed -n '1,/^## /p' docs/PROJECT_TRACKER.md"));
+  assert.ok(readOnlyProductionSmokeWorkflow.includes("grep -m1 'Current production Worker:'"));
+  assert.ok(!readOnlyProductionSmokeWorkflow.includes("grep -m1 'Deployed Worker version:'"),
+    "historical deployment entries must never be selected as the current Worker");
   assert.ok(readOnlyProductionSmokeWorkflow.includes("grep -oE"));
   assert.ok(readOnlyProductionSmokeWorkflow.includes("steps.worker-version.outputs.worker_version_id"));
   assert.ok(!readOnlyProductionSmokeWorkflow.includes("e31fea6e-f3c8-4ad8-803e-7fdec205605f"),
     "the read-only smoke must not retain a stale hard-coded Worker version");
-  const deployedVersionLine = projectTracker.split(/\r?\n/).find(line => line.startsWith("**Deployed Worker version:** `"));
-  assert.ok(deployedVersionLine && /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i.test(deployedVersionLine),
-    "the project tracker must record a valid deployed Worker version");
+  const activeCheckpoint = projectTracker.split(/^## /m, 1)[0];
+  const currentWorkerLine = activeCheckpoint.split("\n").find(line => line.startsWith("**Current production Worker:** "));
+  assert.ok(currentWorkerLine && /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i.test(currentWorkerLine),
+    "the active project-tracker checkpoint must record a valid current production Worker version");
+});
+
+test("production smoke covers all six provisional 2025 Semester IV course routes", () => {
+  assert.ok(routesBlock, "production verifier must declare its route list");
+  for (const course of ["mt251", "mt252", "mt253", "mt254", "mt255", "mt256"]) {
+    assert.ok(
+      routesBlock[1].includes(`"/metallurgy/semester-four/${course}/"`),
+      `production smoke is missing the ${course.toUpperCase()} route`,
+    );
+  }
+  assert.match(verifier, /const semesterFourCourseCode = path\.match/);
+  assert.ok(verifier.includes("semester-four-scope-note"),
+    "each Semester IV course page must expose its scope notice");
+  assert.match(verifier, /Provisional 2025 NITK curriculum track — awaiting independent academic review/,
+    "production smoke must retain the pending-review notice");
+  assert.ok(verifier.includes("this is not the Semester 4 plan for students admitted from AY 2026–27."),
+    "production smoke must exclude the 2026–27 cohort from this 2025 curriculum");
 });
 
 test("production smoke covers the MT200 practice workspace and all four published paper/solution pairs", () => {
@@ -315,6 +338,8 @@ test("docs-only and release-dispatch contract changes do not request a redundant
     "README.md",
     ".github/workflows/dispatch-cloudflare-deploy.yml",
     "scripts/test-static-export-production-routes.mjs",
+    "scripts/verify-static-assets-production.mjs",
+    ".github/workflows/read-only-production-smoke.yml",
   ], "only repository documentation, agent instructions and release-dispatch test/policy files may be ignored");
   assert.ok(!ignoredPaths.includes("**/*.md"), "module-owned markdown content must still trigger a release");
   assert.ok(!ignoredPaths.includes("metallurgy-source/**"), "course source changes must still trigger the freshness-gated release");

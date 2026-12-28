@@ -1,3 +1,97 @@
+# Current source/export checkpoint — 28 December 2026
+
+**Main baseline at this checkpoint:** `d939407ced9576e987ad281300a032e2a137c1df` (this follow-up changes status documentation only).
+**Current Metallurgy source commit:** `73bb8051ca97bc8a0a7047a4eb8719845d8bc5b6` (PR #1661, merged; exact-head content CI passed 7/7).
+**Current Metallurgy export:** `e7bbef755181781d1ed9ab8834d473a420132c9d` (PR #1663, merged; `metallurgy/.source-commit` points to source commit `73bb8051ca97bc8a0a7047a4eb8719845d8bc5b6`; build ID `metallurgy-7c0454b9986e991934f2`).
+**Current production Worker:** `8a4bf9d2-1d35-4263-8cd9-b75087a15311`, deployed by Cloudflare run #52263095554 from main commit `19f8a959376808a9d517792eaced6d012e9216fc`.
+
+## MT252 correction and publication state
+
+- PR #1661 corrected MT252 Lessons 2 and 6: Cu–Ni is isomorphous over its higher-temperature solidification range, but the low-temperature FCC miscibility gap must be acknowledged. The pinned an Mey/ORCHID assessment predicts 641.72 K at x_Ni≈0.5992; Turchanin et al. (2007) report 605 K at x_Ni=0.60 from a different thermodynamic assessment. Both are model predictions, not experimental measurements.
+- The lesson drafts, source learner JSON and static learner bundle were synchronized; a regression test protects the caveat and both assessment-specific values.
+- Generated export PR #1663 merged as `e7bbef755181781d1ed9ab8834d473a420132c9d`; the export freshness gate passed and the new MT252 caveat is included in the deployed static asset tree.
+- Cloudflare run #52263095554 passed the five-export freshness check, asset policy, content registry/routes, Studies/navigation interoperability, search compatibility, Worker deployment and post-deploy production smoke checks. The deployed Worker version is `8a4bf9d2-1d35-4263-8cd9-b75087a15311`.
+- The smoke verified the published module routes, Metallurgy landing and MT200 practice/paper assets, Open Source tooling assets, Bookkeys, Maths Trainer and production search. PR #1664 merged direct GET checks for MT251–MT256. Read-only production smoke run #52265266000 pinned current Worker `8a4bf9d2-1d35-4263-8cd9-b75087a15311` and successfully verified all six direct routes, including their individual course identity and cohort-scope notices. PR #1666 ensures changes to this tracker trigger the read-only smoke; the resolver reads only the active top checkpoint's `Current production Worker` field and ignores historical Worker IDs. A second read-only production smoke run #52265750448 passed on the documentation PR head and resolved the same current Worker. PR #1667 removed the redundant tracker-parser assertion; mainline Site Navigation Contract and Guideline checks passed on `d939407ced9576e987ad281300a032e2a137c1df`.
+- These two documents remain the canonical Semester IV release-evidence owners; source/export/deployment and direct route-smoke results are recorded here rather than in a parallel status registry.
+- PR #1662 merged the additional primary-source/CALPHAD academic audit. Experimental 20/40/60 wt% boundary extraction, independent pycalphad reproduction and independent Metallurgical Engineering review remain open.
+- The six Semester IV courses remain explicitly provisional for the 2025 admission cohort and must not be represented as the 2026–27 Semester IV curriculum. Deployment is not academic approval.
+- No Lectern implementation was changed.
+
+## Production release note
+
+- The first Semester IV release was deployed by run #52261347961 (Worker `473e2997-6b74-4a0f-92a0-6ae94d2a8369`).
+- The follow-up MT252 source/export update was deployed by run #52263095554 (Worker `8a4bf9d2-1d35-4263-8cd9-b75087a15311`).
+- A duplicate run #52261392175 failed before deployment while fetching the pinned offline C++ compiler asset; it did not roll back or replace either successful Worker. The later #52263095554 run fetched the same pinned assets successfully. No compiler implementation change was made.
+
+
+---
+
+# Previous production publication — 28 December 2026 (source baseline 22a673)
+
+## Source and static exports
+
+- Source PR #1646 merged as `22a6736424700f7d5d9a7b7450f83f24cbad8661`.
+- All five generated exports were refreshed and merged from that exact source commit:
+  - Metallurgy PR #1655 — merge `43940d6f7981725fbaf7ed272bf0a84f4e0b9bcc`
+  - Logical Reasoning PR #1652 — merge `00bca2b995d60968bdff8beee5721a0f2aaafadd`
+  - Statistics PR #1653 — merge `7cfcb41f3a9785d4e48e348be2bf77560dd770bf`
+  - Probability PR #1654 — merge `4343368c951b377597e18a1df23a55446decac69`
+  - Linear Algebra PR #1656 — merge `dc51a430136e8d582981f14c13b584b81e230fe8`
+- All five `.source-commit` markers point to source commit `22a6736424700f7d5d9a7b7450f83f24cbad8661`. The comparison from that source commit to current main shows no later changes in the five export source directories or `shared/`.
+
+## Production deployment
+
+- Cloudflare deployment run [#52261347961](https://github.com/guiltythreee/Limitless/actions/runs/52261347961) completed successfully on this main head.
+- Wrangler reported Worker version `473e2997-6b74-4a0f-92a0-6ae94d2a8369`.
+- The production freshness gate, static-asset policy, content registry/routes, Studies/navigation interoperability, search-index compatibility and deployment all passed.
+- Production smoke checks passed for published study routes and excluded build/source assets, seven Open Source tooling routes/assets, the existing Bookkeys reader, Maths Trainer runtime and progress-backup round trip, and the production search index.
+- The smoke output includes the published Metallurgy Semester 4 route set. The generated export contains all six direct course-route HTML files (MT251–MT256); each retains the 2025-cohort and provisional-review notice.
+- The `Live site` status was set to success: `Published to the live site`.
+
+## Duplicate dispatch note
+
+A second, redundant workflow dispatch [#52261392175](https://github.com/guiltythreee/Limitless/actions/runs/52261392175) failed during the pre-deployment fetch of pinned offline C++ compiler assets. Its deployment and smoke steps were skipped; it did not alter the successful Worker version above. The successful run #52261347961 is the authoritative production release.
+
+## Academic status and scope
+
+- Learner-facing pages retain the **provisional — awaiting independent academic review** notice.
+- Independent Metallurgical Engineering review of technical explanations, numerical keys and worked examples remains outstanding. Automated checks and production deployment do not constitute academic sign-off.
+- This track applies to the **2025 admission cohort** and must not be presented as the 2026–27 Semester IV curriculum.
+- PR #1597 and duplicate integration PR #1651 are closed as superseded by PR #1646. No Lectern source changes were made.
+
+---
+
+# Historical checkpoint — 28 December 2026 (pre-final export refresh and production deployment)
+
+This checkpoint records an intermediate state. The production publication addendum above is authoritative for the final release state.
+
+**Main at this historical checkpoint:** `4343368c951b377597e18a1df23a55446decac69`. This checkpoint supersedes older Semester 4 handoff statements that PR #1597 remains open or that no integration has occurred.
+
+## Current repository and PR state
+
+- Original PR **#1597 is closed**. Its current-main replacement, **PR #1646**, merged on 28 December at source commit `22a6736424700f7d5d9a7b7450f83f24cbad8661`.
+- PR #1651, the duplicate `release/metallurgy-semester-4-2025-20261228` integration snapshot, is closed and unmerged. PR #1646 is the authoritative source integration; do not merge the duplicate branch.
+- The 2025 cohort scope remains required. MT251–MT256 must remain labelled provisional pending independent Metallurgical Engineering academic review and must not be presented as the 2026–27 Semester IV curriculum.
+
+## Source and generated export
+
+- Current main contains the Semester 4 source integration at `22a6736424700f7d5d9a7b7450f83f24cbad8661`.
+- Generated export commit `43940d6f7981725fbaf7ed272bf0a84f4e0b9bcc` is an ancestor of current main. `metallurgy/.source-commit` points to the exact source commit above.
+- All six generated direct course route HTML files exist under `metallurgy/semester-four/mt251/` through `mt256/`. Each contains the 2025 cohort, provisional-review and 2026–27 exclusion notice. The Metallurgy export freshness check confirmed source commit `22a6736424700f7d5d9a7b7450f83f24cbad8661` and deterministic build ID `metallurgy-fdb350e26ff9eb9d885f`.
+- The original source branch's reported validation (19 successful, 1 intentionally skipped, 0 failed) is historical evidence. Do not represent it as a fresh full-suite run on merged commit `22a673`; no complete exact-head suite for that merged commit was surfaced in this checkpoint.
+
+## Production release state — historical intermediate checks
+
+- Earlier run [#52260120352](https://github.com/guiltythreee/Limitless/actions/runs/52260120352) correctly withheld deployment while four exports were stale. The five export refresh PRs listed in the production publication addendum above subsequently merged.
+- The final exact-main deployment and production smoke checks are recorded in the addendum above. Do not use the earlier pending/skip status as the current release state.
+
+## Reuse decision and next action
+
+- **Decision: Take/Borrow.** The implementation extends the canonical Metallurgy registration, shared lesson loader/parser/LessonView and practice workspace, Degree Planner catalogue and curriculum-quality profile system. No competing architecture or new dependency was introduced.
+- Preserve the current learner-facing provisional notice and the existing capability assertions. Do not merge the stale integration branch.
+- Next: obtain independent Metallurgical Engineering review of the technical explanations, numerical keys and worked examples. The 2025 cohort scope and provisional label remain mandatory until that review is complete.
+---
+
 # Current verified checkpoint — 26 December 2026 (Probability progress and export merged; visual remediation in progress)
 
 **Verified main before this checkpoint:** `7a1920d9fbaeb110b0ff241bbbfe12a398228c15`. This section supersedes the earlier checkpoint below, which recorded the visual and open-source audits while they were still running.
