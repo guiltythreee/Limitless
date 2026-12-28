@@ -58,6 +58,7 @@ assert.equal(Object.keys(SEMESTER_FOUR_MCQ).length, total, "the MCQ bank must co
 assert.match(workspace, /type="radio"/, "practice must use selectable multiple-choice answers");
 assert.match(workspace, /Check answer/, "practice must expose an answer-check action");
 assert.match(workspace, /aria-live="polite"/, "grading feedback must be announced accessibly");
+assert.match(workspace, /answer choices/, "the answer-choice group must have an accessible label");
 assert.doesNotMatch(workspace, /<textarea/, "Semester 4 practice must not ask learners to write solutions");
 assert.match(workspace, /mcq-practice-v1/, "MCQ answers must use a new storage key and preserve older written drafts");
 assert.match(client, /getSemesterFourMCQ/, "all lesson exercises must be wired to their MCQ answer keys");
