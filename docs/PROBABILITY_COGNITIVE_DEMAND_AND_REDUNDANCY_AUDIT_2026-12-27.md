@@ -4,9 +4,9 @@
 
 ## Current bank status
 
-- Historical catalogue: **659 questions** across 63 published lessons.
-- Current active bank: **616 questions** — 585 multiple-choice and 31 numeric-response.
-- Archived for historical resolution: **43 questions** — 33 multiple-choice and 10 numeric-response.
+- Historical catalogue: **664 questions** across 63 published lessons.
+- Current active bank: **617 questions** — 586 multiple-choice and 31 numeric-response.
+- Archived for historical resolution: **47 questions** — 37 multiple-choice and 10 numeric-response.
 - An earlier 638-question active baseline was independently cold-solved before the first targeted retirement passes. Later additions have separate, scoped verification records: all 9 martingale questions, all 12 generating-functions questions, and the two latest equally-likely additions have been independently re-derived and regression-checked. This is not a claim that every current question, explanation, distractor, or learning flow has received a fresh end-to-end audit.
 - Correct answer keys are necessary but not sufficient for study readiness. This audit does not yet certify every explanation, distractor, lesson exposition, accessibility path, or cognitive-demand classification.
 
@@ -464,10 +464,10 @@ The retired three-group weighted average duplicated a retained total-probability
 | Routine foundations | 2 | A geometric-series probability and a geometric distribution's even-value probability. |
 | Multi-step reasoning | 2 | Alternating first-head game and a countable geometric sum. |
 | Unfamiliar applications | 0 | No distinct unfamiliar application. |
-| Proofs/counterexamples | 1 | Countable additivity rules out assigning zero to every singleton of a countable sample space with total mass one. |
+| Proofs/counterexamples | 2 | Countable additivity rules out assigning zero to every singleton of a countable sample space with total mass one; a new proof task derives continuity from below by disjointifying an increasing sequence. |
 | Mixed advanced | 0 | No mixed advanced item. |
 
-Two retired items repeated the same Fréchet lower-bound check and the same nonempty-null-event distinction with altered wording or values.
+Two retired items repeated the same Fréchet lower-bound check and the same nonempty-null-event distinction with altered wording or values. The new proof task is keyed as `axioms:12` / `new-AXIOMS-CONTINUITY-PROOF-01`; it asks learners to construct disjoint increments and pass from finite partial sums to the countable union. The proof is independently represented in the regression suite.
 
 ### Random permutations and cycle structure — 13 active items (reconciled)
 
@@ -1104,3 +1104,11 @@ Current proportions are approximately **15.8% conceptual, 32.8% routine, 39.9% m
 - The push-triggered navigation contract workflow is queued.
 - Branch comparison: **474 commits ahead / 204 behind `main`** (diverged). GitHub currently reports mergeability inconsistently across refreshes; the divergence is unresolved. Do not merge or rebase as part of this content pass.
 - PR remains draft, open and unmerged. No production publish, migration or deployment has been initiated.
+
+
+### Axioms of probability — continuity proof addition (28 December)
+
+- The existing lesson exposition already states the probability-space definition, countable additivity, Fréchet bounds, continuity from below/above, and the countable-versus-uncountable null-union distinction. No further theory duplication was added in this pass.
+- Added `axioms:12` / `new-AXIOMS-CONTINUITY-PROOF-01`: select the valid proof that an increasing event sequence satisfies (P(A_n)\to P(\bigcup_n A_n)). The solution defines disjoint increments (D_1=A_1), (D_n=A_n\\setminus A_{n-1}), applies countable additivity to their union, and identifies (P(A_n)) with the finite partial sums.
+- The Axioms bank now has 11 active items: 5 conceptual, 2 routine, 2 multi-step, 0 unfamiliar applications, 2 proofs/counterexamples, and 0 mixed advanced. No item was added merely to satisfy a quota.
+- Catalogue after the addition: **664 historical**, **617 active** (586 MCQ, 31 numeric-response), **47 archived** (37 MCQ, 10 numeric-response).
