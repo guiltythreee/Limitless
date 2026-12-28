@@ -2,7 +2,7 @@ import type { QuizItem } from "./types";
 
 /**
  * Curated quant-prep question bank. Replaces earlier quiz sources for the lessons it covers.
- * 663 catalogue entries across 63 lessons: 622 multiple-choice items (including 9 multi-select items) and 41 numeric-response items. Forty-seven entries are retained in the historical catalogue but excluded from active practice (37 MCQs and ten numeric-response items); the active bank contains 616 items (585 multiple-choice and 31 numeric-response).
+ * 664 catalogue entries across 63 lessons: 623 multiple-choice items (including 9 multi-select items) and 41 numeric-response items. Forty-seven entries are retained in the historical catalogue but excluded from active practice (37 MCQs and ten numeric-response items); the active bank contains 616 items (585 multiple-choice and 31 numeric-response).
  * Multiple-choice items carry keyed answers and worked distractor rationales; numeric items carry target/tolerance metadata.
  * Difficulty defaults to "easy" when omitted. Independent verification evidence is recorded in questions.test.mjs;
  * those targeted checks do not imply that every item has received a separate full cold-solve review.
@@ -165,6 +165,19 @@ export const finalQuizBank: Record<string, QuizItem[]> =
       "explanation": "Probability zero does not mean set-theoretic emptiness. For example, a single point under a continuous uniform distribution is nonempty but has probability zero. The distinction matters when moving from finite to continuous sample spaces. Why the other options are wrong: (A) Nonempty null events exist in continuous models. (B) Probability zero is allowed by non-negativity. (D) A subset of a null event is also null by monotonicity, not necessarily positive.",
       "difficulty": "medium",
       "source": "priority-axioms-04"
+    },
+    {
+      "question": "Let A₁ ⊆ A₂ ⊆ ⋯ and A = ⋃ₙ₌₁∞ Aₙ. Which argument correctly derives P(Aₙ) → P(A) from countable additivity?",
+      "options": [
+        "The events Aₙ are disjoint, so P(A) = Σₙ P(Aₙ).",
+        "Set D₁ = A₁ and Dₙ = Aₙ \\ Aₙ₋₁ for n ≥ 2. The Dₙ are disjoint, their union is A, and ⋃ₖ₌₁ⁿ Dₖ = Aₙ; countable additivity then gives P(A) = Σₖ₌₁∞ P(Dₖ) = limₙ P(Aₙ).",
+        "Finite additivity alone allows the limit to pass through every increasing union, even without countable additivity.",
+        "Because the events are nested, their intersection equals their union, so continuity from above applies directly."
+      ],
+      "answer": 1,
+      "explanation": "The correct proof disjointifies the increasing sequence. Define D₁=A₁ and Dₙ=Aₙ\\Aₙ₋₁. The sets Dₙ are pairwise disjoint and ⋃ₙDₙ=A. Also Aₙ=⋃ₖ₌₁ⁿDₖ, so finite additivity gives P(Aₙ)=Σₖ₌₁ⁿP(Dₖ). Countable additivity gives P(A)=Σₖ₌₁∞P(Dₖ), which is the limit of those partial sums. Nested events are not disjoint, and finite additivity alone does not guarantee this continuity property.",
+      "difficulty": "hard",
+      "source": "new-AXIOMS-CONTINUITY-PROOF-01"
     }
   ],
   "combinations": [
