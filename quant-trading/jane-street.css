@@ -1,0 +1,18 @@
+:root { --bg: #080d18; --text: #e8eefc; --muted: #9fb0cf; --line: #26344f; --panel: #111a2d; --accent: #63e6f2; }
+:root[data-theme="light"] { --bg: #fbfbf8; --text: #172033; --muted: #52607a; --line: #d5dae5; --panel: #f0f2f7; --accent: #076b78; }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--text); font: 17px/1.6 system-ui, sans-serif; }
+header { padding: .7rem 1rem; border-bottom: 1px solid var(--line); }
+main { max-width: 44rem; margin: 0 auto; padding: 1rem; overflow-wrap: anywhere; }
+a { color: var(--accent); }
+h1 { font-size: 1.5rem; }
+.js-task, .js-phase { border: 1px solid var(--line); border-radius: .5rem; background: var(--panel); padding: .2rem 1rem 1rem; margin: .8rem 0; }
+.js-task h2 { font-size: 1.15rem; margin: .2rem 0; }
+.js-label, .js-how { color: var(--muted); font-size: .9rem; margin: .7rem 0 .2rem; }
+.js-open, .js-button { display: inline-block; font: inherit; border: 1px solid var(--accent); border-radius: .4rem; padding: .5rem .9rem; margin: .6rem .5rem 0 0; background: none; color: var(--accent); text-decoration: none; cursor: pointer; }
+.js-open { background: var(--accent); color: var(--bg); }
+.js-done { border-style: dashed; }
+summary { cursor: pointer; padding: .7rem 0 0; }
+.js-phase li { margin: .5rem 0; }
+.js-undo { font: inherit; font-size: .8rem; margin-left: .5rem; background: none; border: 0; color: var(--muted); text-decoration: underline; cursor: pointer; padding: .2rem; }
+.js-tick { color: var(--accent); }

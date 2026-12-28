@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Jane Street: today · Limitless</title>
+  <link rel="stylesheet" href="./jane-street.css">
+  <script>(function(){var t='dark';try{t=localStorage.getItem('limitless.site.theme')==='light'?'light':'dark';}catch(_){}document.documentElement.setAttribute('data-theme',t);})();</script>
+</head>
+<body>
+  <header><a href="index.html">← Quant Trading</a></header>
+  <main>
+    <h1>Jane Street: do this today</h1>
+    <p id="status" role="status">Loading…</p>
+    <div id="today"></div>
+    <h2>The whole order</h2>
+    <p>You don't need to pick anything. Finish the main step and the next one appears.</p>
+    <div id="route"></div>
+    <details class="js-phase"><summary>What this leaves out, and why</summary><p>Stochastic calculus, option pricing and the later textbook chapters are not in this order. Jane Street says trading interviews need no prior finance or advanced mathematics.</p><p>Priorities follow Jane Street's <a href="https://www.janestreet.com/trading-interviews/">trading interview page</a> and <a href="https://www.janestreet.com/probability-markets/">probability and markets guide</a>. The order itself is Limitless's judgement, not Jane Street's.</p></details>
+  </main>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="../supabase/config.js"></script>
+  <script src="../supabase/client.js"></script>
+  <script src="../supabase/cloud-sync.js"></script>
+  <script src="../supabase/auth.js"></script>
+  <script type="module" src="./jane-street.js"></script>
+</body>
+</html>
