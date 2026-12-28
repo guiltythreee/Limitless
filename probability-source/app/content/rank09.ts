@@ -280,11 +280,11 @@ export const rank09: Lesson[] = [
 
   {
     id: "axioms", rank: 9, title: "The Axioms of Probability", minutes: 12,
-    description: "Build probability from three simple rules.",
-    objective: "State the three axioms and derive the complement rule from them.",
+    description: "Define probability on measurable events and derive its basic consequences.",
+    objective: "Define a probability space, state countable additivity precisely, and derive fundamental probability identities and continuity results.",
     body: [
       "So far we have described what can happen. Probability attaches a number to each event to measure how likely it is. Rather than guess those numbers, mathematicians demand three simple rules, called the axioms, that any sensible assignment must obey. The rest of the subject is built on them.",
-      "Axiom 1 (non-negativity): P(A) ≥ 0 for every event A. Axiom 2 (normalisation): P(Ω) = 1, because something in the sample space must happen. Axiom 3 (additivity): if A and B are mutually exclusive, then P(A ∪ B) = P(A) + P(B). The same holds for any list of events, finite or endless, that pairwise cannot happen together.",
+      "Axiom 1 (non-negativity): P(A) ≥ 0 for every event A. Axiom 2 (normalisation): P(Ω) = 1. Axiom 3 (countable additivity): for every sequence A₁,A₂,… of pairwise disjoint events, P(⋃ₙAₙ) = ΣₙP(Aₙ). Finite additivity is the special case in which only finitely many terms are nonempty. The countable statement is the actual axiom; it is not merely an optional extension of the finite rule.",
       "Why only for mutually exclusive events? Think of probability as area on a map where Ω has area 1. Adding the areas of two regions gives the area of their union only if the regions do not overlap. Otherwise the overlap is counted twice.",
       "Even three rules prove useful facts. The complement: A and Aᶜ are mutually exclusive and together make up Ω, so P(A) + P(Aᶜ) = 1, which gives P(Aᶜ) = 1 − P(A). The impossible event has P(∅) = 0. If A ⊆ B then P(A) ≤ P(B). And every probability is at most 1.",
       "The axioms do not tell you how to find P(A) in a particular situation. They only fence in the allowed answers. When Ω is finite and all outcomes are equally likely, we can set P(A) = |A| / |Ω|, and it can be checked that this satisfies all three axioms.",
