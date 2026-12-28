@@ -1,0 +1,367 @@
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { SEMESTER_FOUR_COURSES, SEMESTER_FOUR_CURRICULUM_SCOPE_NOTE } from "../app/semester-four-courses.ts";
+import { DEGREE_COURSES, PROGRAMME_SEMESTER_PLAN } from "../app/degree-planner/catalog.ts";
+import { HUB_COURSES } from "../app/courses/hub-courses.ts";
+import { METALLURGY_STUDIES_REGISTRATION } from "../app/studies/registration.ts";
+import { METALLURGY_CURRICULUM_QUALITY_PROFILES } from "../app/studies/curriculum-quality-profiles.ts";
+import { validateCurriculumQualityConceptArchetypeEvidence } from "../../shared/studies/curriculum-quality-topic-archetypes.mjs";
+import { auditCurriculumQualityProfiles } from "../../shared/studies/curriculum-quality-contract.mjs";
+import { parseLessonFile } from "../app/platform/lesson-content.ts";
+import { readFileSync as readSource } from "node:fs";
+
+
+const semester3 = PROGRAMME_SEMESTER_PLAN.find((item) => item.semester === 3);
+const semester4 = PROGRAMME_SEMESTER_PLAN.find((item) => item.semester === 4);
+assert.ok(semester3 && semester4, "Semesters 3 and 4 must exist in the canonical programme plan");
+assert.deepEqual(semester3.courseCodes, ["ME200", "WO200", "MT200", "MT201", "MT202", "MT203"]);
+assert.equal(semester3.courseCodes.reduce((sum, code) => sum + (DEGREE_COURSES.find((course) => course.code === code)?.credits ?? 0), 0), 18);
+assert.deepEqual(semester4.courseCodes, SEMESTER_FOUR_COURSES.map((course) => course.code));
+assert.equal(semester4.courseCodes.reduce((sum, code) => sum + (DEGREE_COURSES.find((course) => course.code === code)?.credits ?? 0), 0), 23);
+assert.deepEqual(HUB_COURSES.map((course) => course.code).sort(), ["MT200", "MT201", "MT202", "MT203", "WO200"].sort());
+assert.ok(HUB_COURSES.every((course) => course.capabilities.practice), "all five content-backed Semester 3 courses must retain their native practice capability");
+assert.ok(!HUB_COURSES.some((course) => course.code === "ME200"), "catalogue-only ME200 must not be registered as a content-backed course");
+const registeredSemesterFour = SEMESTER_FOUR_COURSES.map((course) => {
+  const courseId = course.code.toLowerCase();
+  const courseRef = METALLURGY_STUDIES_REGISTRATION.content.find((item) => item.id === courseId);
+  assert.ok(courseRef?.capabilities?.includes("practice"), course.code + " course must advertise its real practice workspace");
+  assert.ok(!courseRef.capabilities.includes("assessment"), course.code + " must not imply a formal assessment system");
+  for (const topic of course.topics) {
+    const topicId = courseId + ":" + topic.id;
+    const topicRef = METALLURGY_STUDIES_REGISTRATION.content.find((item) => item.id === topicId);
+    const lessonRef = METALLURGY_STUDIES_REGISTRATION.content.find((item) => item.id === topicId + ":lesson");
+    assert.ok(topicRef?.capabilities?.includes("practice"), topicId + " topic must advertise practice");
+    assert.ok(lessonRef?.capabilities?.includes("practice"), topicId + " lesson must advertise its authored exercises");
+  }
+  return courseId;
+});
+assert.equal(registeredSemesterFour.length, 6);
+const programmeLanding = readSource(new URL("../app/page.tsx", import.meta.url), "utf8");
+assert.ok(programmeLanding.includes("ME200 · SEMESTER 3") && programmeLanding.includes("semester-catalogue-only"), "ME200 must remain visible as a catalogue-only Semester 3 entry");
+assert.ok(SEMESTER_FOUR_CURRICULUM_SCOPE_NOTE.includes("2025 NITK curriculum") && SEMESTER_FOUR_CURRICULUM_SCOPE_NOTE.includes("AY 2026–27"), "the old Semester 4 course set must declare its cohort applicability and 2026–27 exclusion");
+assert.ok(programmeLanding.includes("SEMESTER_FOUR_CURRICULUM_SCOPE_NOTE") && programmeLanding.includes("semester-four-scope-note"), "the programme landing must visibly display the 2025 curriculum scope on Semester 4");
+assert.ok(programmeLanding.includes('<Link className="semester-course-card" href={`/semester-four/'), "Semester 4 must use the shared Semester 3 course-card component styles");
+assert.ok((programmeLanding.match(/className="semester-course-grid"/g) ?? []).length >= 2, "Semesters 3 and 4 must use the same course-grid layout");
+const semesterFourCourseClient = readSource(new URL("../app/components/SemesterFourCourseClient.tsx", import.meta.url), "utf8");
+assert.ok(semesterFourCourseClient.includes("SEMESTER_FOUR_CURRICULUM_SCOPE_NOTE") && semesterFourCourseClient.includes("semester-four-scope-note"), "direct Semester 4 course routes must visibly display the cohort scope");
+
+let lessonCount = 0;
+let exampleCount = 0;
+let exerciseCount = 0;
+for (const course of SEMESTER_FOUR_COURSES) {
+  const path = new URL("../public/data/semester-four/" + course.code.toLowerCase() + ".json", import.meta.url);
+  const bundle = JSON.parse(readFileSync(path, "utf8"));
+  assert.deepEqual(Object.keys(bundle), ["l1", "l2", "l3", "l4", "l5", "l6"], course.code + " must have six ordered lessons");
+  for (const topic of course.topics) {
+    const parsed = parseLessonFile(bundle[topic.id], topic.id);
+    assert.ok(parsed.value, course.code + " " + topic.id + ": " + parsed.problems.join("; "));
+    assert.equal(parsed.value.sections.length, 4);
+    assert.ok(parsed.value.sections.every((section) => section.body.trim().length > 0));
+    assert.ok(parsed.value.sections.every((section) => !/### (?:Formula sheet|Worked example|Solved practice|Checkpoint)/.test(section.body)), course.code + " " + topic.id + " must not duplicate non-theory lesson blocks inside theory sections");
+    assert.ok(parsed.value.formulas.length > 0, course.code + " " + topic.id + " needs a formula sheet");
+    assert.equal(parsed.value.examples.length, 2);
+    assert.equal(parsed.value.exercises?.length, 6);
+    assert.ok(parsed.value.checkpoint?.trim());
+    lessonCount++;
+    exampleCount += parsed.value.examples.length;
+    exerciseCount += parsed.value.exercises?.length ?? 0;
+  }
+}
+assert.equal(lessonCount, 36);
+assert.equal(exampleCount, 72);
+assert.equal(exerciseCount, 216);
+
+// MT253 syllabus-critical routes must be taught in the learner-facing bundles,
+// not merely named in internal plans or project briefs.
+const mt253Bundle = JSON.parse(readFileSync(new URL("../public/data/semester-four/mt253.json", import.meta.url), "utf8"));
+assert.ok(mt253Bundle.l4.sections[3].body.includes("Imperial Smelting Process"), "MT253 must teach the zinc-lead ISP route");
+assert.ok(mt253Bundle.l4.sections[3].body.includes("Pidgeon silicothermic route") && mt253Bundle.l4.sections[3].body.includes("Kroll process"), "MT253 must explain magnesium and halide extraction routes");
+assert.ok(mt253Bundle.l4.formulas.some((item) => item.expr === "2MgO+2CaO+Si→2Mg(g)+Ca₂SiO₄"), "MT253 must expose the simplified Pidgeon stoichiometry");
+assert.ok(mt253Bundle.l5.sections[1].body.includes("Cadmium") && mt253Bundle.l5.sections[1].body.includes("Cd²⁺+Zn→Cd+Zn²⁺"), "MT253 must teach cadmium by-product cementation");
+assert.ok(mt253Bundle.l6.sections[1].body.includes("Nickel carbonyl refining") && mt253Bundle.l6.sections[1].body.includes("Nickel carbonyl is acutely toxic"), "MT253 must explain nickel carbonyl refining and its industrial safety boundary");
+assert.ok(mt253Bundle.l6.sections[1].body.includes("electrolytic nickel refining"), "MT253 must distinguish nickel electrorefining from electrowinning");
+const mt253StoichiometrySection = mt253Bundle.l6.sections.find((section) => section.heading.startsWith("6.4 "));
+assert.ok(mt253StoichiometrySection?.body.includes("limiting reactant") && mt253StoichiometrySection.body.includes("mass-balance closure"), "MT253 must teach a repeatable stoichiometric and balance-closure workflow");
+assert.ok(mt253Bundle.l6.formulas.some((item) => item.name === "Moles from mass" && item.expr === "n=m/M"), "MT253 must expose the mass-to-moles conversion");
+assert.ok(mt253Bundle.l6.formulas.some((item) => item.name === "Limiting-reagent extent" && item.expr.includes("min(n_i/ν_i)")), "MT253 must expose limiting-reagent analysis");
+assert.ok(mt253Bundle.l6.examples[1].title.includes("Multi-component sulphide roasting balance"), "MT253 must include a multi-component roasting worked example");
+assert.ok(mt253Bundle.l6.examples[1].steps.some((step) => step.includes("14.6076 kmol") && step.includes("467.44 kg")), "MT253 roasting example must retain the theoretical oxygen calculation");
+assert.ok(mt253Bundle.l6.examples[1].steps.some((step) => step.includes("3408.2567 kg") && step.includes("100.00%")), "MT253 roasting example must close the unrounded total mass balance");
+assert.ok(mt253Bundle.l6.exercises[1].prompt.includes("250 kg") && mt253Bundle.l6.exercises[2].prompt.includes("percentage excess") && mt253Bundle.l6.exercises[3].prompt.includes("limiting reactant"), "MT253 practice must assess reagent demand, excess and limiting reactants");
+
+const p3DataPack = readSource(new URL("../../docs/METALLURGY_SEMESTER_4_PROJECT_DATA_PACK.md", import.meta.url), "utf8");
+assert.ok(p3DataPack.includes("Instructor validation — reference results, not part of the student handout"), "MT253-P3 reference answers must remain clearly separated from student data");
+assert.ok(p3DataPack.includes("inputs = 1000.00 kg feed") && p3DataPack.includes("Outputs = 277.50 kg matte") && p3DataPack.includes("= **2618.31 kg**"), "MT253-P3 must retain its closed input/output mass-balance check");
+
+// The existing curriculum-quality profile system must cover every S4 course
+// and resolve every evidence locator to its source-owned lesson bundle.
+const semesterFourProfiles = METALLURGY_CURRICULUM_QUALITY_PROFILES.filter((profile) => profile.profileId.startsWith("metallurgy.mt25"));
+const qualityAudit = auditCurriculumQualityProfiles([METALLURGY_STUDIES_REGISTRATION]);
+const qualityAuditProfiles = qualityAudit.profiles.filter((profile) => profile.profileId?.startsWith("metallurgy.mt25"));
+assert.equal(qualityAuditProfiles.length, 6, "the existing curriculum-quality audit must discover all six Semester 4 profiles");
+assert.ok(qualityAuditProfiles.every((profile) => profile.qualityStatus === "needs-review" && profile.errorCount === 0), "draft profiles must pass deterministic structure without claiming academic approval");
+assert.ok(qualityAudit.findings.some((finding) => finding.code === "curriculum-quality-core-worked-example-missing" && finding.profileId?.startsWith("metallurgy.mt25")), "the audit must retain the open worked-example quality gap instead of silently passing it");
+
+assert.equal(semesterFourProfiles.length, 6, "all six Semester 4 courses need profiles in the existing quality system");
+for (const course of SEMESTER_FOUR_COURSES) {
+  const courseId = course.code.toLowerCase();
+  const profile = semesterFourProfiles.find((item) => item.unitId === courseId);
+  assert.ok(profile, course.code + " quality profile must exist");
+  assert.equal(profile.review?.profileStatus, "draft", course.code + " must remain unapproved");
+  assert.equal(profile.scope.scopeReviewStatus, "pending", course.code + " scope must remain pending academic review");
+  assert.deepEqual(profile.scope.core, course.topics.map((topic) => topic.title), course.code + " authored lesson topics must be classified as proposed core scope for evidence auditing");
+  assert.deepEqual(profile.scope.planned, [], course.code + " must not label already-authored lessons as merely planned");
+  assert.deepEqual(profile.references, [], course.code + " must not claim unverified references");
+  const expectedOutcomeCounts = { mt251: 3, mt252: 3, mt253: 3, mt254: 2, mt255: 3, mt256: 3 };
+  assert.equal(profile.outcomes.length, expectedOutcomeCounts[courseId], course.code + " must map every outcome family from the curriculum draft");
+  assert.ok(profile.outcomes.every((outcome) => ["teaching", "demonstration", "practice", "assessment"].every((kind) => outcome.evidence[kind]?.length > 0)), course.code + " outcomes must map all four evidence types");
+  for (const outcome of profile.outcomes) for (const contentId of outcome.evidence.teaching) assert.ok(course.topics.some((topic) => contentId === courseId + ":" + topic.id + ":lesson"), course.code + " outcome evidence must resolve to a registered lesson");
+  const coveredLessonIds = new Set(profile.outcomes.flatMap((outcome) => outcome.evidence.teaching));
+  assert.deepEqual([...coveredLessonIds].sort(), course.topics.map((topic) => courseId + ":" + topic.id + ":lesson").sort(), course.code + " outcome map must cover all six registered lessons");
+  for (const outcome of profile.outcomes) assert.deepEqual(outcome.evidence.demonstration, outcome.evidence.teaching);
+  for (const outcome of profile.outcomes) assert.deepEqual(outcome.evidence.practice, outcome.evidence.teaching);
+  for (const outcome of profile.outcomes) assert.deepEqual(outcome.evidence.assessment, outcome.evidence.teaching);
+  assert.ok(profile.sourceEvidence.sourcePaths.includes("docs/METALLURGY_SEMESTER_4_CURRICULUM_DRAFT.md"), course.code + " outcome source must be recorded");
+  assert.equal(profile.topicEvidence?.length, 6, course.code + " must map all six topics to source evidence");
+  const bundle = JSON.parse(readFileSync(new URL("../public/data/semester-four/" + courseId + ".json", import.meta.url), "utf8"));
+  for (const topic of course.topics) {
+    const evidence = profile.topicEvidence.find((item) => item.topicId === courseId + ":" + topic.id);
+    assert.ok(evidence, course.code + " " + topic.id + " evidence must resolve");
+    assert.equal(evidence.evidenceContentId, courseId + ":" + topic.id + ":lesson");
+    assert.equal(evidence.scopeClass, "core");
+    assert.equal(evidence.concepts[0].id, courseId + ":" + topic.id, "concept evidence must reuse the stable registered topic ID");
+    assert.equal(evidence.concepts.length, 1);
+    const concept = evidence.concepts[0];
+    assert.deepEqual(concept.workedExamples, [], "do not fabricate worked-example quality records before subject review");
+    const archetypeReport = validateCurriculumQualityConceptArchetypeEvidence(concept);
+    assert.equal(archetypeReport.findings.length, 0, course.code + " " + topic.id + " concept must satisfy the shared archetype vocabulary and required elements");
+    assert.deepEqual(concept.canonicalElements.map((item) => item.evidence.map((reference) => reference.locator)), [["sections[0]"], ["sections[1]"], ["examples[0]", "examples[1]"]]);
+    const exampleEvidence = concept.canonicalElements.find((item) => item.kind === "canonical-example").evidence;
+    assert.equal(exampleEvidence.length, 2);
+    for (const example of exampleEvidence) {
+      const index = Number(example.locator.match(/^examples\[(\d+)\]$/)?.[1]);
+      assert.ok(Number.isInteger(index) && bundle[topic.id].examples[index], course.code + " " + topic.id + " worked-example locator must resolve");
+    }
+    const practice = concept.practiceFamilies[0].stages[0].evidence;
+    assert.equal(practice.length, 6);
+    for (const item of practice) {
+      const index = Number(item.locator.match(/^exercises\[(\d+)\]$/)?.[1]);
+      assert.ok(Number.isInteger(index) && bundle[topic.id].exercises[index], course.code + " " + topic.id + " exercise locator must resolve");
+    }
+    assert.ok(bundle[topic.id].checkpoint?.trim(), course.code + " " + topic.id + " formative assessment checkpoint must exist");
+  }
+}
+const lessonView = readSource(new URL("../app/courses/LessonView.tsx", import.meta.url), "utf8");
+const practiceWorkspace = readSource(new URL("../app/components/CoursePracticeWorkspace.tsx", import.meta.url), "utf8");
+const courseClient = readSource(new URL("../app/components/SemesterFourCourseClient.tsx", import.meta.url), "utf8");
+assert.match(lessonView, /lesson\.exercises/, "the reader must render solved practice");
+assert.match(lessonView, /<details>/, "exercise solutions must be collapsed by default");
+assert.match(lessonView, /lesson\.checkpoint/, "the reader must render the lesson checkpoint");
+assert.ok(courseClient.includes("CoursePracticeWorkspace"), "each Semester 4 course must expose the shared practice workspace");
+assert.ok(courseClient.includes("item.lesson.exercises"), "the workspace must use authored exercises");
+assert.ok(courseClient.includes('setMode("practice")'), "learners must be able to enter practice mode");
+assert.ok(practiceWorkspace.includes("mm-${courseCode.toLowerCase()}-practice-v1"), "each course must have an isolated browser draft key");
+assert.ok(practiceWorkspace.includes("localStorage.getItem(storageKey)"), "existing drafts must be restored");
+assert.ok(practiceWorkspace.includes("localStorage.setItem(storageKey"), "practice drafts must be saved locally");
+assert.ok(practiceWorkspace.includes("Reveal model solution"), "solutions must be learner-revealed");
+assert.ok(practiceWorkspace.includes("items[index]"), "only the current question should be rendered");
+console.log("Semester 4 lessons: 36 lessons, 72 worked examples, 216 solved practice items, 36 checkpoints and six dedicated practice workspaces passed.");
+
+
+// MT254 syllabus-critical coverage added during the 2026-12-27 remediation.
+const mt254LessonSources = [2, 3, 4, 5, 6].map((n) => readSource(new URL(`../../docs/METALLURGY_SEMESTER_4_LESSON_DRAFTS_${String(n).padStart(2, "0")}.md`, import.meta.url), "utf8"));
+const mt254SourceText = mt254LessonSources.join("\\n");
+for (const topic of ["stereographic projection", "pole figure", "D50", "field-ion microscopy (FIM)", "electron optics", "scanning tunnelling microscopy (STM)"]) {
+  assert.ok(mt254SourceText.toLowerCase().includes(topic.toLowerCase()), "MT254 source must explicitly teach " + topic);
+}
+const mt254Bundle = JSON.parse(readSource(new URL("../public/data/semester-four/mt254.json", import.meta.url), "utf8"));
+const mt254BundleText = JSON.stringify(mt254Bundle).toLowerCase();
+assert.ok(mt254SourceText.includes("projected from the south pole") && mt254BundleText.includes("projected from the south pole"), "MT254 stereographic projection convention must match its half-angle formula");
+for (const topic of ["stereographic projection", "pole figure", "d50", "field-ion microscopy", "electron optics", "scanning tunnelling microscopy"]) {
+  assert.ok(mt254BundleText.includes(topic), "MT254 learner bundle must include " + topic);
+}
+for (const topic of ["Laue method", "rotating-crystal method", "tetragonal lattice", "hexagonal lattice", "solvus", "superlattice reflections"]) {
+  assert.ok(mt254SourceText.toLowerCase().includes(topic.toLowerCase()), "MT254 source must explicitly teach " + topic);
+  assert.ok(mt254BundleText.includes(topic.toLowerCase()), "MT254 learner bundle must include " + topic);
+}
+assert.ok(mt254Bundle.l2.sections.some((section) => section.body.includes("polychromatic beam") && section.body.includes("monochromatic beam")), "MT254 must distinguish Laue and rotating-crystal methods");
+assert.ok(!mt254SourceText.includes("calculate `d) using") && !mt254SourceText.includes("hkl) sequences"), "MT254 indexing notation must use correctly delimited d and (hkl)");
+assert.ok(mt254SourceText.includes("back focal plane") && mt254BundleText.includes("back focal plane"), "MT254 must teach TEM image-plane and back-focal-plane formation");
+assert.ok(mt254Bundle.l6.formulas.some((formula) => formula.name === "TEM image plane") && mt254Bundle.l6.formulas.some((formula) => formula.name === "TEM back focal plane"), "MT254 formula sheet must identify the TEM image and diffraction planes");
+assert.ok(mt254Bundle.l3.formulas.some((formula) => formula.name === "Tetragonal spacing") && mt254Bundle.l3.formulas.some((formula) => formula.name === "Hexagonal spacing"), "MT254 must expose non-cubic spacing relations in the learner formula sheet");
+assert.ok(mt254Bundle.l4.sections.some((section) => section.body.includes("equilibrium boundary") && section.body.includes("superlattice reflections")), "MT254 must teach solvus and order-disorder evidence");
+const particleSizeFormula = mt254Bundle.l4.formulas.find((formula) => formula.name === "Particle-size median");
+assert.ok(particleSizeFormula?.expr.startsWith("the D50 value") && !particleSizeFormula.expr.includes("`"), "MT254 particle-size formula must render without a stray inline-code delimiter");
+const stereographicWorkedExample = mt254Bundle.l4.examples.find((example) => example.title.includes("stereographic projection"));
+assert.ok(stereographicWorkedExample, "MT254 must include a worked stereographic-projection construction");
+assert.ok(stereographicWorkedExample.problem.includes("[101]") && stereographicWorkedExample.problem.includes("[111]"), "MT254 projection example must specify two crystallographic directions");
+assert.ok(stereographicWorkedExample.steps.some((step) => step.includes("0.4142")) && stereographicWorkedExample.steps.some((step) => step.includes("0.3660")), "MT254 projection example must calculate and report pole coordinates");
+assert.ok(mt254SourceText.includes("0.4142") && mt254SourceText.includes("0.3660"), "MT254 authored source must preserve the worked projection coordinates");
+assert.ok(mt254Bundle.l4.exercises[3].solution.includes("(0.4142,0)") && mt254Bundle.l4.exercises[3].solution.includes("(0.3660,0.3660)"), "MT254 learner practice must assess stereographic pole coordinates");
+assert.equal(mt254Bundle.l4.exercises.length, 6, "MT254 stereographic practice must preserve the six-exercise lesson contract");
+
+
+// MT255 syllabus-outcome remediation: hyphenated methods, spectroscopy rules,
+// AAS interferences, surface-probe metrology and cross-material reverse engineering.
+const mt255LessonSources = [1, 2, 3, 4, 5, 6].map((n) => readSource(new URL(`../../docs/METALLURGY_SEMESTER_4_LESSON_DRAFTS${n === 1 ? "" : "_" + String(n).padStart(2, "0")}.md`, import.meta.url), "utf8"));
+const mt255SourceText = mt255LessonSources.map((source) => {
+  const start = source.indexOf("# MT255 —");
+  if (start < 0) return "";
+  const end = source.indexOf("\n# MT256 —", start);
+  return source.slice(start, end < 0 ? source.length : end);
+}).join("\n");
+const mt255Bundle = JSON.parse(readSource(new URL("../public/data/semester-four/mt255.json", import.meta.url), "utf8"));
+const mt255BundleText = JSON.stringify(mt255Bundle).toLowerCase();
+for (const topic of ["TGA–MS", "GC–MS", "heated transfer line", "Δv=±1", "ΔS=0", "Laporte", "deuterium continuum", "Zeeman correction", "LOD≈3σ_blank/m", "tip convolution", "constant-current mode", "constant-height mode", "scanning-probe microscopy"]) {
+  assert.ok(mt255SourceText.toLowerCase().includes(topic.toLowerCase()), "MT255 source must explicitly teach " + topic);
+  assert.ok(mt255BundleText.includes(topic.toLowerCase()), "MT255 learner bundle must include " + topic);
+}
+assert.ok(mt255Bundle.l2.sections.some((section) => section.body.includes("TGA–MS") && section.body.includes("transfer delay") && section.body.includes("GC–MS")), "MT255 must teach hyphenated-method coupling and interpretation limits");
+assert.ok(mt255Bundle.l3.sections.some((section) => section.body.includes("Δv=±1")) && mt255Bundle.l3.sections.some((section) => section.body.includes("ΔS=0") && section.body.includes("Laporte rule")), "MT255 must teach vibrational and electronic selection rules");
+assert.ok(mt255Bundle.l4.sections.some((section) => section.body.includes("deuterium continuum") && section.body.includes("Zeeman correction") && section.body.includes("LOD≈3σ_blank/m")), "MT255 must teach AAS background correction and method limits");
+assert.ok(mt255Bundle.l5.sections.some((section) => section.body.includes("tip convolution") && section.body.includes("constant-current mode") && section.body.includes("constant-height mode")), "MT255 must teach AFM/STM metrology and operating modes");
+assert.ok(mt255Bundle.l5.sections.some((section) => section.body.includes("Electron microscopy and scanning-probe microscopy")), "MT255 must compare electron and scanning-probe methods");
+assert.ok(mt255Bundle.l6.sections.some((section) => section.body.includes("polymer") && section.body.includes("ceramic") && section.body.includes("composite") && section.body.includes("biomedical")), "MT255 must teach cross-material method selection");
+const mt255ProjectBriefs = readSource(new URL("../../docs/METALLURGY_SEMESTER_4_ASSESSMENT_AND_PROJECT_BRIEFS.md", import.meta.url), "utf8");
+const mt255ProjectData = readSource(new URL("../../docs/METALLURGY_SEMESTER_4_PROJECT_DATA_PACK.md", import.meta.url), "utf8");
+for (const material of ["metal", "polymer", "ceramic", "composite", "biomedical"]) {
+  assert.ok(mt255ProjectBriefs.toLowerCase().includes(material) && mt255ProjectData.toLowerCase().includes(material), "MT255-P6 must include " + material + " case evidence");
+}
+assert.ok(mt255ProjectBriefs.includes("MT255-P6 — Multi-material reverse-engineering investigation"), "MT255-P6 must be a cross-material investigation");
+for (const marker of ["A=0.0125c+0.0028", "44.7°, 65.0° and 82.3°", "3290", "25.6", "7.5 μm", "458.5 eV", "Rq=11.2 nm", "does not include actual SEM, AFM"]) {
+  assert.ok(mt255ProjectData.includes(marker), "MT255-P6 numeric evidence must include " + marker);
+}
+assert.ok(mt255ProjectData.includes("does not include actual SEM, AFM") && mt255ProjectBriefs.includes("contains no actual SEM/AFM micrographs"), "MT255-P6 must not claim missing image assets are supplied");
+
+assert.ok(mt255ProjectData.includes("MT255-P6 — Multi-material reverse-engineering case set"), "MT255-P6 must have a matching synthetic evidence pack");
+
+
+// MT252 syllabus remediation: Hume–Rothery/intermediate phases and ternary sections.
+const mt252LessonSources = [1, 2, 3, 4, 5, 6].map((n) => readSource(new URL(`../../docs/METALLURGY_SEMESTER_4_LESSON_DRAFTS${n === 1 ? "" : "_" + String(n).padStart(2, "0")}.md`, import.meta.url), "utf8"));
+const mt252SourceText = mt252LessonSources.map((source) => {
+  const start = source.indexOf("# MT252 —");
+  if (start < 0) return "";
+  const end = source.indexOf("\n# MT253 —", start);
+  return source.slice(start, end < 0 ? source.length : end);
+}).join("\n");
+const mt252Bundle = JSON.parse(readSource(new URL("../public/data/semester-four/mt252.json", import.meta.url), "utf8"));
+const mt252BundleText = JSON.stringify(mt252Bundle).toLowerCase();
+for (const topic of ["Hume–Rothery", "atomic-size difference", "intermetallic compounds", "electron compounds", "congruent", "incongruent", "miscibility gap", "more than one invariant point", "isopleth", "ternary eutectic", "Cu–Zn", "Al–Cu", "isothermal equilibration followed by quenching"]) {
+  assert.ok(mt252SourceText.toLowerCase().includes(topic.toLowerCase()), "MT252 source must explicitly teach " + topic);
+  assert.ok(mt252BundleText.includes(topic.toLowerCase()), "MT252 learner bundle must include " + topic);
+}
+assert.ok(mt252Bundle.l1.sections.some((section) => section.body.includes("Hume–Rothery rules") && section.body.includes("electron compounds")), "MT252 must teach solid-solution rules and intermediate-phase classes");
+assert.ok(mt252Bundle.l2.sections.some((section) => section.body.includes("congruent") && section.body.includes("incongruent")), "MT252 must distinguish congruent and incongruent compound melting");
+assert.ok(mt252Bundle.l3.sections.some((section) => section.body.includes("more than one invariant point")), "MT252 must teach multiple binary invariant points");
+assert.ok(mt252Bundle.l5.sections.some((section) => section.body.includes("isopleth")) && mt252Bundle.l5.sections.some((section) => section.body.includes("L → α+β+γ")), "MT252 must teach ternary isopleths and invariant reactions");
+assert.ok(mt252Bundle.l6.sections.some((section) => section.body.includes("Cu–Zn") && section.body.includes("Al–Cu")) && mt252Bundle.l6.sections.some((section) => section.body.includes("EPMA/WDS")), "MT252 must include commercial binary systems and experimental determination methods");
+const mt252ProjectBriefs = readSource(new URL("../../docs/METALLURGY_SEMESTER_4_ASSESSMENT_AND_PROJECT_BRIEFS.md", import.meta.url), "utf8");
+const mt252ProjectData = readSource(new URL("../../docs/METALLURGY_SEMESTER_4_PROJECT_DATA_PACK.md", import.meta.url), "utf8");
+assert.ok(mt252ProjectBriefs.includes("MT252-P5 — Ternary sections, isopleths and invariant reactions"), "MT252-P5 must assess ternary isopleths and invariant reactions");
+assert.ok(mt252ProjectData.includes("Synthetic vertical isopleth dataset (fixed B:C = 1:1)"), "MT252-P5 must have a matching synthetic isopleth dataset");
+assert.ok(mt252ProjectData.includes("L → α + β + γ") && mt252ProjectData.toLowerCase().includes("four phases coexist"), "MT252-P5 must explicitly identify the ternary invariant reaction");
+assert.ok(mt252ProjectData.includes("Instructor validation — reference results, not part of the student handout") && mt252ProjectData.includes("| B1 | 0.30 | 0.40 | 0.30 | 1.00 |"), "MT252-P5 must preserve a separate validated instructor key");
+
+
+// MT256 syllabus outcomes: second-order response, specialised measurands,
+// manual/automatic control, fault isolation, MATLAB and LabVIEW evidence.
+const mt256LessonSources = [1, 2, 3, 4, 5, 6].map((n) => readSource(new URL(`../../docs/METALLURGY_SEMESTER_4_LESSON_DRAFTS${n === 1 ? "" : "_" + String(n).padStart(2, "0")}.md`, import.meta.url), "utf8"));
+const mt256SourceText = mt256LessonSources.map((source) => {
+  const start = source.indexOf("# MT256 —");
+  if (start < 0) return "";
+  const end = source.indexOf("\n## Source and verification", start);
+  return source.slice(start, end < 0 ? source.length : end);
+}).join("\n");
+const mt256Bundle = JSON.parse(readSource(new URL("../public/data/semester-four/mt256.json", import.meta.url), "utf8"));
+const mt256BundleText = JSON.stringify(mt256Bundle).toLowerCase();
+for (const topic of ["second-order instrument", "ramp input", "impulse", "sinusoidal input", "least-squares slope", "tolerance is different", "guard-banded acceptance", "positive-displacement meters", "liquid-in-glass thermometers", "pyrometric cones", "crayons, paints and pellets", "Wien approximation", "spectral emissivity", "NIST Monograph 175", "local Seebeck coefficient", "unbonded wire gauges", "Karma-type alloys", "piezoelectric accelerometer", "capacitive MEMS accelerometer", "relative humidity", "servomechanism", "manual control", "automatic control", "MATLAB", "LabVIEW", "fault-isolation sequence", "P&ID", "TAH"]) {
+  assert.ok(mt256SourceText.toLowerCase().includes(topic.toLowerCase()), "MT256 source must explicitly teach " + topic);
+  assert.ok(mt256BundleText.includes(topic.toLowerCase()), "MT256 learner bundle must include " + topic);
+}
+assert.ok(mt256Bundle.l1.sections.some((section) => section.body.includes("second-order instrument") && section.body.includes("ramp input") && section.body.includes("sinusoidal input")), "MT256 must teach standard test inputs and second-order response");
+assert.ok(mt256Bundle.l1.formulas.some((formula) => formula.name === "Least-squares slope") && mt256Bundle.l1.sections.some((section) => section.body.includes("Tolerance is different")), "MT256 must teach least-squares fitting and distinguish tolerance from uncertainty");
+assert.ok(mt256Bundle.l1.formulas.some((formula) => formula.name === "Guard-banded acceptance interval" && formula.expr === "L+U≤y≤H−U") && mt256Bundle.l1.exercises[3].solution.includes("not demonstrated") && mt256Bundle.l1.exercises[3].solution.includes("10.06 mm"), "MT256 must teach and calculate a guard-banded conformity decision");
+assert.ok(mt256Bundle.l2.sections.some((section) => section.body.includes("Positive-displacement meters") && section.body.includes("totaliser integrates")), "MT256 must teach quantity meters and totalisation");
+assert.ok(mt256Bundle.l3.sections.some((section) => section.body.toLowerCase().includes("liquid-in-glass thermometers") && section.body.toLowerCase().includes("temperature scales")), "MT256 must teach temperature scales and mechanical thermometers");
+assert.ok(mt256Bundle.l6.sections.some((section) => section.body.includes("TT") && section.body.includes("TIC") && section.body.includes("TAH")), "MT256 must teach P&ID instrument-tag interpretation");
+assert.ok(mt256Bundle.l3.sections.some((section) => section.body.includes("Pyrometric cones")) && mt256Bundle.l3.sections.some((section) => section.body.includes("unbonded wire gauges") && section.body.includes("Karma-type alloys")), "MT256 must teach pyrometric indicators and strain-gauge construction/materials");
+assert.ok(mt256Bundle.l3.formulas.some((formula) => formula.name === "Monochromatic pyrometer, Wien approximation") && mt256Bundle.l3.exercises[4].solution.includes("1431 K") && mt256Bundle.l3.exercises[4].solution.includes("31 K"), "MT256 must quantify spectral-emissivity correction for high-temperature pyrometry");
+assert.ok(mt256Bundle.l3.formulas.some((formula) => formula.name === "Local thermocouple temperature error" && formula.expr === "ΔT≈ΔE/S(T)") && mt256Bundle.l3.exercises[5].solution.includes("998.1 °C") && mt256Bundle.l3.exercises[5].solution.includes("ASTM E230/E230M"), "MT256 must include a NIST-referenced Type K high-temperature calibration check");
+assert.ok(mt256Bundle.l4.sections.some((section) => section.body.includes("piezoelectric accelerometer") && section.body.includes("capacitive MEMS accelerometer") && section.body.includes("Relative humidity")), "MT256 must teach acceleration and humidity measurement");
+assert.ok(mt256Bundle.l5.sections.some((section) => section.body.includes("Manual control") && section.body.includes("servomechanism")), "MT256 must teach manual/automatic control and servomechanisms");
+assert.ok(mt256Bundle.l6.sections.some((section) => section.body.includes("fault-isolation sequence")) && mt256Bundle.l6.sections.some((section) => section.body.includes("MATLAB") && section.body.includes("LabVIEW")), "MT256 must teach fault isolation and the named software outcomes");
+const mt256ProjectBriefs = readSource(new URL("../../docs/METALLURGY_SEMESTER_4_ASSESSMENT_AND_PROJECT_BRIEFS.md", import.meta.url), "utf8");
+const mt256ProjectData = readSource(new URL("../../docs/METALLURGY_SEMESTER_4_PROJECT_DATA_PACK.md", import.meta.url), "utf8");
+assert.ok(mt256ProjectBriefs.includes("MT256-P6 — Instrumentation, software and fault-isolation laboratory"), "MT256-P6 must assess software and fault-isolation outcomes");
+assert.ok(mt256ProjectData.includes("Venturi estimate is `Q≈7.949 L s⁻¹`") && mt256ProjectData.includes("orifice estimate is `Q≈7.952 L s⁻¹`"), "MT256-P3 Venturi/orifice data must close to a common nominal flow");
+assert.ok(mt256ProjectData.includes("Instructor validation — reference results, not part of the student handout") && mt256ProjectData.includes("maximum observed hysteresis is 0.30 °C"), "MT256-P1 must preserve a separate validated instructor key");
+assert.ok(mt256ProjectData.includes("E_ref=41.2756 mV") && mt256ProjectData.includes("38.981 μV °C⁻¹") && mt256ProjectData.includes("±7.5 °C") && mt256ProjectData.includes("±4.0 °C") && mt256ProjectData.includes("does **not** certify a used probe"), "MT256-P1 must include the NIST/ASTM high-temperature Type K extension and its used-probe limitation");
+for (const cue of ["ζ=0.50", "ω_n=10 rad s⁻¹", "16.3%", "0.80 s", "piezoelectric accelerometer", "capacitive MEMS accelerometer", "Relative humidity", "18.96 mA", "704 °C", "LabVIEW", "100 calibrated pulses per litre", "125,000 pulses", "50.7, 50.8, 50.7", "201.4, 201.5, 201.4"]) {
+  assert.ok(mt256ProjectData.toLowerCase().includes(cue.toLowerCase()), "MT256-P6 data pack must include " + cue);
+}
+
+
+// MT251 transport-phenomena remediation: missing syllabus methods and corrected
+// Ergun example must be present in authored sources and learner-facing bundle.
+const mt251LessonSources = [1, 2, 3, 4, 5, 6].map((n) => readSource(new URL(`../../docs/METALLURGY_SEMESTER_4_LESSON_DRAFTS${n === 1 ? "" : "_" + String(n).padStart(2, "0")}.md`, import.meta.url), "utf8"));
+const mt251SourceText = mt251LessonSources.map((source) => {
+  const start = source.indexOf("# MT251 —");
+  if (start < 0) return "";
+  const end = source.indexOf("\n# MT252 —", start);
+  return source.slice(start, end < 0 ? source.length : end);
+}).join("\n");
+const mt251Bundle = JSON.parse(readSource(new URL("../public/data/semester-four/mt251.json", import.meta.url), "utf8"));
+const mt251BundleText = JSON.stringify(mt251Bundle).toLowerCase();
+for (const topic of ["Navier–Stokes equation", "Couette flow", "plane Poiseuille flow", "Stokes' drag", "flat plate", "minimum-fluidisation", "Darcy's law", "tube bundles", "Pitot", "vacuum throughput", "Dittus–Boelter", "critical radius", "erfc", "logarithmic mean temperature difference", "Chvorinov", "radiation shield", "Knudsen diffusion", "Bosanquet", "counter-current cascade", "finite refractory slab", "insulated end-node update", "McCabe–Thiele construction", "operating line", "Zukauskas", "area–Mach relation", "supersonic exit"]) {
+  assert.ok(mt251SourceText.toLowerCase().includes(topic.toLowerCase()), "MT251 source must teach " + topic);
+  assert.ok(mt251BundleText.includes(topic.toLowerCase()), "MT251 learner bundle must include " + topic);
+}
+assert.ok(mt251Bundle.l2.sections.some((section) => section.body.includes("Navier–Stokes equation") && section.body.includes("Stokes' drag") && section.body.includes("flat plate")), "MT251 must teach momentum equations and external-flow cases");
+assert.ok(mt251Bundle.l3.sections.some((section) => section.body.includes("minimum-fluidisation") && section.body.includes("Darcy's law") && section.body.toLowerCase().includes("vacuum systems")), "MT251 must teach packed-bed, porous-media and vacuum-system methods");
+assert.ok(mt251Bundle.l3.formulas.some((item) => item.name.includes("Choked ideal-gas nozzle mass flow") && item.expr.includes("A_t") && item.expr.includes("RT_0")), "MT251 must expose the ideal choked-nozzle mass-flow relation");
+assert.ok(mt251Bundle.l3.exercises[1].solution.includes("0.1808 kg s⁻¹") && mt251Bundle.l3.exercises[1].solution.includes("264.2 kPa") && mt251Bundle.l3.exercises[1].solution.includes("416.7 K"), "MT251 nozzle practice must calculate throat state and choked mass flow");
+assert.ok(mt251Bundle.l3.formulas.some((item) => item.name === "Zukauskas inline tube-bank heat transfer" && item.expr.includes("Re_D^0.63")) && mt251Bundle.l3.formulas.some((item) => item.name === "Zukauskas staggered tube-bank heat transfer" && item.expr.includes("S_T/S_L")), "MT251 must distinguish inline and staggered tube-bank heat-transfer correlations");
+assert.ok(mt251Bundle.l3.exercises[0].solution.includes("87.8 W m⁻² K⁻¹") && mt251Bundle.l3.exercises[0].solution.includes("93.6 W m⁻² K⁻¹") && mt251Bundle.l3.exercises[0].solution.includes("F=0.93"), "MT251 tube-bank practice must apply the five-row correction and compare layouts");
+assert.ok(mt251Bundle.l3.formulas.some((item) => item.name === "Isentropic nozzle area–Mach relation" && item.expr.includes("A/A*")), "MT251 must expose the isentropic area–Mach relation for a divergent nozzle");
+assert.ok(mt251Bundle.l3.exercises[1].solution.includes("M_e=2.197") && mt251Bundle.l3.exercises[1].solution.includes("46.97 kPa") && mt251Bundle.l3.exercises[1].solution.includes("702.5 m s⁻¹"), "MT251 nozzle practice must calculate supersonic exit conditions from the area ratio");
+assert.ok(mt251Bundle.l3.formulas.some((item) => item.name === "Pump speed with finite line conductance" && item.expr.includes("S_eff") && item.expr.includes("S_p")) && mt251Bundle.l3.exercises[2].solution.includes("0.01535 m³ s⁻¹") && mt251Bundle.l3.exercises[2].solution.includes("0.0660 m³ s⁻¹"), "MT251 vacuum practice must account for finite pump-line conductance");
+assert.ok(mt251Bundle.l3.formulas.some((item) => item.name === "Total vacuum gas load" && item.expr.includes("q_sA_s")) && mt251Bundle.l3.formulas.some((item) => item.name === "Steady chamber pressure under constant gas load" && item.expr.includes("Q_total/S_eff")), "MT251 must model gas load and the resulting steady chamber pressure");
+assert.ok(mt251Bundle.l3.exercises[3].solution.includes("5.0×10⁻⁶ Pa m³ s⁻¹") && mt251Bundle.l3.exercises[3].solution.includes("0.050 m³ s⁻¹") && mt251Bundle.l3.exercises[3].solution.includes("0.0667 m³ s⁻¹") && mt251Bundle.l3.exercises[3].solution.includes("backstreaming"), "MT251 vacuum sizing must include outgassing, process load, line conductance and pump-selection limits");
+assert.ok(mt251Bundle.l3.exercises[3].prompt.includes("q_s=2.0×10⁻⁷") && mt251Bundle.l3.exercises[3].prompt.includes("C=0.20 m³ s⁻¹"), "MT251 vacuum exercise must expose its gas-load and line-conductance design data in the learner prompt");
+assert.ok(mt251Bundle.l3.formulas.some((item) => item.name === "Jakob staggered-bank friction factor" && item.expr.includes("Re_max")) && mt251Bundle.l3.formulas.some((item) => item.name === "Jakob inline-bank friction factor" && item.expr.includes("Re_max")) && mt251Bundle.l3.formulas.some((item) => item.name === "Jakob gas tube-bank pressure drop" && item.expr.includes("G_max")), "MT251 must provide arrangement-specific Jakob tube-bank pressure-drop correlations");
+assert.ok(mt251Bundle.l3.exercises[4].solution.includes("9.56×10³") && mt251Bundle.l3.exercises[4].solution.includes("15.7 Pa") && mt251Bundle.l3.exercises[4].solution.includes("36.0 Pa") && mt251Bundle.l3.exercises[4].solution.includes("±25%"), "MT251 tube-bank pressure-drop exercise must check maximum gap velocity and calculate both arrangements with uncertainty");
+
+assert.ok(mt251Bundle.l3.formulas.some((item) => item.name.toLowerCase().includes("tube-bank pressure-drop estimate") && item.expr.includes("K_bank") && item.expr.includes("U_max")), "MT251 must identify the supplied-coefficient tube-bank pressure-drop estimate without confusing it with heat-transfer correlations");
+assert.ok(mt251Bundle.l3.examples[0].title.includes("turbulent pipe") && mt251Bundle.l3.examples[0].steps.some((step) => step.includes("12.0 kPa")), "MT251 must label the 12.0 kPa Darcy–Weisbach result as pipe pressure loss, not tube-bank pressure drop");
+assert.ok(mt251Bundle.l4.sections.some((section) => section.body.includes("critical radius") && section.body.includes("erfc") && section.body.includes("Chvorinov's rule")), "MT251 must teach transient conduction, insulation and casting heat transfer");
+assert.ok(mt251Bundle.l5.sections.some((section) => section.body.includes("Knudsen diffusion") && section.body.includes("counter-current")), "MT251 must teach Knudsen diffusion and staged operations");
+assert.ok(mt251Bundle.l5.formulas.some((item) => item.name.includes("Kremser relation") && item.expr.includes("x_N/x₀") && item.expr.includes("E=mV/L")), "MT251 must expose the ideal counter-current extraction relation");
+assert.ok(mt251Bundle.l5.examples[1].title.includes("Minimum ideal stages") && mt251Bundle.l5.examples[1].steps.some((step) => step.includes("1/7=0.1429")) && mt251Bundle.l5.examples[1].steps.some((step) => step.includes("1/15=0.0667")), "MT251 must calculate and compare two- and three-stage extraction performance");
+assert.ok(mt251Bundle.l5.exercises[4].solution.includes("1/15=0.0667") && mt251Bundle.l5.exercises[4].solution.toLowerCase().includes("three"), "MT251 practice must check minimum ideal stage count");
+
+assert.ok(mt251Bundle.l3.examples[1].steps.some((step) => step.includes("67.5 Pa m⁻¹")) && mt251Bundle.l3.examples[1].steps.some((step) => step.includes("397.5 Pa")), "MT251 Ergun example must retain the corrected pressure-gradient and bed-drop values");
+assert.ok(mt251Bundle.l4.examples[0].title.includes("critical insulation radius"), "MT251 heat-transfer example must include the cylindrical insulation decision");
+assert.ok(mt251Bundle.l4.examples[0].steps.some((step) => step.includes("5.33 mm")) && mt251Bundle.l4.examples[0].steps.some((step) => step.includes("200 mm")), "MT251 critical-radius calculation must compare the insulation radius with the critical radius");
+assert.ok(mt251Bundle.l4.exercises[4].prompt.includes("finite-difference") && mt251Bundle.l4.exercises[4].solution.includes("=0.25") && mt251Bundle.l4.exercises[4].solution.includes("10.0 s"), "MT251 practice must calculate explicit finite-difference stability and the maximum time step");
+const mt251TransientText = mt251Bundle.l4.examples[1].steps.join("\n");
+const mt251McCabeText = mt251Bundle.l5.examples[1].steps.join("\n");
+assert.ok(mt251Bundle.l4.formulas.some((item) => item.name === "Explicit interior-node update") && mt251Bundle.l4.formulas.some((item) => item.name === "Insulated end-node update"), "MT251 must expose the explicit transient and insulated-boundary update equations");
+assert.ok(mt251Bundle.l4.examples[1].title.includes("Transient temperature field") && mt251TransientText.includes("525.6") && mt251TransientText.includes("788.3") && mt251TransientText.includes("25 s"), "MT251 must calculate and report the full finite-slab transient temperature field");
+assert.ok(mt251Bundle.l4.exercises[3].prompt.includes("grey surface") && mt251Bundle.l4.exercises[3].solution.includes("18.2 kW"), "MT251 practice must retain a quantitative radiation calculation");
+assert.ok(mt251Bundle.l5.formulas.some((item) => item.name === "Counter-current extraction operating line" && item.expr.includes("y_{n+1}") && item.expr.includes("x_N")), "MT251 must expose the extraction operating line for graphical stage construction");
+assert.ok(mt251McCabeText.includes("4.667") && mt251McCabeText.includes("2.000") && mt251McCabeText.includes("0.667") && mt251McCabeText.includes("three ideal stages"), "MT251 must include a three-stage McCabe–Thiele staircase with reproducible coordinates");
+
+
+
+
+// Formula-sheet markdown must retain balanced inline-code spans. The generator
+// may remove a pair only when the entire expression is wrapped by that pair.
+for (const courseCode of ["mt251", "mt252", "mt253", "mt254", "mt255", "mt256"]) {
+  const courseBundle = JSON.parse(readSource(new URL(`../public/data/semester-four/${courseCode}.json`, import.meta.url), "utf8"));
+  for (const [lessonId, lesson] of Object.entries(courseBundle)) {
+    for (const formula of lesson.formulas ?? []) {
+      const delimiterCount = (formula.expr.match(/`/g) ?? []).length;
+      assert.equal(delimiterCount % 2, 0, `${courseCode.toUpperCase()} ${lessonId} formula ${formula.name} must have balanced inline-code delimiters`);
+    }
+  }
+}
