@@ -230,6 +230,13 @@ for (const topic of ["TGA–MS", "GC–MS", "heated transfer line", "Δv=±1", "
   assert.ok(mt255BundleText.includes(topic.toLowerCase()), "MT255 learner bundle must include " + topic);
 }
 assert.ok(mt255Bundle.l2.sections.some((section) => section.body.includes("TGA–MS") && section.body.includes("transfer delay") && section.body.includes("GC–MS")), "MT255 must teach hyphenated-method coupling and interpretation limits");
+for (const name of ["GC–MS internal-standard calibration", "Stoichiometric gas mass from a 1:1 solid decomposition"]) assert.ok(mt255Bundle.l2.formulas.some((formula) => formula.name === name), "MT255 hyphenated-method formula sheet must include " + name);
+const mt255GcMs = mt255Bundle.l2.exercises[4];
+assert.ok(mt255GcMs.prompt.includes("10.00 mL") && mt255GcMs.prompt.includes("0.520") && mt255GcMs.solution.includes("8.00 mg L⁻¹"), "MT255 GC–MS practice must calculate internal-standard concentration and undo dilution");
+const mt255TgaMs = mt255Bundle.l2.exercises[5];
+assert.ok(mt255TgaMs.prompt.includes("CaCO₃(s)→CaO(s)+CO₂(g)") && mt255TgaMs.prompt.includes("m/z=44"), "MT255 TGA–MS practice must supply the decomposition reaction and evolved-gas signal");
+assert.ok(mt255TgaMs.solution.includes("8.79 mg") && mt255TgaMs.solution.includes("43.0%") && mt255TgaMs.solution.includes("97.8%"), "MT255 TGA–MS practice must close theoretical gas loss, observed mass loss and conversion");
+assert.ok(mt255TgaMs.solution.includes("not an absolute gas mass") && mt255TgaMs.solution.includes("reference fragmentation pattern"), "MT255 TGA–MS practice must distinguish species identification from calibrated gas quantification");
 assert.ok(mt255Bundle.l3.sections.some((section) => section.body.includes("Δv=±1")) && mt255Bundle.l3.sections.some((section) => section.body.includes("ΔS=0") && section.body.includes("Laporte rule")), "MT255 must teach vibrational and electronic selection rules");
 assert.ok(mt255Bundle.l4.sections.some((section) => section.body.includes("deuterium continuum") && section.body.includes("Zeeman correction") && section.body.includes("LOD≈3σ_blank/m")), "MT255 must teach AAS background correction and method limits");
 assert.ok(mt255Bundle.l4.sections.some((section) => section.body.includes("standard-addition method") && section.body.includes("negative x-intercept")), "MT255 must teach standard addition as a matrix-effect correction with its assumptions");
