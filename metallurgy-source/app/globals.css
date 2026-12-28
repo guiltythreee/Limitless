@@ -1022,8 +1022,8 @@ li { margin: 0.22rem 0; }
   background: color-mix(in srgb, var(--gold) 9%, var(--inset));
 }
 .course-mcq-option.is-correct {
-  border-color: var(--good);
-  background: color-mix(in srgb, var(--good) 9%, var(--inset));
+  border-color: var(--ok);
+  background: color-mix(in srgb, var(--ok) 9%, var(--inset));
 }
 .course-mcq-option.is-incorrect {
   border-color: var(--bad);
@@ -1036,10 +1036,10 @@ li { margin: 0.22rem 0; }
   margin-top: .9rem;
   background: var(--inset);
 }
-.course-mcq-feedback.is-correct { border-color: color-mix(in srgb, var(--good) 55%, var(--panel-line)); }
+.course-mcq-feedback.is-correct { border-color: color-mix(in srgb, var(--ok) 55%, var(--panel-line)); }
 .course-mcq-feedback.is-incorrect { border-color: color-mix(in srgb, var(--bad) 55%, var(--panel-line)); }
 .course-mcq-feedback h3 { margin: 0 0 .45rem; font-size: 1rem; }
-.course-mcq-feedback.is-correct h3 { color: var(--good); }
+.course-mcq-feedback.is-correct h3 { color: var(--ok); }
 .course-mcq-feedback.is-incorrect h3 { color: var(--bad); }
 .course-mcq-feedback h4 { margin: .85rem 0 .35rem; font-size: .85rem; color: var(--mutedgold); }
 .course-mcq-feedback p,.course-mcq-feedback div { color: var(--dim); line-height: 1.6; }
