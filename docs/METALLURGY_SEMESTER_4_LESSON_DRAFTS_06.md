@@ -344,6 +344,8 @@ For a calibrated camera length `L_c` and camera constant `K_c=L_cλ`, the produc
 `Rd=L_cλ=K_c`.
 The exact convention depends on the microscope calibration and diffraction geometry. Use a calibration standard and report the camera length and accelerating voltage.
 
+**SAED references:** [ISO 25498:2025](https://www.iso.org/standard/87733.html), the current standard for selected-area electron-diffraction acquisition, indexing and camera-constant calibration; [*Electron Diffraction of 3D Molecular Crystals*, Chemical Reviews (2022)](https://pubs.acs.org/doi/full/10.1021/acs.chemrev.1c00879), for the relativistically corrected electron wavelength; and [*Materials Characterization*, §3.28](https://www.saetw.org/ebooks/phychem/409.pdf), for the small-angle derivation of `Rd≈L_cλ`.
+
 ### 6.3 Specimen preparation and analytical modes
 
 TEM specimens may be prepared by electropolishing, mechanical thinning, ion milling, focused-ion-beam lift-out or other methods. Preparation can introduce damage, amorphisation, contamination or redeposition. A specimen that is too thick produces multiple scattering and poor contrast; one that is too thin may not represent the bulk microstructure.
@@ -362,6 +364,7 @@ For method selection, use XRD for representative crystalline phase/lattice infor
 
 ### Formula sheet
 
+- Relativistic electron wavelength: `λ=h/√[2m_e eV(1+eV/(2m_ec²))]` (with `V` in volts).
 - Electron diffraction camera relation: `Rd≈L_cλ=K_c` (for a calibrated geometry).
 - Bright-field imaging: transmitted beam selected.
 - Dark-field imaging: selected diffracted beam selected.
@@ -374,16 +377,15 @@ For method selection, use XRD for representative crystalline phase/lattice infor
 - TEM back focal plane: objective lens forms a diffraction pattern.
 - Simplified dislocation invisibility: g·b=0 under stated two-beam assumptions.
 
-### Worked example 1 — Interplanar spacing from a calibrated diffraction pattern
+### Worked example 1 — Relativistic SAED calibration and BCC indexing
 
-**Problem.** A TEM diffraction pattern has calibrated camera constant `K_c=L_cλ=12.0 mm Å`. A diffraction spot lies at radius `R=6.0 mm`. Estimate the corresponding interplanar spacing.
+**Problem.** A candidate BCC Fe-rich region is examined in a TEM at accelerating voltage `V=200 kV` and calibrated camera length `L_c=1.00 m`. Use the relativistic electron wavelength `λ=2.51 pm`. Two SAED ring radii measured from the transmitted-beam centre are `R_1=12.4 mm` and `R_2=17.5 mm`. Calculate both d-spacings, test whether their ratio is consistent with the first two allowed BCC reflections `(110)` and `(200)`, and estimate the cubic lattice parameter from each ring.
 
 **Solution.**
 
-Using `Rd=K_c`,
-`d=K_c/R=12.0/6.0=2.0 Å`.
+Convert to SI units: `λ=2.51×10⁻¹² m`, `R_1=0.0124 m` and `R_2=0.0175 m`. The camera constant is `K_c=L_cλ=(1.00)(2.51×10⁻¹²)=2.51×10⁻¹² m²`. From `R_id_i=K_c`, `d_1=2.51×10⁻¹²/0.0124=2.024×10⁻¹⁰ m=0.2024 nm` and `d_2=2.51×10⁻¹²/0.0175=1.434×10⁻¹⁰ m=0.1434 nm`.
 
-The result assumes the stated camera constant and radius calibration apply to the selected diffraction pattern.
+The measured ratio is `d_1/d_2=0.2024/0.1434=1.411`, close to `√2=1.414`. For BCC `(110)`, `d_110=a/√2`, giving `a_110=√2d_1=0.2862 nm`. For `(200)`, `d_200=a/2`, giving `a_200=2d_2=0.2868 nm`. The mean estimate is `a≈0.2865 nm`; the two estimates differ by about 0.2%, consistent with the rounded ring radii and wavelength. This supports, but does not by itself prove, the BCC indexing: verify additional reflections/zone-axis geometry and compare with composition or an independent phase measurement.
 
 ### Worked example 2 — Compare the sampled information volume
 
