@@ -2061,9 +2061,9 @@ test("absorbing-chain hitting probabilities and expected times use correct bound
   assert.equal(1 + 0.5 * 2, 2);
 
   assert.equal(boundary.answer, 2);
-  assert.match(boundary.explanation, /h=0 on L and h=1 on U/);
+  assert.equal(boundary.options[boundary.answer], "h=0 on L and h=1 on U");
   assert.equal(matrix.answer, 3);
-  assert.match(matrix.explanation, /h=Qh\+r/);
+  assert.ok(matrix.explanation.includes("h=Qh+r"));
   assert.equal(absorption.answer, 0);
   assert.match(absorption.explanation, /no closed class can trap the process outside the absorbing sets/);
 
