@@ -277,10 +277,6 @@
         "expr": "G_max=ρU_max; Δp=2f'G_max²N/ρ(μ_w/μ_b)^0.14"
       },
       {
-        "name": "Preliminary tube-bank pressure-drop estimate (supplied geometry-specific coefficient only)",
-        "expr": "ΔP=K_bank(ρU_max²/2)"
-      },
-      {
         "name": "Zukauskas inline tube-bank heat transfer",
         "expr": "Nu_D=F(0.27)Re_D^0.63Pr^0.36(Pr/Pr_s)^0.25"
       },
