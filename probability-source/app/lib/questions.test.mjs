@@ -1619,6 +1619,14 @@ test("independent cold-solve audit covers sample spaces and equally likely eleme
   assert.match(sampleSpaceTheory, /Under a continuous distribution on \(0, ∞\), every individual price has probability zero/);
   const axiomsTheory = lessons.find(({ id }) => id === "axioms").body.join(" ");
   assert.match(axiomsTheory, /partial sums nc would be unbounded/);
+  assert.match(axiomsTheory, /Lebesgue measurable with 0 < vol\(Ω\) < ∞/);
+  assert.match(axiomsTheory, /normalized Lebesgue measure/);
+  const equallyLikelyTheory = lessons.find(({ id }) => id === "equally-likely").body.join(" ");
+  assert.match(equallyLikelyTheory, /countably infinite Ω with F = 2\^Ω/);
+  assert.match(equallyLikelyTheory, /same mass to every singleton/);
+  const geometricTheory = lessons.find(({ id }) => id === "geometric-probability").body.join(" ");
+  assert.match(geometricTheory, /Lebesgue-measurable region/);
+  assert.match(geometricTheory, /each measurable A ⊆ Ω/);
 });
 
 
