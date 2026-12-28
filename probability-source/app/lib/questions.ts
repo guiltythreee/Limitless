@@ -43,6 +43,7 @@ export const retiredQuestionKeys: ReadonlySet<string> = new Set([
   "bayes:2", // repeats the factory-source posterior template retained in Total Probability and Conditional Probability.
   "gamblers-ruin:1", // symmetric two-state hitting-probability plug-in duplicates the retained asymmetric two-state system.
   "events-operations:6", // direct symmetric-difference substitution duplicates the retained two-step exactly-one calculation in properties:1.
+  "events-operations:7", // repeats the three-event inclusion–exclusion substitution already tested in the richer count-based example at events-operations:4.
   "probability-counting:5", // a second two-dice stopping race; retain the distinct 7-versus-11 race.
   "de-morgan:11", // repeats a divisibility-complement count already represented by de-morgan:1.
   "de-morgan:4", // identical-component failure probability is a parameter-only repeat of the heterogeneous sensor complement item.
