@@ -1496,8 +1496,7 @@ export const finalQuizBank: Record<string, QuizItem[]> =
       "explanation": "Answer (C). The multinomial coefficient is 6!/(2! 2! 2!) = 90. The three categories have probabilities 1/6, 1/6 and 4/6. So P = 90 × (1/6)² × (1/6)² × (4/6)² = 1,440/46,656 ≈ 0.0309. Why the others are wrong: (A) Gives the group {3, 4, 5, 6} probability 1/6 instead of 4/6. (B) Leaves out the multinomial coefficient 6!/(2! 2! 2!) = 90 for the order of the results. (D) Treats it as a one-face binomial. All three categories have to be counted.",
       "difficulty": "medium",
       "source": "new-W08"
-    }
-,
+    },
     {
       "question": "For n independent categorical trials, let N_a and N_b count two distinct categories with probabilities p_a and p_b. Which identity holds for their covariance?",
       "options": ["−n p_a p_b", "−p_a p_b", "n p_a p_b", "0"],
