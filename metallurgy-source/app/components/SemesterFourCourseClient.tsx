@@ -113,7 +113,7 @@ export default function SemesterFourCourseClient({ courseCode }: { courseCode: s
           <div className="semester-sidebar-note">
             <span>COURSE</span>
             <strong>{course.title}</strong>
-            <small>Six lessons · Worked examples · Solved practice · Checkpoints</small>
+            <small>Six lessons · Worked examples · MCQ practice · Checkpoints</small>
           </div>
         </aside>
         <main className="semester-main">
