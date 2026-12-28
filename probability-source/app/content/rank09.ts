@@ -3,15 +3,17 @@ import type { Lesson } from "./types";
 // Rank 09 — Initiate: events, sample spaces, counting principles and the axioms.
 export const rank09: Lesson[] = [
   {
-    id: "sample-space", rank: 9, title: "Sample Spaces & Events", minutes: 10,
+    id: "sample-space", rank: 9, title: "Sample Spaces & Events", minutes: 12,
     description: "List what can happen before asking how likely it is.",
-    objective: "Describe a random experiment with a sample space, and write an event as a subset of it.",
+    objective: "Model random experiments with sample spaces, identify when an event is determined by an observation, and distinguish elementary finite events from measurable events in a general probability space.",
     body: [
       "Probability starts before any numbers appear. First you need a clear picture of what could happen. A random experiment is any process whose result you cannot predict for certain, even though you can list the possible results: tossing a coin, rolling a die, drawing a card, waiting for a bus.",
       "The sample space, written Ω, is the set of every possible outcome. Think of it as the full menu. An outcome is one single item on that menu, and exactly one outcome happens each time the experiment is run.",
       "An event is a yes-or-no question about the result, and we represent it by the set of outcomes that answer yes. “The die shows an even number” becomes {2, 4, 6}. So an event is just a subset of Ω, and we say the event happens when the actual outcome lies inside that subset.",
       "Two events are special. The whole space Ω is the sure event, because something in it must happen. The empty set ∅ is the impossible event. Two events are mutually exclusive when they share no outcomes, so they can never both happen on the same run.",
-      "Choose outcomes at the finest level of detail you need. For two coin tosses, Ω = {HH, HT, TH, TT} has four outcomes, not three: “exactly one head” is an event made of two outcomes, HT and TH. Listing outcomes finely avoids many classic mistakes.",
+      "Choose outcomes at the finest level of detail you need for the questions you want to answer. For two coin tosses, Ω = {HH, HT, TH, TT} has four outcomes, not three: “exactly one head” is the event {HT, TH}. A sample space is a model, not a unique description forced by the physical experiment; different spaces can describe the same experiment, but a chosen space must preserve the information needed to define the events of interest.",
+      "A coarser record can lose information. Formally, suppose the underlying outcome is ω ∈ Ω but the observer records only T(ω). An event E can be decided from that record exactly when membership in E is constant on every fibre of T: two underlying outcomes with the same recorded value must either both belong to E or both lie outside it. Equivalently, E must be a union of complete fibres T⁻¹({s}). For example, recording only whether a die roll is odd or even determines the event “the result is even”, but it does not determine “the result is at most 3”.",
+      "In elementary finite models, it is common to take every subset of Ω as an event. In a general probability space, the model is (Ω, 𝓕, P): 𝓕 is the specified collection of measurable events, and an event must belong to 𝓕. Not every subset of an arbitrary infinite Ω is necessarily measurable. The distinction matters when probability is built on continuous or more general spaces.",
     ],
     formulas: [
       { label: "An event is a subset", text: "A ⊆ Ω" },
