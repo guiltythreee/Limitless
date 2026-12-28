@@ -14,7 +14,7 @@
 ## Static exports and deployment gate
 
 - Generated-output PRs #1653 Statistics, #1654 Probability, #1655 Metallurgy and #1656 Linear Algebra have all merged. Current main is `dc51a430136e8d582981f14c13b584b81e230fe8`.
-- Freshness-gated Cloudflare release dispatcher #52261092132 completed successfully and launched the existing deployment workflow #52261392175. That deployment workflow is still pending at last check; no Worker version or production-route verification has been confirmed. Do not claim production publication until the deployment workflow reports success and the Worker/version/route checks are verified.
+- Freshness-gated Cloudflare release dispatcher #52261092132 succeeded and launched deployment workflow #52261392175. The deployment workflow failed before the Worker deploy step: all five export-freshness checks, content-registry/navigation validation, search-index validation and the existing local PDF vendor build passed, but the pinned compiler-asset fetch returned HTTP 503 for `simfeo/CppPlaygroundSelfHosted@0f052b37.../dist/vendor/wasm-ld.wasm.gz`. No Worker version was captured and no production routes were verified. Do not modify the compiler or bypass this step without explicit approval.
 
 ## MT252 Cu–Ni academic status
 
