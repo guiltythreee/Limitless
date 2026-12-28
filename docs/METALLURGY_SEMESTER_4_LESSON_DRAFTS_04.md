@@ -46,7 +46,19 @@ Transient conduction in a semi-infinite solid with an imposed surface-temperatur
 
 Insulation has a critical radius because adding insulation increases the outer heat-transfer area while increasing conduction resistance. For a long cylinder, `r_c=k_ins/h`; for a sphere, `r_c=2k_ins/h`. Adding insulation below the critical radius can initially increase heat loss; above it, heat loss decreases. This is a geometric effect and should not be confused with a recommendation to use less insulation in a real furnace, where other constraints dominate.
 
-A heat exchanger transfers energy between hot and cold streams. For an overall coefficient `U` and area `A`, `Q̇=UAΔT_lm`, where `ΔT_lm=(ΔT_1−ΔT_2)/ln(ΔT_1/ΔT_2)` is the logarithmic mean temperature difference; define terminal differences for parallel or counter-current flow consistently. Casting solidification time is often estimated with Chvorinov's rule `t_s=B(V/A)^n`, with `n` near 2 in a simple moulding context; `B` is empirical and depends on mould/alloy conditions.
+A heat exchanger transfers energy between hot and cold streams. Start with independent energy balances, `Q̇_h=ṁ_h c_{p,h}(T_{h,in}-T_{h,out})` and `Q̇_c=ṁ_c c_{p,c}(T_{c,out}-T_{c,in})`; reconcile any mismatch rather than silently averaging inconsistent duties.
+
+For true counter-current flow, `ΔT_1=T_{h,in}-T_{c,out}` and `ΔT_2=T_{h,out}-T_{c,in}`, and `ΔT_lm=(ΔT_1-ΔT_2)/ln(ΔT_1/ΔT_2)`. A multipass shell-and-tube exchanger is not true counter-current throughout. For a one-shell-pass/two-or-more-even-tube-pass arrangement, use `ΔT_actual=F_TΔT_lm`, where the correction factor is calculated from the terminal temperatures and pass arrangement.
+
+Define `R=(T_{h,in}-T_{h,out})/(T_{c,out}-T_{c,in})` and `P=(T_{c,out}-T_{c,in})/(T_{h,in}-T_{c,in})`. For the standard 1–2 arrangement and `R≠1`, `F_T=[√(R²+1)/(R-1)]·ln[(1-P)/(1-PR)]/ln{[2-P(R+1-√(R²+1))]/[2-P(R+1+√(R²+1))]}`; use the limiting form when `R=1` and check the chosen geometry against a standard chart or validated implementation. The required outside area is `A_o=Q̇/(U_oF_TΔT_lm)`; `U_o` must be based on the same outside-area convention and include the stated film, wall and fouling resistances.
+
+For a preliminary tube layout, `A_o=N_tπd_oL_t`; round the tube count up and divide it evenly between tube passes. A first tube-side hydraulic screen uses `u_t=ṁ_t/[ρ_tN_parallel(πd_i²/4)]`, `Re_t=ρ_tu_td_i/μ_t` and `Δp_t=[f_D(L_flow/d_i)+ΣK]ρ_tu_t²/2`. Here `f_D` is the Darcy friction factor, not a Fanning factor; for a smooth tube in the approximate turbulent range `4×10³<Re_t<10⁵`, the Blasius estimate `f_D≈0.3164Re_t^{-0.25}` may be used as a screening approximation. For a two-pass tube circuit, `L_flow≈2L_t`.
+
+A preliminary shell-side estimate may use the Kern method. For a single shell pass, a common cross-flow area estimate is `A_s≈D_sB(P_t-d_o)/P_t`; for triangular pitch, `D_e≈1.10(P_t²-0.917d_o²)/d_o`, then `Re_s=(ṁ_s/A_s)D_e/μ_s`. One published simplified Kern-form correlation is `h_s≈0.36(k_s/D_e)Re_s^{0.55}Pr_s^{1/3}` over its stated `2×10³<Re_s<10⁶` range. Treat this as preliminary: shell-side leakage, bypass, baffle windows, clearances and bundle geometry affect both heat transfer and pressure drop. The Kern heat-transfer estimate is generally more useful for preliminary sizing than its shell-side pressure-drop estimate; a real design needs the matching friction-factor method, baffle geometry, allowable pressure drops, vibration checks, fouling/material allowances and applicable construction code. These equations do not constitute a mechanical design.
+
+Casting solidification time is often estimated with Chvorinov's rule `t_s=B(V/A)^n`, with `n` near 2 in a simple moulding context; `B` is empirical and depends on mould/alloy conditions.
+
+**Design references:** NPTEL, *Process Design of Heat Exchanger*, Module 1 (shell-and-tube thermal sizing and 1–2 LMTD correction); NPTEL, *Heat Exchangers*, Module 8 (multipass LMTD correction and assumptions); and *Heat Exchanger Design and Optimization* (Kern-method shell-side relations). These support preliminary teaching calculations only; use the applicable TEMA/API requirements and a detailed mechanical design for real equipment.
 
 Radiation between real surfaces requires emissivity, view factors and surface resistances. A radiation shield reduces net exchange by adding radiative resistance; multiple shields can reduce transfer further if their emissivity and geometry are known. Participating furnace gases can absorb and emit radiation, so a surface-to-surface grey enclosure model is not sufficient for every furnace. Use a gas-radiation model or validated furnace correlation where required.
 
@@ -68,7 +80,13 @@ For a casting, latent heat released during solidification changes the energy bal
 - Explicit 1-D finite-difference Fourier number: `Fo=α_tΔt/(Δx)²` (simple scheme stable for `Fo≤1/2`).
 - Explicit interior-node update: `T_i^{n+1}=T_i^n+Fo(T_{i+1}^n−2T_i^n+T_{i−1}^n)`.
 - Insulated end-node update: T_N^{n+1}=T_N^n+2Fo(T_{N−1}^n−T_N^n).
-- Heat-exchanger LMTD: `ΔT_lm=(ΔT_1−ΔT_2)/ln(ΔT_1/ΔT_2)`; `Q̇=UAΔT_lm`.
+- Counter-current heat-exchanger LMTD: `ΔT_lm=(ΔT_1-ΔT_2)/ln(ΔT_1/ΔT_2)`
+- Multipass shell-and-tube correction: `ΔT_actual=F_TΔT_lm`; for a 1–2 exchanger, `R=(T_h,in-T_h,out)/(T_c,out-T_c,in)` and `P=(T_c,out-T_c,in)/(T_h,in-T_c,in)`
+- Required outside heat-transfer area: `A_o=Q̇/(U_oF_TΔT_lm)`
+- Tube-side velocity and Reynolds number: `u_t=ṁ_t/[ρ_tN_parallel(πd_i²/4)]`; `Re_t=ρ_tu_td_i/μ_t`
+- Tube-side Darcy–Weisbach pressure drop: `Δp_t=[f_D(L_flow/d_i)+ΣK]ρ_tu_t²/2`
+- Kern shell-side preliminary geometry: `A_s≈D_sB(P_t-d_o)/P_t`; triangular-pitch equivalent diameter: `D_e≈1.10(P_t²-0.917d_o²)/d_o`
+- Simplified Kern shell-side heat-transfer estimate: `h_s≈0.36(k_s/D_e)Re_s^0.55Pr_s^(1/3)` (`2×10³<Re_s<10⁶`; check correlation applicability and geometry).
 - Chvorinov's rule: `t_s=B(V/A)^n`.
 
 ### Worked example 1 — Cylindrical refractory heat loss and critical insulation radius
@@ -137,8 +155,19 @@ At `25 s`, the near-surface node has cooled substantially while the insulated fa
 5. **An explicit one-dimensional finite-difference model uses `α_t=5.0×10⁻⁶ m² s⁻¹`, grid spacing `Δx=0.010 m` and time step `Δt=5.0 s`. Calculate the Fourier number and the maximum time step allowed by `Fo≤1/2`. Is the chosen step stable?**  
    `Fo=α_tΔt/(Δx)²=(5.0×10⁻⁶×5.0)/(0.010)²=0.25`. The maximum stable time step is `Δt_max=0.5(Δx)²/α_t=10.0 s`; the chosen `5.0 s` step satisfies the stability limit.
 
-6. **A heat exchanger has terminal temperature differences of 100 K and 50 K, with `U=500 W m⁻² K⁻¹` and `A=2.0 m²`. Estimate heat duty using LMTD.**  
-   `ΔT_lm=(100−50)/ln(100/50)=72.1 K`; `Q̇=UAΔT_lm=500×2×72.1=72.1 kW`.
+6. **Preliminary 1–2 shell-and-tube sizing and tube-side hydraulic check.** Hot water flows at `0.50 kg s⁻¹` and cools from `90 °C` to `60 °C`. Cold water flows at `0.60 kg s⁻¹` and heats from `20 °C` to `45 °C`. Take `c_p=4180 J kg⁻¹ K⁻¹` for both streams and an assumed dirty overall coefficient based on outside tube area of `U_o=500 W m⁻² K⁻¹`. Design a first-pass one-shell-pass/two-tube-pass thermal area. Use `d_o=19.05 mm`, `L_t=4.0 m`, tube-side cold water, `d_i=15.75 mm`, `ρ_t=995 kg m⁻³`, `μ_t=0.00075 Pa s`, and total minor-loss coefficient `ΣK=2.0`. For the tube-side friction estimate, use the smooth-tube Blasius relation when applicable. Calculate duty, `ΔT_lm`, `R`, `P`, `F_T`, required area, an even tube count, tube-side velocity, Reynolds number and approximate tube-side pressure drop. State what is still needed for a complete shell-side/mechanical design.**
+
+   **Energy balance.** Hot side: `Q̇_h=0.50×4180×(90−60)=62.7 kW`. Cold side: `Q̇_c=0.60×4180×(45−20)=62.7 kW`; the two duties close.
+
+   **Counter-current terminal differences.** `ΔT_1=90−45=45 K`; `ΔT_2=60−20=40 K`. Thus `ΔT_lm=(45−40)/ln(45/40)=42.45 K`.
+
+   **1–2 correction.** `R=(90−60)/(45−20)=1.20`; `P=(45−20)/(90−20)=0.3571`. Substitution in the 1–2 correction relation gives `F_T=0.9262` (greater than 0.8). The effective mean difference is `F_TΔT_lm=39.32 K`.
+
+   **Required area.** `A_o=62,700/[500×0.9262×42.45]=3.19 m²`. One 4.0 m tube provides `πd_oL_t=0.2394 m²`; `3.19/0.2394=13.32`, so choose 14 tubes, seven in parallel per pass. The installed outside area is `14π(0.01905)(4.0)=3.35 m²`; the 5.1% difference is only the tube-count rounding margin, not a complete design allowance.
+
+   **Tube-side hydraulics.** Flow area per pass is `7π(0.01575²)/4=1.364×10⁻³ m²`. Mean velocity is `u_t=0.60/[995(1.364×10⁻³)]=0.442 m s⁻¹`. `Re_t=995(0.442)(0.01575)/0.00075=9.24×10³`, so the stated smooth-tube turbulent screening relation is applicable. `f_D=0.3164Re_t^{-0.25}=0.0323`. With two 4.0 m passes, `L_flow=8.0 m`; `Δp_t=[0.0323(8.0/0.01575)+2.0](995)(0.442²)/2≈1.79 kPa`. This is an estimate using the supplied combined minor-loss coefficient; it excludes nozzle, header and detailed return-channel losses.
+
+   **Design boundary.** This is a preliminary thermal area and tube-side hydraulic screen, not a complete shell-and-tube design. A shell-side pressure-drop calculation still needs shell diameter, tube layout/pitch, baffle cut and spacing, clearances and a matching Kern friction-factor method; detailed design must also check fouling, allowable pressure drops, tube vibration, thermal expansion, materials, fabrication and applicable code.
 
 ### Checkpoint
 
