@@ -1315,6 +1315,11 @@ test("independent cold-solve audit covers the probability-counting lesson", () =
 
 
 test("independent cold-solve audit covers probability axioms and countable additivity", () => {
+  const axiomsLesson = lessons.find(({ id }) => id === "axioms");
+  assert.ok(axiomsLesson, "the axioms lesson is published");
+  assert.match(axiomsLesson.objective, /countable additivity/);
+  assert.ok(axiomsLesson.body.some((paragraph) => /for every sequence A₁,A₂,… of pairwise disjoint events/.test(paragraph)),
+    "the introductory axioms lesson must state the countable, not merely finite, additivity axiom");
   const items = new Map(allQuestions.map(({ item }) => [item.source, item]));
   const expectedKeys = {
     E15: 0, "new-Z02": 0, E27: 3, M27: 2, M29: 0, M44: 2,
