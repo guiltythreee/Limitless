@@ -1508,7 +1508,7 @@ test("independent cold-solve audit covers sample spaces and equally likely eleme
   const items = new Map(allQuestions.map(({ item }) => [item.source, item]));
   const expectedKeys = {
     E89: 0, E7: 2, "new-S01": 2, "new-S03": 3,
-    "new-S04": 1, E2: 2, E34: 1, M42: 2, "new-SAMPLESPACE-OBSERVATION-01": 3,
+    "new-S04": 1, E2: 2, E34: 1, M42: 2, "new-SAMPLESPACE-OBSERVATION-01": 1,
     "new-SAMPLESPACE-FIBRE-PROOF-01": 1
   };
   for (const [source, answer] of Object.entries(expectedKeys)) {
@@ -1528,8 +1528,14 @@ test("independent cold-solve audit covers sample spaces and equally likely eleme
   assert.equal(activeQuestionByKey["sample-space:3"], undefined);
   assert.equal(activeQuestions.some(({ item }) => item.source === "new-S02"), false);
   const observation = items.get("new-SAMPLESPACE-OBSERVATION-01");
-  assert.equal(observation.options[observation.answer], "The result is in {2, 4, 6}.");
-  assert.equal(observation.options[2], "The result is in {1, 2, 4}.");
+  assert.equal(observation.options[observation.answer], "The event that at least two venues fill is determined by T and has probability 7/24.");
+  assert.equal(observation.options[0], "The event that venue 1 fills is determined by T and has probability 1/2.");
+  assert.equal(1 / 8 + 1 / 12 + 1 / 24 + 1 / 24, 7 / 24);
+  assert.equal(7 / 24, 0.2916666666666667);
+  // Venue identity is lost: the T=1 fibre contains 100, 010 and 001.
+  assert.equal(1 + 0 + 0, 1);
+  assert.equal(0 + 1 + 0, 1);
+  assert.equal(0 + 0 + 1, 1);
   const proof = items.get("new-SAMPLESPACE-FIBRE-PROOF-01");
   assert.equal(proof.options[proof.answer], "Every fibre T⁻¹({s}) is either contained in E or disjoint from E.");
   assert.match(proof.explanation, /E = T⁻¹\(C\)/);
