@@ -507,6 +507,11 @@ export const pathwayLessons: Lesson[] = [
       "A stationary distribution π satisfies πP=π and its entries sum to one. It is unchanged by a transition. It does not automatically describe the limiting distribution from every starting state; irreducibility and aperiodicity are common sufficient conditions for finite chains.",
       "An absorbing state cannot be left once entered. Hitting probabilities and expected hitting times can often be found by conditioning on the first step, producing linear equations.",
       "The long-run fraction of time in a state and the probability of occupying it at a particular time are related but distinct. Reducible chains can have different limiting behaviour from different initial states."
+
+      "For a countable-state chain, define the first return time to i by Tᵢ⁺=inf{n≥1:Xₙ=i}. State i is recurrent if Pᵢ(Tᵢ⁺<∞)=1 and transient if this probability is less than one. A recurrent state is positive recurrent when Eᵢ[Tᵢ⁺]<∞ and null recurrent when Eᵢ[Tᵢ⁺]=∞. In an irreducible chain these classifications are shared by every state; every state of a finite irreducible chain is positive recurrent.",
+      "For an irreducible positive recurrent chain with stationary distribution π, Kac's return-time identity is Eᵢ[Tᵢ⁺]=1/πᵢ. This is the expected first return after time zero, not the expected hitting time from an arbitrary starting state. The identity requires positive recurrence; it must not be applied to transient or null recurrent states.",
+      "Periodicity is separate from recurrence and positive recurrence. A finite irreducible chain has a unique stationary distribution and is positive recurrent, but its distributions need not converge to that stationary distribution from every start unless the chain is also aperiodic.",
+      "For a target set A, the hitting probability hᵢ=Pᵢ(T_A<∞) has boundary value 1 on A and satisfies hᵢ=Σⱼpᵢⱼhⱼ outside A. The expected hitting time mᵢ=Eᵢ[T_A] instead has boundary value 0 on A and satisfies mᵢ=1+Σⱼpᵢⱼmⱼ outside A when the expectation is finite. Hitting probabilities can be well-defined even when expected hitting times are infinite; a finite linear-system solution for m requires conditions ensuring finite expectation."
     ],
     formulas: [
       { label: "Stationarity", text: "πP = π, Σᵢ πᵢ = 1" },
