@@ -175,12 +175,12 @@
 - Bulk 20/35/40/60 wt% Ni mole fractions are recorded using standard atomic masses for the reference calculations.
 - MT252-P6 now pins the original `CuNi-92Mey-LB.tdb` source at ORCHID `v2026.10`, with SHA-256 `7e52adda858e302168ae26b5abfe17f4726ccbfaaff0880abcad5b38e3f559e1`, and the corresponding ORCHID-Diagrams `v2026.10.1` JSON. The JSON records pycalphad 0.11.2 and stable FCC_A1, LIQUID and FCC_A1+LIQUID fields.
 - Liquidus/solidus model values for 20/35/40/60 wt% Ni have been extracted by linear interpolation from the published JSON arrays, using the TDB-header atomic masses. These are model results, not measured values and not an independent pycalphad run performed for Limitless.
-- The project brief now requires a separate DoITPoMS digitisation for 20/40/60 wt% Ni, with temperature, composition basis and graph-reading uncertainty. It also requires an independently executed pycalphad reproduction with explicit calculation conditions, phase/composition closure, sensitivity checks and a comparison against the experimental/reference diagram.
+- The project brief now requires extraction of 20/40/60 wt% Ni boundaries from primary experimental literature, with temperature, composition basis and reported measurement uncertainty. It also requires an independently executed pycalphad reproduction with explicit calculation conditions, phase/composition closure, sensitivity checks and a comparison against the experimental/reference diagram.
 - The published JSON metadata omits pressure, but the pinned ORCHID `v2026.10` generator source specifies `P = 101325 Pa`, `N = 1`, `x = (0,1,0.02)` and `T = (300,2500,10 K)`; the companion grid builder specifies `x_step = 0.01` and `T_step = 10 K`. The scripts rely on pycalphad default solver settings. An independent reproduction remains outstanding.
 
 ### Remaining academic/release gates
 
-1. Digitise DoITPoMS liquidus/solidus intersections for 20/40/60 wt% Ni and record uncertainty.
+1. Obtain the full Ananthasivan et al. 2009 data table/figure and/or high-resolution Turchanin et al. 2007 Figure 1; extract 20/40/60 wt% Ni liquidus/solidus points and retain the reported uncertainty. Do not use DoITPoMS as primary data.
 2. Run the pinned TDB independently with pycalphad 0.11.2 under explicitly recorded conditions; verify phase and bulk-composition closure and phase-selection sensitivity.
 3. Complete remaining MT251–MT256 subject-specific checks and obtain independent Metallurgical Engineering review.
 4. Finish exact-mainline CI and responsive/accessibility validation.
