@@ -334,9 +334,9 @@ test("docs-only and release-dispatch contract changes do not request a redundant
     "GEMINI.md",
     "README.md",
     ".github/workflows/dispatch-cloudflare-deploy.yml",
-    ".github/workflows/read-only-production-smoke.yml",
     "scripts/test-static-export-production-routes.mjs",
     "scripts/verify-static-assets-production.mjs",
+    ".github/workflows/read-only-production-smoke.yml",
   ], "only repository documentation, agent instructions and release-dispatch test/policy files may be ignored");
   assert.ok(!ignoredPaths.includes("**/*.md"), "module-owned markdown content must still trigger a release");
   assert.ok(!ignoredPaths.includes("metallurgy-source/**"), "course source changes must still trigger the freshness-gated release");
