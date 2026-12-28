@@ -1128,3 +1128,13 @@ Current proportions are approximately **15.8% conceptual, 32.8% routine, 39.9% m
 - No pull-request workflow runs have appeared for this exact head at the latest poll. The new assessment item, catalogue totals, and regression assertions are therefore committed but not yet CI-validated on this head.
 - Current source-derived catalogue: **664 historical**, **617 active** (586 MCQ, 31 numeric-response), **47 archived** (37 MCQ, 10 numeric-response).
 - Branch comparison: **482 commits ahead / 229 behind `main`** (diverged). PR #1589 remains draft, open and unmerged. No rebase, merge, production publishing, migration, or deployment was initiated.
+
+
+### Sample spaces and events audit — 28 December
+
+- Re-examined the nine active Sample Spaces & Events questions and the lesson's examples. The bank covered basic outcome counting and coarse-space limitations, but the exposition did not state the general criterion for whether an event can be recovered from an observation.
+- Expanded the lesson to distinguish the underlying outcome from a coarser recorded value. An event is determined by an observation map exactly when it is a union of complete fibres; added the finite parity example and made explicit the general measurable-event distinction in a probability space \((\Omega,\mathcal F,P)\).
+- Retired `sample-space:3` / `new-S02`, a one-step same-number dice count that duplicated the elementary ordered-dice enumeration already represented by the retained sum-7 item. Its original key remains in the historical catalogue.
+- Added `new-SAMPLESPACE-OBSERVATION-01`, an observation-model application identifying which event is exactly recoverable from a parity-only record, and `new-SAMPLESPACE-FIBRE-PROOF-01`, proving the necessary-and-sufficient complete-fibre criterion.
+- The active section remains at **9 questions** after one retirement and two additions: the section now contains a distinct observation-modelling application and a proof-level criterion rather than another elementary dice count. The new proof and application are not a claim that the entire section or Probability curriculum is study-ready.
+- Catalogue after the additions/retirement: **665 historical**, **617 active** (586 MCQ, 31 numeric-response), and **48 archived** (38 MCQ, 10 numeric-response). Exact-head CI is required before treating the regression changes as validated.
