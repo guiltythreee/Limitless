@@ -1269,6 +1269,25 @@ test("independent cold-solve audit covers combinations and finite-population sam
 });
 
 
+test("independent cold-solve audit covers multinomial category counts", () => {
+  const items = new Map(allQuestions.map(({ item }) => [item.source, item]));
+  for (const [source, answer] of [["new-U01", 3], ["new-W07", 1], ["M25", 3], ["new-U02", 1], ["new-W06", 0], ["new-W08", 2], ["new-MULT-PROOF-01", 0], ["new-MULT-APP-01", 0]]) {
+    assert.ok(items.has(source), source + " must remain in the active bank");
+    assert.equal(items.get(source).answer, answer, source + " independently derived answer");
+  }
+  assert.equal(retiredQuestionKeys.has("multinomials:1"), true);
+  assert.equal(questionByKey["multinomials:1"].item.source, "new-U03");
+  assert.equal(activeQuestionByKey["multinomials:1"], undefined);
+  assert.equal(archivedQuestions.some(({ key }) => key === "multinomials:1"), true);
+  const n = 12, pa = 0.2, pb = 0.3;
+  assert.ok(Math.abs(-n * pa * pb - (-0.72)) < 1e-12);
+  assert.ok(Math.abs(10 * 0.4 ** 3 * 0.6 ** 2 - 0.2304) < 1e-12);
+  const multinomialLesson = lessons.find(({ id }) => id === "multinomials");
+  assert.ok(multinomialLesson.body.some((paragraph) => paragraph.includes("category counts are not independent")));
+  assert.ok(multinomialLesson.body.some((paragraph) => paragraph.includes("conditional reduction")));
+  assert.ok(multinomialLesson.formulas.some(({ label }) => label === "Distinct-category covariance"));
+});
+
 test("independent cold-solve audit covers the probability-counting lesson", () => {
   const items = new Map(allQuestions.map(({ item }) => [item.source, item]));
   const expectedKeys = {
