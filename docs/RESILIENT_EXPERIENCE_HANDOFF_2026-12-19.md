@@ -49,3 +49,37 @@ Network-resilience work under [issue #699](https://github.com/guiltythreee/Limit
 
 ## Boundaries
 No production deployment, generated exports, learner progress, localStorage keys, IndexedDB, Supabase records, Bookkeys/Lectern data, question identities or cache policies are changed. Browser throttling/offline/reconnect acceptance remains outstanding.
+
+
+---
+
+## Current continuation checkpoint — 27 December 2026
+
+**Verified main:** `31166845825c4c01e9f5b421d795a6c66a8381c0`.
+
+### Network recovery status
+
+The original route-owned pilots are all merged: #860 (Metallurgy), #863 (homepage Learning Pulse), #865 (Probability Books 01/02), and #990 (CSES Worker timeout/streaming cap/cache isolation).
+
+- **PR #1629** adds real-browser acceptance for Probability Book 01 and Metallurgy MT201 at desktop and mobile sizes. Exact-head Site Visual Quality run #52089147803 passed all four journeys; its report recorded 132 cases, zero failures, zero serious findings and zero critical findings.
+- **PR #1630** adds browser reconnect retry for the saved CSES profile GET only. It preserves the profile ID/link, bounds the request to 12 seconds, cancels superseded requests and rejects stale responses. Exact-head Competition acceptance run #52098632443 passed both the deterministic account-preservation test and a live Chromium diagnostic against the production Worker: initial request failure → browser offline/online → real Worker HTTP 200 → parsed public CSES HTML → “Profile verified”. It also verified no repeated Codeforces request and unchanged local account settings.
+- **Issue #699** has the live CSES acceptance gap closed. The broader route/data-class audit and project acceptance remain tracked there; no global query cache, service worker or new resilience framework is selected.
+- **PR #1628** bounds production smoke requests and response-body reads to 15 seconds, cancels failed retry bodies, and prevents verifier-only changes from dispatching a production release. Exact-head read-only production smoke was GET-only; deploy and live-site-marker jobs were skipped.
+
+### Static-asset rollout / Cloudflare
+
+Issue #890 remains open and blocked. Exact version overrides are supported on fetch-based service bindings, but a selected version must be part of the active deployment; a deployment contains at most two versions, and normal rollback removes the other version. A gateway preserving the current `limitless.beyondthelimits.workers.dev` URL would need to own the Worker name `limitless`, requiring an account-level Worker identity/hostname transition and a second app Worker behind a service binding. This cannot be validated or changed from repository code alone. No Cloudflare account settings, Worker name, hostname, bindings or deployments were changed.
+
+### Current open PRs and gates
+
+| PR | Current head | State |
+|---|---|---|
+| #1628 | `dd25643bd91594d5149a01a6bbcd1870c4f5694f` | Ready for review; exact-head checks passed. |
+| #1629 | `be3a7830c1e014aa5e4579434f4a579336d894fd` | Ready for review; browser and visual acceptance passed. |
+| #1630 | `a2b3ea9a4ff09bccae7217b7b07a5ebf9f2ce2e9` | Ready for review; live CSES acceptance passed; remaining exact-head validators were still running at the checkpoint. |
+
+All three PRs require independent human review. No PR has been merged or deployed in this checkpoint. The previously validated #1630 implementation is preserved at `backup/cses-reconnect-before-live-acceptance-20261227`.
+
+### Boundaries and next action
+
+No production deployment, learner/account-data mutation, Supabase operation, Cloudflare account mutation, or Lectern modification occurred. Next: finish #1630 exact-head CI, then obtain independent review for #1628/#1629/#1630. Keep #890 blocked pending account-level feasibility and explicit approval.

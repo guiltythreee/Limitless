@@ -1,3 +1,35 @@
+# Current verified checkpoint — 27 December 2026 (network recovery acceptance and release reliability)
+
+**Verified main:** `31166845825c4c01e9f5b421d795a6c66a8381c0`. This checkpoint supersedes the 26 December checkpoint below. Historical records remain preserved.
+
+## Network resilience — issue #699
+
+- Existing route-owned recovery is on main: #860 Metallurgy partial-content retry, #863 homepage Learning Pulse failure/reload recovery, #865 Probability Book 01/02 same-selection retry/reconnect, and #990 CSES Worker timeout/streaming-size/cancellation/cache-failure isolation.
+- PR #1629 adds real Chromium desktop/mobile acceptance for Probability Book 01 and Metallurgy MT201. All four journeys passed on exact head `be3a7830c1e014aa5e4579434f4a579336d894fd`; the visual report recorded 132 cases, zero failures, zero serious findings and zero critical findings.
+- PR #1630 extends the existing Competition account controller to retry only a failed CSES profile GET after browser reconnect. Current head `a2b3ea9a4ff09bccae7217b7b07a5ebf9f2ce2e9` passed Competition Offline App Acceptance run [#52098632443](https://github.com/guiltythreee/Limitless/actions/runs/52098632443). The live Chromium diagnostic deliberately failed the first request, toggled offline → online, then reached the production Worker and parsed the public CSES HTML (HTTP 200). It confirmed exactly two CSES attempts, no repeated Codeforces request, and unchanged local account settings. Other exact-head validators remain in progress at this checkpoint; the PR still requires independent review.
+- PR #1628 bounds production smoke fetches and response-body reads to 15 seconds and prevents verifier-only changes from dispatching a release. Exact-head checks passed, including read-only GET-only production smoke; deploy and live-site-mark jobs were skipped.
+- The 19 December route/data-class audit is now refreshed by the 27 December addendum in `docs/RESILIENT_EXPERIENCE_CURRENT_MAIN_AUDIT_2026-12-17.md`; the handoff is updated in `docs/RESILIENT_EXPERIENCE_HANDOFF_2026-12-19.md`.
+- Keep issue #699 open for final integration/review and any residual device-specific acceptance. The route pilots do not justify a new global query cache, service worker, or competing resilience framework. Existing route/module owners remain canonical.
+
+## Release and static-asset reliability
+
+- PR #1628 — [bounded production smoke requests](https://github.com/guiltythreee/Limitless/pull/1628), exact head `dd25643bd91594d5149a01a6bbcd1870c4f5694f`: all recorded exact-head checks passed. Production smoke was GET-only; deploy and live-site-mark jobs were skipped.
+- PR #1629 — [Probability/Metallurgy browser recovery acceptance](https://github.com/guiltythreee/Limitless/pull/1629), exact head `be3a7830c1e014aa5e4579434f4a579336d894fd`: all four desktop/mobile journeys and the 132-case visual audit passed.
+- PR #1630 — [CSES reconnect recovery](https://github.com/guiltythreee/Limitless/pull/1630), exact head `a2b3ea9a4ff09bccae7217b7b07a5ebf9f2ce2e9`: live Competition acceptance passed; remaining exact-head validators are still running.
+- All three PRs remain open and require independent human review. No merge or production deployment is claimed. No Lectern implementation was changed.
+
+## Cloudflare version-skew — issue #890
+
+- The current investigation confirms exact Worker version overrides can be applied to fetch-based service-binding requests, but only when the selected version is present in the active deployment. A deployment contains at most two versions; a normal rollback replaces the split deployment with a single version and removes the other.
+- A gateway cannot simply be added while preserving the current `limitless.beyondthelimits.workers.dev` hostname. Cloudflare assigns the `workers.dev` route from the Worker name; a gateway owning the stable hostname would require a coordinated Worker rename/identity transition and service-binding deployment.
+- This is an account-level migration, not a repo-only code change. It remains blocked pending account-level feasibility evidence and explicit approval. No Worker rename, hostname change, binding, Cloudflare configuration or deployment occurred.
+
+## Release boundary
+
+No production deployment, Cloudflare account mutation, Supabase operation, learner/account-data mutation, or Lectern change occurred in this checkpoint. The mainline remains at the SHA above; all three reliability PRs are still open.
+ 
+---
+
 # Current verified checkpoint — 26 December 2026 (Probability progress and export merged; visual remediation in progress)
 
 **Verified main before this checkpoint:** `7a1920d9fbaeb110b0ff241bbbfe12a398228c15`. This section supersedes the earlier checkpoint below, which recorded the visual and open-source audits while they were still running.

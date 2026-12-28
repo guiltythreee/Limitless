@@ -95,3 +95,40 @@ Recommended sequence:
 - It did not change application code, dependencies, runtime cache policy, service-worker registration, hosting, learner data, Supabase rows or deployment configuration.
 - No live network-throttling, airplane-mode, reconnect or production fault-injection test was run.
 - The earlier matrix on PR #711 remains a useful historical record, but its source baseline predates the 50-commit current-main delta and must not be treated as the current audit by itself.
+
+
+## Current-main and browser-acceptance refresh — 27 December 2026
+
+**Exact source baseline:** `main` at `31166845825c4c01e9f5b421d795a6c66a8381c0`. This addendum supersedes the older route status and recommended sequence above where they conflict; the 19 December source observations remain historical context.
+
+### Updated route-owned recovery status
+
+| Surface | Current implementation / owner | Current acceptance evidence | Remaining boundary |
+|---|---|---|---|
+| Main hub / Learning Pulse | PR #863 merged. The existing hub bootstrap now renders an accessible unavailable state and offers full-document reload retry after a failed module import. | Existing Chromium regression aborts the first module request, checks the failure state, reloads and confirms successful module-graph import. | No physical-device airplane-mode run is claimed. |
+| Probability Books 01/02 | PR #865 merged. Existing book components own same-selection retry, reconnect retry, abortable requests and stale-selection protection. | PR #1629 exact-head Chromium tests passed Book 01 desktop and mobile, including chapter/solution failure recovery and exact local-progress preservation. | Browser tests cover Book 01; Book 02 remains covered by source-level regression/build checks rather than the same four-journey visual suite. |
+| Metallurgy MT201 / MT200 | PR #860 merged. Existing course loader/hook retains successful partial content, exposes manual retry and retries on `online`; MT200 no longer converts failed paper counts to zero. | PR #1629 exact-head Chromium tests passed MT201 Theory desktop and mobile while preserving successfully loaded content. | No physical-device airplane-mode run is claimed. |
+| Competition / CSES | PR #990 merged. Worker endpoint has a 10-second upstream timeout, 2 MB streaming response cap/cancellation, and cache-failure isolation. PR #1630 extends `competition/accounts.js` to retry only the failed CSES GET after reconnect, with a 12-second browser deadline and generation/cancellation guards. | PR #1630 run #52098632443 passed a real Chromium flow: first request deliberately aborted, browser offline → online, retry forwarded to the production Worker, HTTP 200, actual public CSES HTML parsed, UI reached `Profile verified`; Codeforces was not repeated and local account settings were unchanged. | The diagnostic is read-only and non-blocking for future public-upstream outages. It does not claim broad physical-device or arbitrary CSES latency coverage. |
+| Linear Algebra / Logical Reasoning / Statistics / Quant Trading | Existing content is primarily bundled/static; module-owned stores and the explicit Supabase sync boundary remain owners. | No new dynamic-course-content retry gap was identified in the 19 December route inspection. | Local storage durability remains separate from network resilience; do not add a global query cache. |
+| Bookkeys | Existing production reader remains local-first, with IndexedDB/localStorage ownership. | Existing offline/local-first behaviour remains separate from network retry. | Do not move books, annotations or drafts into generic caches or cloud sync. |
+| CSES/Codeforces account sync | Public profile reads and authenticated learning-ledger sync remain distinct owners. | CSES reconnect acceptance proves the profile GET retries without repeating Codeforces or ledger sync. | Do not broaden the reconnect event into an unbounded Codeforces/ledger resync. |
+
+### Release smoke reliability
+
+PR #1628 extends the existing production smoke verifier with 15-second request and body-read deadlines, cancels failed response bodies before retry, and excludes verifier-only edits from the release dispatcher. Its exact-head read-only smoke was GET-only; deployment and live-site-marker jobs were skipped. This is release-gate reliability, not a new application network layer.
+
+### Architecture decision after route pilots
+
+**Retain the existing mixed architecture; do not add a global resilience framework, TanStack Query dependency, Workbox service worker, global cache or routing migration.** The route pilots now demonstrate that the remaining recovery behaviours fit their current owners: the static hub bootstrap, Probability book components, Metallurgy loader/hook, and Competition account controller. Their data and failure semantics are not one shared server-state lifecycle. A shared helper should be reconsidered only if a concrete cross-route duplication or correctness defect is found; it must not own learner data or persistence.
+
+### Separate deployment issue
+
+Static asset version skew remains tracked by issue #890. The RSC pre-decode prototype in PR #895 only rejects mismatched Next.js Flight payloads; it does not pin JavaScript, CSS, fonts, images or media and does not prove global `workers.dev` propagation. Exact version overrides through a fetch-based service binding are a documented capability, but only for versions in the active deployment. The two-version deployment limit, rollback removal semantics, finite retention and the need to transfer the stable `workers.dev` hostname to a gateway Worker make this an account-level migration. No implementation or production change is authorized by this audit.
+
+### Current next actions
+
+1. Complete exact-head CI and obtain independent human review for PRs #1628, #1629 and #1630; do not self-approve or bypass the evidence/review gate.
+2. Keep issue #699 open until the updated audit/handoff and the route-pilot PRs have been reviewed and integrated. Physical-device testing remains unverified, not silently passed.
+3. Keep issue #890 blocked until the Cloudflare account can confirm Worker identity/hostname ownership and a non-production deployment can validate the service-binding/version lifecycle. Do not rename or deploy Workers from repository-only evidence.
+
+**Validation boundary:** this is a source/CI/production-read-only evidence refresh. It did not alter application runtime, generated exports, dependencies, storage contracts, cache policies, Worker configuration, Cloudflare account settings or production state.
