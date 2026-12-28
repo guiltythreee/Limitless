@@ -7550,7 +7550,7 @@ export const finalQuizBank: Record<string, QuizItem[]> =
         "5/16"
       ],
       "answer": 3,
-      "explanation": "Answer (D). Given the number of arrivals in [0, 1], each arrival time is independently uniform on [0, 1]. So the number in the first half hour is Binomial(5, 1/2). P(exactly 2) = C(5,2)/2⁵ = 10/32 = 5/16. Why the others are wrong: (A) This is C(5,1)/32, the probability of exactly 1 arrival in the first half hour. (B) Reads 2 out of 5 as the probability. It is the observed fraction, not the probability of that split. (C) Assumes the split is equally likely to be 2 or not 2.",
+      "explanation": "Answer (D). Conditional on five arrivals in [0, 1], their unordered arrival times are IID Uniform(0, 1) (the ordered arrival times are their order statistics). So the number in the first half hour is Binomial(5, 1/2). P(exactly 2) = C(5,2)/2⁵ = 10/32 = 5/16. Why the others are wrong: (A) This is C(5,1)/32, the probability of exactly 1 arrival in the first half hour. (B) Reads 2 out of 5 as the probability. It is the observed fraction, not the probability of that split. (C) Assumes the split is equally likely to be 2 or not 2.",
       "difficulty": "hard",
       "source": "new-N33"
     },
