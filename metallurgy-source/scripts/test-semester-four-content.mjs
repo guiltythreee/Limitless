@@ -340,6 +340,12 @@ assert.ok(mt251Bundle.l5.examples[1].title.includes("Minimum ideal stages") && m
 assert.ok(mt251Bundle.l5.exercises[4].solution.includes("1/15=0.0667") && mt251Bundle.l5.exercises[4].solution.toLowerCase().includes("three"), "MT251 practice must check minimum ideal stage count");
 assert.ok(mt251Bundle.l5.formulas.some((item) => item.name === "Overall stage efficiency (preliminary count)" && item.expr.includes("N_ideal") && item.expr.includes("N_actual")), "MT251 must expose the preliminary overall-stage-efficiency relation");
 assert.ok(mt251Bundle.l5.exercises[4].prompt.includes("E_o=0.70") && mt251Bundle.l5.exercises[4].solution.includes("1/15=0.0667") && mt251Bundle.l5.exercises[4].solution.includes("N_actual≈ceil(3/0.70)=ceil(4.286)=5 stages"), "MT251 extraction practice must distinguish ideal stage count from preliminary physical stage count");
+assert.ok(mt251Bundle.l6.sections[1].body.includes("Ladle teeming") && mt251Bundle.l6.sections[1].body.includes("Torricelli") && mt251Bundle.l6.sections[1].body.includes("discharge coefficient"), "MT251 must teach ladle teeming with explicit orifice-flow assumptions");
+for (const name of ["Ladle discharge flow rate", "Ladle teeming mass flow rate", "Constant-area ladle drain time"]) assert.ok(mt251Bundle.l6.formulas.some((item) => item.name === name), "MT251 ladle-flow formula sheet must include " + name);
+const mt251Ladle = mt251Bundle.l6.exercises[5];
+assert.ok(mt251Ladle.prompt.includes("A_ladle=1.20 m²") && mt251Ladle.prompt.includes("h_f=0.30 m"), "MT251 ladle-flow practice must supply bath geometry and the head interval");
+assert.ok(mt251Ladle.solution.includes("8.52×10⁻³ m³ s⁻¹") && mt251Ladle.solution.includes("59.7 kg s⁻¹") && mt251Ladle.solution.includes("233.5 s"), "MT251 ladle-flow practice must calculate initial flow and variable-head drain time");
+assert.ok(mt251Ladle.solution.includes("not a plant teeming schedule") && mt251Ladle.solution.includes("slag entrainment") && !mt251Ladle.solution.includes("Reference for the ladle-flow"), "MT251 ladle-flow practice must state limitations without swallowing the source note into the solution");
 
 assert.ok(mt251Bundle.l3.examples[1].steps.some((step) => step.includes("67.5 Pa m⁻¹")) && mt251Bundle.l3.examples[1].steps.some((step) => step.includes("397.5 Pa")), "MT251 Ergun example must retain the corrected pressure-gradient and bed-drop values");
 assert.ok(mt251Bundle.l4.examples[0].title.includes("critical insulation radius"), "MT251 heat-transfer example must include the cylindrical insulation decision");
