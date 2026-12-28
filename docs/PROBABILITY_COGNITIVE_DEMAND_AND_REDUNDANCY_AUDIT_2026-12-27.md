@@ -1158,3 +1158,21 @@ The ten active items have this first-pass cognitive-demand classification:
 The answer keys were independently recomputed: the two-set counts give 10 students taking neither; the conditional exactly-one probability is (5/6); the contained set difference is (0.2); the three-set union count is 87; the mutually exclusive complement is (0.1); the indicator covariance is (-0.02); and the union bound is (0.4). The remaining conceptual items were checked against their event identities and indicator definitions. Each retained distractor corresponds to a recognizable error (double-counting, omitting the triple-overlap correction, confusing conditional with unconditional probability, imposing independence without evidence, or confusing an indicator with its expectation).
 
 This is a scoped review of the ten active Event Operations questions, not a full-bank cognitive-demand certification. The bank's profile is weighted toward conceptual and multi-step reasoning, but it contains no assessed proof or mixed-advanced item; no replacement was added merely to satisfy a target percentage.
+
+
+## Event Operations follow-up — duplicate subset-difference calculation
+
+A further comparison found that `events-operations:3` (`new-E03`) and `events-operations:8` (`priority-event-03`) used the **same containment assumption and identical numerical data**: A ⊆ B, P(A)=0.3 and P(B)=0.5, with P(B\\A)=0.2 as the result. The earlier item asked only for the numerical substitution. The later item asks the learner to reject the false claim that independence is required and justify the result by the disjoint decomposition B=A ⊔ (B\\A). The later item therefore tests the underlying additivity argument and a specific misconception, so it is retained; the formula-only calculation at `:3` is archived.
+
+The original array position and key `events-operations:3` remain in the historical catalogue. The active assessment now has **9 items**:
+
+| Demand category | Count | Active keys and reasoning evidence |
+|---|---:|---|
+| Conceptual understanding | 4 | `:0` (subset/intersection relation); `:5` (mutual exclusivity versus independence); `:8` (why set-difference additivity needs no independence); `:10` (indicator sum as a count). |
+| Routine foundations | 1 | `:1` (two-set inclusion–exclusion in a finite population). |
+| Multi-step reasoning | 3 | `:2` (recover intersection, derive exactly-one probability, then condition); `:4` (three-set inclusion–exclusion); `:9` (recover intersection and derive indicator covariance). |
+| Unfamiliar applications | 1 | `:11` (dependence-robust union bound for component failures). |
+| Proofs and counterexamples | 0 | No standalone assessed proof or counterexample. |
+| Mixed advanced | 0 | No mixed-advanced item. |
+
+No replacement was added: this was a genuine duplicate, and the reduced bank is preferable to preserving a redundant routine question. The lesson's exposition and worked union-bound application remain separate from the assessment classification. The updated source-derived catalogue is **666 historical entries, 616 active (585 MCQ, 31 numeric-response), and 50 archived (40 MCQ, 10 numeric-response)**. Exact-head CI remains the validation gate.
