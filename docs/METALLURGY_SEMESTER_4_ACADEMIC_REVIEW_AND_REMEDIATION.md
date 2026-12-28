@@ -570,3 +570,6 @@ Turchanin et al. (2007), DOI 10.1007/s11106-007-0073-x, provides a second indepe
 A separate 2008 *Journal of Manufacturing Engineering* paper by Rukmangathan and Vijayan was inspected but not adopted as the quantitative benchmark: its Table 2 gives solidus 1494 K and liquidus 1454 K at nominal 20.58 wt% Ni, an impossible ordering. The table also reports carbon contamination up to 0.2072 wt% in one alloy. The temperatures must not be silently swapped or used without source correction.
 
 **Corrected status:** Cu–Ni CALPHAD model extraction is documented, but no experimental 20/40/60 wt% boundary values have yet been validated against primary literature. P2/P6 experimental comparison remains open.
+
+
+A further source-mapping defect was found in ORCHID's released `literature/systems/CU-NI.json`: three phase-transition records are linked to DOI `10.1007/s11106-007-0013-9`, which resolves to Turchanin et al., “V. Copper-cobalt system,” not the Cu–Ni “VI. Copper-nickel system.” The correct Cu–Ni article is DOI `10.1007/s11106-007-0073-x`. Those ORCHID literature records are excluded from Cu–Ni phase-boundary evidence pending correction of their source mapping. This does not invalidate the separately pinned `CuNi-92Mey-LB.tdb` assessment or its calculated diagram JSON.
