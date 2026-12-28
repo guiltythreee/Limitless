@@ -31,10 +31,31 @@ function safeHtml(raw) {
 export function resolveLink(href, doc) {
   if (!href || href.startsWith("#")) return href || "#";
   if (/^(https?:|mailto:)/i.test(href)) return href;
+  // The book's own outline page is replaced by the reader's chapter list.
+  if (/(^|\/)CHAPTER_OUTLINE\.md(#|$)/.test(href)) return "reader.html";
   if (/^[a-z][a-z0-9+.-]*:/i.test(href)) return "#";
   const url = new URL(href, `https://x.invalid/${doc}`);
   const path = url.pathname.slice(1);
   return Object.hasOwn(DOCUMENTS, path) ? `reader.html?doc=${path}${url.hash}` : UPSTREAM + path + url.hash;
+}
+
+const plainWords = (text) => text.toLowerCase().replace(/&[a-z#0-9]+;/g, "").replace(/\(\d+ pages?\)|\{#[^}]*\}/g, "").replace(/[^\p{L}\p{N}]/gu, "");
+const sectionNumber = (text) => text.match(/^[^\p{L}\p{N}§]*(?:section\s+|§\s*)?(\d+(?:\.\d+)+)/iu)?.[1];
+
+// Many contents links in the book do not spell a heading the way the heading does. Point them at the
+// heading with the same section number or the same words; a link that matches nothing becomes plain text.
+function repairAnchors(html, headings) {
+  const ids = new Set([...html.matchAll(/\sid="([^"]*)"/g)].map((match) => match[1]));
+  return html.replace(/<a href="#([^"]*)">([\s\S]*?)<\/a>/g, (whole, raw, label) => {
+    let target = raw;
+    try { target = decodeURIComponent(raw); } catch { /* keep the source spelling */ }
+    if (!target || ids.has(target)) return whole;
+    const text = label.replace(/<[^>]+>/g, "");
+    const number = sectionNumber(text) || target.match(/^section-((?:\d+-)+)(?=\D|$)/)?.[1].replace(/-$/, "").replace(/-/g, ".");
+    const found = (number && headings.find((item) => sectionNumber(item.text) === number))
+      || headings.find((item) => plainWords(item.text) === plainWords(text));
+    return found ? `<a href="#${escapeHtml(found.id)}">${label}</a>` : label;
+  });
 }
 
 export function renderDocument(source, doc, { marked, katex }) {
@@ -90,5 +111,5 @@ export function renderDocument(source, doc, { marked, katex }) {
     try { return katex.renderToString(tex, { displayMode: display, throwOnError: true, strict: false }); }
     catch (error) { errors.push({ tex, message: error.message }); return katex.renderToString(tex, { displayMode: display, throwOnError: false, strict: false }); }
   });
-  return { html, headings, errors, formulas: math.length };
+  return { html: repairAnchors(html, headings), headings, errors, formulas: math.length };
 }

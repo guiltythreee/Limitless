@@ -464,3 +464,27 @@ assert.match(factorCourse.lessons[4].teach.join(" "), /multiple testing/i);
   assert.equal(new Set([...lesson.worked, ...lesson.exercises].map((problem) => problem.id)).size, 15);
   assert.ok([...lesson.worked, ...lesson.exercises].every((problem) => problem.a && problem.hints.length === 3 && problem.commonWrong));
 }
+
+// Textbook links: every lesson link names a real lesson and chapter, and no contents link is left dead.
+{
+  const { readFileSync } = await import("node:fs");
+  const { createRequire } = await import("node:module");
+  const { LESSON_CHAPTERS } = await import("./lesson-chapters.mjs");
+  const { CHAPTERS } = await import("./library-manifest.mjs");
+  const { DOCUMENTS, renderDocument, resolveLink } = await import("./reader-render.mjs");
+  const { Marked } = await import("./vendor/marked/marked.esm.js");
+  const katex = createRequire(import.meta.url)("./vendor/katex/katex.min.js");
+  for (const [courseId, lessons] of Object.entries(LESSON_CHAPTERS)) {
+    for (const [index, numbers] of Object.entries(lessons)) {
+      assert.ok(QUANT_CURRICULUM[courseId]?.lessons[index], `no lesson ${index} in ${courseId}`);
+      assert.ok(numbers.every((number) => CHAPTERS.some((chapter) => chapter.number === number)));
+    }
+  }
+  for (const path of Object.keys(DOCUMENTS)) {
+    const { html } = renderDocument(readFileSync(new URL(`./library/zcoderz/${path}`, import.meta.url), "utf8"), path, { marked: new Marked(), katex });
+    const ids = new Set([...html.matchAll(/\sid="([^"]*)"/g)].map((match) => match[1]));
+    const dead = [...html.matchAll(/<a href="#([^"]+)">/g)].map((match) => decodeURIComponent(match[1])).filter((id) => !ids.has(id));
+    assert.deepEqual(dead, [], `dead contents links in ${path}`);
+  }
+  assert.equal(resolveLink("CHAPTER_OUTLINE.md", "chapters/ch01_calculus_review_functions.md"), "reader.html");
+}
