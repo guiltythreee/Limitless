@@ -544,8 +544,8 @@ The earlier “real Cu–Ni reference/database” discovery blocker is partly su
 ### P2 — Reference-derived 35 wt% Ni cooling example
 
 - The Iowa State MAT E 2150 *Phase Equilibria 2* lecture notes (PDF page 65) show a 35 wt% Ni Cu–Ni equilibrium-cooling schematic. At state c, liquid = 32 wt% Ni and α = 46 wt% Ni; at state d, liquid = 24 wt% Ni and α = 43 wt% Ni. These are approximate teaching coordinates, not raw experimental data; the source does not provide the two tie-line temperatures.
-- The wt%-basis lever rule gives mass fractions: state c (f_{\alpha,m}=0.2143), (f_{L,m}=0.7857); state d (f_{\alpha,m}=0.5789), (f_{L,m}=0.4211). Converting the phase compositions to mole fraction and then converting phase masses to moles gives molar phase fractions 0.2162/0.7838 and 0.5827/0.4173 respectively.
-- Bulk 20/35/40/60 wt% Ni converts to x_Ni = 0.213013/0.368280/0.419207/0.618905 using standard atomic masses Ni 58.6934 and Cu 63.546 g mol⁻¹. For the CALPHAD interpolation below, the TDB header's Ni mass of 58.69 g mol⁻¹ is used instead.
+- The wt%-basis lever rule gives mass fractions: state c `f_alpha,m = 0.2143`, `f_L,m = 0.7857`; state d `f_alpha,m = 0.5789`, `f_L,m = 0.4211`. Converting the phase compositions to mole fraction and then converting phase masses to moles gives molar phase fractions 0.2162/0.7838 and 0.5827/0.4173 respectively.
+- Bulk 20/35/40/60 wt% Ni converts to `x_Ni = 0.213013/0.368280/0.419207/0.618905` using standard atomic masses Ni 58.6934 and Cu 63.546 g mol⁻¹. For the CALPHAD interpolation below, the TDB header's Ni mass of 58.69 g mol⁻¹ is used instead.
 - The independent DoITPoMS 20/40/60 wt% tie-line intersections, temperatures and graph-reading uncertainties remain to be digitised. Do not infer temperatures for the Iowa State state-c/state-d schematic.
 
 ### P6 — Pinned ORCHID model and interpolated boundaries
