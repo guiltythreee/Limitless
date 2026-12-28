@@ -1255,7 +1255,7 @@ test("independent cold-solve audit covers combinations and finite-population sam
   const N = 30, m = 6, p = m / N;
   const cov = (m * (m - 1)) / (N * (N - 1)) - p ** 2;
   assert.ok(Math.abs(cov + p * (1 - p) / (N - 1)) < 1e-14);
-  assert.ok(Math.abs(m * p * (1 - p) * (N - m) / (N - 1) - 4.9655172413793105) < 1e-12);
+  assert.ok(Math.abs(m * p * (1 - p) * (N - m) / (N - 1) - 1.9862068965517242) < 1e-12);
   const total = choose(30, 6);
   const favourable = total - choose(22, 6) - choose(23, 6) + choose(18, 6);
   assert.equal(total, 593775);
