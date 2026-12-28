@@ -112,9 +112,45 @@ Each row reproduces the supplied A, B and C bulk mole fractions to the stated pr
 
 **Illustrative ternary invariant reaction:** at the hypothetical invariant point, use `L → α + β + γ`. Four phases coexist, so for a condensed ternary system at fixed pressure `F = C - P + 1 = 3 - 4 + 1 = 0`. The temperature and phase compositions are invariant for the selected equilibrium; the example is schematic and must not be attributed to a named alloy.
 
-### MT252-P2 and P6 — Reference data gate
+### MT252-P2 — Cu–Ni reference diagram and tie-line cold-solve
 
-Do not substitute the hypothetical eutectic table above for Cu–Ni. These projects still require a cited Cu–Ni phase diagram or a permitted thermodynamic database plus the exact version, phase selection and composition basis. Archive the selected tie-line/transition coordinates and source metadata with the project before assigning it.
+**Real-system reference:** use the University of Cambridge DoITPoMS interactive [Cu–Ni phase diagram](https://www.doitpoms.ac.uk/miclib/phase_diagrams.php?id=11) for the liquidus/solidus and phase-field interpretation. The diagram is an external reference; do not copy its image into the pack without following its CC BY-NC-SA 4.0 terms.
+
+**Approximate tie-line cross-check:** Iowa State University MAT E 2150 lecture notes, *Phase Equilibria 2 & 3*, pp. 65–69, show a cooling path at approximately 35 wt% Ni and give two illustrative tie-line composition pairs. Treat these as approximate readings from the teaching diagram, not a new experimental assessment or a temperature-indexed database:
+
+| Cooling state | Bulk alloy, wt% Ni | Liquid, wt% Ni | α solid, wt% Ni | Mass f_α | Mass f_L | Molar f_α | Molar f_L |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| c | 35 | 32 | 46 | 0.2143 | 0.7857 | 0.2162 | 0.7838 |
+| d | 35 | 24 | 43 | 0.5789 | 0.4211 | 0.5827 | 0.4173 |
+
+The direct lever rule on wt% compositions gives **mass fractions**: at state c, \(f_{\alpha,m}=(35-32)/(46-32)=3/14\); at state d, \(f_{\alpha,m}=(35-24)/(43-24)=11/19\); \(f_{L,m}=1-f_{\alpha,m}\). Both mass-basis balances reproduce the stated 35 wt% Ni bulk composition.
+
+For comparison with a CALPHAD result on a mole-fraction basis, first convert each composition using \(x_{Ni}=(w_{Ni}/M_{Ni})/[w_{Ni}/M_{Ni}+(1-w_{Ni})/M_{Cu}]\), with \(M_{Ni}=58.6934\;\mathrm{g\,mol^{-1}}\) and \(M_{Cu}=63.546\;\mathrm{g\,mol^{-1}}\). Convert each phase's mass fraction to a molar phase fraction using \(y_{\alpha}=(f_{\alpha,m}/\bar M_{\alpha})/[(f_{\alpha,m}/\bar M_{\alpha})+(f_{L,m}/\bar M_L)]\), where \(\bar M_\phi=(1-x_{Ni,\phi})M_{Cu}+x_{Ni,\phi}M_{Ni}\). The molar fractions in the table are calculated from those relations; do not label the wt%-basis lever-rule values as molar fractions.
+
+| Bulk composition | 20 wt% Ni | 35 wt% Ni | 40 wt% Ni | 60 wt% Ni |
+| --- | ---: | ---: | ---: | ---: |
+| Converted x_Ni | 0.2130 | 0.3683 | 0.4192 | 0.6189 |
+
+The source does not give temperatures for the two 35 wt% Ni tie lines; do not invent them or use the pairs to fit liquidus/solidus curves. For the project's 20, 40 and 60 wt% Ni compositions, learners should read/digitise the relevant tie-line intersections from the DoITPoMS diagram, state the temperature and composition basis, and report graph-reading uncertainty. Keep the separate hypothetical eutectic data above labelled as synthetic; it is not Cu–Ni data.
+
+**Reference:** T. Cullinan, Iowa State University, MAT E 2150, *Phase Equilibria 2 & 3*, Cu–Ni binary isomorphous diagram and 35 wt% Ni cooling path, pp. 65–69, [course PDF](https://faculty.sites.iastate.edu/tec/files/inline-files/L16%20-%20Phase%20Equilibria%202.pdf).
+
+### MT252-P6 — Version-pinned open CALPHAD dataset
+
+A reproducible open Cu–Ni assessment is available through the ORCHID Cu–Ni system record:
+
+- **Dataset release:** ORCHID 2026.10, [Cu–Ni system record](https://data.orchid-project.org/systems/CU-NI.html).
+- **TDB file:** [CuNi-92Mey-LB.tdb at the ORCHID v2026.10 tag](https://github.com/orchid-calphad/orchid-project.org/blob/v2026.10/data/databases/sgte-binary/CuNi-92Mey-LB.tdb).
+- **SHA-256:** 7e52adda858e302168ae26b5abfe17f4726ccbfaaff0880abcad5b38e3f559e1 (recomputed from the tagged file and matched exactly).
+- **Redistribution terms:** the ORCHID v2026.10 data/NOTICE.md identifies the SGTE binary collection as CC BY 4.0 and states that its TDB files are redistributed unchanged; retain the file header and cite Hallstedt 2025 plus the original assessment.
+- **Original assessment:** S. an Mey, “Thermodynamic re-evaluation of the Cu–Ni system,” *CALPHAD* 16 (1992), 255–260, DOI: [10.1016/0364-5916(92)90022-p](https://doi.org/10.1016/0364-5916(92)90022-p).
+- **Calculation engine used by ORCHID:** pycalphad 0.11.2.
+- **Database collection/provenance:** SGTE binary collection, B. Hallstedt, “The SGTE collection of binary datasets,” *CALPHAD* 89 (2025), 102833, DOI: [10.1016/j.calphad.2025.102833](https://doi.org/10.1016/j.calphad.2025.102833); ORCHID identifies the collection as CC BY 4.0. Retain the TDB's own attribution and checksum with every redistribution.
+- **Components and composition basis:** Cu–Ni; the TDB/ORCHID diagrams use mole fraction x_Ni, not wt% Ni.
+- **Phase declarations:** LIQUID, FCC_A1, BCC_A2 and HCP_A3 are listed in the phase registry. ORCHID's four calculated diagrams report LIQUID and FCC_A1 as stable; the student must record the phase set actually selected and justify any exclusions.
+- **Suggested comparison domain:** 1 bar; x_Ni = 0 to 1; 1000–1500 °C (1273.15–1773.15 K), refined near the liquidus/solidus transitions. Record the actual grid, equilibrium conditions and selected phases in the reproducibility note.
+
+**Important:** the ORCHID diagram is CALPHAD model output, not an experimental measurement. Compare it against the separate DoITPoMS/reference diagram and report deviations. The database candidate and provenance are now identified, but the project is not validated until the exact TDB is obtained, its checksum is verified, the pycalphad calculation is executed, phase/composition closure is checked, and the comparison table is archived.
 
 ## MT253 — Principles of Extractive Metallurgy
 
@@ -331,6 +367,8 @@ Use these synthetic summary data:
 
 Synthetic high-resolution peak positions from the same analysed surface regions: Al 2p = 74.2 eV; O 1s = 531.0 eV; C 1s = 284.8 eV. These elements are all present in the corresponding XPS survey table. Treat assignments as candidates requiring charge referencing, background selection and chemical-state fitting; the values are synthetic peak-position cues, not reference spectra.
 
+**MT255-P5 XPS consistency and fitting guardrails (synthetic case):** The survey rows each sum to 100 at.%: cleaned `66+24+10=100`; oxidised `48+45+7=100`. The supplied high-resolution cues (`Al 2p 74.2 eV`, `O 1s 531.0 eV`, `C 1s 284.8 eV`) refer only to elements present in both survey rows. No Fe is reported, so do not add an Fe 2p component. The survey `O/Al` ratios are 0.364 (cleaned) and 0.938 (oxidised), a 2.58-fold increase; this is an oxygen-enrichment trend, not proof of stoichiometric `Al₂O₃` (`O/Al=1.50`). These are peak-position cues only, not full high-resolution spectra or a fitted component model. Do not infer oxidation-state fractions, FWHM, peak areas, satellite structure or a unique oxide/hydroxide species from them. Any fit must document energy calibration and charge-reference choice, background, line shape, FWHM, component constraints and reference data. The C 1s value at 284.8 eV may be used as an adventitious-hydrocarbon reference only when justified; it is not an automatic correction for differential charging. See the NIST XPS Database and Caltech practical XPS fitting/charge-referencing guides.
+
 ### MT255-P6 — Multi-material reverse-engineering case set
 
 All cues below are **synthetic teaching evidence**. They are deliberately sufficient to practise method selection and evidence integration, but they do not identify a unique commercial grade or certify product performance.
@@ -527,6 +565,6 @@ These are generated model values, not measurements. Use them to fit/check a seco
 ## Data-pack readiness
 
 - The datasets above close several gaps identified in the cold-solve audit.
-- MT252-P2 and MT252-P6 still require a cited Cu–Ni reference diagram or a versioned permitted thermodynamic database and experimental comparison table.
+- MT252-P2 now has a cited Cu–Ni reference diagram and a source-derived 35 wt% Ni tie-line cold-solve; the 20/40/60 wt% Ni tie-line digitisation, temperatures, composition-basis conversion and graph-reading uncertainty remain learner/project tasks. MT252-P6 now has a version-pinned, checksum-verified and attribution-cleared Cu–Ni TDB; its reproducible pycalphad run, phase/composition closure, sensitivity checks and comparison against the independent reference diagram remain outstanding.
 - Any image-based project must include a licensed/created image, meaningful alt text and a tabular/text alternative. Synthetic descriptions do not count as actual micrographs.
 - Physical experiments require local SOPs, risk assessment, calibrated apparatus and instructor supervision. These synthetic datasets support analytical exercises only.
