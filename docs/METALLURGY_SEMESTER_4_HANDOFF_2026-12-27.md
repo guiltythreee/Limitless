@@ -114,3 +114,11 @@
 - L5 now explains acidified CuSO₄–H₂SO₄ electrorefining, soluble-anode/cathode half-reactions, soluble impurity bleed, noble/insoluble anode slime and by-product recovery. The learner exercise applies Faraday's law and a supplied Ag/Au slime recovery balance: 405.4 kg Cu cathode, 0.950 kg Ag and 0.490 kg Au in slime. It does not assign the full 84.6 kg Cu non-cathode difference to slime.
 - MT253 L4/L5 learner bundles, regression assertions and cold-solve key updated. Exact-head CI and generator validation pending; independent review of remaining route/by-product breadth and nine-hour stoichiometry scope remains.
 - No merge or production deployment. Lectern remains out of scope.
+
+
+## MT254 quantitative SAED increment — 28 December 2026
+
+- L6 worked example now calculates relativistic electron wavelength at 200 kV and uses a 1.00 m camera length with ring radii 12.4 and 17.5 mm. Derived d-spacings are 0.2024 and 0.1434 nm; ratio 1.411 is consistent with √2 for candidate BCC (110)/(200); the two lattice-parameter estimates average to 0.2865 nm.
+- Added the relativistic wavelength formula, current ISO 25498:2025 reference, electron-diffraction reference and regression checks. The example states that two rings do not prove the phase; more reflections/zone-axis and independent composition/phase evidence are required.
+- Rebuilt MT254 L6 learner bundle; 4 sections / 2 examples / 6 exercises retained. Updated cold-solve key. Licensed/original SEM/TEM/SAED visual datasets remain a separate open requirement.
+- No merge or deployment pending exact-head CI and academic review.
