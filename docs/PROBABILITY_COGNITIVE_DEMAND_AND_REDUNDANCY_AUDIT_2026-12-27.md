@@ -5,7 +5,7 @@
 ## Current bank status
 
 - Historical catalogue: **666 questions** across 63 published lessons.
-- Current active bank: **617 questions** — 586 multiple-choice and 31 numeric-response.
+- Current active bank: **616 questions** — 585 multiple-choice and 31 numeric-response.
 - Archived for historical resolution: **48 questions** — 38 multiple-choice and 10 numeric-response.
 - An earlier 638-question active baseline was independently cold-solved before the first targeted retirement passes. Later additions have separate, scoped verification records: all 9 martingale questions, all 12 generating-functions questions, and the two latest equally-likely additions have been independently re-derived and regression-checked. This is not a claim that every current question, explanation, distractor, or learning flow has received a fresh end-to-end audit.
 - Correct answer keys are necessary but not sufficient for study readiness. This audit does not yet certify every explanation, distractor, lesson exposition, accessibility path, or cognitive-demand classification.
