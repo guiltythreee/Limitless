@@ -42,6 +42,7 @@ export const retiredQuestionKeys: ReadonlySet<string> = new Set([
   "occupancy-coupon:3", // repeats the standard coupon-collector expectation already represented by the six-face die problem.
   "bayes:2", // repeats the factory-source posterior template retained in Total Probability and Conditional Probability.
   "gamblers-ruin:1", // symmetric two-state hitting-probability plug-in duplicates the retained asymmetric two-state system.
+  "events-operations:3", // same subset-difference calculation and numerical data as retained events-operations:8; keep the misconception-focused explanation.
   "events-operations:6", // direct symmetric-difference substitution duplicates the retained two-step exactly-one calculation in properties:1.
   "events-operations:7", // repeats the three-event inclusion–exclusion substitution already tested in the richer count-based example at events-operations:4.
   "probability-counting:5", // a second two-dice stopping race; retain the distinct 7-versus-11 race.
