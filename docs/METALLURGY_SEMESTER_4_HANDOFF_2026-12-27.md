@@ -155,3 +155,15 @@
 - L2 TGA–MS exercise uses `CaCO₃→CaO+CO₂`: 20.00 mg sample, 8.60 mg observed mass loss, 8.79 mg theoretical CO₂ loss, 43.0% observed loss and 97.8% apparent decomposition. m/z=44 is not treated as calibrated gas mass; reference fragmentation pattern, blank, transfer delay and gas-response calibration are required.
 - Added formulae, regression assertions, regenerated MT255 L2 bundle and updated cold-solve key. Backup `backup/mt255-before-hyphenated-datasets-20261228` preserves pre-change head `4196ae32df5464732db0e429d16fcff61a45559d`.
 - Quantitative MT255 methods now cover XPS, AFM, AAS, GC–MS and TGA–MS. Remaining: independent subject review and licensed/original microscopy/scanning-probe visual assets.
+
+
+## Current repository checkpoint — 28 December 2026
+
+- PR #1597 remains open and unmerged. GitHub currently reports it as ready for review (`draft=false`) and mergeable; no review submissions or inline review threads are recorded.
+- Current PR head: `f3753219e01882a199bdacc2a9f8d9778c43c4ee`. The immediately preceding code-bearing head is `9ebef0ef333eab494db32bdf600dc7c66197ffed`; the only commit after it changes this academic-review document. No application source, generated learner bundle, or test code changed in the documentation-only follow-up.
+- Current `main` head observed: `176a8089ea1ff8b87ad937aa93bcb019ea21c499`. The PR branch is 22 commits behind current main and 507 commits ahead in the diverged comparison. GitHub currently reports no merge conflict, but the base/head comparison must be refreshed before merge.
+- On the code-bearing head `9ebef0e`, 29 pull-request workflow runs are terminal: 24 successful, 2 failed, 1 cancelled and 2 skipped. Both failures were earlier Agent PR evidence-gate attempts; the later evidence-gate run succeeded. Metallurgy Regression Tests, Metallurgy Content Regression Tests, Metallurgy question-quality, Visual Guidelines Gate, Site Visual Quality Acceptance and Open-source tooling validation all succeeded.
+- A secondary numerical verification was added to `docs/METALLURGY_SEMESTER_4_ACADEMIC_REVIEW_AND_REMEDIATION.md` in commit `f3753219`. It independently recomputes the new MT251 heat-transfer, WSGG, extraction and ladle calculations; MT253 copper matte and electrorefining balances; MT254 SAED calibration; MT255 GC–MS, TGA–MS, AAS, AFM and XPS values; and MT256 pyrometer/Type K estimates. The reported results agree within rounding and the stated model assumptions.
+- The numerical pass is not independent Metallurgical Engineering approval. Provisional course outcomes and reference mapping, worked-example quality metadata, practical MATLAB/LabVIEW execution, and original/licensed microscopy/scanning-probe assets remain subject-review or evidence gates.
+- No merge, static-export publication or production Worker deployment has occurred. Lectern remains untouched.
+- The documentation-only head `f3753219` has no associated pull-request workflow runs at the time of this checkpoint; the previously passing code-bearing CI remains applicable because no code or generated bundle changed in this commit.
