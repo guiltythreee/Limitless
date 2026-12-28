@@ -86,3 +86,13 @@
 - The exercise explicitly stops short of a complete exchanger design: shell-side pressure drop requires shell/baffle geometry and a matching Kern friction-factor method; vibration, thermal expansion, materials, fouling and code checks are also outstanding.
 - MT251 L4 learner bundle regenerated from the canonical source parsing contract; four sections, 22 formulas, two examples, six exercises and checkpoint retained. Source regression and cold-solve key updated. Exact-head generator/CI validation remains pending.
 - No merge, production export publication or Worker deployment. Keep Lectern untouched. Independent Metallurgical Engineering review and admission-cohort applicability remain release gates.
+
+
+## MT251 participating-gas radiation increment — 28 December 2026
+
+- Backup `backup/mt251-before-wsgg-radiation-20261228` preserves pre-WSGG head `cef80ad902d6bbc28fa93566119ea8e09d178193`.
+- Lesson 4.3 now introduces WSGG for participating CO₂/H₂O furnace gases, including the clear-gas window, weighting constraints, emissivity weights at gas temperature and absorptivity weights dependent on irradiation-source temperature. Net gas-to-black-wall flux is stated for the simplified uniform-slab case.
+- Exercise 4 supplies illustrative coefficients (explicitly not a published fit): ε_g = 0.3082; α_g = 0.2862 for an 800 K wall source; q'' = 29.6 kW m⁻². It explicitly prohibits assuming α_g = ε_g when the source and gas temperatures differ and excludes soot/scattering/nonuniform gas/wall-reflection effects.
+- Added ANSYS CFX WSGG and D.N. Trivic (2004) references. Rebuilt MT251 L4 bundle; 4 sections, 25 formulas, 2 examples, 6 exercises and checkpoint retained. Updated regression and cold-solve key.
+- A stale test from the pre-Jakob L3 implementation still expected the removed supplied-coefficient `K_bank` formula; it was replaced with a regression that rejects the superseded shortcut. Backup `backup/mt251-jakob-stale-assertion-before-fix-20261228` preserves the failing pre-fix head.
+- Exact-head CI and generator check remain pending. No merge, export publication or Worker deployment. Lectern remains out of scope.
