@@ -37,7 +37,7 @@ test("event operations derives finite inclusion-exclusion without independence a
   assert.match(theory, /P\(Aᵢ∩Aⱼ\)=0 for every i≠j/);
   assert.ok(lesson.formulas.some((formula) => formula.label === "Finite inclusion–exclusion"));
   const axioms = lessons.find((candidate) => candidate.id === "axioms");
-  assert.ok(axioms.body.join("\\n").includes("The union bound underlies the Bonferroni correction"));
+  assert.ok(axioms.body.join("\n").includes("The union bound underlies the Bonferroni correction"));
 });
 
 test("event operations keeps the applied inclusion-exclusion item and archives its formula-only repeat", () => {
