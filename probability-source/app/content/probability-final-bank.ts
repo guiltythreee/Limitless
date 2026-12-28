@@ -544,7 +544,6 @@ export const finalQuizBank: Record<string, QuizItem[]> =
       "explanation": "Once the first L is fixed, the remaining letters are L,E,E,V. Each of the four remaining positions is equally likely to contain the other L, so the probability it is last is 1/4. Why the other options are wrong: (A) The remaining L has four equally likely positions, not five. (C) It treats the three distinct remaining letter types as equally likely, ignoring that E occurs twice. (D) It incorrectly gives the remaining L the same chance as a uniformly selected one of two positions.",
       "difficulty": "medium",
       "source": "priority-count-04"
-    }
     },
 
     {
