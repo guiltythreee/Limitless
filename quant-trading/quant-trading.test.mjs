@@ -47,6 +47,10 @@ assert.deepEqual(
   "surface problem bank must retain the declared warm-up/interview/hard progression"
 );
 assert.ok(optionSurfaceLesson.surfaceFigure && optionSurfaceLesson.surfaceFigure.includes("forward log-moneyness"), "surface lesson must include an accessible geometry example");
+assert.match(optionSurfaceLesson.teach.join(" "), /weighted least-squares objective/, "surface lesson must define a quote-aware calibration objective");
+assert.match(optionSurfaceLesson.teach.join(" "), /weakly identified/, "surface lesson must explain parameter-identifiability limits");
+assert.match(optionSurfaceLesson.teach.join(" "), /monotone-in-maturity/, "surface lesson must teach calendar-safe maturity interpolation");
+assert.match(optionSurfaceLesson.teach.join(" "), /Lee’s moment bound/, "surface lesson must state a controlled wing-extrapolation condition");
 assert.ok(js.includes("Illustrative volatility-surface slice"), "curriculum renderer must display the authored surface geometry");
 
 const optionsMarketMakingLesson = QUANT_CURRICULUM["market-making"].lessons.find((lesson) => lesson.title.includes("Options market making"));
@@ -74,6 +78,13 @@ assert.ok(optionsMarketMakingLesson.openingProblem?.solution && optionsMarketMak
 
 assert.ok(optionSurfaceLesson.openingProblem?.solution && optionSurfaceLesson.workflow?.length >= 5 && optionSurfaceLesson.failureCase?.text,
   "surface lesson must expose its opening problem, workflow and failure case");
+
+assert.equal(QUANT_CURRICULUM["options-derivatives"].checkpoint.questions.length, 12,
+  "the Options checkpoint must assess the added volatility-surface lesson");
+assert.ok(QUANT_CURRICULUM["options-derivatives"].checkpoint.questions.some((question) => /butterfly-density/.test(question.a)),
+  "the Options checkpoint must assess the static-arbitrage density condition");
+assert.ok(QUANT_CURRICULUM["options-derivatives"].checkpoint.questions.some((question) => /total variance/.test(question.a)),
+  "the Options checkpoint must assess calendar consistency and total-variance interpolation");
 
 
 const calculusReferences = referencesForQuantTopic("calculus");
@@ -395,16 +406,42 @@ assert.equal(executionCourse.checkpoint.questions.length, 10);
 const factorCourse = QUANT_CURRICULUM["factor-models-alpha"];
 assert.ok(factorCourse, "Factor Models and Systematic Research must be registered");
 assert.equal(factorCourse.lessons.length, 6);
-assert.ok(factorCourse.lessons.every((lesson) => lesson.worked.length === 3 && lesson.exercises.length === 8));
+assert.ok(factorCourse.lessons.every((lesson) => lesson.teach.length >= 10), "Each advanced factor lesson must contain substantial subject-matter teaching, not only a short overview");
+assert.ok(factorCourse.lessons.every((lesson) => lesson.worked.length === 3 && lesson.exercises.length >= 8));
+assert.deepEqual(factorCourse.lessons.map((lesson) => lesson.exercises.length), [8, 8, 8, 8, 8, 9]);
 const factorProblems = factorCourse.lessons.flatMap((lesson) => lesson.exercises);
-assert.equal(new Set(factorProblems.map((problem) => problem.id)).size, 48);
+assert.equal(new Set(factorProblems.map((problem) => problem.id)).size, 49);
 assert.ok(factorProblems.every((problem) => problem.id && problem.q && problem.a && problem.hints?.length === 3 && problem.commonWrong));
 assert.equal(factorCourse.project.tasks.length, 6);
+assert.match(factorCourse.project.check, /point-in-time data table/i);
+assert.match(factorCourse.project.check, /dependence/i);
+assert.match(factorCourse.project.check, /frozen chronological holdout/i);
 assert.equal(factorCourse.checkpoint.questions.length, 10);
 assert.equal(registeredQuantLessons.filter((item) => item.parentId === "factor-models-alpha").length, 6);
 assert.match(factorCourse.lessons[1].teach.join(" "), /publication time/);
 assert.match(factorCourse.lessons[3].teach.join(" "), /Fama–MacBeth/);
 assert.match(factorCourse.lessons[4].teach.join(" "), /multiple testing/i);
+
+// The textbook reader: every listed file exists and renders, and page markup from the source cannot run.
+{
+  const { existsSync, readFileSync } = await import("node:fs");
+  const { createRequire } = await import("node:module");
+  const { DOCUMENTS, renderDocument, resolveLink } = await import("./reader-render.mjs");
+  const { CHAPTERS, PARTS } = await import("./library-manifest.mjs");
+  const { Marked } = await import("./vendor/marked/marked.esm.js");
+  const katex = createRequire(import.meta.url)("./vendor/katex/katex.min.js");
+  for (const path of Object.keys(DOCUMENTS)) {
+    const file = new URL(`./library/zcoderz/${path}`, import.meta.url);
+    assert.ok(existsSync(file), `library file missing: ${path}`);
+    assert.deepEqual(renderDocument(readFileSync(file, "utf8"), path, { marked: new Marked(), katex }).errors, [], `formula errors in ${path}`);
+  }
+  assert.equal(new Set(CHAPTERS.map((chapter) => chapter.number)).size, 43);
+  assert.ok(CHAPTERS.every((chapter) => PARTS.filter(([, , first, last]) => chapter.number >= first && chapter.number <= last).length === 1), "every chapter belongs to one part");
+  const hostile = renderDocument('<img src=x onerror=alert(1)> [x](javascript:alert(1)) <a id="ok">', "docs/HOW_TO_STUDY.md", { marked: new Marked(), katex }).html;
+  assert.ok(!hostile.includes("<img") && !hostile.includes("javascript:") && hostile.includes('<a id="ok">'));
+  assert.equal(resolveLink("../solutions/ch14_solutions_a.md#x", "chapters/ch14_change_of_measure_girsanov.md"), "reader.html?doc=solutions/ch14_solutions_a.md#x");
+  assert.match(resolveLink("../quantkit/python/README.md", "chapters/GLOSSARY.md"), /^https:\/\/github\.com\/zcoderz\//);
+}
 
 {
   const lesson = QUANT_CURRICULUM["options-derivatives"].lessons.find((item) => item.title.includes("Changing measure"));

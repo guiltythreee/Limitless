@@ -1,5 +1,5 @@
 'use strict';
-const CACHE = 'limitless-codeforces-shell-v20';
+const CACHE = 'limitless-codeforces-shell-v22';
 // Filled only when the learner downloads the offline compiler.
 const COMPILER_CACHE = 'limitless-codeforces-compiler-v1';
 const COMPILER_PREFIX = '/codeforces-red/wasm-prototype/';
@@ -19,6 +19,7 @@ const SHELL = [
   '/competition/codeforces-api.mjs',
   '/codeforces-red/codeforces-red.css',
   '/codeforces-red/codeforces-problems.css',
+  '/codeforces-red/codeforces-split.css',
   '/codeforces-red/codeforces-contests.css',
   '/codeforces-red/cp-learning-centre.css',
   '/codeforces-red/storage-health.css',
@@ -28,6 +29,8 @@ const SHELL = [
   '/codeforces-red/codeforces-analytics.mjs',
   '/codeforces-red/codeforces-submission-state.mjs',
   '/codeforces-red/codeforces-practice.js',
+  '/codeforces-red/codeforces-split.js',
+  '/codeforces-red/codeforces-editor.js',
   '/codeforces-red/codeforces-execution.js',
   '/codeforces-red/codeforces-local-compiler.js',
   '/codeforces-red/codeforces-stress-workbench.js',

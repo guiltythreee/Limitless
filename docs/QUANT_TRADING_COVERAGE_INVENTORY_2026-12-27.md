@@ -108,3 +108,73 @@ General optimisation, matrix theory, probability and statistical inference remai
 The branch now includes `quant-trading/curriculum-econometrics.mjs`, registered under the existing `econometrics` topic. Six lessons cover financial regression specification and identification; heteroskedasticity, serial dependence and HAC inference; unit roots, spurious regression, cointegration and error correction; ARCH/GARCH conditional volatility; panel/factor regressions and clustered uncertainty; and IV, event studies, difference-in-differences and chronological forecast evaluation. The course has 18 worked examples, 36 tagged exercises with progressive hints and misconception feedback, a synthetic-data research audit project and checkpoint. The pre-existing spurious-regression/cointegration lab and external resources are retained. General statistical inference and stochastic-process theory are not duplicated.
 
 The course explicitly distinguishes statistical association, prediction and causal identification; it does not claim that a fitted model is a validated signal. It uses synthetic examples and makes no live-market or trading recommendations.
+
+
+## 11. Dated work record — 2026-12-27
+
+This section is the running record for PR #1621. New curriculum edits should append a dated entry that identifies the exact module/lesson, files, commit, verification performed, and remaining review. A green CI run is not an academic-readiness certification.
+
+### 2026-12-27 — Options lesson exercise revisions
+
+- **Options & Derivatives, Lesson 7 — “Volatility surfaces, calibration and static-arbitrage controls”**
+  - File: `quant-trading/curriculum-options-derivatives.mjs`
+  - Commit: `8a63bf321d0daa41e0235c9e78d71e2719805f4a`
+  - Revised seven targeted exercises: calendar consistency using forward log-moneyness and total variance; nonuniform-strike butterfly convexity; vega-normalised quote uncertainty and inverse-variance weights; smile-aware effective delta; the Durrleman density condition; and Dupire local-volatility sensitivity. Existing exercise IDs/count and 3/6/3 difficulty distribution were preserved.
+  - Arithmetic was independently recalculated. This records exercise revisions only, not a full theory or worked-example audit of the lesson.
+
+### 2026-12-27 — Options market-making exercise revisions
+
+- **Market Making, Lesson 7 — “Options market making: volatility quotes, Greeks and inventory”**
+  - File: `quant-trading/curriculum-market-making.mjs`
+  - Commit: `41376d4817ac007d897530e14ed056415b6dc4c2`
+  - Revised two targeted exercises: portfolio delta aggregation with option contract multipliers, and gamma-driven hedge rebalancing with separate gamma P&L. Existing exercise IDs/count and 3/6/3 difficulty distribution were preserved.
+  - Numerical results were independently recalculated. This records exercise revisions only, not a full theory or worked-example audit of the lesson.
+
+### Exact-head verification snapshot before this record-only update
+
+- Commit checked: `41376d4817ac007d897530e14ed056415b6dc4c2`.
+- Passed: shared study engine, guideline checks, development-dashboard security/contracts, Bookkeys regression tests, Linear Algebra/Logical Reasoning/Probability/Metallurgy/Statistics builds or regression checks, site search, content processing, P6 learning-player contract types, backlog integration, and site navigation.
+- Still running at the time checked: Open-source tooling validation (browser-quality job) and Site Visual Quality Acceptance (route/theme/responsive/accessibility baseline).
+- No failures were reported in that snapshot. Because this inventory update creates a new commit, the new exact head must receive fresh CI; the above results do not certify the updated head.
+
+### Scope and publication boundary
+
+- PR #1621 is broader than the two exercise revisions above: its current inventory describes 15 authored course modules and 74 lessons across Quant Trading, along with registry, Studies catalogue, lab/solution, test and documentation changes.
+- The two Options Lesson 7 exercise revisions must not be represented as completion or academic approval of all 15 courses.
+- The Factor Models module is a separate Quant Trading module; it is not the target of the Options volatility-surface review. Keep future work assigned to its actual curriculum section and do not mix it into Options or the canonical Mathematics workflow.
+- PR #1621 remains draft and unmerged in this record. No production deployment is recorded. Before merging the entire PR, review its full cross-module scope, obtain a clean exact-head CI result, and complete the appropriate content/contract checks. Continue to preserve canonical Mathematics ownership of general mathematical foundations.
+
+
+## 12. Dated follow-up audit — 2026-12-27
+
+### Options volatility-surface theory deepening
+
+- Re-audited the actual Lesson 7 body and independently recalculated its total-variance, raw-SVI, calendar, nonuniform-strike convexity, quote-weighting, effective-delta, Durrleman-factor and Dupire sensitivity exercises. The checked numerical answers were consistent.
+- Identified a substantive teaching gap: calibration, parameter identifiability and interpolation/extrapolation were named in the lesson and project but were not developed to the same standard as the static-arbitrage material.
+- Expanded `quant-trading/curriculum-options-derivatives.mjs` with an explicit weighted calibration objective, bid–ask dead-zone and robust-loss alternatives, consistent price/volatility residual units, raw-SVI weak-identification risks, multi-start/sensitivity diagnostics, separation of fit and arbitrage penalties, maturity interpolation in total variance at fixed forward log-moneyness, arbitrage-aware strike interpolation, and controlled wing/maturity extrapolation.
+- Added regression assertions in `quant-trading/quant-trading.test.mjs` requiring explicit calibration-objective, identifiability, monotone-maturity interpolation and Lee-bound extrapolation coverage.
+- These are theory-depth corrections to Options Lesson 7, not a claim that the full Options course or all Quant Trading modules have been certified.
+
+### Cross-module and renderer spot checks
+
+- Inspected the PR's changed-file inventory, Studies registration, Quant Trading curriculum aggregation, learner-facing lesson renderer, lab-solution mapping and relevant regression assertions.
+- Confirmed the renderer exposes progressive hints, misconception feedback, opening problems, desk workflows, failure cases and explicit solution keys for additional labs; the registration derives lesson nodes from the authored curriculum modules.
+- Spot-checked the Factor Models module and its tests as a separate course. Its six lessons, 49 exercises, stable exercise IDs, progressive hints, project and checkpoint are guarded by explicit structural tests. This spot check is not a full subject-matter audit of that course.
+- The PR-wide review remains incomplete; the changed scope spans 20 files and 4,085 additions, so the two Options edits cannot be used as evidence that all 15 modules are academically ready.
+
+### Exact-head CI snapshot before the latest content/test commits
+
+- On exact head `4f8da792edbe3812d341e2102613dfc483d33c44`, 14 workflow runs had succeeded, one was intentionally skipped, and two workflows were still in progress; no failures were reported.
+- In Open-source tooling validation, the browser-quality, workflow-security, Python-verifier and other completed jobs passed; the EPUB quality job was still auditing real-world fixtures.
+- In Site Visual Quality Acceptance, all five exact-source module exports and the isolated asset-staging/registry checks passed; the final route/theme/responsive/accessibility baseline was still running.
+- The Options theory update and its new regression assertions created later commits. The snapshot above does not certify those commits. The repository inventory update itself also creates a new head and requires a fresh exact-head CI run.
+- PR #1621 remains draft, open and unmerged. No production export or deployment has been performed.
+
+
+## 13. Options assessment alignment — 2026-12-27
+
+- The follow-up audit found that the Options course checkpoint still contained only the pre-surface questions. The new Lesson 7 was taught and practised but not explicitly assessed in the closing checkpoint.
+- Extended the Options checkpoint from 10 to 12 questions, adjusted its time/pass threshold, and added questions requiring a Durrleman-factor calculation and a fixed-forward-moneyness calendar/total-variance interpolation assessment.
+- Added regression checks that the checkpoint retains 12 questions and includes both butterfly-density and total-variance assessment.
+- This preserves the existing lesson and exercise IDs; checkpoint questions are appended rather than replacing earlier course coverage.
+- The new checkpoint and test commits require exact-head CI. No merge or deployment has been performed.

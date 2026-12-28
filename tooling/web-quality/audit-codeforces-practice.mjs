@@ -25,8 +25,17 @@ const statement = `<div class="problem-statement">
   </div>
 </div>`;
 
+// This audit uses the offline library and an open problem together, so it keeps the
+// panel inline. The full-screen split view is covered by audit-codeforces-split-workspace.mjs.
+const keepPanelInline = () => window.addEventListener("DOMContentLoaded", () => window.addEventListener("limitless:codeforces-navigation-started",
+  () => setTimeout(() => document.getElementById("cf-practice-workspace")?.classList.remove("cf-split"))));
+
 const browser = await chromium.launch({ headless: true });
 const context = await browser.newContext({ viewport: { width: 1365, height: 900 } });
+await context.addInitScript(keepPanelInline);
+// It types into the textarea, which is also the fallback if the editor fails to load.
+// The editor itself is covered by audit-codeforces-code-editor.mjs.
+await context.route("**/codeforces-editor.js", route => route.fulfill({ contentType: "text/javascript", body: "" }));
 const katexBase = "https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/";
 const handleKatexFixture = async route => {
   const url = new URL(route.request().url());
@@ -1595,7 +1604,7 @@ try {
   const shellCacheReady = await page.evaluate(async () => {
     const registration = await navigator.serviceWorker.getRegistration("/codeforces-red/");
     const keys = await caches.keys();
-    const cache = await caches.open("limitless-codeforces-shell-v20");
+    const cache = await caches.open("limitless-codeforces-shell-v22");
     const required = [
       "/codeforces-red/", "/codeforces-red/index.html",
       "/codeforces-red/codeforces-red.css", "/codeforces-red/codeforces-problems.css",
@@ -1622,7 +1631,7 @@ try {
     for (const path of required) if (await cache.match(path)) cachedPaths.push(path);
     for (const path of requiredExternal) if (!(await cache.match(path))) missingExternal.push(path);
     return {
-      active: Boolean(registration?.active && keys.includes("limitless-codeforces-shell-v20")),
+      active: Boolean(registration?.active && keys.includes("limitless-codeforces-shell-v22")),
       cachedPaths,
       requiredPaths: required,
       missingExternal,
@@ -1815,6 +1824,8 @@ try {
   try {
     restartContext = await chromium.launchPersistentContext(restartProfile, { headless: true, viewport: { width: 1365, height: 900 } });
     await restartContext.route(katexBase + "**", handleKatexFixture);
+    await restartContext.addInitScript(keepPanelInline);
+    await restartContext.route("**/codeforces-editor.js", route => route.fulfill({ contentType: "text/javascript", body: "" }));
     await restartContext.route("https://codeforces.com/api/**", async route => {
       const url = new URL(route.request().url());
       if (url.pathname.endsWith("/problemset.problems")) {
@@ -1838,7 +1849,7 @@ try {
     await restartPage.goto(target, { waitUntil: "domcontentloaded", timeout: 90000 });
     await restartPage.waitForFunction(() => document.querySelector('#cf-problem-list [data-practice-key="2000-A"]'), null, { timeout: 20000 });
     await restartPage.waitForFunction(async () => { await navigator.serviceWorker?.ready; return Boolean(navigator.serviceWorker?.controller); }, null, { timeout: 20000 });
-    await restartPage.waitForFunction(async () => (await caches.keys()).includes("limitless-codeforces-shell-v20"), null, { timeout: 15000 });
+    await restartPage.waitForFunction(async () => (await caches.keys()).includes("limitless-codeforces-shell-v22"), null, { timeout: 15000 });
     const restartExplorer = restartPage.locator("#codeforces-problems");
     if (await restartExplorer.getAttribute("open") !== null) fail("the problem explorer should start collapsed after a browser-process restart");
     await restartExplorer.locator(".cf-explorer-summary").click();
