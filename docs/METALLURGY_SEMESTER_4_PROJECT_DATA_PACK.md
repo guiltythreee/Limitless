@@ -134,8 +134,9 @@ For the project's 20, 40 and 60 wt% Ni compositions, learners should read/digiti
 A reproducible open Cu–Ni assessment is available through the ORCHID Cu–Ni system record:
 
 - **Dataset release:** ORCHID 2026.10, [Cu–Ni system record](https://data.orchid-project.org/systems/CU-NI.html).
-- **TDB file:** CuNi-92Mey-LB.tdb.
-- **SHA-256:** 7e52adda858e302168ae26b5abfe17f4726ccbfaaff0880abcad5b38e3f559e1.
+- **TDB file:** [CuNi-92Mey-LB.tdb at the ORCHID v2026.10 tag](https://github.com/orchid-calphad/orchid-project.org/blob/v2026.10/data/databases/sgte-binary/CuNi-92Mey-LB.tdb).
+- **SHA-256:** 7e52adda858e302168ae26b5abfe17f4726ccbfaaff0880abcad5b38e3f559e1 (recomputed from the tagged file and matched exactly).
+- **Redistribution terms:** the ORCHID v2026.10 data/NOTICE.md identifies the SGTE binary collection as CC BY 4.0 and states that its TDB files are redistributed unchanged; retain the file header and cite Hallstedt 2025 plus the original assessment.
 - **Original assessment:** S. an Mey, “Thermodynamic re-evaluation of the Cu–Ni system,” *CALPHAD* 16 (1992), 255–260, DOI: [10.1016/0364-5916(92)90022-p](https://doi.org/10.1016/0364-5916(92)90022-p).
 - **Calculation engine used by ORCHID:** pycalphad 0.11.2.
 - **Database collection/provenance:** SGTE binary collection, B. Hallstedt, “The SGTE collection of binary datasets,” *CALPHAD* 89 (2025), 102833, DOI: [10.1016/j.calphad.2025.102833](https://doi.org/10.1016/j.calphad.2025.102833); ORCHID identifies the collection as CC BY 4.0. Retain the TDB's own attribution and checksum with every redistribution.
