@@ -1,6 +1,7 @@
+import * as ReactRuntime from "react";
 /// <reference path="./jsx.d.ts" />
 /** @jsxRuntime classic */
-/** @jsx React.createElement */
+/** @jsx ReactRuntime.createElement */
 
 
 type DayBar = { day: string; label: string; total: number; correct: number };
