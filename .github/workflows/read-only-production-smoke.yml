@@ -4,6 +4,7 @@ on:
   pull_request:
     paths:
       - "scripts/verify-static-assets-production.mjs"
+      - "docs/PROJECT_TRACKER.md"
       - ".github/workflows/read-only-production-smoke.yml"
   workflow_dispatch:
     inputs:
