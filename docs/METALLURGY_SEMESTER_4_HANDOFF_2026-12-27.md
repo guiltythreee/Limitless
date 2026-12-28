@@ -164,8 +164,8 @@
 - PR #1646, `feat(metallurgy): publish provisional Semester 4 2025 cohort`, merged as `22a6736424700f7d5d9a7b7450f83f24cbad8661`. The six-course MT251–MT256 implementation is now on `main`; learner-facing pages retain the provisional academic-review notice and the 2025 admission-cohort restriction.
 - Superseded PR #1597 is closed unmerged. Its old branch is not the source of truth; follow-up work is being carried on a new branch from the merged mainline.
 - Mainline push validation for merge commit `22a6736` is complete: **14/14 workflows succeeded**, including Metallurgy Regression Tests, Metallurgy Content Regression Tests and Open-source tooling validation. On PR #1646's exact head, Site Visual Quality Acceptance and Open-source tooling validation also passed. Earlier Agent PR evidence-gate attempts included failures/cancellation, but a later rerun passed; the merged-mainline run set is fully green.
-- The mainline build generated four separate static-export PRs: #1653 (Statistics), #1654 (Probability), #1655 (Metallurgy) and #1656 (Linear Algebra). These are generated-output PRs only; none has been merged at this checkpoint.
-- The automatic Cloudflare workflow ran after the merge. Its all-export freshness check succeeded, but the deploy, Worker-version capture, and production-route verification steps were **skipped**. The four static-export PRs remain unmerged, so no production Worker deployment has occurred. Do not merge the export PRs or trigger a manual deployment until the academic/release gate is explicitly cleared.
+- The four generated-output static-export PRs #1653 (Statistics), #1654 (Probability), #1655 (Metallurgy) and #1656 (Linear Algebra) have now all merged. Current main is `dc51a430136e8d582981f14c13b584b81e230fe8`.
+- The freshness-gated Cloudflare release workflow for that mainline head is pending (run #52261092132 at last check). The earlier workflow skipped deployment because the export PRs were not yet merged. Verify the current workflow's freshness check, Worker deployment, Worker-version capture and production-route checks before claiming the site is updated; do not start a competing manual deployment while the workflow is active.
 - Lectern was not modified, inspected or included in the work.
 
 ### MT252 Cu–Ni academic-reference follow-through
@@ -187,4 +187,4 @@
 4. Finish exact-mainline CI and responsive/accessibility validation.
 5. Only after those gates, merge the generated static-export PRs and perform the controlled production release.
 
-The follow-up documentation changes are on PR #1657 (`docs/metallurgy-sem4-calphad-reference-20261228`), branched from the merged mainline. No source code, learner bundle, generator or production artifact was modified by this documentation follow-up.
+The follow-up documentation changes are on PR #1657 (`docs/metallurgy-sem4-calphad-reference-20261228`), branched from the merged mainline. The Agent PR evidence gate initially failed because the PR body omitted the required `## Reuse Decision` heading; the body has been corrected to declare no external software candidates/local-only reuse, and a rerun is queued. No source code, learner bundle, generator or production artifact was modified by this documentation follow-up.
