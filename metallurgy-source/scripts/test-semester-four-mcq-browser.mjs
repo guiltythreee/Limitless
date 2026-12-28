@@ -72,6 +72,7 @@ test("Semester 4 Practice selects and grades MCQs without touching legacy writte
   await checkButton.click();
   await page.getByRole("heading", { name: /^(Correct|Not quite)$/ }).waitFor();
   await page.getByRole("heading", { name: "Explanation", exact: true }).waitFor();
+  await page.waitForFunction(() => Boolean(localStorage.getItem("mm-mt251-mcq-practice-v1")));
 
   const storage = await page.evaluate(() => ({
     legacy: localStorage.getItem("mm-mt251-practice-v1"),
