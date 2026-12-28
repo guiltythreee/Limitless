@@ -24,6 +24,17 @@ test("every published Probability lesson is represented exactly once in the cove
   }
 });
 
+test("event operations derives finite inclusion-exclusion without independence assumptions", () => {
+  const lesson = lessons.find((candidate) => candidate.id === "events-operations");
+  assert.ok(lesson, "missing Event Operations lesson");
+  const theory = lesson.body.join("\\n");
+  assert.match(theory, /Finite inclusion–exclusion, derived/);
+  assert.match(theory, /requires no independence assumptions/);
+  assert.match(theory, /For three events this is P\\(A∪B∪C\\)/);
+  assert.match(theory, /For an infinite sequence, do not substitute an infinite product or series without additional justification/);
+  assert.ok(lesson.formulas.some((formula) => formula.label === "Finite inclusion–exclusion"));
+});
+
 test("every published Probability lesson has a non-empty assessment bank", () => {
   for (const lesson of lessons) {
     assert.ok(lesson.quiz.length > 0, lesson.id);
