@@ -1283,7 +1283,7 @@ test("independent cold-solve audit covers multinomial category counts", () => {
   assert.ok(Math.abs(-n * pa * pb - (-0.72)) < 1e-12);
   assert.ok(Math.abs(10 * 0.4 ** 3 * 0.6 ** 2 - 0.2304) < 1e-12);
   const multinomialLesson = lessons.find(({ id }) => id === "multinomials");
-  assert.ok(multinomialLesson.body.some((paragraph) => paragraph.includes("category counts are not independent")));
+  assert.ok(multinomialLesson.body.some((paragraph) => paragraph.toLowerCase().includes("category counts are not independent")));
   assert.ok(multinomialLesson.body.some((paragraph) => paragraph.includes("conditional reduction")));
   assert.ok(multinomialLesson.formulas.some(({ label }) => label === "Distinct-category covariance"));
 });
