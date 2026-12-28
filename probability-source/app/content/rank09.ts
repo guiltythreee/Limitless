@@ -140,6 +140,8 @@ export const rank09: Lesson[] = [
       "The result is called a binomial coefficient and is read “n choose k”. It counts the subsets of size k in a set of n elements.",
       "Two facts are worth remembering. Symmetry: choosing who is in the group is the same as choosing who is left out, so C(n, k) = C(n, n − k). Pascal’s rule: look at one particular person; the groups either contain them, C(n − 1, k − 1), or do not, C(n − 1, k), so C(n, k) is the sum of those two.",
       "The name “binomial” comes from the binomial theorem. When you expand (x + y)ⁿ, each term picks x from k of the n brackets and y from the rest, and there are C(n, k) ways to decide which k brackets give x. Putting x = y = 1 shows that a set of n elements has 2ⁿ subsets altogether.",
+      "A uniform sample of m objects from a finite population of N objects is sampling without replacement. If K of the N objects are marked and X is the number of marked objects selected, then X has the hypergeometric distribution: P(X=x)=C(K,x)C(N−K,m−x)/C(N,m), for max(0,m−(N−K))≤x≤min(m,K). The numerator chooses the marked and unmarked objects separately; the denominator counts every m-subset.",
+      "Writing X as the sum of the K inclusion indicators gives E[X]=mK/N. Distinct inclusion indicators are negatively correlated: for i≠j, Cov(Iᵢ,Iⱼ)=−p(1−p)/(N−1), where p=m/N. Consequently Var(X)=m p(1−p)(N−m)/(N−1). The finite-population correction (N−m)/(N−1) is the variance reduction caused by sampling without replacement; replacing it by 1 incorrectly treats the draws as independent.",
     ],
     formulas: [
       { label: "Combinations", text: "C(n, k) = n! / (k!(n − k)!)" },
@@ -172,6 +174,16 @@ export const rank09: Lesson[] = [
           "The order of cards in a hand does not matter, so there are C(52, 5) = 2,598,960 hands, all equally likely.",
           "The favourable hands pick 5 of the 13 hearts: C(13, 5) = 1,287.",
           "When outcomes are equally likely, probability = favourable ÷ total, so the chance is 1,287 / 2,598,960 ≈ 0.0005, about 1 in 2,000.",
+        ],
+      },
+      {
+        title: "Sampling with overlapping risk categories",
+        problem: "A population has 30 items. Eight carry flag A, seven carry flag B, and three carry both. A uniform sample of six is drawn. Find the probability of seeing at least one item with each flag.",
+        steps: [
+          "There are C(30, 6) equally likely samples.",
+          "The number with no A is C(22, 6); the number with no B is C(23, 6).",
+          "Samples with neither flag were subtracted twice, so add them back: there are 30 − (8 + 7 − 3) = 18 items with neither flag, giving C(18, 6) samples.",
+          "The required probability is 1 − C(22, 6)/C(30, 6) − C(23, 6)/C(30, 6) + C(18, 6)/C(30, 6) = 6933/9425 ≈ 0.7356.",
         ],
       },
     ],
