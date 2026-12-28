@@ -169,19 +169,6 @@ export const finalQuizBank: Record<string, QuizItem[]> =
   ],
   "combinations": [
     {
-      "question": "Two cards are dealt from a standard deck. P(both have the same suit) =",
-      "options": [
-        "1/4",
-        "13/52",
-        "4/17",
-        "1/17"
-      ],
-      "answer": 2,
-      "explanation": "Answer (C). Given the first card, 12 of the remaining 51 cards share its suit: 12/51 = 4/17. Why the others are wrong: (A) Would be correct with replacement, since then the suit would match with probability 1/4. (B) Same as 1/4; the probability for a single card to be of a given suit. (D) This is the probability of a pocket pair (same rank), not same suit.",
-      "difficulty": "easy",
-      "source": "E67"
-    },
-    {
       "question": "An urn has 3 red and 2 blue balls. Two are drawn without replacement. P(exactly one red) =",
       "options": [
         "3/10",
@@ -193,19 +180,6 @@ export const finalQuizBank: Record<string, QuizItem[]> =
       "explanation": "Answer (C). C(3,1)·C(2,1)/C(5,2) = 6/10 = 3/5. Why the others are wrong: (A) This is P(both red). (B) A with-replacement probability for the single ordering “red then blue”. (D) 2 · 3/5 · 2/5: the with-replacement value for exactly one red; here draws are without replacement.",
       "difficulty": "easy",
       "source": "E66"
-    },
-    {
-      "question": "A committee of 3 is chosen from 8 people. Two of them, Ann and Bob, refuse to serve together. How many committees are possible?",
-      "options": [
-        "56",
-        "6",
-        "20",
-        "50"
-      ],
-      "answer": 3,
-      "explanation": "Answer (D). All committees: C(8, 3) = 56. Committees with both Ann and Bob: the third member is any of the other 6, so 6. Allowed: 56 − 6 = 50. Why the others are wrong: (A) This is C(8, 3), the number of committees with no restriction. (B) This is the number of committees that contain BOTH Ann and Bob. Those are the ones to remove. (C) This is C(6, 3), the committees with neither Ann nor Bob. Committees with exactly one of them are also allowed.",
-      "difficulty": "easy",
-      "source": "new-CB1"
     },
     {
       "question": "A 5-card hand is dealt from a standard deck. P(exactly two aces) ≈",
@@ -284,6 +258,28 @@ export const finalQuizBank: Record<string, QuizItem[]> =
       "explanation": "Answer (C). Choose one card from each suit: 13⁴ = 28,561 ways. Total 4-card hands: C(52, 4) = 270,725. So P = 28,561/270,725 ≈ 0.1055. Why the others are wrong: (A) Treats the four suits as independent and equally likely each time (4!/4⁴ ≈ 0.094). Without replacement, the remaining deck changes. (B) Doubles the correct count, for example by counting both an order and its reverse. (D) A round guess with no calculation behind it.",
       "difficulty": "medium",
       "source": "new-CB3"
+    }
+,
+    {
+      "question": "A population has N objects, of which a uniformly chosen subset of size m is selected. For distinct objects i and j, let Iᵢ and Iⱼ indicate whether each is selected, and let p=m/N. Which derivation gives their covariance?",
+      "options": [
+        "Cov(Iᵢ,Iⱼ)=p(1−p)/(N−1), because selection events are positively associated.",
+        "Cov(Iᵢ,Iⱼ)=−p(1−p), because the indicators cannot both equal one.",
+        "Cov(Iᵢ,Iⱼ)=−p(1−p)/(N−1), since P(Iⱼ=1|Iᵢ=1)=(m−1)/(N−1)<m/N.",
+        "Cov(Iᵢ,Iⱼ)=0, because all objects have the same marginal inclusion probability."
+      ],
+      "answer": 2,
+      "explanation": "The indicators have E[Iᵢ]=E[Iⱼ]=p=m/N. Conditional on i being selected, the remaining m−1 selected objects are a uniform (m−1)-subset of the other N−1 objects, so E[Iⱼ|Iᵢ=1]=(m−1)/(N−1). Hence E[IᵢIⱼ]=P(Iᵢ=1)P(Iⱼ=1|Iᵢ=1)=m(m−1)/(N(N−1)). Subtract p²: Cov(Iᵢ,Iⱼ)=m(m−1)/(N(N−1))−m²/N²=−m(N−m)/(N²(N−1))=−p(1−p)/(N−1). The covariance is strictly negative when 0<m<N. Equal marginal probabilities do not imply independence. Why the others are wrong: (A) Has the wrong sign. (B) The indicators can both be one when m≥2. (D) Ignores the dependence induced by fixing the sample size.",
+      "difficulty": "hard",
+      "source": "new-CB-PROOF-01"
+    },
+    {
+      "question": "A risk team selects 6 securities uniformly from a universe of 30. Eight securities carry risk flag A, seven carry risk flag B, and three carry both flags. What is the probability that the sample contains at least one security with each flag?",
+      "options": ["0.7043", "0.7257", "0.7356", "0.8300"],
+      "answer": 2,
+      "explanation": "Use inclusion–exclusion on the two miss-events. There are 30−8=22 securities without A, 30−7=23 without B, and 30−(8+7−3)=18 with neither flag. Out of C(30,6) equally likely samples, the probability of missing at least one flag is [C(22,6)+C(23,6)−C(18,6)]/C(30,6). Therefore P(hit A and hit B)=1−C(22,6)/C(30,6)−C(23,6)/C(30,6)+C(18,6)/C(30,6)=436779/593775=6933/9425≈0.7356. The overlap of three securities is essential: A and B are not disjoint, and the two hit-events are not independent. Why the others are wrong: (A) Omits the add-back for samples missing both flags. (B) Multiplies the two marginal hit probabilities as if the events were independent. (D) Is the probability of hitting B's complement incorrectly treated as the joint event.",
+      "difficulty": "hard",
+      "source": "new-CB-APP-01"
     }
   ],
   "continuity": [
