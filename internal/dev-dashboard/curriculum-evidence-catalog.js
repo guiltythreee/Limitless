@@ -375,9 +375,562 @@ globalThis.LIMITLESS_CURRICULUM_EVIDENCE = {
           "practiceFamilyCount": 0,
           "sourceRevision": null,
           "lastVerifiedAt": null
+        },
+        {
+          "unitId": "mt251",
+          "profileId": "metallurgy.mt251",
+          "title": "MT251 — Transport Phenomena",
+          "revision": 1,
+          "profileStatus": "draft",
+          "scopeReviewStatus": "pending",
+          "prerequisiteReviewStatus": "pending",
+          "accessibilityReviewStatus": "pending",
+          "independentSampleStatus": "pending",
+          "referenceCount": 0,
+          "verifiedReferenceCount": 0,
+          "pendingReferenceCount": 0,
+          "outcomeCount": 3,
+          "outcomeEvidence": {
+            "teaching": 3,
+            "demonstration": 3,
+            "practice": 3,
+            "assessment": 3
+          },
+          "lessonCount": 6,
+          "lessonEvidence": {
+            "teaching": 6,
+            "demonstration": 6,
+            "practice": 6,
+            "assessment": 6
+          },
+          "topicCount": 6,
+          "topicEvidenceRecordCount": 6,
+          "topicsWithConceptsCount": 6,
+          "conceptCount": 6,
+          "canonicalElementCount": 18,
+          "illustrationAssetCount": 0,
+          "workedExampleCount": 0,
+          "practiceFamilyCount": 6,
+          "sourceRevision": null,
+          "lastVerifiedAt": null
+        },
+        {
+          "unitId": "mt252",
+          "profileId": "metallurgy.mt252",
+          "title": "MT252 — Phase Diagrams",
+          "revision": 1,
+          "profileStatus": "draft",
+          "scopeReviewStatus": "pending",
+          "prerequisiteReviewStatus": "pending",
+          "accessibilityReviewStatus": "pending",
+          "independentSampleStatus": "pending",
+          "referenceCount": 0,
+          "verifiedReferenceCount": 0,
+          "pendingReferenceCount": 0,
+          "outcomeCount": 3,
+          "outcomeEvidence": {
+            "teaching": 3,
+            "demonstration": 3,
+            "practice": 3,
+            "assessment": 3
+          },
+          "lessonCount": 6,
+          "lessonEvidence": {
+            "teaching": 6,
+            "demonstration": 6,
+            "practice": 6,
+            "assessment": 6
+          },
+          "topicCount": 6,
+          "topicEvidenceRecordCount": 6,
+          "topicsWithConceptsCount": 6,
+          "conceptCount": 6,
+          "canonicalElementCount": 18,
+          "illustrationAssetCount": 0,
+          "workedExampleCount": 0,
+          "practiceFamilyCount": 6,
+          "sourceRevision": null,
+          "lastVerifiedAt": null
+        },
+        {
+          "unitId": "mt253",
+          "profileId": "metallurgy.mt253",
+          "title": "MT253 — Principles of Extractive Metallurgy",
+          "revision": 1,
+          "profileStatus": "draft",
+          "scopeReviewStatus": "pending",
+          "prerequisiteReviewStatus": "pending",
+          "accessibilityReviewStatus": "pending",
+          "independentSampleStatus": "pending",
+          "referenceCount": 0,
+          "verifiedReferenceCount": 0,
+          "pendingReferenceCount": 0,
+          "outcomeCount": 3,
+          "outcomeEvidence": {
+            "teaching": 3,
+            "demonstration": 3,
+            "practice": 3,
+            "assessment": 3
+          },
+          "lessonCount": 6,
+          "lessonEvidence": {
+            "teaching": 6,
+            "demonstration": 6,
+            "practice": 6,
+            "assessment": 6
+          },
+          "topicCount": 6,
+          "topicEvidenceRecordCount": 6,
+          "topicsWithConceptsCount": 6,
+          "conceptCount": 6,
+          "canonicalElementCount": 18,
+          "illustrationAssetCount": 0,
+          "workedExampleCount": 0,
+          "practiceFamilyCount": 6,
+          "sourceRevision": null,
+          "lastVerifiedAt": null
+        },
+        {
+          "unitId": "mt254",
+          "profileId": "metallurgy.mt254",
+          "title": "MT254 — X-ray Diffraction & Electron Microscopy",
+          "revision": 1,
+          "profileStatus": "draft",
+          "scopeReviewStatus": "pending",
+          "prerequisiteReviewStatus": "pending",
+          "accessibilityReviewStatus": "pending",
+          "independentSampleStatus": "pending",
+          "referenceCount": 0,
+          "verifiedReferenceCount": 0,
+          "pendingReferenceCount": 0,
+          "outcomeCount": 2,
+          "outcomeEvidence": {
+            "teaching": 2,
+            "demonstration": 2,
+            "practice": 2,
+            "assessment": 2
+          },
+          "lessonCount": 6,
+          "lessonEvidence": {
+            "teaching": 6,
+            "demonstration": 6,
+            "practice": 6,
+            "assessment": 6
+          },
+          "topicCount": 6,
+          "topicEvidenceRecordCount": 6,
+          "topicsWithConceptsCount": 6,
+          "conceptCount": 6,
+          "canonicalElementCount": 18,
+          "illustrationAssetCount": 0,
+          "workedExampleCount": 0,
+          "practiceFamilyCount": 6,
+          "sourceRevision": null,
+          "lastVerifiedAt": null
+        },
+        {
+          "unitId": "mt255",
+          "profileId": "metallurgy.mt255",
+          "title": "MT255 — Instrumental Methods of Analysis",
+          "revision": 1,
+          "profileStatus": "draft",
+          "scopeReviewStatus": "pending",
+          "prerequisiteReviewStatus": "pending",
+          "accessibilityReviewStatus": "pending",
+          "independentSampleStatus": "pending",
+          "referenceCount": 0,
+          "verifiedReferenceCount": 0,
+          "pendingReferenceCount": 0,
+          "outcomeCount": 3,
+          "outcomeEvidence": {
+            "teaching": 3,
+            "demonstration": 3,
+            "practice": 3,
+            "assessment": 3
+          },
+          "lessonCount": 6,
+          "lessonEvidence": {
+            "teaching": 6,
+            "demonstration": 6,
+            "practice": 6,
+            "assessment": 6
+          },
+          "topicCount": 6,
+          "topicEvidenceRecordCount": 6,
+          "topicsWithConceptsCount": 6,
+          "conceptCount": 6,
+          "canonicalElementCount": 18,
+          "illustrationAssetCount": 0,
+          "workedExampleCount": 0,
+          "practiceFamilyCount": 6,
+          "sourceRevision": null,
+          "lastVerifiedAt": null
+        },
+        {
+          "unitId": "mt256",
+          "profileId": "metallurgy.mt256",
+          "title": "MT256 — Measurements and Control",
+          "revision": 1,
+          "profileStatus": "draft",
+          "scopeReviewStatus": "pending",
+          "prerequisiteReviewStatus": "pending",
+          "accessibilityReviewStatus": "pending",
+          "independentSampleStatus": "pending",
+          "referenceCount": 0,
+          "verifiedReferenceCount": 0,
+          "pendingReferenceCount": 0,
+          "outcomeCount": 3,
+          "outcomeEvidence": {
+            "teaching": 3,
+            "demonstration": 3,
+            "practice": 3,
+            "assessment": 3
+          },
+          "lessonCount": 6,
+          "lessonEvidence": {
+            "teaching": 6,
+            "demonstration": 6,
+            "practice": 6,
+            "assessment": 6
+          },
+          "topicCount": 6,
+          "topicEvidenceRecordCount": 6,
+          "topicsWithConceptsCount": 6,
+          "conceptCount": 6,
+          "canonicalElementCount": 18,
+          "illustrationAssetCount": 0,
+          "workedExampleCount": 0,
+          "practiceFamilyCount": 6,
+          "sourceRevision": null,
+          "lastVerifiedAt": null
         }
       ],
-      "topics": {},
+      "topics": {
+        "mt251:l1": {
+          "profileId": "metallurgy.mt251",
+          "mapped": true,
+          "conceptCount": 1,
+          "canonicalElementCount": 3,
+          "illustrationAssetCount": 0,
+          "workedExampleCount": 0,
+          "practiceFamilyCount": 1
+        },
+        "mt251:l2": {
+          "profileId": "metallurgy.mt251",
+          "mapped": true,
+          "conceptCount": 1,
+          "canonicalElementCount": 3,
+          "illustrationAssetCount": 0,
+          "workedExampleCount": 0,
+          "practiceFamilyCount": 1
+        },
+        "mt251:l3": {
+          "profileId": "metallurgy.mt251",
+          "mapped": true,
+          "conceptCount": 1,
+          "canonicalElementCount": 3,
+          "illustrationAssetCount": 0,
+          "workedExampleCount": 0,
+          "practiceFamilyCount": 1
+        },
+        "mt251:l4": {
+          "profileId": "metallurgy.mt251",
+          "mapped": true,
+          "conceptCount": 1,
+          "canonicalElementCount": 3,
+          "illustrationAssetCount": 0,
+          "workedExampleCount": 0,
+          "practiceFamilyCount": 1
+        },
+        "mt251:l5": {
+          "profileId": "metallurgy.mt251",
+          "mapped": true,
+          "conceptCount": 1,
+          "canonicalElementCount": 3,
+          "illustrationAssetCount": 0,
+          "workedExampleCount": 0,
+          "practiceFamilyCount": 1
+        },
+        "mt251:l6": {
+          "profileId": "metallurgy.mt251",
+          "mapped": true,
+          "conceptCount": 1,
+          "canonicalElementCount": 3,
+          "illustrationAssetCount": 0,
+          "workedExampleCount": 0,
+          "practiceFamilyCount": 1
+        },
+        "mt252:l1": {
+          "profileId": "metallurgy.mt252",
+          "mapped": true,
+          "conceptCount": 1,
+          "canonicalElementCount": 3,
+          "illustrationAssetCount": 0,
+          "workedExampleCount": 0,
+          "practiceFamilyCount": 1
+        },
+        "mt252:l2": {
+          "profileId": "metallurgy.mt252",
+          "mapped": true,
+          "conceptCount": 1,
+          "canonicalElementCount": 3,
+          "illustrationAssetCount": 0,
+          "workedExampleCount": 0,
+          "practiceFamilyCount": 1
+        },
+        "mt252:l3": {
+          "profileId": "metallurgy.mt252",
+          "mapped": true,
+          "conceptCount": 1,
+          "canonicalElementCount": 3,
+          "illustrationAssetCount": 0,
+          "workedExampleCount": 0,
+          "practiceFamilyCount": 1
+        },
+        "mt252:l4": {
+          "profileId": "metallurgy.mt252",
+          "mapped": true,
+          "conceptCount": 1,
+          "canonicalElementCount": 3,
+          "illustrationAssetCount": 0,
+          "workedExampleCount": 0,
+          "practiceFamilyCount": 1
+        },
+        "mt252:l5": {
+          "profileId": "metallurgy.mt252",
+          "mapped": true,
+          "conceptCount": 1,
+          "canonicalElementCount": 3,
+          "illustrationAssetCount": 0,
+          "workedExampleCount": 0,
+          "practiceFamilyCount": 1
+        },
+        "mt252:l6": {
+          "profileId": "metallurgy.mt252",
+          "mapped": true,
+          "conceptCount": 1,
+          "canonicalElementCount": 3,
+          "illustrationAssetCount": 0,
+          "workedExampleCount": 0,
+          "practiceFamilyCount": 1
+        },
+        "mt253:l1": {
+          "profileId": "metallurgy.mt253",
+          "mapped": true,
+          "conceptCount": 1,
+          "canonicalElementCount": 3,
+          "illustrationAssetCount": 0,
+          "workedExampleCount": 0,
+          "practiceFamilyCount": 1
+        },
+        "mt253:l2": {
+          "profileId": "metallurgy.mt253",
+          "mapped": true,
+          "conceptCount": 1,
+          "canonicalElementCount": 3,
+          "illustrationAssetCount": 0,
+          "workedExampleCount": 0,
+          "practiceFamilyCount": 1
+        },
+        "mt253:l3": {
+          "profileId": "metallurgy.mt253",
+          "mapped": true,
+          "conceptCount": 1,
+          "canonicalElementCount": 3,
+          "illustrationAssetCount": 0,
+          "workedExampleCount": 0,
+          "practiceFamilyCount": 1
+        },
+        "mt253:l4": {
+          "profileId": "metallurgy.mt253",
+          "mapped": true,
+          "conceptCount": 1,
+          "canonicalElementCount": 3,
+          "illustrationAssetCount": 0,
+          "workedExampleCount": 0,
+          "practiceFamilyCount": 1
+        },
+        "mt253:l5": {
+          "profileId": "metallurgy.mt253",
+          "mapped": true,
+          "conceptCount": 1,
+          "canonicalElementCount": 3,
+          "illustrationAssetCount": 0,
+          "workedExampleCount": 0,
+          "practiceFamilyCount": 1
+        },
+        "mt253:l6": {
+          "profileId": "metallurgy.mt253",
+          "mapped": true,
+          "conceptCount": 1,
+          "canonicalElementCount": 3,
+          "illustrationAssetCount": 0,
+          "workedExampleCount": 0,
+          "practiceFamilyCount": 1
+        },
+        "mt254:l1": {
+          "profileId": "metallurgy.mt254",
+          "mapped": true,
+          "conceptCount": 1,
+          "canonicalElementCount": 3,
+          "illustrationAssetCount": 0,
+          "workedExampleCount": 0,
+          "practiceFamilyCount": 1
+        },
+        "mt254:l2": {
+          "profileId": "metallurgy.mt254",
+          "mapped": true,
+          "conceptCount": 1,
+          "canonicalElementCount": 3,
+          "illustrationAssetCount": 0,
+          "workedExampleCount": 0,
+          "practiceFamilyCount": 1
+        },
+        "mt254:l3": {
+          "profileId": "metallurgy.mt254",
+          "mapped": true,
+          "conceptCount": 1,
+          "canonicalElementCount": 3,
+          "illustrationAssetCount": 0,
+          "workedExampleCount": 0,
+          "practiceFamilyCount": 1
+        },
+        "mt254:l4": {
+          "profileId": "metallurgy.mt254",
+          "mapped": true,
+          "conceptCount": 1,
+          "canonicalElementCount": 3,
+          "illustrationAssetCount": 0,
+          "workedExampleCount": 0,
+          "practiceFamilyCount": 1
+        },
+        "mt254:l5": {
+          "profileId": "metallurgy.mt254",
+          "mapped": true,
+          "conceptCount": 1,
+          "canonicalElementCount": 3,
+          "illustrationAssetCount": 0,
+          "workedExampleCount": 0,
+          "practiceFamilyCount": 1
+        },
+        "mt254:l6": {
+          "profileId": "metallurgy.mt254",
+          "mapped": true,
+          "conceptCount": 1,
+          "canonicalElementCount": 3,
+          "illustrationAssetCount": 0,
+          "workedExampleCount": 0,
+          "practiceFamilyCount": 1
+        },
+        "mt255:l1": {
+          "profileId": "metallurgy.mt255",
+          "mapped": true,
+          "conceptCount": 1,
+          "canonicalElementCount": 3,
+          "illustrationAssetCount": 0,
+          "workedExampleCount": 0,
+          "practiceFamilyCount": 1
+        },
+        "mt255:l2": {
+          "profileId": "metallurgy.mt255",
+          "mapped": true,
+          "conceptCount": 1,
+          "canonicalElementCount": 3,
+          "illustrationAssetCount": 0,
+          "workedExampleCount": 0,
+          "practiceFamilyCount": 1
+        },
+        "mt255:l3": {
+          "profileId": "metallurgy.mt255",
+          "mapped": true,
+          "conceptCount": 1,
+          "canonicalElementCount": 3,
+          "illustrationAssetCount": 0,
+          "workedExampleCount": 0,
+          "practiceFamilyCount": 1
+        },
+        "mt255:l4": {
+          "profileId": "metallurgy.mt255",
+          "mapped": true,
+          "conceptCount": 1,
+          "canonicalElementCount": 3,
+          "illustrationAssetCount": 0,
+          "workedExampleCount": 0,
+          "practiceFamilyCount": 1
+        },
+        "mt255:l5": {
+          "profileId": "metallurgy.mt255",
+          "mapped": true,
+          "conceptCount": 1,
+          "canonicalElementCount": 3,
+          "illustrationAssetCount": 0,
+          "workedExampleCount": 0,
+          "practiceFamilyCount": 1
+        },
+        "mt255:l6": {
+          "profileId": "metallurgy.mt255",
+          "mapped": true,
+          "conceptCount": 1,
+          "canonicalElementCount": 3,
+          "illustrationAssetCount": 0,
+          "workedExampleCount": 0,
+          "practiceFamilyCount": 1
+        },
+        "mt256:l1": {
+          "profileId": "metallurgy.mt256",
+          "mapped": true,
+          "conceptCount": 1,
+          "canonicalElementCount": 3,
+          "illustrationAssetCount": 0,
+          "workedExampleCount": 0,
+          "practiceFamilyCount": 1
+        },
+        "mt256:l2": {
+          "profileId": "metallurgy.mt256",
+          "mapped": true,
+          "conceptCount": 1,
+          "canonicalElementCount": 3,
+          "illustrationAssetCount": 0,
+          "workedExampleCount": 0,
+          "practiceFamilyCount": 1
+        },
+        "mt256:l3": {
+          "profileId": "metallurgy.mt256",
+          "mapped": true,
+          "conceptCount": 1,
+          "canonicalElementCount": 3,
+          "illustrationAssetCount": 0,
+          "workedExampleCount": 0,
+          "practiceFamilyCount": 1
+        },
+        "mt256:l4": {
+          "profileId": "metallurgy.mt256",
+          "mapped": true,
+          "conceptCount": 1,
+          "canonicalElementCount": 3,
+          "illustrationAssetCount": 0,
+          "workedExampleCount": 0,
+          "practiceFamilyCount": 1
+        },
+        "mt256:l5": {
+          "profileId": "metallurgy.mt256",
+          "mapped": true,
+          "conceptCount": 1,
+          "canonicalElementCount": 3,
+          "illustrationAssetCount": 0,
+          "workedExampleCount": 0,
+          "practiceFamilyCount": 1
+        },
+        "mt256:l6": {
+          "profileId": "metallurgy.mt256",
+          "mapped": true,
+          "conceptCount": 1,
+          "canonicalElementCount": 3,
+          "illustrationAssetCount": 0,
+          "workedExampleCount": 0,
+          "practiceFamilyCount": 1
+        }
+      },
       "lessons": {
         "mt202:ch01:lesson": {
           "profileId": "metallurgy.mt202",
@@ -442,6 +995,294 @@ globalThis.LIMITLESS_CURRICULUM_EVIDENCE = {
           "demonstration": true,
           "practice": false,
           "assessment": false
+        },
+        "mt251:l1:lesson": {
+          "profileId": "metallurgy.mt251",
+          "mapped": true,
+          "teaching": true,
+          "demonstration": true,
+          "practice": true,
+          "assessment": true
+        },
+        "mt251:l2:lesson": {
+          "profileId": "metallurgy.mt251",
+          "mapped": true,
+          "teaching": true,
+          "demonstration": true,
+          "practice": true,
+          "assessment": true
+        },
+        "mt251:l3:lesson": {
+          "profileId": "metallurgy.mt251",
+          "mapped": true,
+          "teaching": true,
+          "demonstration": true,
+          "practice": true,
+          "assessment": true
+        },
+        "mt251:l4:lesson": {
+          "profileId": "metallurgy.mt251",
+          "mapped": true,
+          "teaching": true,
+          "demonstration": true,
+          "practice": true,
+          "assessment": true
+        },
+        "mt251:l5:lesson": {
+          "profileId": "metallurgy.mt251",
+          "mapped": true,
+          "teaching": true,
+          "demonstration": true,
+          "practice": true,
+          "assessment": true
+        },
+        "mt251:l6:lesson": {
+          "profileId": "metallurgy.mt251",
+          "mapped": true,
+          "teaching": true,
+          "demonstration": true,
+          "practice": true,
+          "assessment": true
+        },
+        "mt252:l1:lesson": {
+          "profileId": "metallurgy.mt252",
+          "mapped": true,
+          "teaching": true,
+          "demonstration": true,
+          "practice": true,
+          "assessment": true
+        },
+        "mt252:l2:lesson": {
+          "profileId": "metallurgy.mt252",
+          "mapped": true,
+          "teaching": true,
+          "demonstration": true,
+          "practice": true,
+          "assessment": true
+        },
+        "mt252:l3:lesson": {
+          "profileId": "metallurgy.mt252",
+          "mapped": true,
+          "teaching": true,
+          "demonstration": true,
+          "practice": true,
+          "assessment": true
+        },
+        "mt252:l4:lesson": {
+          "profileId": "metallurgy.mt252",
+          "mapped": true,
+          "teaching": true,
+          "demonstration": true,
+          "practice": true,
+          "assessment": true
+        },
+        "mt252:l5:lesson": {
+          "profileId": "metallurgy.mt252",
+          "mapped": true,
+          "teaching": true,
+          "demonstration": true,
+          "practice": true,
+          "assessment": true
+        },
+        "mt252:l6:lesson": {
+          "profileId": "metallurgy.mt252",
+          "mapped": true,
+          "teaching": true,
+          "demonstration": true,
+          "practice": true,
+          "assessment": true
+        },
+        "mt253:l1:lesson": {
+          "profileId": "metallurgy.mt253",
+          "mapped": true,
+          "teaching": true,
+          "demonstration": true,
+          "practice": true,
+          "assessment": true
+        },
+        "mt253:l2:lesson": {
+          "profileId": "metallurgy.mt253",
+          "mapped": true,
+          "teaching": true,
+          "demonstration": true,
+          "practice": true,
+          "assessment": true
+        },
+        "mt253:l3:lesson": {
+          "profileId": "metallurgy.mt253",
+          "mapped": true,
+          "teaching": true,
+          "demonstration": true,
+          "practice": true,
+          "assessment": true
+        },
+        "mt253:l4:lesson": {
+          "profileId": "metallurgy.mt253",
+          "mapped": true,
+          "teaching": true,
+          "demonstration": true,
+          "practice": true,
+          "assessment": true
+        },
+        "mt253:l5:lesson": {
+          "profileId": "metallurgy.mt253",
+          "mapped": true,
+          "teaching": true,
+          "demonstration": true,
+          "practice": true,
+          "assessment": true
+        },
+        "mt253:l6:lesson": {
+          "profileId": "metallurgy.mt253",
+          "mapped": true,
+          "teaching": true,
+          "demonstration": true,
+          "practice": true,
+          "assessment": true
+        },
+        "mt254:l1:lesson": {
+          "profileId": "metallurgy.mt254",
+          "mapped": true,
+          "teaching": true,
+          "demonstration": true,
+          "practice": true,
+          "assessment": true
+        },
+        "mt254:l2:lesson": {
+          "profileId": "metallurgy.mt254",
+          "mapped": true,
+          "teaching": true,
+          "demonstration": true,
+          "practice": true,
+          "assessment": true
+        },
+        "mt254:l3:lesson": {
+          "profileId": "metallurgy.mt254",
+          "mapped": true,
+          "teaching": true,
+          "demonstration": true,
+          "practice": true,
+          "assessment": true
+        },
+        "mt254:l4:lesson": {
+          "profileId": "metallurgy.mt254",
+          "mapped": true,
+          "teaching": true,
+          "demonstration": true,
+          "practice": true,
+          "assessment": true
+        },
+        "mt254:l5:lesson": {
+          "profileId": "metallurgy.mt254",
+          "mapped": true,
+          "teaching": true,
+          "demonstration": true,
+          "practice": true,
+          "assessment": true
+        },
+        "mt254:l6:lesson": {
+          "profileId": "metallurgy.mt254",
+          "mapped": true,
+          "teaching": true,
+          "demonstration": true,
+          "practice": true,
+          "assessment": true
+        },
+        "mt255:l1:lesson": {
+          "profileId": "metallurgy.mt255",
+          "mapped": true,
+          "teaching": true,
+          "demonstration": true,
+          "practice": true,
+          "assessment": true
+        },
+        "mt255:l2:lesson": {
+          "profileId": "metallurgy.mt255",
+          "mapped": true,
+          "teaching": true,
+          "demonstration": true,
+          "practice": true,
+          "assessment": true
+        },
+        "mt255:l3:lesson": {
+          "profileId": "metallurgy.mt255",
+          "mapped": true,
+          "teaching": true,
+          "demonstration": true,
+          "practice": true,
+          "assessment": true
+        },
+        "mt255:l4:lesson": {
+          "profileId": "metallurgy.mt255",
+          "mapped": true,
+          "teaching": true,
+          "demonstration": true,
+          "practice": true,
+          "assessment": true
+        },
+        "mt255:l5:lesson": {
+          "profileId": "metallurgy.mt255",
+          "mapped": true,
+          "teaching": true,
+          "demonstration": true,
+          "practice": true,
+          "assessment": true
+        },
+        "mt255:l6:lesson": {
+          "profileId": "metallurgy.mt255",
+          "mapped": true,
+          "teaching": true,
+          "demonstration": true,
+          "practice": true,
+          "assessment": true
+        },
+        "mt256:l1:lesson": {
+          "profileId": "metallurgy.mt256",
+          "mapped": true,
+          "teaching": true,
+          "demonstration": true,
+          "practice": true,
+          "assessment": true
+        },
+        "mt256:l2:lesson": {
+          "profileId": "metallurgy.mt256",
+          "mapped": true,
+          "teaching": true,
+          "demonstration": true,
+          "practice": true,
+          "assessment": true
+        },
+        "mt256:l3:lesson": {
+          "profileId": "metallurgy.mt256",
+          "mapped": true,
+          "teaching": true,
+          "demonstration": true,
+          "practice": true,
+          "assessment": true
+        },
+        "mt256:l4:lesson": {
+          "profileId": "metallurgy.mt256",
+          "mapped": true,
+          "teaching": true,
+          "demonstration": true,
+          "practice": true,
+          "assessment": true
+        },
+        "mt256:l5:lesson": {
+          "profileId": "metallurgy.mt256",
+          "mapped": true,
+          "teaching": true,
+          "demonstration": true,
+          "practice": true,
+          "assessment": true
+        },
+        "mt256:l6:lesson": {
+          "profileId": "metallurgy.mt256",
+          "mapped": true,
+          "teaching": true,
+          "demonstration": true,
+          "practice": true,
+          "assessment": true
         }
       }
     },

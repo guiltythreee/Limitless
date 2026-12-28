@@ -1735,7 +1735,7 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
   {
     "id": "metallurgy",
     "title": "Metallurgy",
-    "description": "Testing of Materials, Mechanics of Materials, Metallurgical Thermodynamics, Physical Metallurgy, and Polymer Science and Technology.",
+    "description": "Metallurgical and materials engineering programme courses, including five existing learning spaces and six Semester 4 lesson-and-practice courses.",
     "href": "metallurgy/",
     "status": "beta",
     "symbol": "⚗",
@@ -1836,6 +1836,72 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
           "mastery"
         ],
         "symbol": "⛓"
+      },
+      {
+        "id": "mt251",
+        "title": "MT251 — Transport Phenomena",
+        "route": "/semester-four/mt251",
+        "capabilities": [
+          "theory",
+          "formulas",
+          "examples",
+          "practice"
+        ]
+      },
+      {
+        "id": "mt252",
+        "title": "MT252 — Phase Diagrams",
+        "route": "/semester-four/mt252",
+        "capabilities": [
+          "theory",
+          "formulas",
+          "examples",
+          "practice"
+        ]
+      },
+      {
+        "id": "mt253",
+        "title": "MT253 — Principles of Extractive Metallurgy",
+        "route": "/semester-four/mt253",
+        "capabilities": [
+          "theory",
+          "formulas",
+          "examples",
+          "practice"
+        ]
+      },
+      {
+        "id": "mt254",
+        "title": "MT254 — X-ray Diffraction & Electron Microscopy",
+        "route": "/semester-four/mt254",
+        "capabilities": [
+          "theory",
+          "formulas",
+          "examples",
+          "practice"
+        ]
+      },
+      {
+        "id": "mt255",
+        "title": "MT255 — Instrumental Methods of Analysis",
+        "route": "/semester-four/mt255",
+        "capabilities": [
+          "theory",
+          "formulas",
+          "examples",
+          "practice"
+        ]
+      },
+      {
+        "id": "mt256",
+        "title": "MT256 — Measurements and Control",
+        "route": "/semester-four/mt256",
+        "capabilities": [
+          "theory",
+          "formulas",
+          "examples",
+          "practice"
+        ]
       }
     ],
     "content": [
@@ -1987,7 +2053,10 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
         "title": "Beam Statics and Diagrams",
         "parentId": "wo200:m1",
         "capabilities": [
-          "theory"
+          "theory",
+          "formulas",
+          "examples",
+          "practice"
         ]
       },
       {
@@ -2009,7 +2078,10 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
         "title": "Bending Stress and Section Properties",
         "parentId": "wo200:m2",
         "capabilities": [
-          "theory"
+          "theory",
+          "formulas",
+          "examples",
+          "practice"
         ]
       },
       {
@@ -2031,7 +2103,10 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
         "title": "Shear Stress in Beams",
         "parentId": "wo200:m3",
         "capabilities": [
-          "theory"
+          "theory",
+          "formulas",
+          "examples",
+          "practice"
         ]
       },
       {
@@ -2053,7 +2128,10 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
         "title": "Curvature and Deflection of Beams",
         "parentId": "wo200:m4",
         "capabilities": [
-          "theory"
+          "theory",
+          "formulas",
+          "examples",
+          "practice"
         ]
       },
       {
@@ -2075,7 +2153,10 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
         "title": "Torsion of Circular Shafts",
         "parentId": "wo200:m5",
         "capabilities": [
-          "theory"
+          "theory",
+          "formulas",
+          "examples",
+          "practice"
         ]
       },
       {
@@ -2097,7 +2178,10 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
         "title": "Stress Transformation and Principal Stresses",
         "parentId": "wo200:m6",
         "capabilities": [
-          "theory"
+          "theory",
+          "formulas",
+          "examples",
+          "practice"
         ]
       },
       {
@@ -2119,7 +2203,10 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
         "title": "Constant-Strength Beams",
         "parentId": "wo200:m7",
         "capabilities": [
-          "theory"
+          "theory",
+          "formulas",
+          "examples",
+          "practice"
         ]
       },
       {
@@ -2173,7 +2260,10 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
         "title": "Foundations & System Concepts",
         "parentId": "mt201:ch01",
         "capabilities": [
-          "theory"
+          "theory",
+          "formulas",
+          "examples",
+          "practice"
         ]
       },
       {
@@ -2204,7 +2294,10 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
         "title": "Zeroth Law & Temperature",
         "parentId": "mt201:ch02",
         "capabilities": [
-          "theory"
+          "theory",
+          "formulas",
+          "examples",
+          "practice"
         ]
       },
       {
@@ -2235,7 +2328,10 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
         "title": "First Law, Work & Internal Energy",
         "parentId": "mt201:ch03",
         "capabilities": [
-          "theory"
+          "theory",
+          "formulas",
+          "examples",
+          "practice"
         ]
       },
       {
@@ -2266,7 +2362,10 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
         "title": "Enthalpy & Heat Capacity",
         "parentId": "mt201:ch04",
         "capabilities": [
-          "theory"
+          "theory",
+          "formulas",
+          "examples",
+          "practice"
         ]
       },
       {
@@ -2297,7 +2396,10 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
         "title": "Thermochemistry & Hess's Law",
         "parentId": "mt201:ch05",
         "capabilities": [
-          "theory"
+          "theory",
+          "formulas",
+          "examples",
+          "practice"
         ]
       },
       {
@@ -2328,7 +2430,10 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
         "title": "Second Law & Entropy",
         "parentId": "mt201:ch06",
         "capabilities": [
-          "theory"
+          "theory",
+          "formulas",
+          "examples",
+          "practice"
         ]
       },
       {
@@ -2359,7 +2464,10 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
         "title": "Third Law & Absolute Entropy",
         "parentId": "mt201:ch07",
         "capabilities": [
-          "theory"
+          "theory",
+          "formulas",
+          "examples",
+          "practice"
         ]
       },
       {
@@ -2390,7 +2498,10 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
         "title": "Free Energy, Maxwell & Gibbs-Helmholtz",
         "parentId": "mt201:ch08",
         "capabilities": [
-          "theory"
+          "theory",
+          "formulas",
+          "examples",
+          "practice"
         ]
       },
       {
@@ -2615,7 +2726,10 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
         "title": "Atomic Structure and Interatomic Bonding",
         "parentId": "mt202:ch01",
         "capabilities": [
-          "theory"
+          "theory",
+          "formulas",
+          "examples",
+          "practice"
         ]
       },
       {
@@ -2646,7 +2760,10 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
         "title": "Structure of Metals",
         "parentId": "mt202:ch02",
         "capabilities": [
-          "theory"
+          "theory",
+          "formulas",
+          "examples",
+          "practice"
         ]
       },
       {
@@ -2677,7 +2794,10 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
         "title": "Solidification of Metals",
         "parentId": "mt202:ch03",
         "capabilities": [
-          "theory"
+          "theory",
+          "formulas",
+          "examples",
+          "practice"
         ]
       },
       {
@@ -2708,7 +2828,10 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
         "title": "Constitution of Alloys and Alloy Solidification",
         "parentId": "mt202:ch04",
         "capabilities": [
-          "theory"
+          "theory",
+          "formulas",
+          "examples",
+          "practice"
         ]
       },
       {
@@ -2739,7 +2862,10 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
         "title": "Crystal Defects",
         "parentId": "mt202:ch05",
         "capabilities": [
-          "theory"
+          "theory",
+          "formulas",
+          "examples",
+          "practice"
         ]
       },
       {
@@ -2770,7 +2896,10 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
         "title": "Plastic Deformation",
         "parentId": "mt202:ch06",
         "capabilities": [
-          "theory"
+          "theory",
+          "formulas",
+          "examples",
+          "practice"
         ]
       },
       {
@@ -2801,7 +2930,10 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
         "title": "Strengthening Mechanisms",
         "parentId": "mt202:ch07",
         "capabilities": [
-          "theory"
+          "theory",
+          "formulas",
+          "examples",
+          "practice"
         ]
       },
       {
@@ -2832,7 +2964,10 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
         "title": "Diffusion",
         "parentId": "mt202:ch08",
         "capabilities": [
-          "theory"
+          "theory",
+          "formulas",
+          "examples",
+          "practice"
         ]
       },
       {
@@ -2906,7 +3041,10 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
         "title": "Fundamentals, Classification & Architecture",
         "parentId": "mt203:t1",
         "capabilities": [
-          "theory"
+          "theory",
+          "formulas",
+          "examples",
+          "practice"
         ]
       },
       {
@@ -2936,7 +3074,10 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
         "title": "Polymerization Mechanisms",
         "parentId": "mt203:t2",
         "capabilities": [
-          "theory"
+          "theory",
+          "formulas",
+          "examples",
+          "practice"
         ]
       },
       {
@@ -2966,7 +3107,10 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
         "title": "Polymerization Techniques",
         "parentId": "mt203:t3",
         "capabilities": [
-          "theory"
+          "theory",
+          "formulas",
+          "examples",
+          "practice"
         ]
       },
       {
@@ -2996,7 +3140,10 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
         "title": "Molecular Weight & Distribution",
         "parentId": "mt203:t4",
         "capabilities": [
-          "theory"
+          "theory",
+          "formulas",
+          "examples",
+          "practice"
         ]
       },
       {
@@ -3026,7 +3173,10 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
         "title": "Polymer Crystallinity",
         "parentId": "mt203:t5",
         "capabilities": [
-          "theory"
+          "theory",
+          "formulas",
+          "examples",
+          "practice"
         ]
       },
       {
@@ -3056,7 +3206,10 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
         "title": "Thermal Transitions: Tg, Tm & HDT",
         "parentId": "mt203:t6",
         "capabilities": [
-          "theory"
+          "theory",
+          "formulas",
+          "examples",
+          "practice"
         ]
       },
       {
@@ -3086,7 +3239,10 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
         "title": "Polymer Chemistry of Proteins",
         "parentId": "mt203:t7",
         "capabilities": [
-          "theory"
+          "theory",
+          "formulas",
+          "examples",
+          "practice"
         ]
       },
       {
@@ -3116,7 +3272,10 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
         "title": "Industrial Polymers",
         "parentId": "mt203:t8",
         "capabilities": [
-          "theory"
+          "theory",
+          "formulas",
+          "examples",
+          "practice"
         ]
       },
       {
@@ -3146,7 +3305,10 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
         "title": "Blends, Composites, Modification & Degradation",
         "parentId": "mt203:t9",
         "capabilities": [
-          "theory"
+          "theory",
+          "formulas",
+          "examples",
+          "practice"
         ]
       },
       {
@@ -3176,7 +3338,10 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
         "title": "Mechanical, Viscoelastic & Physical Properties",
         "parentId": "mt203:t10",
         "capabilities": [
-          "theory"
+          "theory",
+          "formulas",
+          "examples",
+          "practice"
         ]
       },
       {
@@ -3206,7 +3371,874 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
         "title": "Compounding & Processing",
         "parentId": "mt203:t11",
         "capabilities": [
-          "theory"
+          "theory",
+          "formulas",
+          "examples",
+          "practice"
+        ]
+      },
+      {
+        "id": "mt251",
+        "kind": "course",
+        "title": "MT251 — Transport Phenomena",
+        "route": "/semester-four/mt251",
+        "capabilities": [
+          "theory",
+          "formulas",
+          "examples",
+          "practice"
+        ]
+      },
+      {
+        "id": "mt251:l1",
+        "kind": "topic",
+        "title": "Transport properties, fluxes and conservation balances",
+        "parentId": "mt251",
+        "capabilities": [
+          "theory",
+          "formulas",
+          "examples",
+          "practice"
+        ]
+      },
+      {
+        "id": "mt251:l1:lesson",
+        "kind": "lesson",
+        "title": "Transport properties, fluxes and conservation balances",
+        "parentId": "mt251:l1",
+        "capabilities": [
+          "theory",
+          "practice"
+        ]
+      },
+      {
+        "id": "mt251:l2",
+        "kind": "topic",
+        "title": "Momentum transport and laminar Newtonian flow",
+        "parentId": "mt251",
+        "capabilities": [
+          "theory",
+          "formulas",
+          "examples",
+          "practice"
+        ]
+      },
+      {
+        "id": "mt251:l2:lesson",
+        "kind": "lesson",
+        "title": "Momentum transport and laminar Newtonian flow",
+        "parentId": "mt251:l2",
+        "capabilities": [
+          "theory",
+          "practice"
+        ]
+      },
+      {
+        "id": "mt251:l3",
+        "kind": "topic",
+        "title": "Engineering flow systems, friction losses and packed beds",
+        "parentId": "mt251",
+        "capabilities": [
+          "theory",
+          "formulas",
+          "examples",
+          "practice"
+        ]
+      },
+      {
+        "id": "mt251:l3:lesson",
+        "kind": "lesson",
+        "title": "Engineering flow systems, friction losses and packed beds",
+        "parentId": "mt251:l3",
+        "capabilities": [
+          "theory",
+          "practice"
+        ]
+      },
+      {
+        "id": "mt251:l4",
+        "kind": "topic",
+        "title": "Heat transport — conduction, convection and radiation",
+        "parentId": "mt251",
+        "capabilities": [
+          "theory",
+          "formulas",
+          "examples",
+          "practice"
+        ]
+      },
+      {
+        "id": "mt251:l4:lesson",
+        "kind": "lesson",
+        "title": "Heat transport — conduction, convection and radiation",
+        "parentId": "mt251:l4",
+        "capabilities": [
+          "theory",
+          "practice"
+        ]
+      },
+      {
+        "id": "mt251:l5",
+        "kind": "topic",
+        "title": "Mass transport — diffusion, convection and interfacial transfer",
+        "parentId": "mt251",
+        "capabilities": [
+          "theory",
+          "formulas",
+          "examples",
+          "practice"
+        ]
+      },
+      {
+        "id": "mt251:l5:lesson",
+        "kind": "lesson",
+        "title": "Mass transport — diffusion, convection and interfacial transfer",
+        "parentId": "mt251:l5",
+        "capabilities": [
+          "theory",
+          "practice"
+        ]
+      },
+      {
+        "id": "mt251:l6",
+        "kind": "topic",
+        "title": "Coupled transport in casting and metallurgical processes",
+        "parentId": "mt251",
+        "capabilities": [
+          "theory",
+          "formulas",
+          "examples",
+          "practice"
+        ]
+      },
+      {
+        "id": "mt251:l6:lesson",
+        "kind": "lesson",
+        "title": "Coupled transport in casting and metallurgical processes",
+        "parentId": "mt251:l6",
+        "capabilities": [
+          "theory",
+          "practice"
+        ]
+      },
+      {
+        "id": "mt252",
+        "kind": "course",
+        "title": "MT252 — Phase Diagrams",
+        "route": "/semester-four/mt252",
+        "capabilities": [
+          "theory",
+          "formulas",
+          "examples",
+          "practice"
+        ]
+      },
+      {
+        "id": "mt252:l1",
+        "kind": "topic",
+        "title": "Components, phases, Gibbs phase rule and equilibrium",
+        "parentId": "mt252",
+        "capabilities": [
+          "theory",
+          "formulas",
+          "examples",
+          "practice"
+        ]
+      },
+      {
+        "id": "mt252:l1:lesson",
+        "kind": "lesson",
+        "title": "Components, phases, Gibbs phase rule and equilibrium",
+        "parentId": "mt252:l1",
+        "capabilities": [
+          "theory",
+          "practice"
+        ]
+      },
+      {
+        "id": "mt252:l2",
+        "kind": "topic",
+        "title": "Binary isomorphous systems and the lever rule",
+        "parentId": "mt252",
+        "capabilities": [
+          "theory",
+          "formulas",
+          "examples",
+          "practice"
+        ]
+      },
+      {
+        "id": "mt252:l2:lesson",
+        "kind": "lesson",
+        "title": "Binary isomorphous systems and the lever rule",
+        "parentId": "mt252:l2",
+        "capabilities": [
+          "theory",
+          "practice"
+        ]
+      },
+      {
+        "id": "mt252:l3",
+        "kind": "topic",
+        "title": "Binary invariant reactions and microstructure formation",
+        "parentId": "mt252",
+        "capabilities": [
+          "theory",
+          "formulas",
+          "examples",
+          "practice"
+        ]
+      },
+      {
+        "id": "mt252:l3:lesson",
+        "kind": "lesson",
+        "title": "Binary invariant reactions and microstructure formation",
+        "parentId": "mt252:l3",
+        "capabilities": [
+          "theory",
+          "practice"
+        ]
+      },
+      {
+        "id": "mt252:l4",
+        "kind": "topic",
+        "title": "Non-equilibrium solidification and solid-state transformations",
+        "parentId": "mt252",
+        "capabilities": [
+          "theory",
+          "formulas",
+          "examples",
+          "practice"
+        ]
+      },
+      {
+        "id": "mt252:l4:lesson",
+        "kind": "lesson",
+        "title": "Non-equilibrium solidification and solid-state transformations",
+        "parentId": "mt252:l4",
+        "capabilities": [
+          "theory",
+          "practice"
+        ]
+      },
+      {
+        "id": "mt252:l5",
+        "kind": "topic",
+        "title": "Ternary phase diagrams and composition geometry",
+        "parentId": "mt252",
+        "capabilities": [
+          "theory",
+          "formulas",
+          "examples",
+          "practice"
+        ]
+      },
+      {
+        "id": "mt252:l5:lesson",
+        "kind": "lesson",
+        "title": "Ternary phase diagrams and composition geometry",
+        "parentId": "mt252:l5",
+        "capabilities": [
+          "theory",
+          "practice"
+        ]
+      },
+      {
+        "id": "mt252:l6",
+        "kind": "topic",
+        "title": "Engineering alloy systems and phase-diagram determination",
+        "parentId": "mt252",
+        "capabilities": [
+          "theory",
+          "formulas",
+          "examples",
+          "practice"
+        ]
+      },
+      {
+        "id": "mt252:l6:lesson",
+        "kind": "lesson",
+        "title": "Engineering alloy systems and phase-diagram determination",
+        "parentId": "mt252:l6",
+        "capabilities": [
+          "theory",
+          "practice"
+        ]
+      },
+      {
+        "id": "mt253",
+        "kind": "course",
+        "title": "MT253 — Principles of Extractive Metallurgy",
+        "route": "/semester-four/mt253",
+        "capabilities": [
+          "theory",
+          "formulas",
+          "examples",
+          "practice"
+        ]
+      },
+      {
+        "id": "mt253:l1",
+        "kind": "topic",
+        "title": "Ore characterisation, extraction routes and material balances",
+        "parentId": "mt253",
+        "capabilities": [
+          "theory",
+          "formulas",
+          "examples",
+          "practice"
+        ]
+      },
+      {
+        "id": "mt253:l1:lesson",
+        "kind": "lesson",
+        "title": "Ore characterisation, extraction routes and material balances",
+        "parentId": "mt253:l1",
+        "capabilities": [
+          "theory",
+          "practice"
+        ]
+      },
+      {
+        "id": "mt253:l2",
+        "kind": "topic",
+        "title": "Liberation, size reduction and physical beneficiation",
+        "parentId": "mt253",
+        "capabilities": [
+          "theory",
+          "formulas",
+          "examples",
+          "practice"
+        ]
+      },
+      {
+        "id": "mt253:l2:lesson",
+        "kind": "lesson",
+        "title": "Liberation, size reduction and physical beneficiation",
+        "parentId": "mt253:l2",
+        "capabilities": [
+          "theory",
+          "practice"
+        ]
+      },
+      {
+        "id": "mt253:l3",
+        "kind": "topic",
+        "title": "Pyrometallurgical foundations — combustion, roasting, calcination and smelting",
+        "parentId": "mt253",
+        "capabilities": [
+          "theory",
+          "formulas",
+          "examples",
+          "practice"
+        ]
+      },
+      {
+        "id": "mt253:l3:lesson",
+        "kind": "lesson",
+        "title": "Pyrometallurgical foundations — combustion, roasting, calcination and smelting",
+        "parentId": "mt253:l3",
+        "capabilities": [
+          "theory",
+          "practice"
+        ]
+      },
+      {
+        "id": "mt253:l4",
+        "kind": "topic",
+        "title": "Major non-ferrous extraction routes — aluminium and copper",
+        "parentId": "mt253",
+        "capabilities": [
+          "theory",
+          "formulas",
+          "examples",
+          "practice"
+        ]
+      },
+      {
+        "id": "mt253:l4:lesson",
+        "kind": "lesson",
+        "title": "Major non-ferrous extraction routes — aluminium and copper",
+        "parentId": "mt253:l4",
+        "capabilities": [
+          "theory",
+          "practice"
+        ]
+      },
+      {
+        "id": "mt253:l5",
+        "kind": "topic",
+        "title": "Hydrometallurgy, solution purification and electrowinning",
+        "parentId": "mt253",
+        "capabilities": [
+          "theory",
+          "formulas",
+          "examples",
+          "practice"
+        ]
+      },
+      {
+        "id": "mt253:l5:lesson",
+        "kind": "lesson",
+        "title": "Hydrometallurgy, solution purification and electrowinning",
+        "parentId": "mt253:l5",
+        "capabilities": [
+          "theory",
+          "practice"
+        ]
+      },
+      {
+        "id": "mt253:l6",
+        "kind": "topic",
+        "title": "Nickel extraction, process selection and sustainable flowsheets",
+        "parentId": "mt253",
+        "capabilities": [
+          "theory",
+          "formulas",
+          "examples",
+          "practice"
+        ]
+      },
+      {
+        "id": "mt253:l6:lesson",
+        "kind": "lesson",
+        "title": "Nickel extraction, process selection and sustainable flowsheets",
+        "parentId": "mt253:l6",
+        "capabilities": [
+          "theory",
+          "practice"
+        ]
+      },
+      {
+        "id": "mt254",
+        "kind": "course",
+        "title": "MT254 — X-ray Diffraction & Electron Microscopy",
+        "route": "/semester-four/mt254",
+        "capabilities": [
+          "theory",
+          "formulas",
+          "examples",
+          "practice"
+        ]
+      },
+      {
+        "id": "mt254:l1",
+        "kind": "topic",
+        "title": "Crystal geometry, lattice planes and reciprocal-space foundations",
+        "parentId": "mt254",
+        "capabilities": [
+          "theory",
+          "formulas",
+          "examples",
+          "practice"
+        ]
+      },
+      {
+        "id": "mt254:l1:lesson",
+        "kind": "lesson",
+        "title": "Crystal geometry, lattice planes and reciprocal-space foundations",
+        "parentId": "mt254:l1",
+        "capabilities": [
+          "theory",
+          "practice"
+        ]
+      },
+      {
+        "id": "mt254:l2",
+        "kind": "topic",
+        "title": "X-ray production, Bragg diffraction and powder geometry",
+        "parentId": "mt254",
+        "capabilities": [
+          "theory",
+          "formulas",
+          "examples",
+          "practice"
+        ]
+      },
+      {
+        "id": "mt254:l2:lesson",
+        "kind": "lesson",
+        "title": "X-ray production, Bragg diffraction and powder geometry",
+        "parentId": "mt254:l2",
+        "capabilities": [
+          "theory",
+          "practice"
+        ]
+      },
+      {
+        "id": "mt254:l3",
+        "kind": "topic",
+        "title": "Powder diffraction, indexing and lattice parameters",
+        "parentId": "mt254",
+        "capabilities": [
+          "theory",
+          "formulas",
+          "examples",
+          "practice"
+        ]
+      },
+      {
+        "id": "mt254:l3:lesson",
+        "kind": "lesson",
+        "title": "Powder diffraction, indexing and lattice parameters",
+        "parentId": "mt254:l3",
+        "capabilities": [
+          "theory",
+          "practice"
+        ]
+      },
+      {
+        "id": "mt254:l4",
+        "kind": "topic",
+        "title": "Phase identification, peak broadening, texture and residual stress",
+        "parentId": "mt254",
+        "capabilities": [
+          "theory",
+          "formulas",
+          "examples",
+          "practice"
+        ]
+      },
+      {
+        "id": "mt254:l4:lesson",
+        "kind": "lesson",
+        "title": "Phase identification, peak broadening, texture and residual stress",
+        "parentId": "mt254:l4",
+        "capabilities": [
+          "theory",
+          "practice"
+        ]
+      },
+      {
+        "id": "mt254:l5",
+        "kind": "topic",
+        "title": "Scanning electron microscopy and microanalysis",
+        "parentId": "mt254",
+        "capabilities": [
+          "theory",
+          "formulas",
+          "examples",
+          "practice"
+        ]
+      },
+      {
+        "id": "mt254:l5:lesson",
+        "kind": "lesson",
+        "title": "Scanning electron microscopy and microanalysis",
+        "parentId": "mt254:l5",
+        "capabilities": [
+          "theory",
+          "practice"
+        ]
+      },
+      {
+        "id": "mt254:l6",
+        "kind": "topic",
+        "title": "Transmission electron microscopy and electron diffraction",
+        "parentId": "mt254",
+        "capabilities": [
+          "theory",
+          "formulas",
+          "examples",
+          "practice"
+        ]
+      },
+      {
+        "id": "mt254:l6:lesson",
+        "kind": "lesson",
+        "title": "Transmission electron microscopy and electron diffraction",
+        "parentId": "mt254:l6",
+        "capabilities": [
+          "theory",
+          "practice"
+        ]
+      },
+      {
+        "id": "mt255",
+        "kind": "course",
+        "title": "MT255 — Instrumental Methods of Analysis",
+        "route": "/semester-four/mt255",
+        "capabilities": [
+          "theory",
+          "formulas",
+          "examples",
+          "practice"
+        ]
+      },
+      {
+        "id": "mt255:l1",
+        "kind": "topic",
+        "title": "Analytical questions, calibration and measurement quality",
+        "parentId": "mt255",
+        "capabilities": [
+          "theory",
+          "formulas",
+          "examples",
+          "practice"
+        ]
+      },
+      {
+        "id": "mt255:l1:lesson",
+        "kind": "lesson",
+        "title": "Analytical questions, calibration and measurement quality",
+        "parentId": "mt255:l1",
+        "capabilities": [
+          "theory",
+          "practice"
+        ]
+      },
+      {
+        "id": "mt255:l2",
+        "kind": "topic",
+        "title": "Thermal analysis — TGA, DTA and DSC",
+        "parentId": "mt255",
+        "capabilities": [
+          "theory",
+          "formulas",
+          "examples",
+          "practice"
+        ]
+      },
+      {
+        "id": "mt255:l2:lesson",
+        "kind": "lesson",
+        "title": "Thermal analysis — TGA, DTA and DSC",
+        "parentId": "mt255:l2",
+        "capabilities": [
+          "theory",
+          "practice"
+        ]
+      },
+      {
+        "id": "mt255:l3",
+        "kind": "topic",
+        "title": "Molecular spectroscopy — infrared and ultraviolet-visible methods",
+        "parentId": "mt255",
+        "capabilities": [
+          "theory",
+          "formulas",
+          "examples",
+          "practice"
+        ]
+      },
+      {
+        "id": "mt255:l3:lesson",
+        "kind": "lesson",
+        "title": "Molecular spectroscopy — infrared and ultraviolet-visible methods",
+        "parentId": "mt255:l3",
+        "capabilities": [
+          "theory",
+          "practice"
+        ]
+      },
+      {
+        "id": "mt255:l4",
+        "kind": "topic",
+        "title": "Atomic absorption spectroscopy and elemental concentration",
+        "parentId": "mt255",
+        "capabilities": [
+          "theory",
+          "formulas",
+          "examples",
+          "practice"
+        ]
+      },
+      {
+        "id": "mt255:l4:lesson",
+        "kind": "lesson",
+        "title": "Atomic absorption spectroscopy and elemental concentration",
+        "parentId": "mt255:l4",
+        "capabilities": [
+          "theory",
+          "practice"
+        ]
+      },
+      {
+        "id": "mt255:l5",
+        "kind": "topic",
+        "title": "Surface analysis — XPS, AFM and STM",
+        "parentId": "mt255",
+        "capabilities": [
+          "theory",
+          "formulas",
+          "examples",
+          "practice"
+        ]
+      },
+      {
+        "id": "mt255:l5:lesson",
+        "kind": "lesson",
+        "title": "Surface analysis — XPS, AFM and STM",
+        "parentId": "mt255:l5",
+        "capabilities": [
+          "theory",
+          "practice"
+        ]
+      },
+      {
+        "id": "mt255:l6",
+        "kind": "topic",
+        "title": "Analytical method selection, calibration and uncertainty",
+        "parentId": "mt255",
+        "capabilities": [
+          "theory",
+          "formulas",
+          "examples",
+          "practice"
+        ]
+      },
+      {
+        "id": "mt255:l6:lesson",
+        "kind": "lesson",
+        "title": "Analytical method selection, calibration and uncertainty",
+        "parentId": "mt255:l6",
+        "capabilities": [
+          "theory",
+          "practice"
+        ]
+      },
+      {
+        "id": "mt256",
+        "kind": "course",
+        "title": "MT256 — Measurements and Control",
+        "route": "/semester-four/mt256",
+        "capabilities": [
+          "theory",
+          "formulas",
+          "examples",
+          "practice"
+        ]
+      },
+      {
+        "id": "mt256:l1",
+        "kind": "topic",
+        "title": "Measurement chains, calibration and uncertainty",
+        "parentId": "mt256",
+        "capabilities": [
+          "theory",
+          "formulas",
+          "examples",
+          "practice"
+        ]
+      },
+      {
+        "id": "mt256:l1:lesson",
+        "kind": "lesson",
+        "title": "Measurement chains, calibration and uncertainty",
+        "parentId": "mt256:l1",
+        "capabilities": [
+          "theory",
+          "practice"
+        ]
+      },
+      {
+        "id": "mt256:l2",
+        "kind": "topic",
+        "title": "Pressure and flow measurement",
+        "parentId": "mt256",
+        "capabilities": [
+          "theory",
+          "formulas",
+          "examples",
+          "practice"
+        ]
+      },
+      {
+        "id": "mt256:l2:lesson",
+        "kind": "lesson",
+        "title": "Pressure and flow measurement",
+        "parentId": "mt256:l2",
+        "capabilities": [
+          "theory",
+          "practice"
+        ]
+      },
+      {
+        "id": "mt256:l3",
+        "kind": "topic",
+        "title": "Temperature and strain measurement in metallurgical systems",
+        "parentId": "mt256",
+        "capabilities": [
+          "theory",
+          "formulas",
+          "examples",
+          "practice"
+        ]
+      },
+      {
+        "id": "mt256:l3:lesson",
+        "kind": "lesson",
+        "title": "Temperature and strain measurement in metallurgical systems",
+        "parentId": "mt256:l3",
+        "capabilities": [
+          "theory",
+          "practice"
+        ]
+      },
+      {
+        "id": "mt256:l4",
+        "kind": "topic",
+        "title": "Force, torque, load cells and process-variable measurement",
+        "parentId": "mt256",
+        "capabilities": [
+          "theory",
+          "formulas",
+          "examples",
+          "practice"
+        ]
+      },
+      {
+        "id": "mt256:l4:lesson",
+        "kind": "lesson",
+        "title": "Force, torque, load cells and process-variable measurement",
+        "parentId": "mt256:l4",
+        "capabilities": [
+          "theory",
+          "practice"
+        ]
+      },
+      {
+        "id": "mt256:l5",
+        "kind": "topic",
+        "title": "Feedback control — dynamic response and controller action",
+        "parentId": "mt256",
+        "capabilities": [
+          "theory",
+          "formulas",
+          "examples",
+          "practice"
+        ]
+      },
+      {
+        "id": "mt256:l5:lesson",
+        "kind": "lesson",
+        "title": "Feedback control — dynamic response and controller action",
+        "parentId": "mt256:l5",
+        "capabilities": [
+          "theory",
+          "practice"
+        ]
+      },
+      {
+        "id": "mt256:l6",
+        "kind": "topic",
+        "title": "Integrated process instrumentation and control-loop evaluation",
+        "parentId": "mt256",
+        "capabilities": [
+          "theory",
+          "formulas",
+          "examples",
+          "practice"
+        ]
+      },
+      {
+        "id": "mt256:l6:lesson",
+        "kind": "lesson",
+        "title": "Integrated process instrumentation and control-loop evaluation",
+        "parentId": "mt256:l6",
+        "capabilities": [
+          "theory",
+          "practice"
         ]
       }
     ],

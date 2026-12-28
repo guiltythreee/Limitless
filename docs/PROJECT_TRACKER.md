@@ -1,3 +1,140 @@
+## Latest MT251 Jakob tube-bank checkpoint — 27 December 2026
+
+- Backup branch `backup/mt251-vacuum-assertion-before-fix-20261227` preserves the pre-fix head `b09d04ed080b8b480f0ad40324816ebc0b84acbb`.
+- Corrected the stale gas-load formula-label assertion; the authored formula and generated bundle retain the canonical label `Steady chamber pressure under constant gas load`.
+- Added Jakob inline/staggered gas tube-bank pressure-drop correlations, maximum-gap-velocity selection and a five-row worked comparison. Calculated `Re_max=9.56×10³`, `Δp_inline=15.7 Pa`, `Δp_staggered=36.0 Pa` for the stated geometry and properties. The empirical ±25% scatter and omitted header/bypass losses are explicit.
+- Updated lesson source, learner JSON, regression assertions, academic review and cold-solve audit. Exact generator parity and exact-head CI are pending. No merge or production deployment.
+
+## Latest MT251 vacuum gas-load checkpoint — 27 December 2026\n\n- Backup branch `backup/mt251-vacuum-gas-load-before-20261227` preserves pre-change head `301cdd9897ce0675002ed95632ffb07eabb278af`.\n- Added chamber gas-load sources, rate-of-rise estimation, steady/transient pressure equations, and roughing/high-vacuum pump-selection constraints to MT251 Lesson 3.\n- Replaced the redundant superficial-velocity practice item with gas-load and conductance sizing: `Q_total=5.0×10⁻⁶ Pa m³ s⁻¹`, `S_eff=0.050 m³ s⁻¹`, `S_p=0.0667 m³ s⁻¹`.\n- Source and JSON bundle were updated together; exact generator parity, targeted regression and exact-head CI are pending. No merge or production deployment.\n\n# Current checkpoint — 27 December 2026 (MT251 tube-bank and convergent-divergent nozzle design)
+
+- Backed up the exact pre-change PR head `daccb14da1bab442add2f8e33eb7ee78e766feb6` as `backup/mt251-correlation-cd-nozzle-before-20261227`.
+- Replaced the supplied-coefficient-only tube-bank practice with a Zukauskas heat-transfer correlation selection for inline and staggered banks. The worked practice uses a five-row correction factor F = 0.93, Re_D = 10⁴ and Pr = Pr_s = 0.70; calculated coefficients are 87.8 W m⁻² K⁻¹ (inline) and 93.6 W m⁻² K⁻¹ (staggered). The lesson explicitly distinguishes heat-transfer correlation from pressure-drop correlation; a general tube-bank pressure-drop correlation remains open.
+- Extended the choked convergent-nozzle practice to a convergent-divergent nozzle. For A_e/A* = 2.00, the supersonic branch gives M_e = 2.197, T_e = 254.4 K, p_e = 46.97 kPa and u_e = 702.5 m s⁻¹; choked mass flow is 0.1808 kg s⁻¹. The example is ideal-gas, isentropic and ideally expanded; it excludes real nozzle losses, shocks/separation and real-gas effects.
+- Updated the canonical source tranche, generated MT251 bundle, exact assertions, cold-solve audit and consolidated academic review. Reproduced the actual parser in `build-semester-four-content.mjs`; MT251 Lesson 3 matches its learner bundle exactly across all four sections, 18 formulas, two worked examples, six exercises and checkpoint.
+- CI has not yet been validated for the final head. Do not treat this increment as complete until the exact-head Metallurgy Content Regression, Metallurgy Regression and relevant build/quality workflows are terminal.
+- Remaining MT251 depth: a general tube-bank pressure-drop correlation, detailed heat-exchanger sizing, vacuum gas load/outgassing and diffusion/ion pump selection, participating-gas radiation, real-stage efficiency and ladle-flow application. Prior transient finite-difference and ideal graphical McCabe–Thiele work remains in place.
+- No merge, export publication or production deployment.
+
+# Current checkpoint — 27 December 2026 (MT251 engineering-flow design calculations)
+
+- Backed up the pre-MT251-edit head `ebe5c9c801154a5992bb2bb7ad7cbf52f91f69dc` as `backup/mt253-mass-balance-closure-wording-before-fix-20261227` before changing lesson content.
+- Expanded MT251 Lesson 3 with the correct maximum-gap-velocity convention and limitations for tube-bank correlations, isentropic choking criteria for a convergent nozzle, and vacuum chamber evacuation plus pump/line conductance relations.
+- Replaced three low-level pipe-loss practice items with design calculations: supplied-coefficient tube-bank pressure drop (12.0 Pa), choked nozzle critical state (264.2 kPa, 416.7 K), and vacuum pump sizing. Rechecked the last arithmetic: required effective speed is 0.01535 m³ s⁻¹; with 0.020 m³ s⁻¹ line conductance, nominal pump speed is **0.0660 m³ s⁻¹ (3.96 m³ min⁻¹)**. An initial draft value was too low and was corrected in both authored source and learner bundle before validation.
+- Added the five corresponding design relations to the formula sheet. Lesson structure remains four sections, two worked examples and six exercises; generated bundle updated alongside canonical authored source.
+- The prior exact-head workflow exposed a separate MT253 regression assertion: the learner-facing lesson omitted the literal phrase “mass-balance closure” even though it taught the equation. This was corrected in the authored lesson and bundle. Exact-head validation of these latest changes is pending; do not treat this increment as validated until CI is terminal.
+- Remaining MT251 depth: tube-bank correlation selection across arrangements, nozzle mass-flow/divergent expansion, real vacuum-system gas load/outgassing and diffusion/ion pump selection, full finite-difference and heat-exchanger design, participating-gas radiation, and quantitative counter-current stage count. PR #1597 remains draft; no merge/deployment.
+
+# Current checkpoint — 27 December 2026 (MT255-P5 audit reconciliation)
+
+- Follow-up scan found two stale MT255-P5 blocker references in the consolidated audit after the data-pack correction. Updated both so the audit now records the Fe 2p/survey contradiction as resolved and retains only XPS fitting/charge-reference validation as a remaining technical check.
+- Latest audit correction commit: `ad1eebe79aefe6fa26256319a8b2be4411a5fe1f`. The preceding three commits corrected the data pack, consolidated audit and tracker. No learner-facing bundle or application code changed.
+- Workflow runs have not yet appeared for the documentation commits; do not claim exact-head CI for this correction until a terminal run is available. Backup branch `backup/mt255-p5-xps-consistency-before-fix-20261227` preserves the pre-change state.
+
+# Current checkpoint — 27 December 2026 (MT255-P5 XPS consistency correction)
+
+- Backed up the pre-change branch head `ba5414b7cbbb402c86ad01a5f6a318324f585293` as `backup/mt255-p5-xps-consistency-before-fix-20261227`.
+- Corrected the synthetic MT255-P5 high-resolution XPS cue: replaced Fe 2p at 710.8 eV, which contradicted the survey composition, with C 1s at 284.8 eV, consistent with the listed adventitious carbon. The data pack now states that survey and high-resolution cues refer to the same analysed surface regions and retains charge-referencing/background/fitting caveats.
+- Updated the consolidated academic audit and release backlog. No learner lesson, generated bundle, course ID, project count or learner record changed.
+- This is a synthetic teaching-data consistency correction, not a measured spectrum or reference-standard assignment. Exact-head documentation/content validation is required; PR #1597 remains draft and undeployed.
+
+# Current checkpoint — 27 December 2026 (MT254 stereographic practice and assessment)
+
+- Added a solved learner exercise that calculates the [101] and [111] stereographic pole coordinates using the convention established in the worked example. Kept the six-exercise contract intact by replacing the less computational texture prompt; texture remains taught and calculated in the worked example.
+- Updated the canonical MT254 source, generated JSON and regression assertion. Backup branch `backup/mt254-stereographic-practice-before-update-20261227` preserves the pre-practice head.
+- Full exact-head CI must validate the latest code-bearing commit; no merge or deployment.
+
+# Current checkpoint — 27 December 2026 (MT253 numerical-audit precision)
+
+- Rechecked the apparent MT253 Lesson 4 Hall–Héroult discrepancy against the authored inputs: 3,017 g = 3.017 kg, which rounds correctly to 3.02 kg at three significant figures. The earlier audit called this a small discrepancy; that was a false positive. Corrected the consolidated audit and left the valid lesson calculation unchanged.
+- This is an audit correction only; no learner bundle change was necessary.
+
+
+# Current checkpoint — 27 December 2026 (MT254 stereographic worked example)
+
+- Backed up the previously validated PR head `cb2daf08bd6fd5c335d801af4cbd4103f499d660` at `backup/mt254-projection-example-before-update-20261227` before editing.
+- Replaced the MT254 Lesson 4 two-reflection-only texture example with a worked stereographic construction for cubic directions [101] and [111], retaining the texture-coefficient calculation as a second part. Explicitly states upper-hemisphere convention, [001] projection axis, [100] azimuth reference and [010] positive azimuth.
+- Calculated unit-circle coordinates: [101] → (0.4142, 0); [111] → (0.3660, 0.3660). Updated the canonical lesson source and generated MT254 JSON bundle; added regression checks for the example and values.
+- Exact-head generator parity and CI must pass before treating this increment as validated. PR #1597 remains draft; no merge or deployment.
+
+# Current checkpoint — 27 December 2026 (Semester 4 remediation and exact-head validation)
+
+- PR [#1597](https://github.com/guiltythreee/Limitless/pull/1597) is open and remains draft at exact head `235bb7a881862e43b461cc87014785e80c89275a`. Latest exact-head workflow summary: 19 successful runs, 2 intentionally skipped Agent PR evidence gates, 1 cancelled workflow run, 0 failures. The cancelled Open-source tooling validation run's `build` job passed; its publish-export job was skipped. This is not a failed content/build check.
+- `Metallurgy Regression Tests` passed, including Semester 4 course sections and registration, production static-export build, MT200 Chromium acceptance, and validated export-artifact upload. The separate `Publish Metallurgy export` job was skipped. No production deployment occurred.
+- `Site Visual Quality Acceptance` passed: all five non-production exports were built, the exact-commit asset tree was verified, and the site-wide route/theme/responsive/accessibility (axe) audit passed; screenshots and the machine-readable accessibility report were uploaded.
+- `Content Processing Engine`, `P6 Learning Player Contract Types`, the Visual Guidelines Gate, site navigation, shared-study engine, Metallurgy content/question-quality checks, and the relevant discipline builds passed.
+- Manual source-to-bundle parity was checked for all 36 lessons across MT251–MT256: lesson titles, section headings and bodies, formula entries, two worked examples and six exercises per lesson match the canonical tranche sources. The repository's Semester 4 course regression also passed.
+- **MT251:** Ergun arithmetic and generated bundle corrected; expanded transport coverage includes viscous/inertial packed-bed flow, flow regimes, boundary layers, fluidisation, porous media, tube bundles, vacuum throughput, heat transfer, radiation, solidification, Knudsen/Bosanquet diffusion and counter-current cascades. Deeper design/finite-difference/radiation-gas/stage-count exercises and independent review remain.
+- **MT252:** Hume–Rothery/intermediate phases, binary/ternary diagrams, invariant reactions, commercial alloy examples and experimental phase-diagram determination expanded. Ternary tie-triangle instructor fractions are separately recorded. Status remains **needs further verification**, including provenance/reference checks.
+- **MT253:** P3 copper-matte balance closes at 2,618.31 kg; fayalite stoichiometry corrected; zinc/lead/magnesium/titanium/cadmium/nickel process coverage expanded. Remaining stoichiometry, modern-route and quantitative project gaps mean it is not ready for academic release.
+- **MT254:** Stereographic projection/pole figures, particle-size methods and D50, non-cubic indexing, Laue/rotating-crystal methods, electron optics, FIM, STM, solvus/order–disorder and TEM image/back-focal-plane/diffraction-contrast coverage expanded. Projection convention and indexing notation corrected. Actual licensed/original SEM/TEM/SAED images and deeper worked examples remain outstanding.
+- **MT255:** Hyphenated thermal methods, IR/electronic selection rules, AAS interferences, AFM/STM metrology, microscopy comparison and cross-material reverse engineering expanded. P6 now has synthetic numerical AAS/XRD/FTIR/DSC/TGA/EDS/XPS/AFM evidence across five material families. The pack is text/numerical only; no actual SEM/AFM micrographs or height maps are supplied.
+- **MT256:** Standard dynamic inputs, second-order response, pyrometric indicators, quantity meters, gauge alloys, accelerometers, humidity, servomechanisms, P&ID fault diagnosis and project datasets expanded. Synthetic P3 flow data were reconciled: Venturi 7.949 L s⁻¹, orifice 7.952 L s⁻¹, ideal Pitot velocity 1.000 m s⁻¹ (7.854 L s⁻¹ over the stated pipe). P1 calibration and P5/P6 numerical checks are separated into instructor validation. The named MATLAB/LabVIEW outcome still needs approved access and a demonstrated workflow; GNU Octave alone is not treated as equivalent.
+- Consolidated audit and project briefs/data packs are saved in `docs/METALLURGY_SEMESTER_4_ACADEMIC_REVIEW_AND_REMEDIATION.md`, `docs/METALLURGY_SEMESTER_4_ASSESSMENT_AND_PROJECT_BRIEFS.md` and `docs/METALLURGY_SEMESTER_4_PROJECT_DATA_PACK.md`. Author cold-solves and synthetic datasets are not independent academic certification or plant/experimental data.
+- Human release gates remain: admission-batch applicability confirmation, independent Metallurgical Engineering academic review, visual-asset licensing and accessibility review, and resolution of the named software outcome. Keep PR #1597 draft. **Do not merge or deploy** until those gates and the release process are explicitly cleared.
+
+# Current checkpoint — 27 December 2026 (Semester 4 academic audit persisted; MT251 correction started)
+
+- Full consolidated academic audit saved at docs/METALLURGY_SEMESTER_4_ACADEMIC_REVIEW_AND_REMEDIATION.md. It records the MT251–MT255 syllabus/lesson comparisons, detailed numerical and project-data checks, MT256 preliminary gaps, cohort applicability, evidence limitations and ordered remediation backlog.
+- MT251 Lesson 3 Ergun worked-example arithmetic corrected in the authored Markdown and generated learner-facing JSON: viscous contribution 67.5 Pa m⁻¹, total gradient 198.8 Pa m⁻¹ and 2.0 m bed drop 397.5 Pa. The tranche numerical-audit line is corrected as well.
+- The calculation correction has not yet been validated by the documented bundle generator or exact-head CI. Run the Semester Four content generator/check and course regressions before treating it as complete.
+- PR #1597 remains draft; no merge or production deployment. The independent subject review, admission-batch confirmation, visual-asset and remaining syllabus gates remain open.
+
+# Current checkpoint — 27 December 2026 (Semester 4 curriculum-quality evidence)
+
+- PR [#1597](https://github.com/guiltythreee/Limitless/pull/1597) now extends the existing Metallurgy curriculum-quality profile system; no parallel ledger, registry, assessment engine, question bank or learner-progress store was introduced.
+- Six draft profiles cover MT251–MT256. Seventeen course outcome families from the internal curriculum draft are mapped to the 36 registered lesson nodes; 36 topic-evidence records map four theory-section locators, both worked-example locators, six solved-exercise locators and each formative checkpoint per lesson.
+- The profile classifies authored topics as proposed core scope so the existing quality auditor evaluates their evidence. Scope approval, prerequisites, reference provenance, accessibility and independent review remain pending. The 17 outcome statements are internal draft outcomes, not verified admission-batch NITK outcomes.
+- Source-owned worked-example locators are mapped, but structured worked-example quality records remain empty until a subject reviewer checks and records method selection, setup, reasoning, interpretation and result-check evidence. The quality audit must retain this gap.
+- Generated Studies catalogue, capability parity matrix and curriculum-evidence catalogue are refreshed. The branch was reconciled with current `main` after confirming no overlapping changed paths; it is zero commits behind and has 40 changed files against current `main`. The exact head and check results are maintained on PR #1597.
+- Exact-head CI is running. No merge or production deployment has occurred. Keep PR #1597 draft until exact-head checks pass and independent Metallurgical Engineering review plus admission-batch syllabus/reference confirmation are complete.
+
+# Current checkpoint — 26 December 2026 (Semester 4 Metallurgy native course experience)
+
+## Visual consistency follow-up — 27 December 2026
+
+- Semester 3 and Semester 4 course cards now share the same `semester-course-card` markup, shared typography/surface/accent/hover/focus treatment and `semester-course-grid` layout.
+- Both grids use three columns on desktop, two on tablet and one on mobile. Semester 3's real progress indicator and Semester 4's contact-hours/lesson/practice metadata remain specific to their courses.
+- The dedicated Semester 4 card CSS was removed rather than maintained as a second visual system. No course data, lesson content, learner progress, routes or storage formats changed.
+- Added regression assertions that Semester 4 uses the shared card class and that Semesters 3 and 4 use the same grid.
+- Final visual implementation commit: `570efd864f0b28bf49775768b430739d8b2663a4` on PR #1597 (includes the narrower-desktop breakpoint correction). Exact-head validation is still running; visual guidelines check is in progress and general Metallurgy regression is running. Do not treat the head as fully validated yet.
+- Draft PR only; no merge or production deployment.
+
+- The Semester 4 curriculum draft covers MT251–MT256: 36 lessons, 144 teaching sections, 72 worked examples, 216 solved practice items and 36 lesson checkpoints. The separate assessment/project brief and synthetic project data pack remain draft material pending academic review.
+- Added a native course route for each Semester 4 course, using the existing lesson loader, parser, LessonView, course metadata and canonical Metallurgy Studies registration. No parallel question bank or learner-progress store was introduced.
+- Lesson schema now supports optional solved exercises and a retrieval checkpoint; solutions are collapsed by default. Six generated course bundles are reproducible from the authored Markdown tranches.
+- The programme map reuses the existing Degree Planner's canonical 2025 NITK semester plan and 78-course catalogue; no duplicate semester/course registry remains. First-year courses are Semesters 1–2, Semester 3 contains six courses including ME200 Workshop (18 credits), and Semester 4 contains MT251–MT256 (23 credits). The 2025 plan leaves PSE options unassigned to specific slots in Semesters 6–8.
+- The 2025 official curriculum classifies MT493 Cornerstone/Capstone Project under PSE; the supplied pasted list places it under Programme Core. The current 2025 official catalogue classification is retained pending confirmation of the user's admission-batch curriculum.
+- The lesson-bundle generator now ends each theory section at the formula sheet, preventing worked examples, practice keys and checkpoints from being duplicated inside the final teaching section.
+- Practice is available across the 11 content-backed Semester 3–4 courses: Semester 3 reuses the five existing course-native practice systems (MT200, WO200, MT201, MT202, MT203), while ME200 remains a catalogue-only Workshop entry until course materials exist. Semester 4 now has one question-at-a-time workspace for each of MT251–MT256, aggregating its 36 authored exercises with course-isolated browser drafts and learner-revealed model solutions; no parallel question bank or progress store was added.
+- Validation remains pending on the updated branch. Previous exact-head CI identified two integration issues: the route's shared-header contract and the generated Studies catalogue. Both have been addressed in the current draft; new CI must confirm them.
+- Status: draft only. No merge or production deployment. Academic review, syllabus-batch confirmation and licensed/created visual assets remain publication gates.
+
+---
+
+# Current checkpoint — 26 December 2026 (Semester 4 curriculum draft isolated)
+
+**Verified main at branch creation:** `ade8e5c5fb467b253e9bc4eec74635ff3ea8bcd6`.
+**Clean review branch:** `docs/metallurgy-semester-4-clean-20261226`.
+**Purpose:** preserve the Semester 4 Metallurgy curriculum draft as a clean, documentation-only change set. The earlier PR #1586 contains unrelated changes in its branch diff; this branch intentionally carries only the eight curriculum documents and this tracker entry.
+
+## Semester 4 Metallurgy authoring
+
+- Author cold-solve audit added at `docs/METALLURGY_SEMESTER_4_COLD_SOLVE_AUDIT.md`: all 216 lesson-end practice prompts independently re-derived against their authored keys; two under-specified phase-diagram prompts corrected. This remains an author self-audit, not independent academic review.
+- `docs/METALLURGY_SEMESTER_4_PROJECT_DATA_PACK.md` now supplies synthetic starter data for several previously incomplete projects. Actual licensed/created micrographs, admission-batch phase-diagram references and independent lab validation remain outstanding.
+
+- Six courses MT251–MT256 have six original lessons each: 36 lessons, 72 worked examples, 216 solved practice items and 36 lesson-end checkpoints.
+- The companion assessment/project brief adds 24 cumulative checkpoint questions and 36 detailed applied project/laboratory briefs. Total checkpoint questions: 60.
+- The curriculum blueprint records NITK course-source alignment, prerequisites, observable outcomes, a 16-week sequence, cross-course boundaries and framework-to-assessment traceability.
+- All numerical datasets in the project briefs are illustrative. They are not NITK laboratory measurements or approved laboratory procedures.
+- The documents are internal academic-review drafts. No Semester 4 lessons, assessments, routes or manifests have been published in the learner experience.
+- The existing Metallurgy course architecture is the canonical extension point: `app/courses/types.ts`, `registry.ts`, per-course manifests/entries, `app/platform/lesson-content.ts`, `course-lessons.ts`, and generated `content-index.ts`. Do not create a parallel course registry, question bank or progress store.
+- The current Semester 4 presentation list is already present in `metallurgy-source/app/semester-four-courses.ts`; it is explicitly a presentation list, not a content registry. The six courses have no native course entries or question banks yet.
+- Before learner publication: finish source-to-outcome coverage mapping against the relevant NITK admission-batch syllabus; independently review metallurgical correctness; cold-solve core exercises without reading their solutions; validate any diagrams/datasets; then integrate lesson content into the existing course engine and run source, content-index, question-quality and browser checks.
+- No learner progress, attempts, XP, storage keys, production exports or deployment changed in this documentation branch.
+
+
+---
+
 # Current verified checkpoint — 26 December 2026 (Probability progress and export merged; visual remediation in progress)
 
 **Verified main before this checkpoint:** `7a1920d9fbaeb110b0ff241bbbfe12a398228c15`. This section supersedes the earlier checkpoint below, which recorded the visual and open-source audits while they were still running.
@@ -4024,3 +4161,258 @@ Branch `claude/probability-chapter-1`. All 15 sequence 09 lessons gained an open
 - PR #1394 is superseded and remains Draft only as historical source. Its unique Guesstimation/Game Theory work is in #1436; do not merge the stale branch. The correctness handoff is preserved in `docs/MATHEMATICS_CORRECTNESS_HANDOFF_2026-12-24.md`.
 - Passing CI is not independent academic certification. A separate subject-matter review/cold-solving pass remains outstanding.
 - Remaining Mathematics work: Logical Reasoning and Combinatorics coverage gaps, plus Guesstimation method-evidence gaps. Keep these separate from the completed scoring/Jensen corrections.
+
+
+## MT254 characterization coverage remediation — 27 December 2026
+
+- Added learner-facing coverage for Laue and rotating-crystal single-crystal diffraction, tetragonal/hexagonal indexing, solvus boundaries, order–disorder and superlattice reflections, plus explicit distinctions between coherent-domain size and particle-size measurements.
+- Prior remediation already added stereographic projections/pole figures, SEM electron optics and field-ion microscopy; TEM lesson now covers objective-lens image/back-focal planes, apertures and diffraction contrast.
+- Regenerated `metallurgy-source/public/data/semester-four/mt254.json`; extended `test-semester-four-content.mjs` to assert the syllabus-critical material in source and bundle.
+- Backup branch `backup/mt254-partial-remediation-20261227` preserves the immediately preceding branch head `67776f1f5fb7831903f6c93055d5ec699f4d18a1`.
+- Exact-head generator check, content regression and full PR CI are pending. No merge or production deployment.
+
+
+## MT255 syllabus-outcome remediation — 27 December 2026
+
+- Expanded Lesson 2 with TGA–MS, TGA–FTIR and GC–MS coupling, transfer-line/retention-time considerations, calibration and signal-interpretation limits.
+- Expanded Lesson 3 with IR vibrational selection rules and UV–Vis spin/Laporte selection rules.
+- Expanded Lesson 4 with AAS deuterium/Zeeman background correction, spectral overlap, matrix-matched blanks and approximate LOD/LOQ.
+- Expanded Lesson 5 with AFM tip convolution, axis calibration, roughness statistics, STM constant-current/constant-height operation and electron-versus-scanning-probe method selection.
+- Expanded Lesson 6 and replaced MT255-P6 with a multi-material reverse-engineering investigation across metal, polymer, oxide ceramic, fibre-reinforced composite and biomedical Ti-alloy examples. Added five clearly synthetic evidence cards to the project data pack.
+- Regenerated `metallurgy-source/public/data/semester-four/mt255.json` from the six authored lesson tranches and added source/bundle/project regression assertions.
+- Backup branch `backup/mt255-before-remediation-20261227` preserves the pre-MT255-remediation head `9e0bc5bcaa9b3439895e5c757759e02bb2dc5963`.
+- Exact-head generator/content tests and full PR CI remain pending. The P5 Fe 2p versus survey-table inconsistency and independent subject review remain open. No merge or production deployment.
+
+
+## MT252 Phase Diagrams remediation — 27 December 2026
+
+- Checked the course against the official NITK MT252 outline: 48 hours split 18 h binary/solid-solution/invariant topics, 24 h ternary/isopleth/reaction/experimental-determination topics and 6 h Fe–Fe3C/commercial systems.
+- Extended Lesson 1 with Hume–Rothery criteria and limits, intermetallic/interstitial/electron compounds, line compounds and homogeneity ranges.
+- Extended Lesson 2 with congruent/incongruent melting of intermediate compounds and miscibility-gap context; Lesson 3 with multiple binary invariant points.
+- Extended Lesson 5 with ternary isopleths and four-phase invariant reactions; Lesson 6 with Cu–Zn and Al–Cu examples and experimental phase-diagram determination methods.
+- Expanded MT252-P5 and its synthetic data pack with a fixed-B:C isopleth dataset and an explicitly hypothetical ternary eutectic. These data are pedagogical surrogates, not real alloy assessments.
+- Regenerated `metallurgy-source/public/data/semester-four/mt252.json` from all six authored lesson tranches and added source/bundle/project regression assertions.
+- Backup branch `backup/mt252-before-remediation-20261227` preserves pre-MT252-remediation head `068ef31197f4cb44ac238c9d3449afaa37dcb65c`.
+- Remaining gates: source/version a real Cu–Ni reference or approved open thermodynamic database; independent review of the synthetic ternary exercise and phase-rule examples; exact-head generator/content regression and full PR CI. No merge or deployment.
+
+
+## MT256 Measurements and Control remediation — 27 December 2026
+
+- Completed the six-lesson syllabus/outcome pass against the official 42-hour MT256 outline.
+- Lesson 1 now covers zero/first/second-order models, standard step/ramp/impulse/sinusoidal test inputs, damping/overshoot/settling, tolerance versus uncertainty and a worked least-squares fit with residuals.
+- Lesson 2 now covers positive-displacement/turbine quantity meters and totalisation.
+- Lesson 3 now covers temperature scales, liquid-in-glass/bimetallic/filled-system thermometers, pyrometric cones/crayons/paints/pellets, bonded/unbonded gauges and Constantan/Karma-type alloy selection.
+- Lesson 4 now teaches liquid level, density/specific gravity, viscosity, acceleration and humidity methods. Lesson 5 now covers manual/automatic regulator modes and servomechanisms. Lesson 6 now includes P&ID tag interpretation, fault isolation, a MATLAB second-order script and a LabVIEW VI assignment specification.
+- Added P1 calibration/repeatability/hysteresis readings, P3 quantity-meter totaliser data and P6 second-order response/sensor-selection/P&ID fault data. All are explicitly synthetic.
+- Regenerated `metallurgy-source/public/data/semester-four/mt256.json` from all six source tranches and added source/bundle/project regression assertions.
+- Backup branch `backup/mt256-before-remediation-20261227` preserves pre-MT256-remediation head `5cf1579dcf2e0c58ff534ee4ca3da45f7b9ff1fe`.
+- Remaining gates: institutional MATLAB/LabVIEW access and actual VI execution, independent subject review, exact-head generator/content regression and full PR CI. No merge or deployment.
+
+
+## Latest validation checkpoint — 27 December 2026
+
+- Exact PR head: `a1565d2af28610e42184be567d7580ddceb757c7`.
+- The first Metallurgy Regression run exposed duplicate MT255 test declarations; the redundant prelude was removed. The rerun is progressing.
+- All regression steps through production static-export verification have passed, including the Semester 4 course-sections/registration check. Chromium installation, browser acceptance and validated export upload remain pending.
+- Metallurgy Content Regression Tests completed successfully. Current check summary: 14 success, 8 skipped, 15 in progress, 6 queued, 0 failures.
+- Manual source-to-generated-bundle parity check passed for all six courses; each course retains six lessons, four teaching sections per lesson, two worked examples and six solved exercises per lesson.
+- Do not mark the PR validated or merge until all exact-head checks are terminal and release gates are satisfied. No deployment.
+
+
+## MT251 Transport Phenomena remediation — 27 December 2026
+
+- Preserved the corrected Ergun worked example: viscous term 67.5 Pa m⁻¹, inertial term 131.3 Pa m⁻¹, total 198.8 Pa m⁻¹ and 2.0 m bed drop 397.5 Pa.
+- Extended Lesson 2 with Navier–Stokes (simplified incompressible Newtonian form), Couette/plane-Poiseuille/inclined-film flow, Stokes drag and laminar flat-plate boundary-layer relations.
+- Extended Lesson 3 with minimum-fluidisation force balance, Darcy porous-media law, tube-bank correlation limits, Bernoulli/pump head and power, Venturi/orifice/Pitot principles, compressible/nozzle behaviour and vacuum throughput/conductance.
+- Extended Lesson 4 with critical insulation radius, semi-infinite transient conduction/error-function solutions, finite-difference stability, Dittus–Boelter/natural-convection correlation selection, LMTD, Chvorinov and radiation shields.
+- Extended Lesson 5 with bulk-flow contribution, logarithmic mean concentration difference, Knudsen/Bosanquet diffusion and staged counter-current operation.
+- Replaced selected practice items with Stokes-drag, minimum-fluidisation, LMTD and Knudsen-diffusion calculations. Regenerated `metallurgy-source/public/data/semester-four/mt251.json`; six lessons, four sections, two worked examples and six exercises per lesson remain.
+- Backup branch `backup/mt251-before-remediation-20261227` preserves the pre-MT251-remediation head `5cf1579dcf2e0c58ff534ee4ca3da45f7b9ff1fe`.
+- Remaining depth: tube-bundle/vacuum-pump design, isentropic nozzle calculations, full finite-difference/heat-exchanger design, radiation in participating gases, quantitative counter-current stage count and ladle-flow application. Exact-head CI and independent subject review remain release gates.
+
+
+## MT251 cold-solve audit synchronization — 27 December 2026
+
+- Compared the current MT251 L1–L6 solved-practice prompts against the retained 216-question cold-solve audit after the latest transport-phenomena remediation.
+- Found and corrected four stale answer-sequence entries: L2 Stokes drag/Reynolds number; L3 minimum-fluidisation pressure gradient; L4 plane-wall heat rate and LMTD heat duty; L5 Knudsen diffusivity.
+- Corrected the old L4 exercise-1 audit value from 100 kW to 10.0 kW. Re-derived the current answer from the authored problem data; no learner-facing content changed.
+- Updated the consolidated academic review and cold-solve audit. This remains author-side verification, not independent subject review.
+
+
+## Formula-sheet rendering correction and validation — 27 December 2026
+
+- Fixed the Semester 4 generator's formula-expression normalization: it now removes backticks only when a whole formula expression is enclosed by a matching pair, preserving embedded balanced inline-code spans.
+- Regenerated all six learner bundles' formula arrays and added an all-course regression for balanced formula delimiters. Corrected MT254's D50 formula wording. Manual check: 251 formula entries, zero unbalanced expressions; all six lesson/example/exercise contracts remain intact.
+- Exact head `6eca5b875cfe6b2af3f31114980ad4ca3dabb12b` passed all 22 workflow runs to terminal state: 20 success, 2 skipped, 0 failure. Metallurgy regression/content regression, five non-production exports and repeat builds, Cloudflare asset-tree/Wrangler dry-run, site-wide route/theme/responsive/axe audit and open-source tooling validation passed.
+- Backup branch `backup/mt254-formula-parser-passing-20261227` preserves the validated source/bundle/test state. No production deployment. Independent academic review, cohort confirmation and licensed/original visual assets remain release gates.
+
+## MT253 stoichiometry remediation — 27 December 2026
+
+- Lesson 6.4 now teaches a structured mass-to-moles, balanced-reaction, limiting-reactant, excess-reagent, theoretical-yield and mass-closure workflow.
+- Added a multi-component ZnS/FeS₂ roasting worked example with 20% excess dry air and explicit ZnO, Fe₂O₃, SO₂, excess O₂ and N₂ streams. The unrounded input/output balance closes at 100.00%; the displayed 0.01 kg difference is rounding.
+- Replaced four MT253 L6 practice prompts with quantitative stoichiometry checks; synchronized the 216-item cold-solve audit and extended the existing source/bundle regression.
+- Regenerated MT253 from the six authored lesson tranches with the existing parser. The six-lesson/four-section/two-example/six-exercise contract is preserved.
+- Backup branch `backup/mt253-stoichiometry-before-20261227` preserves pre-change head `ba5414b7cbbb402c86ad01a5f6a318324f585293`.
+- Reproduced the repository generator's parsing/serialization rules in a read-only comparison: all six authored source tranches match their generated learner bundles byte-for-byte. All 257 formula entries across MT251–MT256 have balanced inline-code delimiters. Exact-head GitHub CI is still pending. This is a bounded content remediation, not independent academic approval or a claim that the full nine-hour stoichiometry scope is complete.
+
+## MT251 heat-transfer quantitative extension — 27 December 2026
+
+- Lesson 4 cylindrical refractory worked example now includes a critical insulation-radius calculation: `r_c=5.33 mm` versus a `200 mm` bare radius, so additional insulation reduces heat loss under the stated convection model.
+- Replaced the fifth solved-practice item with an explicit finite-difference stability check: `Fo=0.25`, with a maximum stable time step of `10.0 s` for the stated grid and diffusivity.
+- Regenerated the MT251 learner bundle from the six canonical lesson tranches; retained six lessons, four teaching sections per lesson, two worked examples and six exercises per lesson.
+- Added regression guards and updated the cold-solve answer row. Backup branch `backup/mt251-heat-numerics-before-20261227` preserves the pre-extension branch state.
+- Full transient temperature-field and heat-exchanger design problems remain open. Exact-head CI is pending.
+
+## MT251 counter-current extraction stage-count extension — 27 December 2026
+
+- Lesson 5 now includes the Kremser relation for ideal counter-current extraction with linear equilibrium and explicit constant-flow/dilute-solute assumptions.
+- The second worked example calculates minimum ideal stages for `E=2.0` and a 10% raffinate target: two stages leave 14.29%; three leave 6.67%, so three ideal stages are required.
+- Replaced one qualitative practice prompt with a quantitative stage-count check and updated regression/cold-solve evidence.
+- Physical stage count still depends on stage efficiency; graphical McCabe–Thiele construction and plant-specific design remain open.
+- The source preserves the six-lesson/four-section/two-example/six-exercise structure.
+
+
+## MT251 choked-nozzle mass-flow extension — 27 December 2026
+
+- Extended the existing Lesson 3 choked convergent-nozzle exercise with throat area and air gas constant, so it now calculates ideal mass flow as well as the critical throat state.
+- Results: critical pressure 264.2 kPa, critical temperature 416.7 K, ideal choked mass flow 0.1808 kg s⁻¹. Discharge coefficient, boundary-layer and real-gas effects are explicitly excluded.
+- Added the mass-flow relation to the formula sheet, regenerated the MT251 learner bundle and added regression assertions. Existing six-lesson/four-section/two-example/six-exercise contracts are unchanged.
+- A preceding exact-head regression exposed a case-sensitive assertion defect: the solution correctly began “Three”, while the test searched for lowercase “three”. The assertion now normalises case. Backup branch backup/mt251-kremser-assertion-before-fix-20261227 preserves the pre-fix head.
+- The cold-solve audit was also reconciled to the current Lesson 3 exercise order. Exact-head CI for the corrected assertion, nozzle extension and audit update is pending. No merge or production deployment.
+
+- Refreshed the MT251 Lesson 3 row in the cold-solve audit to match the current six exercises, including the 12.0 Pa tube-bank estimate, choked-nozzle throat state and 0.1808 kg s⁻¹ ideal mass flow, and vacuum effective/nominal pump speeds. The previous row contained answers for superseded exercise prompts.
+
+
+## MT251 transient heat-transfer and graphical extraction construction — 27 December 2026
+
+- Added a complete explicit finite-difference temperature-field example to Lesson 4: five nodes, 0.010 m spacing, fixed 300 °C left boundary, insulated right boundary, initially 800 °C interior, α = 5.0×10⁻⁶ m² s⁻¹ and Δt = 5.0 s. The calculation reports all node temperatures through 25 s; Fo = 0.25 and Δt_max = 10.0 s.
+- Preserved quantitative radiation practice after replacing the former radiation worked example with the transient field.
+- Added the McCabe–Thiele staircase to Lesson 5 alongside the Kremser calculation. For m = 0.50 and E = 2.0, the three ideal stages are represented by x: 10.000 → 4.667 → 2.000 → 0.667 kg m⁻³ and y: 2.333 → 1.000 → 0.333 → 0.000 kg m⁻³. Added the operating-line formula and learner plotting coordinates.
+- Added regression assertions for the transient node field, insulated-boundary update, radiation calculation, operating line and three-stage staircase. Backup branch backup/mt251-transient-mccabe-before-20261227 preserves the pre-remediation state.
+- Exact-head CI for the current implementation is running; do not treat this checkpoint as validated until all runs on the final head are terminal. No merge or production deployment.
+
+
+## MT256 quantitative outcome remediation — 27 December 2026
+
+- Lesson 1 now defines a guard-banded acceptance rule and includes a worked practice decision: a 10.03 mm result passes a 9.95–10.05 mm nominal tolerance but its 10.00–10.06 mm expanded-uncertainty interval crosses the upper limit; conformity is not demonstrated under the stated rule. The cold-solve key is synchronized.
+- Lesson 3 now includes the monochromatic Wien-approximation correction for optical pyrometry. At λ = 1.00 μm and spectral emissivity 0.80, a 1400 K brightness reading corresponds to approximately 1431 K actual surface temperature under the stated greybody approximation. The solution explicitly retains reflected-radiation and wavelength-dependent-emissivity limitations.
+- The MT256-P1 synthetic data pack already contains all increasing/decreasing triplicate readings and instructor-only regression, residual, repeatability and hysteresis results. Corrected the academic review's stale note that the table was absent.
+- Added source/bundle regression assertions and refreshed the MT256 cold-solve rows. Manual reproduction of the canonical generator parser confirms exact source/bundle parity for MT251 L4/L5 and MT256 L1/L3 at code checkpoint 828dcf6bd30ae64b729a96c0db67749889ca56ce.
+- Backup branch backup/mt256-outcome-gaps-before-20261227 preserves the pre-guard-band/pyrometer state. Exact-head CI remains required; MATLAB runtime and a real LabVIEW VI remain unverified because local licensed software/institutional apparatus are not available in repository CI. Do not claim those practical outcomes are complete.
+
+
+- MT256 Lesson 3 now adds a NIST Monograph 175 Type K high-temperature reference check: at 1000 °C, E = 41.2756 mV and local S = 38.981 μV °C⁻¹; a 41.2000 mV reading gives a local estimate of 998.1 °C. This is a local linearisation, not a full inverse-table conversion or a probe acceptance decision. The lesson directs users to the NIST inverse function, the probe's certificate and current ASTM E230/E230M requirements.
+- Backup branch backup/mt256-nist-typek-before-20261227 preserves the pre-Type-K checkpoint. Exact-head CI and independent academic review remain mandatory.
+
+
+## MT256 Type K tolerance comparison and exact-head validation — 27 December 2026
+
+- Extended MT256-P1 with a high-temperature Type K reference check: NIST Monograph 175 gives 41.2756 mV and local S = 38.981 μV °C⁻¹ at 1000 °C; the synthetic 41.2000 mV reading gives a local estimate of 998.1 °C.
+- Added the ASTM E230/E230M-23a initial tolerance comparison at 1000 °C: standard grade ±7.5 °C (greater of ±2.2 °C or 0.75%); special grade ±4.0 °C (greater of ±1.1 °C or 0.4%). These are initial tolerances for new, essentially homogeneous wire—not a guarantee for an aged/used probe. The project brief now requires students to state this limitation and check wire construction, recommended upper-temperature limit and the individual calibration certificate.
+- Exact-head validation on code checkpoint 38d809163ad357f6d80ca4cc52926d37968158e2 completed with 38 successful checks, 14 skipped, zero failures. Metallurgy Regression Tests, Metallurgy Content Regression Tests, Metallurgy question-quality, all five export builds, deterministic Metallurgy rebuild, staged asset-tree/Wrangler dry-run, site-wide route/theme/responsive/axe audit and open-source tooling validation passed.
+- The duplicate transient-field assertion was removed; the joined whole-example assertions passed. Source/bundle parity was independently reproduced for MT251 L3/L4/L5 and MT256 L1/L3. No production deployment or merge.
+- Backup branch backup/semester4-all-checks-pass-before-handoff-refresh-20261227 preserves this validated code checkpoint. The documentation refresh itself creates a new PR head; recheck exact-head CI before release decisions.
+
+
+## Final Semester 4 validation checkpoint — 27 December 2026
+
+- Validated code checkpoint: 38d809163ad357f6d80ca4cc52926d37968158e2. The atomic documentation refresh is commit c6b59b96067c0d5e3073ccdabadaebb4606a47ad; this follow-up tracker commit records the final state.
+- Exact-head validation at the code checkpoint: 38 successful checks, 14 skipped, zero failures. Metallurgy Regression Tests and the Semester 4 source/bundle checks passed; all five exact-source exports, clean Metallurgy rebuild, staged Cloudflare asset-tree/Wrangler dry-run, site-wide route/theme/responsive/axe audit and open-source tooling validation passed.
+- No merge, production Worker deployment or export publication. PR #1597 remains draft and must be rechecked against current main and current head before any release decision.
+- Remaining academic/practical gates: confirm the admission cohort and approved curriculum; obtain independent Metallurgical Engineering review; validate MATLAB in a licensed runtime and a real LabVIEW VI; obtain probe-specific high-temperature calibration evidence. MT251 still needs general tube-bank pressure-drop correlation, vacuum gas-load/pump selection, participating-gas radiation and heat-exchanger design.
+
+
+## MT251 Lesson 3 vacuum and tube-bank scope clarification — 27 December 2026
+
+- Added and checked vacuum chamber evacuation/pump sizing with finite line conductance: S_eff = 0.01535 m³ s⁻¹, nominal S_p = 0.0660 m³ s⁻¹, C = 0.020 m³ s⁻¹, for the stated 2.0 m³, 1000→100 Pa, 300 s, zero-gas-load idealisation.
+- Added the supplied-coefficient tube-bank pressure-drop relation ΔP = K_bank(ρU_max²/2), with explicit instruction that K_bank and its reference velocity must match the geometry. A general arrangement/Reynolds-dependent tube-bank pressure-drop correlation is still outstanding.
+- Clarification: the 12.0 kPa numerical worked example is Darcy–Weisbach pressure loss in a turbulent straight pipe using a supplied Darcy factor; it is not a tube-bank pressure-drop result. Added regression assertions to prevent this distinction from being lost.
+- Remaining MT251 flow gaps: measured/real vacuum gas load and outgassing, diffusion/ion pump selection, validated tube-bank pressure-drop correlations, participating-gas radiation and heat-exchanger design.
+
+
+- Final flow-scope regression checkpoint: source/bundle tests now assert the finite-line-conductance vacuum sizing values (S_eff = 0.01535 m³ s⁻¹, S_p = 0.0660 m³ s⁻¹), the supplied-coefficient tube-bank pressure-drop relation, and that the 12.0 kPa example is straight-pipe Darcy–Weisbach loss. Backup branch backup/mt251-flow-scope-checkpoint-before-trigger-20261227 preserves the pre-trigger state. Exact-head CI on the resulting commit is required.
+
+
+## MT251 Jakob tube-bank pressure-drop correction — 28 December 2026
+
+- Added arrangement-specific Jakob gas-bank friction factors for inline and staggered tube banks, using maximum-flow-area velocity, Reynolds number and number of rows. The example gives 15.7 Pa inline and 36.0 Pa staggered; the source notes approximately ±25% empirical scatter.
+- Removed the superseded supplied-coefficient-only `K_bank` shortcut from the authored lesson and generated MT251 formula sheet. Heat-transfer and pressure-drop correlations remain explicitly distinct.
+- Updated the academic review and handoff to replace the stale statement that a general tube-bank pressure-drop correlation was still outstanding.
+- Exact-head CI, generated-source parity and independent subject review remain release gates. No merge, export publication or production deployment.
+
+
+### MT251 Lesson 4 shell-and-tube preliminary design — 28 December 2026
+
+- Added 1–2 shell-and-tube LMTD correction, energy-balance closure, outside-area sizing, tube-count rounding, tube-side Darcy–Weisbach pressure-drop screening and a bounded Kern shell-side method overview to MT251 L4.
+- Worked design closes both stream duties at 62.7 kW; LMTD 42.45 K; F_T 0.9262; required area 3.19 m²; 14 tubes × 4.0 m give 3.35 m²; tube-side velocity 0.442 m s⁻¹; Re 9.24×10³; estimated tube-side Δp 1.79 kPa.
+- The lesson explicitly does not claim shell-side Δp or complete mechanical design. Baffle geometry, clearances, shell-side friction-factor data, vibration/expansion and code checks remain required for real equipment.
+- Updated the generated MT251 L4 bundle and source regression; synchronized the L4 cold-solve answer. Backup: `backup/mt251-before-heat-exchanger-design-20261228` at `474b3141893a4b1582ff288d495e2969b0cecda5`.
+- Exact-head CI is pending; keep PR #1597 draft/unmerged/undeployed. Independent academic review and cohort applicability remain release gates.
+
+
+### MT251 Lesson 4 participating-gas radiation — 28 December 2026
+
+- Added WSGG theory for participating CO₂/H₂O gas, clear spectral window, sum-to-one weights, gas emissivity, source-temperature-dependent absorptivity and net gas-to-black-wall flux.
+- Replaced the grey-surface practice item with a bounded calculation using explicitly illustrative, non-literature-fit coefficients: ε_g = 0.3082; α_g = 0.2862 at an 800 K irradiation source; net flux = 29.6 kW m⁻².
+- Added ANSYS CFX and Trivic (2004) references; the exercise does not claim a full furnace radiative-transfer solution or real fitted coefficients.
+- MT251 L4 now has 25 formulas and retains 2 examples / 6 exercises. Bundle and regression updated; cold-solve key synchronized. Backup `backup/mt251-before-wsgg-radiation-20261228` preserves head `cef80ad902d6bbc28fa93566119ea8e09d178193`.
+- Exact-head CI/generator validation pending. Keep PR #1597 draft, unmerged and undeployed.
+
+
+### MT251 extraction efficiency and ladle teeming — 28 December 2026
+
+- L5 now calculates a preliminary physical-stage count from the ideal-stage result and a supplied overall stage efficiency: 3 ideal stages / 0.70 → 5 physical stages. Clearly marked as a screening estimate; equipment-specific efficiency/hydraulic design remains required.
+- L6 now includes Torricelli ladle discharge and constant-area falling-head integration. Initial flow = 8.52×10⁻³ m³ s⁻¹, mass flow = 59.7 kg s⁻¹, drain interval = 233.5 s (3.89 min) for the stated synthetic case. Explicitly excludes changing C_d, nozzle wear/blockage, slag/vortexing and nonuniform geometry.
+- MT251 L5/L6 bundles, regression assertions and cold-solve key updated; backup `backup/mt251-before-ladle-and-stage-efficiency-20261228` at `cf8850e49e37eaba3ddb31a38410c8230f1dc392`.
+- Content work for the listed MT251 gaps is now present; independent technical review, syllabus confirmation and exact-head validation remain. Do not merge/deploy until release gates pass.
+
+
+### MT253 copper electrorefining route and anode-slime balance — 28 December 2026
+
+- Completed the conventional copper path in L4: matte converting → blister copper → fire refining/oxygen adjustment → cast impure anodes → electrorefined cathode. Added source references.
+- Expanded L5 copper electrorefining: soluble impure anode, acidified CuSO₄–H₂SO₄ electrolyte, cathode deposition, soluble impurity bleed/purification and noble/insoluble anode-slime recovery. Explicitly distinguishes electrorefining from electrowinning.
+- New Faraday/material-balance practice: 500 kg anode at 98.0 wt% Cu / 0.20 wt% Ag / 0.10 wt% Au, 15.0 kA for 24 h, 95% Cu current efficiency. Results: 405.4 kg Cu cathode; 1.00 kg Ag and 0.500 kg Au in anode; stipulated slime recoveries 0.950 kg Ag and 0.490 kg Au. The 84.6 kg Cu not represented by cathode product is not mislabelled as slime.
+- Regenerated MT253 L4/L5 bundle, added regression coverage and synchronized cold-solve key. Backup `backup/mt253-before-copper-electrorefining-20261228` preserves head `3a317c7b27f2dafbe608c517f59f678d047702be`.
+- Independent review of wider process/by-product scope and nine-hour stoichiometry syllabus remains; exact-head CI/generator validation pending.
+
+
+### MT254 relativistic SAED calibration and BCC indexing — 28 December 2026
+
+- Deepened TEM/SAED worked example with relativistic electron wavelength at 200 kV, 1.00 m camera length and two measured ring radii. Calculated d₁ = 0.2024 nm and d₂ = 0.1434 nm; ratio 1.411 is consistent with √2 for candidate BCC (110)/(200); lattice parameter estimates 0.2862 and 0.2868 nm, mean 0.2865 nm.
+- Added relativistic wavelength relation and references to current ISO 25498:2025, a relativistic electron-diffraction review and the camera-constant derivation. Added regression checks for inputs, d-spacings, indexing ratio, lattice parameter and corroboration boundary.
+- Regenerated MT254 L6 learner bundle; retained 4 sections / 2 examples / 6 exercises. Updated cold-solve key. Backup remains the earlier MT253/MT254-safe point `backup/mt253-before-copper-electrorefining-20261228` at `3a317c7b27f2dafbe608c517f59f678d047702be`.
+- Visual microscopy datasets still require licensed/original assets and accessible alternatives. Exact-head CI pending.
+
+
+### MT255-P5 XPS consistency and fitting remediation — 28 December 2026
+
+- Confirmed both synthetic survey rows close to 100 at.%: cleaned 66 Al + 24 O + 10 C; oxidised 48 Al + 45 O + 7 C. All supplied high-resolution cues (Al 2p, O 1s, C 1s) correspond to survey-detected elements; no Fe 2p component is supported.
+- Added O/Al trend calculation: cleaned 0.364; oxidised 0.938; 2.58-fold increase. The lesson explicitly avoids claiming stoichiometric Al₂O₃ from the survey ratio and distinguishes peak-position cues from raw high-resolution spectra/fitted components.
+- Corrected the XPS sensitivity-factor notation and added guidance on backgrounds, line shapes, FWHM, physically constrained components, survey consistency and conditional C 1s 284.8 eV charge referencing/differential charging.
+- Added NIST XPS Database and Caltech practical XPS fitting/charge-reference sources. Regenerated MT255 L5 bundle; retained 4 sections / 2 examples / 6 exercises; updated regression and cold-solve key.
+- Backup `backup/mt255-xps-audit-before-20261228` preserves pre-change head `aa1719e9ada26e2c27f9fe42d86d744fedab8156`. The two intended content edits were briefly written to the default branch because a branch argument was omitted; I immediately backed up that transient state and restored both main files to the exact pre-change blob SHAs. All intended edits are now on the PR branch only. No lasting main content difference.
+- Remaining MT255 work: quantitative hyphenated-method/AFM/AAS dataset validation and independent specialist review. Exact-head CI pending.
+
+
+### MT255 AFM calibration and roughness increment — 28 December 2026
+
+- Added AFM vertical-axis correction `C_z=h_std/h_meas`, profile `Ra` and `Rq` equations, and an 8-point leveled height profile tied to a 100.0 nm step standard measured as 98.0 nm.
+- Results: `C_z=1.0204`; uncorrected `Ra=1.000 nm`, `Rq=1.225 nm`; corrected `Ra=1.020 nm`, `Rq=1.250 nm`. The lesson distinguishes profile `Ra/Rq` (ISO 21920-2) from areal `Sa/Sq` (ISO 25178-2) and retains tip convolution, force deformation, filtering and lateral-calibration caveats.
+- Added ISO references and regression checks; regenerated MT255 L5 bundle. It retains 4 sections / 2 examples / 6 exercises, with 9 formula entries. Backup `backup/mt255-before-afm-calibration-20261228` preserves pre-AFM head `b591ffa0e870a709d72cbd4ddbcc360eb29db608`.
+- Remaining MT255 quantitative gap is AAS/hyphenated methods plus independent specialist review and visual-asset provenance.
+
+
+### MT255 AAS standard-addition calculation — 28 December 2026
+
+- Added standard-addition theory and a four-point synthetic Cu dataset to MT255 L4. Four 10.00 mL aliquots were brought to 25.00 mL with 0–3 mL of 10.0 mg L⁻¹ standard; absorbances 0.210, 0.290, 0.370, 0.450.
+- Linear response: `A=0.0800V_s+0.210`; x-intercept `−2.625 mL`; original digest concentration `C_x=2.625 mg L⁻¹`. Assumptions/limits (linear response, constant final volume and matrix, unresolved chemical/spectral interference) are explicit.
+- Regenerated MT255 L4 bundle, added regression assertions and updated cold-solve key. Backup `backup/mt255-before-aas-standard-addition-20261228` preserves pre-change head `f278280e6da6fbd740aa94bc788d0a6922e73ab9`.
+- Remaining MT255 work is quantitative hyphenated-method validation, independent review and visual-asset provenance.
+
+
+### MT255 quantitative hyphenated-method datasets — 28 December 2026
+
+- MT255 L2 now includes a GC–MS internal-standard calibration exercise: `A_A/A_IS=0.250C_A+0.020`, ratio 0.520, 4× dilution → 2.00 mg L⁻¹ in diluted sample and 8.00 mg L⁻¹ original.
+- Added TGA–MS CaCO₃ decomposition mass-balance exercise: 20.00 mg sample, observed 8.60 mg loss, theoretical CO₂ loss 8.79 mg, 43.0% mass loss and 97.8% apparent decomposition. Explicitly distinguishes m/z=44 species evidence from absolute gas quantification, which requires calibrated transfer/detector response.
+- Added formulae and regression assertions; regenerated MT255 L2 bundle; cold-solve key synchronized. Backup `backup/mt255-before-hyphenated-datasets-20261228` preserves head `4196ae32df5464732db0e429d16fcff61a45559d`.
+- MT255 quantitative coverage now includes XPS survey/fitting, AFM calibration/roughness, AAS standard addition, GC–MS internal standard and TGA–MS mass balance. Remaining academic gates are independent subject review and licensed/original microscopy/scanning-probe visual assets.
