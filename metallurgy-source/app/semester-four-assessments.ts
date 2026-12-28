@@ -121,7 +121,7 @@ export const SEMESTER_FOUR_MCQ: Record<string, SemesterFourMCQ> = {
   "mt253-l6-3": { options: ["15%", "10%", "115%", "30%"], correctIndex: 0 },
   "mt253-l6-4": { options: ["O₂ limiting; 80 kmol ZnO formed; 20 kmol ZnS remains.", "ZnS limiting; 100 kmol ZnO formed.", "O₂ limiting; 120 kmol ZnO formed.", "Neither is limiting; all reactants remain."], correctIndex: 0 },
   "mt253-l6-5": { options: ["Nitrogen is consumed in the roast.", "Nitrogen enters with air and exits; omitting it prevents total-mass closure.", "Nitrogen is a product of ZnS oxidation.", "Nitrogen can be ignored in every total balance."], correctIndex: 1 },
-  "mt253-l6-6": { options: ["No; total mass closure requires every metal to be recovered.", "Yes; copper recovery is always 100% when mass closes.", "No; the copper balance must equal the total mass balance.", "Yes; total mass can close while copper reports to slag, residue, dust or other streams."], correctIndex: 3 },
+  "mt253-l6-6": { options: ["No; total mass closure requires every metal to be recovered.", "Yes; copper recovery is always 100% when mass closes.", "No; the copper balance must equal the total mass balance.", "No; total mass can close while copper reports to slag, residue, dust or other streams."], correctIndex: 3 },
 
   // MT254 — X-ray Diffraction & Electron Microscopy
   "mt254-l1-1": { options: ["0.200 nm", "0.400 nm", "0.100 nm", "0.283 nm"], correctIndex: 0 },
