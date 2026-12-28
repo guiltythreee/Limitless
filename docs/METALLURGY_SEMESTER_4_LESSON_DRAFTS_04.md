@@ -296,11 +296,13 @@ where `M` is molar mass, `I` is current, `t` is time, `n` electrons per ion and 
 
 ### 4.3 Copper matte smelting and converting
 
-Copper sulfide concentrates are commonly processed by smelting to produce a copper-rich matte and a slag. The matte contains copper and iron sulfides; flux and oxygen help transfer iron into slag and sulfur into process gas. Converting oxidises remaining iron sulfide and then copper sulfide to produce blister copper. Sulfur dioxide-rich off-gas can be captured for acid production. The exact reactions and furnace arrangement vary by process.
+Copper sulfide concentrates are commonly processed by smelting to produce a copper-rich matte and a slag. The matte contains copper and iron sulfides; flux and oxygen help transfer iron into slag and sulfur into process gas. Converting oxidises remaining iron sulfide and then copper sulfide to produce blister copper. Sulfur dioxide-rich off-gas can be captured for acid production. The exact reactions and furnace arrangement vary by process. After converting, blister copper is commonly fire-refined in an anode furnace: an oxidising stage removes sulfur and other oxidisable impurities, followed by a reducing stage to adjust dissolved oxygen. The fire-refined copper is cast into impure anodes for the separate electrorefining step. In electrorefining, copper dissolves from the anode into an acidified copper-sulfate electrolyte and deposits on a cathode; soluble impurities are controlled through electrolyte purification/bleed, while noble or insoluble components can report to anode slime for by-product recovery. This completes the conventional concentrate → matte → blister copper → fire-refined anode → cathode route; the exact impurity deportment is feed- and operating-condition-dependent.
 
 A simplified reaction for converting iron sulfide is
 `2FeS+3O₂→2FeO+2SO₂`.
 Iron oxide reacts with silica flux to form iron-silicate slag. For the idealised fayalite formation used in the MT253-P3 teaching balance, the stoichiometric relation is `2FeO+SiO₂→Fe₂SiO₄`. This identifies the silica requirement for that simplified model; industrial slags are multicomponent liquids and should not be represented as a single pure compound in detailed design.
+
+**Copper refining reference:** [*Extractive Metallurgy of Copper*, §1.3.5](https://www.sciencedirect.com/book/9780128218754/extractive-metallurgy-of-copper) (fire refining and electrorefining route, anodes, cathodes, electrolyte and slime); see also the [Aalto University copper electrorefining review](https://aaltodoc.aalto.fi/bitstreams/2730dc7d-4cc2-4694-8f94-6b920be0db05/download).
 
 ### 4.4 Zinc, lead, magnesium and halide routes
 
