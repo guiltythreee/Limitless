@@ -1,25 +1,27 @@
 # Current source/export checkpoint — 28 December 2026
 
-**Main baseline at this checkpoint:** `2bc6c3fceb7e3742f59fcf569aa86fcacd6402c5` (this follow-up changes documentation only).
+**Main baseline at this checkpoint:** `2bc6c3fceb7e3742f59fcf569aa86fcacd6402c5` (this follow-up changes status documentation only).
 **Current Metallurgy source commit:** `73bb8051ca97bc8a0a7047a4eb8719845d8bc5b6` (PR #1661, merged; exact-head content CI passed 7/7).
-**Current production Worker:** `473e2997-6b74-4a0f-92a0-6ae94d2a8369`, deployed by run #52261347961 from the earlier source/export baseline `22a6736`.
+**Current Metallurgy export:** `e7bbef755181781d1ed9ab8834d473a420132c9d` (PR #1663, merged; `metallurgy/.source-commit` points to source commit `73bb8051ca97bc8a0a7047a4eb8719845d8bc5b6`; build ID `metallurgy-7c0454b9986e991934f2`).
+**Current production Worker:** `8a4bf9d2-1d35-4263-8cd9-b75087a15311`, deployed by Cloudflare run #52263095554 from main commit `19f8a959376808a9d517792eaced6d012e9216fc`.
 
 ## MT252 correction and publication state
 
 - PR #1661 corrected MT252 Lessons 2 and 6: Cu–Ni is isomorphous over its higher-temperature solidification range, but the low-temperature FCC miscibility gap must be acknowledged. The pinned an Mey/ORCHID assessment predicts 641.72 K at x_Ni≈0.5992; Turchanin et al. (2007) report 605 K at x_Ni=0.60 from a different thermodynamic assessment. Both are model predictions, not experimental measurements.
-- The lesson drafts, source learner JSON and static learner bundle were synchronized; a regression test now protects the caveat and both assessment-specific values.
-- Generated export PR #1663 is open with build ID `metallurgy-7c0454b9986e991934f2` and `metallurgy/.source-commit` set to `73bb8051ca97bc8a0a7047a4eb8719845d8bc5b6`.
-- Main's currently published `metallurgy/.source-commit` marker still points to `22a6736424700f7d5d9a7b7450f83f24cbad8661`. The new MT252 caveat is therefore **not live yet**. The other four module exports remain current against source commit `22a6736`.
-- Freshness-gated release run [#52262503353](https://github.com/guiltythreee/Limitless/actions/runs/52262503353), on source commit `73bb805`, detected Metallurgy as stale and skipped all deployment and production verification steps. It did not change the live Worker.
-- Keep export PR #1663 unmerged until the independent academic-review gate is cleared. Do not manually dispatch a deployment.
+- The lesson drafts, source learner JSON and static learner bundle were synchronized; a regression test protects the caveat and both assessment-specific values.
+- Generated export PR #1663 merged as `e7bbef755181781d1ed9ab8834d473a420132c9d`; the export freshness gate passed and the new MT252 caveat is included in the deployed static asset tree.
+- Cloudflare run #52263095554 passed the five-export freshness check, asset policy, content registry/routes, Studies/navigation interoperability, search compatibility, Worker deployment and post-deploy production smoke checks. The deployed Worker version is `8a4bf9d2-1d35-4263-8cd9-b75087a15311`.
+- The smoke verified the published module routes, Metallurgy landing and MT200 practice/paper assets, Open Source tooling assets, Bookkeys, Maths Trainer and production search. Direct MT251–MT256 route checks against this exact new Worker are being added in PR #1664; its first read-only smoke run used a historical Worker ID because the resolver selected a historical tracker entry. Do not treat that earlier read-only run as validation of the latest Worker.
+- PR #1662 carries the additional primary-source/CALPHAD academic audit. Experimental 20/40/60 wt% boundary extraction, independent pycalphad reproduction and independent Metallurgical Engineering review remain open.
+- The six Semester IV courses remain explicitly provisional for the 2025 admission cohort and must not be represented as the 2026–27 Semester IV curriculum. Deployment is not academic approval.
+- No Lectern implementation was changed.
 
-## Existing production release and process note
+## Production release note
 
-- Earlier release run [#52261347961](https://github.com/guiltythreee/Limitless/actions/runs/52261347961) successfully deployed Worker `473e2997-6b74-4a0f-92a0-6ae94d2a8369` when all five exports matched source commit `22a6736`; production smoke checks and the Live site status passed.
-- Duplicate run [#52261392175](https://github.com/guiltythreee/Limitless/actions/runs/52261392175) failed before deployment on a transient HTTP 503 fetching pinned `wasm-ld.wasm.gz`; it did not undo the successful Worker.
-- **Process exception:** the automatic release published the earlier provisional cohort before independent Metallurgical Engineering sign-off. That publication is not academic approval. Preserve the learner-facing provisional notice and do not repeat a release until the independent academic gate is explicitly cleared.
-- PR #1662 carries the primary-source/CALPHAD academic audit. Experimental 20/40/60 wt% boundary extraction, independent pycalphad reproduction and independent Metallurgical Engineering review remain open.
-- PR #1660 merged the prior release-state checkpoint. PR #1661 merged the MT252 source correction. No Lectern changes were made.
+- The first Semester IV release was deployed by run #52261347961 (Worker `473e2997-6b74-4a0f-92a0-6ae94d2a8369`).
+- The follow-up MT252 source/export update was deployed by run #52263095554 (Worker `8a4bf9d2-1d35-4263-8cd9-b75087a15311`).
+- A duplicate run #52261392175 failed before deployment while fetching the pinned offline C++ compiler asset; it did not roll back or replace either successful Worker. The later #52263095554 run fetched the same pinned assets successfully. No compiler implementation change was made.
+
 
 ---
 
