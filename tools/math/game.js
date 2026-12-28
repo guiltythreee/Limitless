@@ -1780,22 +1780,26 @@
       answerBox.value = cleaned;
       try { answerBox.setSelectionRange(Math.max(0, pos - removed), Math.max(0, pos - removed)); } catch (er) {}
     }
-    var s = MathRunState.state();
-    if (!s || s.ended || s.busy) return;
-    var res = E.checkAnswer(s.q, answerBox.value, false);
-    if (res.status === 'correct') resolve('correct', answerBox.value.trim());
+    /* Nothing is checked while typing: moving on by itself would reveal that
+       the answer is right. Right and wrong answers both need Enter. */
   });
+  function submitTyped() {
+    var s = MathRunState.state();
+    if (!s || s.ended) return;
+    var val = answerBox.value;
+    if (!val.trim()) return;
+    var res = E.checkAnswer(s.q, val, true);
+    if (res.status === 'correct') resolve('correct', val.trim());
+    else if (res.status === 'wrong') resolve('wrong', val.trim());
+    else { answerBox.classList.remove('is-shake'); void answerBox.offsetWidth; answerBox.classList.add('is-shake'); }
+  }
+  $('btn-answer-submit').addEventListener('click', function () { submitTyped(); if (!answerBox.disabled) answerBox.focus(); });
   answerBox.addEventListener('keydown', function (e) {
     var s = MathRunState.state();
     if (!s || s.ended) return;
     if (e.key === 'Enter') {
       e.preventDefault();
-      var val = answerBox.value;
-      if (!val.trim()) return;
-      var res = E.checkAnswer(s.q, val, true);
-      if (res.status === 'correct') resolve('correct', val.trim());
-      else if (res.status === 'wrong') resolve('wrong', val.trim());
-      else { answerBox.classList.remove('is-shake'); void answerBox.offsetWidth; answerBox.classList.add('is-shake'); }
+      submitTyped();
     } else if (e.key === 'Tab') {
       e.preventDefault();
       resolve(DIFFS[s.diff].skipCosts ? 'wrong' : 'skip', '');
