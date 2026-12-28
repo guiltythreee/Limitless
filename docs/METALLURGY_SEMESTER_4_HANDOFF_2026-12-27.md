@@ -1,6 +1,6 @@
 # Current source/export checkpoint — 28 December 2026
 
-**Current main:** `b656986bbc380e7ba5f2ca48bc29e67d7980aeb6`.
+**Main baseline at this checkpoint:** `2bc6c3fceb7e3742f59fcf569aa86fcacd6402c5` (this follow-up changes documentation only).
 **Current Metallurgy source commit:** `73bb8051ca97bc8a0a7047a4eb8719845d8bc5b6` (PR #1661, merged; exact-head content CI passed 7/7).
 **Current production Worker:** `473e2997-6b74-4a0f-92a0-6ae94d2a8369`, deployed by run #52261347961 from the earlier source/export baseline `22a6736`.
 
