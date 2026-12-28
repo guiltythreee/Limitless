@@ -178,12 +178,12 @@ test("Gamma-Poisson posterior prediction includes parameter uncertainty", () => 
 });
 
 test("the curated final bank covers every Probability lesson", () => {
-  assert.equal(activeQuestions.length, 617);
+  assert.equal(activeQuestions.length, 618);
   assert.equal(allQuestions.length, 665);
   assert.equal(archivedQuestions.length, 48);
-  assert.equal(new Set(activeQuestions.map(({ item }) => item.source)).size, 617);
+  assert.equal(new Set(activeQuestions.map(({ item }) => item.source)).size, 618);
   assert.equal(new Set(allQuestions.map(({ item }) => item.source)).size, 665);
-  assert.equal(activeQuestions.filter(({ item }) => !item.numericAnswer).length, 586);
+  assert.equal(activeQuestions.filter(({ item }) => !item.numericAnswer).length, 587);
   assert.equal(activeQuestions.filter(({ item }) => !!item.numericAnswer).length, 31);
   assert.equal(allQuestions.filter(({ item }) => !item.numericAnswer).length, 624);
   assert.equal(allQuestions.filter(({ item }) => !!item.numericAnswer).length, 41);
@@ -467,11 +467,11 @@ test("shrinking Uniform(0,1) intervals handle the initial support truncation", (
 
 
 test("the curated Probability bank has complete schemas and worked distractor rationales", () => {
-  assert.equal(activeQuestions.length, 617);
+  assert.equal(activeQuestions.length, 618);
   const numeric = activeQuestions.filter(({ item }) => item.numericAnswer);
   const multipleChoice = activeQuestions.filter(({ item }) => !item.numericAnswer);
   assert.equal(numeric.length, 31);
-  assert.equal(multipleChoice.length, 586);
+  assert.equal(multipleChoice.length, 587);
 
   for (const { item } of numeric) {
     assert.equal(item.options.length, 0, item.source);
