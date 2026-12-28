@@ -127,11 +127,7 @@ The ordinary lever rule applied to the wt% Ni endpoints gives **mass fractions**
 
 For state c, `f_alpha,m = (35-32)/(46-32) = 3/14`; for state d, `f_alpha,m = (35-24)/(43-24) = 11/19`. In each case `f_L,m = 1 - f_alpha,m`, and the mass-basis balance reproduces 35 wt% Ni.
 
-Convert a phase composition from mass fraction (w_{Ni}) to mole fraction using
-(x_{Ni}=(w_{Ni}/M_{Ni})/[w_{Ni}/M_{Ni}+(1-w_{Ni})/M_{Cu}]),
-with (M_{Ni}=58.6934\;\mathrm{g\,mol^{-1}}) and (M_{Cu}=63.546\;\mathrm{g\,mol^{-1}}). Convert mass phase fractions to molar phase fractions with
-(y_\alpha=(f_{\alpha,m}/\bar M_\alpha)/[(f_{\alpha,m}/\bar M_\alpha)+(f_{L,m}/\bar M_L)]),
-where (ar M_\phi=(1-x_{Ni,\phi})M_{Cu}+x_{Ni,\phi}M_{Ni}).
+Convert a phase composition from mass fraction `w_Ni` to mole fraction using `x_Ni = (w_Ni/M_Ni) / [(w_Ni/M_Ni) + (1-w_Ni)/M_Cu]`, with `M_Ni = 58.6934 g mol⁻¹` and `M_Cu = 63.546 g mol⁻¹`. Convert mass phase fractions to molar phase fractions with `y_alpha = (f_alpha,m/Mbar_alpha) / [(f_alpha,m/Mbar_alpha) + (f_L,m/Mbar_L)]`, where `Mbar_phi = (1-x_Ni,phi) M_Cu + x_Ni,phi M_Ni`.
 The mole-basis results in the table are calculated from these expressions. Do not label the wt%-basis lever-rule values as molar fractions.
 
 Bulk-composition conversion for the project alloys:
@@ -140,7 +136,7 @@ Bulk-composition conversion for the project alloys:
 | --- | ---: | ---: | ---: | ---: |
 | Mole fraction x_Ni | 0.2130 | 0.3683 | 0.4192 | 0.6189 |
 
-The 20, 40 and 60 wt% Ni project intersections must still be digitised from the DoITPoMS diagram. Record the temperature, whether each composition is wt% or mole fraction, the phase-boundary endpoint, the graph scale and the reading uncertainty. These values are not supplied by the 35 wt% teaching schematic.
+The 20, 40 and 60 wt% Ni experimental boundaries must be extracted from the primary sources identified below (Ananthasivan et al. 2009 and/or the experimental points in Turchanin et al. 2007). Record the temperature, whether each composition is wt% or mole fraction, the phase-boundary endpoint, the original figure/table, and the reported measurement or digitisation uncertainty. Do not substitute DoITPoMS or the Iowa State teaching schematic for primary experimental data.
 
 ### MT252-P2/P6 — Primary experimental phase-boundary sources and source-quality controls
 
