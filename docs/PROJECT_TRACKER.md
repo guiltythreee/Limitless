@@ -4408,3 +4408,11 @@ Branch `claude/probability-chapter-1`. All 15 sequence 09 lessons gained an open
 - Linear response: `A=0.0800V_s+0.210`; x-intercept `−2.625 mL`; original digest concentration `C_x=2.625 mg L⁻¹`. Assumptions/limits (linear response, constant final volume and matrix, unresolved chemical/spectral interference) are explicit.
 - Regenerated MT255 L4 bundle, added regression assertions and updated cold-solve key. Backup `backup/mt255-before-aas-standard-addition-20261228` preserves pre-change head `f278280e6da6fbd740aa94bc788d0a6922e73ab9`.
 - Remaining MT255 work is quantitative hyphenated-method validation, independent review and visual-asset provenance.
+
+
+### MT255 quantitative hyphenated-method datasets — 28 December 2026
+
+- MT255 L2 now includes a GC–MS internal-standard calibration exercise: `A_A/A_IS=0.250C_A+0.020`, ratio 0.520, 4× dilution → 2.00 mg L⁻¹ in diluted sample and 8.00 mg L⁻¹ original.
+- Added TGA–MS CaCO₃ decomposition mass-balance exercise: 20.00 mg sample, observed 8.60 mg loss, theoretical CO₂ loss 8.79 mg, 43.0% mass loss and 97.8% apparent decomposition. Explicitly distinguishes m/z=44 species evidence from absolute gas quantification, which requires calibrated transfer/detector response.
+- Added formulae and regression assertions; regenerated MT255 L2 bundle; cold-solve key synchronized. Backup `backup/mt255-before-hyphenated-datasets-20261228` preserves head `4196ae32df5464732db0e429d16fcff61a45559d`.
+- MT255 quantitative coverage now includes XPS survey/fitting, AFM calibration/roughness, AAS standard addition, GC–MS internal standard and TGA–MS mass balance. Remaining academic gates are independent subject review and licensed/original microscopy/scanning-probe visual assets.
