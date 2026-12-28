@@ -96,8 +96,14 @@ test("all six Semester 4 courses expose and grade all 216 MCQs in Chromium", asy
       return raw && Object.keys(JSON.parse(raw)).length === 36 &&
         Object.values(JSON.parse(raw)).every((answer) => answer.submitted === true && Number.isInteger(answer.selectedIndex));
     }, key);
-    const savedCount = await page.evaluate((storageKey) => Object.keys(JSON.parse(localStorage.getItem(storageKey))).length, key);
-    assert.equal(savedCount, 36, courseCode + " must persist all 36 graded answers");
+    const savedAnswers = await page.evaluate((storageKey) => JSON.parse(localStorage.getItem(storageKey)), key);
+    assert.equal(Object.keys(savedAnswers).length, 36, courseCode + " must persist all 36 graded answers");
+    for (let question = 0; question < 36; question += 1) {
+      const mcq = getSemesterFourMCQ(courseCode + "-l" + (Math.floor(question / 6) + 1) + "-" + (question % 6 + 1));
+      const expectedIndex = question % 2 === 0 ? mcq.correctIndex : (mcq.correctIndex + 1) % 4;
+      const questionId = courseCode + "-l" + (Math.floor(question / 6) + 1) + "-" + (question % 6 + 1);
+      assert.deepEqual(savedAnswers[questionId], { selectedIndex: expectedIndex, submitted: true }, questionId + " must persist the exact submitted selection");
+    }
   }
 
   assert.equal(correctResults, 108, "half of all 216 keyed answers must be selected correctly");
