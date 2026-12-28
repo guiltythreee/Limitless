@@ -283,7 +283,7 @@ export const rank09: Lesson[] = [
     description: "Define probability on measurable events and derive its basic consequences.",
     objective: "Define a probability space, state countable additivity precisely, and derive fundamental probability identities and continuity results.",
     body: [
-      "So far we have described what can happen. Probability attaches a number to each event to measure how likely it is. Rather than guess those numbers, a probability measure is required to satisfy three axioms that constrain every probability assignment. The rest of the subject is built on them.",
+      "A probability space is a triple (Ω, 𝓕, P): Ω is the sample space, 𝓕 is a σ-algebra of events (a collection containing Ω and closed under complements and countable unions), and P assigns a number in [0,1] to each event in 𝓕. The closure conditions ensure that the events formed by the operations used in probability remain measurable. The axioms constrain this assignment; they do not prescribe a particular model.",
       "Axiom 1 (non-negativity): P(A) ≥ 0 for every event A. Axiom 2 (normalisation): P(Ω) = 1. Axiom 3 (countable additivity): for every sequence A₁,A₂,… of pairwise disjoint events, P(⋃ₙAₙ) = ΣₙP(Aₙ). Finite additivity is the special case in which only finitely many terms are nonempty. The countable statement is the actual axiom; it is not merely an optional extension of the finite rule.",
       "Why does additivity require disjoint events? Think of probability as area on a map where Ω has area 1. Adding the areas of two regions gives the area of their union only if the regions do not overlap. Otherwise the overlap is counted twice.",
       "Even three rules prove useful facts. The complement: A and Aᶜ are mutually exclusive and together make up Ω, so P(A) + P(Aᶜ) = 1, which gives P(Aᶜ) = 1 − P(A). The impossible event has P(∅) = 0. If A ⊆ B then P(A) ≤ P(B). And every probability is at most 1.",
@@ -292,7 +292,7 @@ export const rank09: Lesson[] = [
     formulas: [
       { label: "Axiom 1", text: "P(A) ≥ 0" },
       { label: "Axiom 2", text: "P(Ω) = 1" },
-      { label: "Axiom 3", text: "A ∩ B = ∅  ⟹  P(A ∪ B) = P(A) + P(B)" },
+      { label: "Axiom 3", text: "Aᵢ ∩ Aⱼ = ∅ (i ≠ j)  ⟹  P(⋃ₙAₙ) = ΣₙP(Aₙ)" },
       { label: "Complement rule", text: "P(Aᶜ) = 1 − P(A)" },
     ],
     examples: [
