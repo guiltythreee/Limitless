@@ -5,7 +5,7 @@
 ## Current bank status
 
 - Historical catalogue: **666 questions** across 63 published lessons.
-- Current active bank: **618 questions** — 587 multiple-choice and 31 numeric-response.
+- Current active bank: **617 questions** — 586 multiple-choice and 31 numeric-response.
 - Archived for historical resolution: **48 questions** — 38 multiple-choice and 10 numeric-response.
 - An earlier 638-question active baseline was independently cold-solved before the first targeted retirement passes. Later additions have separate, scoped verification records: all 9 martingale questions, all 12 generating-functions questions, and the two latest equally-likely additions have been independently re-derived and regression-checked. This is not a claim that every current question, explanation, distractor, or learning flow has received a fresh end-to-end audit.
 - Correct answer keys are necessary but not sufficient for study readiness. This audit does not yet certify every explanation, distractor, lesson exposition, accessibility path, or cognitive-demand classification.
@@ -30,6 +30,7 @@ Twenty-two repetitive questions (three initial formula drills, one finite-suppor
 | `bayes:2` (`bayes-foundations-q1`) | Retired | A third-machine defect posterior duplicates the source-attribution calculation already retained in the two-supplier Conditional Probability example and the three-supplier Total Probability example. |
 | `gamblers-ruin:1` (`gamblers-ruin-b05`) | Retired | It is a symmetric two-state hitting-probability plug-in using the same first-step system as the retained asymmetric example at `gamblers-ruin:5); the asymmetric case is more informative. |
 | `events-operations:6` (`priority-event-01`) | Retired | A direct symmetric-difference substitution repeats the exactly-one calculation retained in `properties:1`, which requires first recovering the intersection from the union. |
+| `events-operations:7` (`priority-event-02`) | Retired | A direct three-event probability inclusion–exclusion substitution repeats the same seven-term operation as the retained count-based application at `events-operations:4` (`new-R11`). The count-based version supplies a concrete multi-set context and more diagnostic overlap-error distractors; retaining both would add no distinct method. |
 | `probability-counting:5` (`new-F32`) | Retired | It is a second two-dice stopping race where the game ends on either of two totals; the retained 7-versus-11 race covers the same first-hit ratio. |
 | `de-morgan:11` (`priority-demorgan-05`) | Retired | Counting integers divisible by neither 2 nor 3 repeats the same divisibility-complement calculation already represented by `de-morgan:1`. |
 | `de-morgan:4` (`new-W16`) | Retired | Three identical component reliabilities give a direct complement product; the retained heterogeneous sensor example uses the same rule with distinct probabilities. |
@@ -1137,4 +1138,4 @@ Current proportions are approximately **15.8% conceptual, 32.8% routine, 39.9% m
 - Retired `sample-space:3` / `new-S02`, a one-step same-number dice count that duplicated the elementary ordered-dice enumeration already represented by the retained sum-7 item. Its original key remains in the historical catalogue.
 - Added `new-SAMPLESPACE-OBSERVATION-01`, a multi-step observation-model application using a total-fill dashboard, where the event of at least two fills is recoverable and its probability is derived as 7/24, and `new-SAMPLESPACE-FIBRE-PROOF-01`, proving the necessary-and-sufficient complete-fibre criterion.
 - The active section now has **10 questions** after one retirement and two additions: the section now contains a distinct observation-modelling application and a proof-level criterion rather than another elementary dice count. The new proof and application are not a claim that the entire section or Probability curriculum is study-ready.
-- Catalogue after the additions/retirement: **666 historical**, **618 active** (587 MCQ, 31 numeric-response), and **48 archived** (38 MCQ, 10 numeric-response). This is the source-derived count at the current branch head; exact-head CI is required before treating the regression changes as validated.
+- Catalogue after the additions/retirement: **666 historical**, **617 active** (586 MCQ, 31 numeric-response), and **49 archived** (39 MCQ, 10 numeric-response). This is the source-derived count after the Event Operations redundancy retirement; exact-head CI is required before treating the regression changes as validated.
