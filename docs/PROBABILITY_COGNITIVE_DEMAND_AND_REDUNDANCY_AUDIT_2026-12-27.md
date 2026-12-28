@@ -582,14 +582,16 @@ The TRADER application was independently checked: 360 visible strings in total; 
 
 | Demand category | Count | Evidence/examples |
 |---|---:|---|
-| Conceptual understanding | 0 | No standalone conceptual item. |
-| Routine foundations | 2 | Same-suit card probability and one-red/one-blue urn selection. |
-| Multi-step reasoning | 7 | Restricted committees, exact-ace and exact-heart hands, distinct ranks, lottery matches, and ordered dice inequalities. |
-| Unfamiliar applications | 0 | No separate unfamiliar application. |
-| Proofs/counterexamples | 0 | No standalone proof/counterexample item. |
-| Mixed advanced | 0 | No mixed advanced item. |
+| Conceptual understanding | 0 | No standalone conceptual-only item. |
+| Routine foundations | 1 | One-red/one-blue urn selection, retained as the basic hypergeometric example. |
+| Multi-step reasoning | 6 | Exact-ace and exact-heart hands, distinct ranks, lottery matches, and ordered dice inequalities. |
+| Unfamiliar applications | 1 | Finite-population sample with overlapping risk flags, requiring inclusion–exclusion over dependent hit events. |
+| Proofs/counterexamples | 1 | Derivation of negative covariance of distinct inclusion indicators in a uniform fixed-size sample. |
+| Mixed advanced | 0 | No separate mixed-advanced item. |
 
-The card-hand problems are not interchangeable: they test exact category counts, rank constraints, and suit constraints under sampling without replacement.
+Retired combinations:0 (same-suit two-card draw) as a context/parameter variant of the retained two-category urn draw, and combinations:2 (restricted committee) because the same pair-exclusion structure is already worked in the lesson and repeated in Counting Principles. Both historical keys remain resolvable.
+
+The added proof establishes Cov(Iᵢ,Iⱼ)=−p(1−p)/(N−1) by conditioning on inclusion of one object; it also supports the finite-population correction in Var(X)=m p(1−p)(N−m)/(N−1). The added application was independently checked: C(30,6)=593,775, favourable samples=436,779, and probability=6933/9425≈0.7355968. The overlap of the two flags is explicitly accounted for.
 
 ### Multinomial coefficients and category counts — 7 active items
 
@@ -1060,3 +1062,14 @@ Current proportions are approximately **15.8% conceptual, 32.8% routine, 39.9% m
 - Catalogue now reconciles to **661 historical**, **617 active** (586 MCQ, 31 numeric), and **44 archived** (34 MCQ, 10 numeric).
 - Core bank now has **349** questions: 55 conceptual, 114 routine, 138 multi-step, 15 unfamiliar applications, 10 proofs/counterexamples and 17 mixed advanced (15.8%, 32.7%, 39.5%, 4.3%, 2.9%, 4.9%). This remains far from the target distribution; this local section improvement is not a readiness certification.
 - PR #1589 remains draft and unmerged. No rebase, merge, deployment, migration or production publication was initiated.
+
+
+### Finite-population sampling and combinations audit — 28 December
+- Retired two repetitive items: same-suit two-card probability (combinations:0) and restricted committee counting (combinations:2). Their stable historical keys still resolve.
+- Expanded theory with the hypergeometric law, its support, mean, indicator-covariance derivation, and finite-population variance correction.
+- Added new-CB-PROOF-01, deriving negative covariance between two distinct inclusion indicators in a fixed-size uniform sample.
+- Added new-CB-APP-01, an overlapping-risk-flag sample requiring inclusion–exclusion; independently verified probability 6933/9425.
+- Section remains at 9 active questions: 1 routine, 6 multi-step, 1 unfamiliar application, 1 proof/counterexample.
+- Catalogue now has 663 historical, 617 active (586 MCQ, 31 numeric), and 46 archived (36 MCQ, 10 numeric).
+- Core bank remains 349 questions: 55 conceptual, 113 routine, 137 multi-step, 16 unfamiliar applications, 11 proofs/counterexamples, and 17 mixed advanced (15.8%, 32.4%, 39.3%, 4.6%, 3.2%, 4.9%). This remains far from the target distribution and is not a readiness certification.
+- PR #1589 remains draft and unmerged; no rebase, merge, production publish, migration, or deployment was initiated.
