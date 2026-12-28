@@ -66,6 +66,12 @@ const routes = [
   "/linear-algebra/",
   "/linear-algebra/studies/",
   "/metallurgy/",
+  "/metallurgy/semester-four/mt251/",
+  "/metallurgy/semester-four/mt252/",
+  "/metallurgy/semester-four/mt253/",
+  "/metallurgy/semester-four/mt254/",
+  "/metallurgy/semester-four/mt255/",
+  "/metallurgy/semester-four/mt256/",
   "/metallurgy/mt200/",
   "/metallurgy/mt200/practice/",
   "/explore/",
@@ -293,6 +299,15 @@ for (const path of routes) {
     for (const marker of ["MT200 · Practice workspace", "Work through the papers", "MT200 study utilities"]) {
       assert.ok(html.includes(marker), `MT200 practice page is missing its learner-facing workspace marker: ${marker}`);
     }
+  }
+  const semesterFourCourseCode = path.match(/^\/metallurgy\/semester-four\/(mt25[1-6])\/$/)?.[1]?.toUpperCase();
+  if (semesterFourCourseCode) {
+    assert.ok(html.includes(`${semesterFourCourseCode}<!-- --> · PROGRAMME CORE`),
+      `${semesterFourCourseCode} route must render its own course identity`);
+    assert.match(html, /class="semester-four-scope-note" role="note">Provisional 2025 NITK curriculum track — awaiting independent academic review\./,
+      `${semesterFourCourseCode} route must retain its provisional 2025 cohort notice`);
+    assert.ok(html.includes("this is not the Semester 4 plan for students admitted from AY 2026–27."),
+      `${semesterFourCourseCode} route must not be presented as the 2026–27 curriculum`);
   }
   if (path === "/downloads/") {
     for (const marker of ["Downloads — Limitless", 'id="downloads-list"', 'id="downloads-search"', "downloads.mjs"]) {
