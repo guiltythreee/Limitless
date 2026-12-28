@@ -412,7 +412,7 @@ GC–MS first separates volatile or derivatised compounds in a gas chromatograph
 - DSC transition enthalpy: `ΔH = (integrated heat flow)/(sample mass)` after calibration and baseline correction.
 - Heating rate: `β = dT/dt`.
 - GC–MS internal-standard calibration: `R=A_A/A_IS=mC_A+b₀`; `C_original=DF(R−b₀)/m`.
-- Stoichiometric gas mass from a 1:1 solid decomposition: `m_gas,th=m_sample(M_gas/M_solid)`.
+- Stoichiometric gas mass for a one-to-one solid decomposition: `m_gas,th=m_sample(M_gas/M_solid)`.
 
 ### Worked example 1 — TGA mass-loss calculation
 
