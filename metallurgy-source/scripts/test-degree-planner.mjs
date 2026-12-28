@@ -42,6 +42,7 @@ assert.ok(DEGREE_COURSES.some((course) => course.category === "Programme Specifi
 assert.ok(DEGREE_COURSES.some((course) => course.category === "Minor Course"));
 assert.equal(PROGRAMME_SEMESTER_PLAN.length, 8, "the official plan must use eight actual semesters");
 assert.deepEqual(PROGRAMME_SEMESTER_PLAN.map((item) => item.semester), [1, 2, 3, 4, 5, 6, 7, 8]);
+assert.deepEqual(PROGRAMME_SEMESTER_PLAN.map((item) => item.electiveSlots ?? 0), [0, 0, 0, 0, 0, 2, 2, 3]);
 const courseByCode = new Map(DEGREE_COURSES.map((course) => [course.code, course]));
 for (const semester of PROGRAMME_SEMESTER_PLAN) {
   assert.ok(semester.courseCodes.length > 0, "Semester " + semester.semester + " must contain assigned courses");
@@ -59,7 +60,7 @@ assert.equal(semesterCredits(3), 18);
 assert.equal(semesterCredits(4), 23);
 assert.equal(semesterCredits(5), 21);
 assert.equal(semesterCredits(6), 15, "Semester 6 subtotal excludes unassigned elective slots");
-assert.equal(semesterCredits(7), 23, "Semester 7 subtotal excludes its unassigned elective slot");
+assert.equal(semesterCredits(7), 23, "Semester 7 subtotal excludes its unassigned elective slots");
 assert.equal(semesterCredits(8), 3, "Semester 8 subtotal excludes unassigned elective slots");
 assert.deepEqual(PROGRAMME_SEMESTER_PLAN.find((item) => item.semester === 3).courseCodes,
   ["ME200", "WO200", "MT200", "MT201", "MT202", "MT203"]);
