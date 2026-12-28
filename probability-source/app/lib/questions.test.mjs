@@ -43,6 +43,14 @@ test("event operations keeps the applied inclusion-exclusion item and archives i
   assert.equal(archived.item.source, "priority-event-02");
 });
 
+test("event operations keeps the misconception-focused subset-difference item and archives its numeric repeat", () => {
+  const retained = activeQuestionByKey["events-operations:8"];
+  assert.equal(retained.item.source, "priority-event-03");
+  assert.equal(activeQuestionByKey["events-operations:3"], undefined);
+  const archived = archivedQuestions.find(({ key }) => key === "events-operations:3");
+  assert.equal(archived.item.source, "new-E03");
+});
+
 test("every published Probability lesson has a non-empty assessment bank", () => {
   for (const lesson of lessons) {
     assert.ok(lesson.quiz.length > 0, lesson.id);
@@ -197,12 +205,12 @@ test("Gamma-Poisson posterior prediction includes parameter uncertainty", () => 
 });
 
 test("the curated final bank covers every Probability lesson", () => {
-  assert.equal(activeQuestions.length, 617);
+  assert.equal(activeQuestions.length, 616);
   assert.equal(allQuestions.length, 666);
   assert.equal(archivedQuestions.length, 49);
-  assert.equal(new Set(activeQuestions.map(({ item }) => item.source)).size, 617);
+  assert.equal(new Set(activeQuestions.map(({ item }) => item.source)).size, 616);
   assert.equal(new Set(allQuestions.map(({ item }) => item.source)).size, 666);
-  assert.equal(activeQuestions.filter(({ item }) => !item.numericAnswer).length, 586);
+  assert.equal(activeQuestions.filter(({ item }) => !item.numericAnswer).length, 585);
   assert.equal(activeQuestions.filter(({ item }) => !!item.numericAnswer).length, 31);
   assert.equal(allQuestions.filter(({ item }) => !item.numericAnswer).length, 625);
   assert.equal(allQuestions.filter(({ item }) => !!item.numericAnswer).length, 41);
@@ -486,11 +494,11 @@ test("shrinking Uniform(0,1) intervals handle the initial support truncation", (
 
 
 test("the curated Probability bank has complete schemas and worked distractor rationales", () => {
-  assert.equal(activeQuestions.length, 617);
+  assert.equal(activeQuestions.length, 616);
   const numeric = activeQuestions.filter(({ item }) => item.numericAnswer);
   const multipleChoice = activeQuestions.filter(({ item }) => !item.numericAnswer);
   assert.equal(numeric.length, 31);
-  assert.equal(multipleChoice.length, 586);
+  assert.equal(multipleChoice.length, 585);
 
   for (const { item } of numeric) {
     assert.equal(item.options.length, 0, item.source);
