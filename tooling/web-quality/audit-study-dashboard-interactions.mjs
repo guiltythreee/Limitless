@@ -24,7 +24,7 @@ try {
     });
     const page = await context.newPage();
     const errors = [];
-    page.on("pageerror", (error) => errors.push(error.message));
+    page.on("pageerror", (error) => errors.push(error.stack || error.message));
     try {
       await page.addInitScript(({ keys, ownKey }) => {
         for (const key of keys) {
