@@ -4374,3 +4374,11 @@ Branch `claude/probability-chapter-1`. All 15 sequence 09 lessons gained an open
 - New Faraday/material-balance practice: 500 kg anode at 98.0 wt% Cu / 0.20 wt% Ag / 0.10 wt% Au, 15.0 kA for 24 h, 95% Cu current efficiency. Results: 405.4 kg Cu cathode; 1.00 kg Ag and 0.500 kg Au in anode; stipulated slime recoveries 0.950 kg Ag and 0.490 kg Au. The 84.6 kg Cu not represented by cathode product is not mislabelled as slime.
 - Regenerated MT253 L4/L5 bundle, added regression coverage and synchronized cold-solve key. Backup `backup/mt253-before-copper-electrorefining-20261228` preserves head `3a317c7b27f2dafbe608c517f59f678d047702be`.
 - Independent review of wider process/by-product scope and nine-hour stoichiometry syllabus remains; exact-head CI/generator validation pending.
+
+
+### MT254 relativistic SAED calibration and BCC indexing — 28 December 2026
+
+- Deepened TEM/SAED worked example with relativistic electron wavelength at 200 kV, 1.00 m camera length and two measured ring radii. Calculated d₁ = 0.2024 nm and d₂ = 0.1434 nm; ratio 1.411 is consistent with √2 for candidate BCC (110)/(200); lattice parameter estimates 0.2862 and 0.2868 nm, mean 0.2865 nm.
+- Added relativistic wavelength relation and references to current ISO 25498:2025, a relativistic electron-diffraction review and the camera-constant derivation. Added regression checks for inputs, d-spacings, indexing ratio, lattice parameter and corroboration boundary.
+- Regenerated MT254 L6 learner bundle; retained 4 sections / 2 examples / 6 exercises. Updated cold-solve key. Backup remains the earlier MT253/MT254-safe point `backup/mt253-before-copper-electrorefining-20261228` at `3a317c7b27f2dafbe608c517f59f678d047702be`.
+- Visual microscopy datasets still require licensed/original assets and accessible alternatives. Exact-head CI pending.
