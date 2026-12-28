@@ -4036,7 +4036,7 @@ Branch `claude/probability-chapter-1`. All 15 sequence 09 lessons gained an open
 
 - Follow-up audit finding: MT200/WO200 paired public paper loads lacked timeout and reconnect retry. PR #1633 now implements a shared bounded loader for those routes, MT200 exam loading and paper totals; final exact-head regression, export staging, asset-tree and browser acceptance passed. No production export publication occurred.
 
-- PR #1629 final exact-head validation completed on `f383dab967a95e6e0f0d8c7eab98e424c0b7c34b`: all required checks passed; 22 routes / 132 visual cases, zero failures/serious/critical findings, four Probability/Metallurgy desktop/mobile recovery journeys passed. Independent review remains outstanding.
+- PR #1629 final exact-head validation completed on `4cb52c16c4da9c6a6b6bc9e87c8a4d04ffce92b0`: all required checks passed; five exact-source exports and repeat-build checks, isolated asset tree and Wrangler dry run, 22 routes / 132 visual cases, zero failures/serious/critical findings, all eight Probability Book 01/02 and Metallurgy MT201 reconnect/stale-response desktop/mobile journeys, and homepage profile-menu keyboard/theme persistence passed. Moderate heading-order and Quant Trading H1 warnings remain documented as non-blocking. Independent review remains outstanding; no production deployment.
 
 - PR #1633 final exact-head validation completed on `3a97efa162083146619c92bc149b23f7f5d7acb3`: Metallurgy regression, five exact-source exports, isolated asset tree, visual acceptance, tooling and Agent evidence passed. Independent review and post-merge Metallurgy export freshness remain outstanding; no deployment occurred.
 
