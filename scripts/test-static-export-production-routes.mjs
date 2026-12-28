@@ -188,14 +188,17 @@ test("production smoke verifies EPUB reader, vendor licenses and offline app-she
 
 test("read-only production smoke resolves the exact deployed Worker version from the project tracker", () => {
   assert.ok(readOnlyProductionSmokeWorkflow.includes("Resolve exact deployed Worker version from Project Tracker"));
-  assert.ok(readOnlyProductionSmokeWorkflow.includes("grep -m1 'Deployed Worker version:' docs/PROJECT_TRACKER.md"));
+  assert.ok(readOnlyProductionSmokeWorkflow.includes("sed -n '1,/^## /p' docs/PROJECT_TRACKER.md"));
+  assert.ok(readOnlyProductionSmokeWorkflow.includes("grep -m1 'Current production Worker:'"));
+  assert.ok(!readOnlyProductionSmokeWorkflow.includes("grep -m1 'Deployed Worker version:'"),
+    "historical deployment entries must never be selected as the current Worker");
   assert.ok(readOnlyProductionSmokeWorkflow.includes("grep -oE"));
   assert.ok(readOnlyProductionSmokeWorkflow.includes("steps.worker-version.outputs.worker_version_id"));
   assert.ok(!readOnlyProductionSmokeWorkflow.includes("e31fea6e-f3c8-4ad8-803e-7fdec205605f"),
     "the read-only smoke must not retain a stale hard-coded Worker version");
-  const deployedVersionLine = projectTracker.split(/\r?\n/).find(line => line.startsWith("**Deployed Worker version:** `"));
-  assert.ok(deployedVersionLine && /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i.test(deployedVersionLine),
-    "the project tracker must record a valid deployed Worker version");
+  const currentWorkerLine = projectTracker.split(/\r?\n/).find(line => line.startsWith("**Current production Worker:** \`"));
+  assert.ok(currentWorkerLine && /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i.test(currentWorkerLine),
+    "the active project-tracker checkpoint must record a valid current production Worker version");
 });
 
 test("production smoke covers all six provisional 2025 Semester IV course routes", () => {
