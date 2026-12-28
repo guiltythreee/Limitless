@@ -179,13 +179,13 @@ test("Gamma-Poisson posterior prediction includes parameter uncertainty", () => 
 
 test("the curated final bank covers every Probability lesson", () => {
   assert.equal(activeQuestions.length, 617);
-  assert.equal(allQuestions.length, 664);
-  assert.equal(archivedQuestions.length, 47);
+  assert.equal(allQuestions.length, 665);
+  assert.equal(archivedQuestions.length, 48);
   assert.equal(new Set(activeQuestions.map(({ item }) => item.source)).size, 617);
-  assert.equal(new Set(allQuestions.map(({ item }) => item.source)).size, 664);
+  assert.equal(new Set(allQuestions.map(({ item }) => item.source)).size, 665);
   assert.equal(activeQuestions.filter(({ item }) => !item.numericAnswer).length, 586);
   assert.equal(activeQuestions.filter(({ item }) => !!item.numericAnswer).length, 31);
-  assert.equal(allQuestions.filter(({ item }) => !item.numericAnswer).length, 623);
+  assert.equal(allQuestions.filter(({ item }) => !item.numericAnswer).length, 624);
   assert.equal(allQuestions.filter(({ item }) => !!item.numericAnswer).length, 41);
 });
 
@@ -467,11 +467,11 @@ test("shrinking Uniform(0,1) intervals handle the initial support truncation", (
 
 
 test("the curated Probability bank has complete schemas and worked distractor rationales", () => {
-  assert.equal(activeQuestions.length, 616);
+  assert.equal(activeQuestions.length, 617);
   const numeric = activeQuestions.filter(({ item }) => item.numericAnswer);
   const multipleChoice = activeQuestions.filter(({ item }) => !item.numericAnswer);
   assert.equal(numeric.length, 31);
-  assert.equal(multipleChoice.length, 585);
+  assert.equal(multipleChoice.length, 586);
 
   for (const { item } of numeric) {
     assert.equal(item.options.length, 0, item.source);
@@ -1507,8 +1507,9 @@ test("independent cold-solve audit covers union bounds and symmetric-difference 
 test("independent cold-solve audit covers sample spaces and equally likely elementary outcomes", () => {
   const items = new Map(allQuestions.map(({ item }) => [item.source, item]));
   const expectedKeys = {
-    E89: 0, E7: 2, "new-S01": 2, "new-S02": 0, "new-S03": 3,
-    "new-S04": 1, E2: 2, E34: 1, M42: 2
+    E89: 0, E7: 2, "new-S01": 2, "new-S03": 3,
+    "new-S04": 1, E2: 2, E34: 1, M42: 2, "new-SAMPLESPACE-OBSERVATION-01": 3,
+    "new-SAMPLESPACE-FIBRE-PROOF-01": 1
   };
   for (const [source, answer] of Object.entries(expectedKeys)) {
     assert.ok(items.has(source), source + " must remain in the active bank");
@@ -1522,6 +1523,18 @@ test("independent cold-solve audit covers sample spaces and equally likely eleme
   assert.equal(1 / 36, 1 / 36);
   assert.equal(6 / 36, 1 / 6);
   assert.equal(30 / 36, 5 / 6); // The coarse "different" event does not identify sum 7.
+  assert.equal(questionByKey["sample-space:3"].item.source, "new-S02");
+  assert.equal(archivedQuestions.some(({ key }) => key === "sample-space:3"), true);
+  assert.equal(activeQuestionByKey["sample-space:3"], undefined);
+  assert.equal(activeQuestions.some(({ item }) => item.source === "new-S02"), false);
+  const observation = items.get("new-SAMPLESPACE-OBSERVATION-01");
+  assert.equal(observation.options[observation.answer], "The result is in {2, 4, 6}.");
+  const proof = items.get("new-SAMPLESPACE-FIBRE-PROOF-01");
+  assert.equal(proof.options[proof.answer], "Every fibre T⁻¹({s}) is either contained in E or disjoint from E.");
+  assert.match(proof.explanation, /E = T⁻¹\(C\)/);
+  assert.match(proof.explanation, /constant on every fibre/);
+  assert.match(lessons.find(({ id }) => id === "sample-space").body.join(" "), /not every subset of an arbitrary infinite Ω is necessarily measurable/i);
+  assert.match(lessons.find(({ id }) => id === "sample-space").body.join(" "), /union of complete fibres/);
 });
 
 
@@ -1622,7 +1635,7 @@ test("Chapter 2 additions preserve every pre-existing question index", () => {
   assert.equal(archivedChapter2.filter((question) => question.item.numericAnswer).length, 2);
   assert.equal(archivedChapter2.filter((question) => !question.item.numericAnswer).length, 9);
   assert.equal(archivedQuestions.filter((question) => question.item.numericAnswer).length, 10);
-  assert.equal(archivedQuestions.filter((question) => !question.item.numericAnswer).length, 37);
+  assert.equal(archivedQuestions.filter((question) => !question.item.numericAnswer).length, 38);
   assert.equal(new Set(chapter2.map((question) => question.item.source)).size, 67);
   const expectedKeys = {
     "ch2-conditional-01": "conditional:19",
