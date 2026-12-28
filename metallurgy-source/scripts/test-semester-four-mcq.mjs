@@ -61,6 +61,7 @@ assert.match(workspace, /aria-live="polite"/, "grading feedback must be announce
 assert.match(workspace, /answer choices/, "the answer-choice group must have an accessible label");
 assert.doesNotMatch(workspace, /<textarea/, "Semester 4 practice must not ask learners to write solutions");
 assert.match(workspace, /mcq-practice-v1/, "MCQ answers must use a new storage key and preserve older written drafts");
+assert.doesNotMatch(workspace, /localStorage\\.removeItem/, "the MCQ workspace must not delete existing learner drafts");
 assert.match(client, /getSemesterFourMCQ/, "all lesson exercises must be wired to their MCQ answer keys");
 
 console.log("Semester 4 MCQ practice: 216 questions, four unique options each, complete keys, balanced answer positions and no written-answer input passed.");
