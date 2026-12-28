@@ -255,7 +255,7 @@ The separation factor and selectivity matter because an impurity that follows th
 
 ### 5.3 Electrowinning and electrorefining
 
-Electrowinning deposits metal from a purified solution using an applied electrical current. Electrorefining dissolves an impure anode and deposits purer metal at the cathode. Both depend on electrode reactions, current density, electrolyte composition, mass transfer, overpotential and current efficiency. Faraday's law connects charge to the theoretical amount of metal deposited.
+Electrowinning deposits metal from a purified solution using an applied electrical current. Electrorefining dissolves an impure anode and deposits purer metal at the cathode. Both depend on electrode reactions, current density, electrolyte composition, mass transfer, overpotential and current efficiency. Faraday's law connects charge to the theoretical amount of metal deposited. In copper electrorefining, fire-refined impure copper is the soluble anode and a starter sheet or permanent cathode receives copper from an acidified `CuSO₄–H₂SO₄–H₂O` electrolyte. The half-reactions are `Cu(s)→Cu²⁺+2e⁻` at the anode and `Cu²⁺+2e⁻→Cu(s)` at the cathode. Less-noble impurities such as Fe and Ni can dissolve and build up in the electrolyte; a controlled bleed/purification circuit limits their accumulation. Noble or poorly soluble constituents such as Ag and Au, together with other insoluble phases, can report to anode slime, which is processed as a secondary resource. Do not assign all anode impurities to slime: impurity deportment depends on composition, potential, electrolyte chemistry and operating conditions. In electrowinning, by contrast, metal is deposited from a purified leach solution using an insoluble or otherwise non-dissolving anode.
 
 For a metal ion `M^{z+}`, the cathode reaction is `M^{z+}+ze⁻→M`. The actual deposited mass is
 `m=ηMIt/(zF)`.
@@ -276,6 +276,10 @@ Water balance, reagent recycle, impurity build-up, residue stability and effluen
 - Faraday's law: `m=ηMIt/(zF)`.
 - Charge: `Q=It`.
 - Cadmium cementation by zinc: `Cd²⁺+Zn→Cd+Zn²⁺`.
+- Copper electrorefining anode reaction: `Cu(s)→Cu²⁺+2e⁻`.
+- Copper electrorefining cathode reaction: `Cu²⁺+2e⁻→Cu(s)`.
+- Copper cathode mass from Faraday's law: `m_Cu=ηM_CuIt/(2F)`.
+- Anode-slime by-product recovery: `m_{Ag,slime}=R_{Ag,slime}w_{Ag}m_{anode}` (and analogously for Au).
 
 ### Worked example 1 — Copper leach and pregnant-solution concentration
 
@@ -316,14 +320,16 @@ The result estimates deposited mass. It does not calculate energy use because ce
 3. **Leach extraction is 90% and downstream recovery is 95%. Find overall recovery.**  
    `R=0.90×0.95=0.855=85.5%`.
 
-4. **What is the difference between electrowinning and electrorefining?**  
-   Electrowinning deposits metal from solution; electrorefining dissolves an impure metal anode and deposits purified metal.
+4. **A copper refinery treats a `500 kg` fire-refined anode containing `98.0 wt% Cu`, `0.20 wt% Ag` and `0.10 wt% Au`. A cell operates at `I=15.0 kA` for `t=24.0 h` with copper current efficiency `η=95%`. Use `M_Cu=63.546 g mol⁻¹`, `F=96485 C mol⁻¹` and the cathode reaction `Cu²⁺+2e⁻→Cu`. For this material-balance exercise, assume `95%` of the anode Ag and `98%` of the anode Au report to collected anode slime. Calculate cathode copper deposited, Ag and Au in the anode feed, Ag and Au recovered to slime, and copper in the anode feed not represented by cathode product during this operating period. Explain why this is electrorefining, not electrowinning.**  
+   Copper in the anode feed is `0.980×500=490 kg`. Faraday's law gives `m_Cu=ηM_CuIt/(2F)=0.95(0.063546)(15,000)(24×3600)/(2×96,485)=405.4 kg` deposited at the cathode. The anode contains `0.0020×500=1.00 kg Ag` and `0.0010×500=0.500 kg Au`; the stipulated slime recoveries are `0.95×1.00=0.950 kg Ag` and `0.98×0.500=0.490 kg Au`. The copper inventory not represented by cathode product in this time window is `490−405.4=84.6 kg`. Do not assign all of this difference to slime: copper may remain in the anode butt, slime, electrolyte or bleed/recycle streams, and the stated data do not close those individual streams. This is electrorefining because an impure copper anode dissolves and copper deposits on a cathode; electrowinning instead deposits copper from a purified leach solution using a non-dissolving anode.
 
 5. **Why is purification required before electrowinning?**  
    Dissolved impurities can co-deposit, contaminate cathode metal or interfere with electrolyte and electrode behaviour.
 
 6. **Name two environmental streams that a hydrometallurgical flowsheet must manage.**  
    Leach residue/tailings and spent or impurity-bearing aqueous effluent are two examples.
+
+**Copper electrorefining references:** [*Extractive Metallurgy of Copper*, §1.3.5](https://www.sciencedirect.com/book/9780128218754/extractive-metallurgy-of-copper); [Aalto University, *Copper Electrorefining*](https://aaltodoc.aalto.fi/bitstreams/2730dc7d-4cc2-4694-8f94-6b920be0db05/download), for anode/cathode reactions, acidified sulfate electrolyte and impurity deportment; and the [U.S. EPA primary copper refining process document](https://nepis.epa.gov/Exe/ZyPURL.cgi?Dockey=P100Q76G.TXT), for electrolyte bleed and slime/by-product streams.
 
 ### Checkpoint
 
