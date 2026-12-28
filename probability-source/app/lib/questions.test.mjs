@@ -1532,10 +1532,12 @@ test("independent cold-solve audit covers sample spaces and equally likely eleme
   assert.equal(observation.options[0], "The event that venue 1 fills is determined by T and has probability 1/2.");
   assert.equal(1 / 8 + 1 / 12 + 1 / 24 + 1 / 24, 7 / 24);
   assert.equal(7 / 24, 0.2916666666666667);
-  // Venue identity is lost: the T=1 fibre contains 100, 010 and 001.
-  assert.equal(1 + 0 + 0, 1);
-  assert.equal(0 + 1 + 0, 1);
-  assert.equal(0 + 0 + 1, 1);
+  // The T=1 fibre contains 100, 010 and 001, but venue-1 membership differs.
+  const totalFilled = (pattern) => pattern.reduce((sum, value) => sum + value, 0);
+  assert.equal(totalFilled([1, 0, 0]), 1);
+  assert.equal(totalFilled([0, 1, 0]), 1);
+  assert.equal(totalFilled([0, 0, 1]), 1);
+  assert.notEqual([1, 0, 0][0], [0, 1, 0][0]);
   const proof = items.get("new-SAMPLESPACE-FIBRE-PROOF-01");
   assert.equal(proof.options[proof.answer], "Every fibre T⁻¹({s}) is either contained in E or disjoint from E.");
   assert.match(proof.explanation, /E = T⁻¹\(C\)/);
