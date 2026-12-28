@@ -1230,14 +1230,14 @@ test("independent cold-solve audit covers combinations and finite-population sam
     E66: 2, M8: 0, M32: 3, M33: 0, M37: 2, "new-CB2": 0, "new-CB3": 2,
     "new-CB-PROOF-01": 2, "new-CB-APP-01": 2
   };
-  const combinationLesson = lessons.find(({ id }) => id === "combinations");
-  assert.ok(combinationLesson.body.some((paragraph) => paragraph.includes("hypergeometric distribution")));
-  assert.ok(combinationLesson.body.some((paragraph) => paragraph.includes("finite-population correction")));
-  assert.ok(combinationLesson.formulas.some(({ label }) => label === "Hypergeometric variance"));
   for (const [source, answer] of Object.entries(expectedKeys)) {
     assert.ok(items.has(source), source + " must remain in the active bank");
     assert.equal(items.get(source).answer, answer, source + " independently derived answer");
   }
+  const combinationLesson = lessons.find(({ id }) => id === "combinations");
+  assert.ok(combinationLesson.body.some((paragraph) => paragraph.includes("hypergeometric distribution")));
+  assert.ok(combinationLesson.body.some((paragraph) => paragraph.includes("finite-population correction")));
+  assert.ok(combinationLesson.formulas.some(({ label }) => label === "Hypergeometric variance"));
   for (const [key, source] of [["combinations:0", "E67"], ["combinations:2", "new-CB1"]]) {
     assert.equal(retiredQuestionKeys.has(key), true);
     assert.equal(questionByKey[key].item.source, source);
