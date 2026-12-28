@@ -46,7 +46,7 @@ When a species diffuses through a moving mixture, total molar flux includes both
 
 In very small pores, the molecular mean free path can become comparable to pore radius and molecule–wall collisions dominate. This is Knudsen diffusion. For a cylindrical pore of radius `r_p`, `D_K=(2/3)r_p√(8RT/(πM_A))`; when molecular and Knudsen resistances act in series, a common Bosanquet approximation is `1/D_eff=1/D_AB+1/D_K`. Use consistent SI units and distinguish pore diffusivity from effective diffusivity in a tortuous porous solid.
 
-Many metallurgical separations are staged. In a counter-current cascade for leaching or extraction, fresh solvent contacts the most depleted solid/raffinate while the richest feed contacts the most loaded solvent, maintaining a driving force along the equipment. An ideal-stage calculation combines an equilibrium relation with an operating line; the number of theoretical stages is found by stepping between the two relations (the graphical McCabe–Thiele construction for suitable systems). Real stages have finite efficiency, so theoretical stage count is not automatically the number of physical vessels.
+Many metallurgical separations are staged. In a counter-current cascade for leaching or extraction, fresh solvent contacts the most depleted solid/raffinate while the richest feed contacts the most loaded solvent, maintaining a driving force along the equipment. An ideal-stage calculation combines an equilibrium relation with an operating line; the number of theoretical stages is found by stepping between the two relations (the graphical McCabe–Thiele construction for suitable systems). Real stages have finite efficiency, so theoretical stage count is not automatically the number of physical vessels. For a first screening estimate, an overall stage efficiency `E_o=N_ideal/N_actual` gives `N_actual≈ceil(N_ideal/E_o)`. This ratio assumes a representative overall efficiency and is only a preliminary count: individual stage efficiencies vary with flow rate, phase dispersion, contact area, mixing, residence time and hydraulic regime. A final contactor design requires equipment-specific efficiency data or a validated mass-transfer model.
 
 At a gas–liquid or liquid–solid interface, chemical reaction and transport may occur in series. A reaction can be fast while the overall rate is limited by transport to the interface; alternatively, slow surface kinetics may dominate. In casting, solute is redistributed by both diffusion and fluid flow. The appropriate model depends on whether the liquid is mixed, whether the solid can back-diffuse, and how quickly the interface advances.
 
@@ -65,6 +65,7 @@ At a gas–liquid or liquid–solid interface, chemical reaction and transport m
 - Bosanquet approximation: `1/D_eff=1/D_AB+1/D_K`.
 - Kremser relation for ideal counter-current extraction stages with linear equilibrium: `x_N/x₀=(E−1)/(E^{N+1}−1)=1/(1+E+⋯+E^N)`, where E=mV/L.
 - Counter-current extraction operating line: y_{n+1}=(L/V)(x_n−x_N).
+- Overall stage efficiency (preliminary count): `E_o=N_ideal/N_actual`; `N_actual≈ceil(N_ideal/E_o)`.
 
 ### Worked example 1 — Steady diffusion through a solid layer
 
@@ -123,8 +124,8 @@ The three horizontal/vertical steps are the three ideal stages. Plot `y=0.50x` a
 4. **If diffusivity increases by a factor of four at fixed time, how does the characteristic diffusion distance change?**  
    It doubles because `ℓ∝√D`.
 
-5. **For a counter-current extraction cascade with `E=2.0`, fresh solute-free solvent and a linear equilibrium relation, does a target raffinate ratio `x_N/x₀≤0.10` require two or three ideal stages?**  
-   Two stages give `x₂/x₀=1/7=0.1429`, which fails. Three give `x₃/x₀=1/15=0.0667`, which meets the target.
+5. **For a counter-current extraction cascade with `E=2.0`, fresh solute-free solvent, a linear equilibrium relation and a target `x_N/x₀≤0.10`, determine the minimum ideal stages. If the estimated overall stage efficiency is `E_o=0.70`, estimate the preliminary number of physical stages.**  
+   Two ideal stages give `x₂/x₀=1/7=0.1429`, which fails. Three give `x₃/x₀=1/15=0.0667`, which meets the target, so `N_ideal=3`. The preliminary physical count is `N_actual≈ceil(3/0.70)=ceil(4.286)=5 stages`. This is a screening estimate only; verify the efficiency at the design loading and with the selected contactor, since individual stage efficiencies and hydraulic limits are not uniform.
 
 6. **Estimate Knudsen diffusivity for a gas of molar mass `0.028 kg mol⁻¹` in a pore of radius `1.0 μm` at `1000 K`. Use `R=8.314 J mol⁻¹ K⁻¹`.**  
    `D_K=(2/3)(1.0×10⁻⁶)√[8(8.314)(1000)/(π×0.028)]≈5.8×10⁻⁴ m² s⁻¹`. This is a pore-scale estimate; tortuosity and porosity affect effective diffusivity.
