@@ -4331,3 +4331,11 @@ Branch `claude/probability-chapter-1`. All 15 sequence 09 lessons gained an open
 
 
 - Final flow-scope regression checkpoint: source/bundle tests now assert the finite-line-conductance vacuum sizing values (S_eff = 0.01535 m³ s⁻¹, S_p = 0.0660 m³ s⁻¹), the supplied-coefficient tube-bank pressure-drop relation, and that the 12.0 kPa example is straight-pipe Darcy–Weisbach loss. Backup branch backup/mt251-flow-scope-checkpoint-before-trigger-20261227 preserves the pre-trigger state. Exact-head CI on the resulting commit is required.
+
+
+## MT251 Jakob tube-bank pressure-drop correction — 28 December 2026
+
+- Added arrangement-specific Jakob gas-bank friction factors for inline and staggered tube banks, using maximum-flow-area velocity, Reynolds number and number of rows. The example gives 15.7 Pa inline and 36.0 Pa staggered; the source notes approximately ±25% empirical scatter.
+- Removed the superseded supplied-coefficient-only `K_bank` shortcut from the authored lesson and generated MT251 formula sheet. Heat-transfer and pressure-drop correlations remain explicitly distinct.
+- Updated the academic review and handoff to replace the stale statement that a general tube-bank pressure-drop correlation was still outstanding.
+- Exact-head CI, generated-source parity and independent subject review remain release gates. No merge, export publication or production deployment.
