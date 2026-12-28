@@ -1073,3 +1073,9 @@ Current proportions are approximately **15.8% conceptual, 32.8% routine, 39.9% m
 - Catalogue now has 663 historical, 617 active (586 MCQ, 31 numeric), and 46 archived (36 MCQ, 10 numeric).
 - Core bank remains 349 questions: 55 conceptual, 113 routine, 137 multi-step, 16 unfamiliar applications, 11 proofs/counterexamples, and 17 mixed advanced (15.8%, 32.4%, 39.3%, 4.6%, 3.2%, 4.9%). This remains far from the target distribution and is not a readiness certification.
 - PR #1589 remains draft and unmerged; no rebase, merge, production publish, migration, or deployment was initiated.
+
+
+### Exact-head verification snapshot — 28 December
+- Latest PR head after the theory/formula and regression-test refinements: 3ad0d323b89eef79ebefc067342360c433ff89a8.
+- Build Probability is in progress. The remaining substantive pull-request checks are queued or pending; the evidence gate is skipped. No exact-head CI pass is claimed.
+- Branch comparison: 456 commits ahead and 55 behind main (diverged). The PR remains draft and unmerged; no rebase, merge, deployment, migration, or production publication was initiated.
