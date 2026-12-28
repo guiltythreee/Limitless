@@ -1228,12 +1228,12 @@ test("independent cold-solve audit covers combinations and finite-population sam
   const items = new Map(allQuestions.map(({ item }) => [item.source, item]));
   const expectedKeys = {
     E66: 2, M8: 0, M32: 3, M33: 0, M37: 2, "new-CB2": 0, "new-CB3": 2,
+    "new-CB-PROOF-01": 2, "new-CB-APP-01": 2
+  };
   const combinationLesson = lessons.find(({ id }) => id === "combinations");
   assert.ok(combinationLesson.body.some((paragraph) => paragraph.includes("hypergeometric distribution")));
   assert.ok(combinationLesson.body.some((paragraph) => paragraph.includes("finite-population correction")));
   assert.ok(combinationLesson.formulas.some(({ label }) => label === "Hypergeometric variance"));
-    "new-CB-PROOF-01": 2, "new-CB-APP-01": 2
-  };
   for (const [source, answer] of Object.entries(expectedKeys)) {
     assert.ok(items.has(source), source + " must remain in the active bank");
     assert.equal(items.get(source).answer, answer, source + " independently derived answer");
