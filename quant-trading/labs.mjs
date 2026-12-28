@@ -135,10 +135,10 @@ export const QUANT_TOPIC_LABS = {
       "Price a European call with S = 100, K = 100, r = 5%, σ = 20%, T = 1 by plain Monte Carlo with 200,000 draws. The exact Black–Scholes price is 10.4506.",
       "Repeat with antithetic variates (use Z and −Z).",
       "Add a control variate using S_T, whose expectation S·e^{rT} is known.",
-      "For K = 180 compare plain sampling with importance sampling that shifts the mean of Z.",
+      "For K = 180 compare plain sampling with a proposal Z = 2.2 + ε, ε ~ N(0,1). Weight each payoff by φ(Z)/φ(Z−2.2) = exp(−2.2Z + 2.2²/2); report the weighted estimate, standard error, likelihood-weight effective sample size, maximum weight and selected weight quantiles.",
       "Report mean, standard error and RMSE for each method in one table."
     ],
-    check: "All estimates should be within about three standard errors of 10.4506. Antithetic sampling should roughly halve the standard error here (about 0.033 down to about 0.016 at this sample size); the control variate should do better still; importance sampling helps most for deep out-of-the-money strikes."
+    check: "For the at-the-money K=100 case, the plain, antithetic and control-variate estimates should be statistically compatible with 10.4506 at roughly three reported standard errors; antithetic sampling should roughly halve the standard error here (about 0.033 down to about 0.016), with the control variate doing better still. Evaluate the K=180 importance-sampling estimate against its own deep-out-of-the-money Black–Scholes benchmark (about 0.02864), not against the at-the-money price. A lower standard error must be reported alongside likelihood-weight concentration diagnostics."
   }],
   "stochastic-calculus": [{
     title: "Four worked derivations with answers",
@@ -276,6 +276,32 @@ export const QUANT_TOPIC_LABS = {
       "Make a fraction of the order flow informed, so that fills are followed by a price move against you. Report how much spread you need to break even."
     ],
     check: "Reservation price 99.6 and total spread about 1.69. The inventory-skewed maker should show clearly lower inventory variance, at similar or slightly lower mean profit."
+  }, {
+    title: "Options quotes and expiry-bucket risk",
+    solutionKey: "market-making-options",
+    time: "4 hours, Python 3 (numpy, scipy)",
+    goal: "Turn an expiry-specific volatility surface into tick-valid option quotes, then measure the risk that remains after delta hedging.",
+    tasks: [
+      "Implement a European call pricer and its delta, gamma and vega. Define a small synthetic surface across two expiries and three strikes; state clearly that it is a teaching surface, not a calibrated market surface.",
+      "For each option, quote one volatility point either side of theo. Reprice both endpoints exactly, convert them into prices and round the bid down and ask up to a 0.05 tick. Compare exact repricing with the local vega approximation.",
+      "Apply the supplied option positions and contract multiplier. Aggregate delta, gamma and vega by expiry, then calculate the underlying hedge that neutralises the portfolio delta without claiming that it removes gamma or volatility risk.",
+      "Calculate first-order scenario P&L for a parallel volatility move and for a non-parallel term-structure shock. Explain why the same net vega can produce different outcomes under different expiry shocks.",
+      "Apply a bounded expiry-specific volatility lean proportional to negative bucket vega. Check the sign: a short-vega bucket receives a positive volatility lean so option sellers are more likely to trade into the maker's bid."
+    ],
+    check: "For the supplied positions, portfolio delta is about −642.20 shares, so the local hedge is to buy 642 shares. Gamma is about −24.78 shares per dollar and vega is about −$144.44 per vol point, split into −$151.63 for three months and +$7.18 for nine months. A +1-point parallel volatility shock combined with a +$1 spot move gives a local gamma-plus-vega estimate near −$156.83 before theta and cross terms. A +2-point front / −1-point back shock gives about −$310.44. The front bucket should receive a positive lean; the back bucket a small negative lean."
+  }, {
+    title: "Options fills, skew exposure and adverse-selection attribution",
+    solutionKey: "market-making-fills",
+    time: "4–5 hours, Python 3 (numpy, scipy)",
+    goal: "Simulate two option quotes under informed and uninformed flow, then reconcile spread capture, markout, fees and residual skew risk.",
+    tasks: [
+      "Model an at-the-money call and a downside-wing call on the same underlying. Let the wing volatility load on both a parallel volatility factor and a separate skew factor; keep the ATM option insensitive to the skew factor.",
+      "At every time step, calculate theoretical option values and quote around an inventory-adjusted reservation price. Use a fill intensity that decreases with the actual distance from the theoretical value, and permit partial fills.",
+      "Make a stated fraction of incoming flow informed: informed buyers arrive when the next theoretical option-value move is positive, and informed sellers when it is negative. Compare this with uninformed flow.",
+      "Track each fill's quote edge and its signed terminal markout. Deduct fees, then verify that spread capture + markout − fees equals terminal cash plus marked inventory, less fees.",
+      "Report final inventory, parallel-vega exposure and skew-vega exposure separately. Explain why a small net parallel vega does not imply small skew risk."
+    ],
+    check: "With seed 17 and the stated parameters, the reference run records 15 fill events and 32 contracts. Spread capture is about 3.345, signed terminal markout about −1.719, and fees 0.160, giving P&L about 1.466. The decomposition reconciles to numerical precision. The final book has −3 wing calls and +1 ATM call, with parallel-vega exposure about −25.20 and skew-vega exposure about −45.08 in the stated units. These are synthetic teaching results, not execution forecasts."
   }],
   "execution-transaction-costs": [{
     title: "Impact, TWAP and an Almgren–Chriss schedule",

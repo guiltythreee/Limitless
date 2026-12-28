@@ -2,7 +2,7 @@ import { QUANT_TRADING_TOPICS } from "./topics.mjs";
 import { QUANT_CURRICULUM } from "./curriculum.mjs";
 
 // Only expose modules whose existing lesson content is a Quant Trading application or workflow.
- // General mathematical foundations remain canonical in their academic discipline and are linked by references.
+// General mathematical foundations remain canonical in their academic discipline and are linked by references.
 const QUANT_TRADING_LESSON_MODULE_IDS = new Set([
   "python",
   "market-microstructure",
@@ -10,6 +10,12 @@ const QUANT_TRADING_LESSON_MODULE_IDS = new Set([
   "options-derivatives",
   "position-sizing-kelly",
   "quant-interview-prep",
+  "numerical-methods",
+  "monte-carlo-methods",
+  "portfolio-optimization",
+  "econometrics",
+  "execution-transaction-costs",
+  "factor-models-alpha",
 ]);
 
 function lessonContentId(topicId: string, title: string): string {
@@ -22,9 +28,9 @@ import { referencesForQuantTopic } from "./math-links.mjs";
 import type { StudyDisciplineRegistration } from "../shared/studies/contracts";
 
 /**
- * Quant Trading registration. The workspace provides topic outlines, learning
- * objectives and curated external learning resources; question banks,
- * assessments and progress tracking remain future work.
+ * Quant Trading registration. Full authored modules expose lesson content and
+ * assessments through curriculum.mjs; remaining topic outlines provide discovery
+ * and references. Shared Studies owns navigation and progress contracts.
  */
 export const QUANT_TRADING_STUDIES_REGISTRATION = {
   descriptor: {

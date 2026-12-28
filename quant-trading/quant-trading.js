@@ -176,8 +176,17 @@ function selectStage(groupId){
 function qaList(items,label){
   const list=make("ol","quant-qa-list");
   items.forEach((item)=>{
-    const row=make("li","quant-qa"); row.appendChild(make("p","quant-qa-q",item.q));
-    const d=make("details","quant-qa-answer"); d.appendChild(make("summary","",label)); d.appendChild(make("p","quant-note-text",item.a)); row.appendChild(d); list.appendChild(row);
+    const row=make("li","quant-qa");
+    if(item.level) row.appendChild(make("span","quant-resource-type",item.level));
+    row.appendChild(make("p","quant-qa-q",item.q));
+    if(Array.isArray(item.hints)&&item.hints.length){
+      const hints=make("details","quant-qa-answer"); hints.appendChild(make("summary","","Progressive hints"));
+      const hintList=make("ol","quant-lab-tasks"); item.hints.forEach((hint)=>hintList.appendChild(make("li","",hint)));
+      hints.appendChild(hintList); row.appendChild(hints);
+    }
+    const d=make("details","quant-qa-answer"); d.appendChild(make("summary","",label)); d.appendChild(make("p","quant-note-text",item.a)); row.appendChild(d);
+    if(item.commonWrong){const wrong=make("details","quant-qa-answer"); wrong.appendChild(make("summary","","Common wrong turn")); wrong.appendChild(make("p","quant-note-text",item.commonWrong)); row.appendChild(wrong);}
+    list.appendChild(row);
   });
   return list;
 }
@@ -195,7 +204,21 @@ function renderCurriculum(topicId){
     const card=make("details","quant-lesson"); if(index===0) card.open=true;
     const summary=make("summary",""); summary.append(make("strong","quant-lab-title",lesson.title),make("span","quant-resource-type",lesson.time)); card.appendChild(summary);
     const body=make("div","quant-lesson-body");
+    if(lesson.openingProblem){
+      const opening=make("article","quant-lab"); opening.appendChild(make("strong","quant-lab-title","Opening problem")); opening.appendChild(make("p","quant-note-text",lesson.openingProblem.q)); body.appendChild(opening);
+    }
     lesson.teach.forEach((p)=>body.appendChild(make("p","quant-note-text",p)));
+    if(lesson.surfaceFigure){body.appendChild(make("div","quant-solution-label","Illustrative volatility-surface slice"));body.appendChild(make("pre","quant-solution-code",lesson.surfaceFigure));}
+    if(lesson.workflow&&lesson.workflow.length){
+      const workflow=make("article","quant-lab"); workflow.appendChild(make("strong","quant-lab-title","Desk workflow"));
+      const steps=make("ol","quant-lab-tasks"); lesson.workflow.forEach((step)=>steps.appendChild(make("li","",step))); workflow.appendChild(steps); body.appendChild(workflow);
+    }
+    if(lesson.openingProblem&&lesson.openingProblem.solution){
+      const solution=make("details","quant-qa-answer"); solution.appendChild(make("summary","","Opening problem solution")); solution.appendChild(make("p","quant-note-text",lesson.openingProblem.solution)); body.appendChild(solution);
+    }
+    if(lesson.failureCase){
+      const failure=make("article","quant-lab"); failure.appendChild(make("strong","quant-lab-title",lesson.failureCase.title)); failure.appendChild(make("p","quant-note-text",lesson.failureCase.text)); body.appendChild(failure);
+    }
     body.appendChild(make("div","quant-solution-label","Worked examples")); body.appendChild(qaList(lesson.worked,"Show the solution"));
     body.appendChild(make("div","quant-solution-label","Exercises: try each before opening the answer")); body.appendChild(qaList(lesson.exercises,"Show the answer"));
     card.appendChild(body); mount.appendChild(card);
@@ -237,7 +260,7 @@ function renderLabs(topicId){
     card.append(top,make("p","quant-resource-use",lab.goal));
     const list=make("ol","quant-lab-tasks"); lab.tasks.forEach((task)=>list.appendChild(make("li","",task))); card.appendChild(list);
     const check=make("div","quant-lab-check"); check.append(make("strong","","Check your result"),make("p","",lab.check)); card.appendChild(check);
-    const solution=index===0?QUANT_LAB_SOLUTIONS[topicId]:null;
+    const solution=QUANT_LAB_SOLUTIONS[lab.solutionKey || (index===0?topicId:"")] || null;
     if(solution){
       const details=make("details","quant-solution"); details.appendChild(make("summary","","Worked solution ("+solution.language+")"));
       const code=make("pre","quant-solution-code"); code.appendChild(make("code","",solution.code)); details.appendChild(code);

@@ -4,15 +4,16 @@ export const QUANT_CURRICULUM_MARKET_MAKING = {
   "market-making": {
     title: "Market Making: a complete course",
     level: "Needs basic probability (expectation and Bayes' rule) and Calculus Lesson 2 (derivatives)",
-    hours: "About 46 hours over 6 weeks (6 lessons, a project and a checkpoint)",
-    intro: "A market maker quotes a price at which it will buy and a price at which it will sell, and earns the gap between them for providing immediacy. The craft is earning that gap without being picked off by traders who know more, and without carrying more risk than the gap pays for. This course builds the whole picture in six steps: pricing a payoff, learning from trades, protecting against informed flow, managing inventory, choosing the spread and measuring what happened. Work the lessons in order and do the exercises before you open the answers.",
+    hours: "About 54 hours over 7 lessons, a project and a checkpoint",
+    intro: "A market maker quotes a price at which it will buy and a price at which it will sell, and earns the gap between them for providing immediacy. The craft is earning that gap without being picked off by traders who know more, and without carrying more risk than the gap pays for. This course builds the whole picture: pricing a payoff, learning from trades, protecting against informed flow, managing inventory, choosing the spread, measuring performance and extending the same discipline to options quotes. Work the lessons in order and do the exercises before you open the answers.",
     outcomes: [
       "Quote a two-sided market around a fair value and compute edge, spread and expected profit.",
       "Value random payoffs by linearity of expectation and update fair value when you learn something.",
       "Derive bid and ask prices under adverse selection with Bayes' rule (the Glosten–Milgrom model).",
       "Update quotes trade by trade and explain why the best estimate of value is a martingale.",
       "Skew quotes against inventory using the Avellaneda–Stoikov reservation price and spread.",
-      "Choose a spread from fill intensity, and measure a strategy with markouts and P&L attribution."
+      "Choose a spread from fill intensity, and measure a strategy with markouts and P&L attribution.",
+      "Build options quotes from a volatility surface, translate volatility width into price width, and manage delta, gamma, vega and skew exposure."
     ],
     lessons: [
       {
@@ -146,25 +147,181 @@ export const QUANT_CURRICULUM_MARKET_MAKING = {
           { q: "A day has spread capture +420, adverse selection −310, inventory change −45 and fees +30. What is the net P&L, and what share of capture was lost to adverse selection?", a: "Net = 420 − 310 − 45 + 30 = 95. Adverse selection took 310/420 = 74% of the capture." },
           { q: "Fills arrive at 36.79 an hour. What is the probability of no fill in a five-minute window?", a: "The rate over five minutes is 36.79/12 = 3.066, so P(no fill) = e^(−3.066) = 0.0466, about 4.7%." }
         ]
+
+      },
+      {
+        title: "Lesson 7. Options market making: volatility quotes, Greeks and inventory",
+        time: "8 hours",
+        openingProblem: {
+          q: "A one-month at-the-money call has a surface volatility of 20%. You are short vega in that expiry and the underlying has just risen. Explain which quantities must be refreshed before you repost the quote, and why simply shifting the old option price by delta is not enough.",
+          solution: "Refresh the forward and surface point, then reprice the option and recompute its Greeks. Delta captures only the first-order underlying move; gamma captures curvature, and a smile-aware volatility move contributes vega P&L. The quote must also reflect the expiry bucket's inventory, hedge costs, adverse-selection estimate, tick size and current market. A short-vega book may lean that expiry's quoted volatility upward to attract option sellers and discourage buyers, subject to limits."
+        },
+        teach: [
+          "An options market maker does not begin with an arbitrary price spread. The starting point is a consistent theoretical value from the current forward, discounting convention, expiry-specific volatility surface and exercise model. For a European option, a Black–Scholes–Merton price is a useful baseline; American exercise, discrete dividends, borrow constraints or unusual settlement terms require an appropriate tree or other model. The surface lesson explains how to obtain and validate the volatility input. This lesson begins after that point: turning the model value into a two-sided, risk-aware quote.",
+          "A volatility half-width is not a price half-width. For a small change in implied volatility, the option-price change is approximately vega times the volatility change. Be explicit about units: if vega is quoted per 1.00 change in volatility, a one-vol-point move is 0.01 and the price change is 0.01 times that vega. A desk may choose a volatility width first because it is comparable across strikes, then translate it into price, add fees and hedge costs, round outward to the venue tick and verify the resulting quote against the live market. The approximation is local; for wide volatility intervals, reprice both endpoints rather than relying on vega alone.",
+          "The option quote is also a risk decision. Delta is commonly hedged in the underlying or a future, but a delta hedge does not remove gamma, vega, theta, skew or term-structure exposure. Aggregate Greeks by expiry and relevant surface factors, not merely as one total vega number. A parallel volatility shift, a front-end event repricing and a change in downside skew can have very different effects on a portfolio whose net vega is near zero. Keep units and contract multipliers explicit when aggregating positions.",
+          "The quote itself can manage inventory. If the book is short vega in one expiry, a controlled upward volatility lean makes the option more expensive on both sides: the bid becomes more attractive to option sellers, while the ask becomes less attractive to buyers. That tends to bring in flow that buys options from the market maker and reduces the short-vega position. For a long-vega book the direction reverses. Similar but distinct adjustments can be made for delta, gamma and skew exposures. A lean is not a substitute for a hedge: it changes the probability and composition of future fills, so it must be bounded, measured and disabled when the surface or underlying data are stale.",
+          "A practical quote is built in a sequence: validate market data; update the forward and surface; calculate theoretical price and Greeks; aggregate portfolio risk; choose a base width from uncertainty, competition, fees, hedge costs and adverse selection; apply a bounded inventory lean; convert to price; round bid down and ask up; then run parity, static-arbitrage, market-protection and risk-limit checks. Recompute after material underlying moves, volatility moves, fills, hedge executions, event announcements or changes in the book. Near expiry, gamma and assignment exposure can change rapidly; use the dedicated options-risk material for exercise, dividends and pin-risk mechanics rather than treating those as ordinary quote-width adjustments."
+        ],
+        workflow: [
+          "Validate timestamps, underlying/future, rates, dividends, borrow, option identifiers and quote status.",
+          "Refresh the relevant forward and expiry/strike volatility; reject stale or arbitrage-inconsistent inputs.",
+          "Reprice both volatility quote endpoints and compute delta, gamma, vega and theta with consistent units.",
+          "Aggregate position Greeks by expiry, strike region and surface factor; identify the risk that the next fill should reduce.",
+          "Set base width from model uncertainty, fees, hedge spread, adverse selection and competition; apply only bounded inventory leans.",
+          "Convert to price, round outward to ticks, check parity and risk limits, then monitor fills, hedge slippage and markouts."
+        ],
+        failureCase: {
+          title: "Failure case: a delta-flat book that is still exposed",
+          text: "A desk offsets its net delta and reports the options book as hedged. It is still short gamma and short vega in the front expiry. A modest underlying move creates convexity losses, while an event-driven volatility rise creates a separate loss. The delta hedge only neutralised the first-order spot exposure at the hedge time; it did not remove gamma or volatility risk. The correct report shows the remaining Greek buckets and their scenario P&L."
+        },
+        worked: [
+          {
+            id: "market-making-options-worked-vol-width",
+            level: "warm-up",
+            q: "A European call has theoretical value 3.9878 and vega 19.9222 per 1.00 volatility. You quote 19.5 / 20.5 volatility around a 20.0 surface value. Estimate the two option prices using the local vega approximation and find the price width.",
+            a: "Each side is 0.5 volatility points, or 0.005 in decimal volatility. The price half-width is 19.9222 × 0.005 = 0.09961. The approximate bid and ask are 3.88815 and 4.08737, for a width of about 0.19922. Repricing the endpoints gives 3.88815 and 4.08737 to the shown precision.",
+            hints: ["Convert 0.5 volatility points to 0.005 in decimal volatility.", "Multiply vega by 0.005 to obtain the price half-width.", "Subtract and add that half-width to theoretical value."],
+            commonWrong: "Multiplying vega by 0.5 rather than 0.005 because the quote width is stated in volatility points."
+          },
+          {
+            id: "market-making-options-worked-greek-move",
+            level: "interview",
+            q: "An option has delta 0.51994, gamma 0.039844 per dollar and vega 19.9222 per 1.00 volatility. The underlying rises by 1.50 and implied volatility rises by 0.3 vol points. Estimate the option-price change to second order, ignoring theta and cross-Greeks.",
+            a: "The delta term is 0.51994 × 1.50 = 0.77991. The gamma term is 0.5 × 0.039844 × 1.50² = 0.04482. The volatility term is 19.9222 × 0.003 = 0.05977. Total estimated change is 0.88450. The volatility move is 0.003 in decimal units, not 0.3.",
+            hints: ["Use ΔV ≈ Δ ΔS + ½ Γ(ΔS)² + Vega Δσ.", "Convert 0.3 vol points into a decimal volatility change.", "Calculate the delta, gamma and vega contributions separately before adding."],
+            commonWrong: "Omitting the gamma term or using 0.3 rather than 0.003 for the volatility change."
+          },
+          {
+            id: "market-making-options-worked-inventory",
+            level: "hard",
+            q: "A delta-hedged options book has gamma −18 shares per dollar, vega −$850 per volatility point and theta +$120 per day. Over one day the underlying rises by $2 and implied volatility rises by 2 vol points. Estimate the local P&L from gamma, vega and theta, ignoring higher-order and cross terms.",
+            a: "Gamma P&L is approximately ½ × (−18) × 2² = −$36. Vega P&L is −$850 × 2 = −$1,700. Theta contributes +$120. The combined local estimate is −$1,616. Delta is already hedged, but the book remains short gamma and short vega; delta neutrality does not imply risk neutrality.",
+            hints: ["Use ½ Γ(ΔS)² for the second-order spot contribution.", "Multiply vega by the change measured in volatility points, because vega is quoted per point here.", "Add theta for one day and keep the three risk contributions separate."],
+            commonWrong: "Treating the delta hedge as if it also removed gamma and vega, or mixing decimal volatility with vega-per-point units."
+          }
+        ],
+        exercises: [
+          {
+            id: "market-making-options-ex-01",
+            level: "warm-up",
+            q: "A call's vega is 12.4 per 1.00 volatility. What is its approximate price change for a 0.25-vol-point increase?",
+            a: "0.25 vol points is 0.0025 in decimal volatility. The change is 12.4 × 0.0025 = 0.031.",
+            hints: ["Convert vol points to decimal volatility.", "A quarter of one percentage point is 0.0025.", "Multiply by vega."],
+            commonWrong: "Using 0.25 as the decimal volatility change."
+          },
+          {
+            id: "market-making-options-ex-02",
+            level: "warm-up",
+            q: "The theoretical option price is 5.42 and the price half-width is 0.08. State the unrounded two-sided quote.",
+            a: "Bid = 5.42 − 0.08 = 5.34; ask = 5.42 + 0.08 = 5.50.",
+            hints: ["A symmetric quote is theo minus/plus the half-width.", "Subtract for the bid.", "Add for the ask."],
+            commonWrong: "Adding the half-width to the bid or confusing half-width with full spread."
+          },
+          {
+            id: "market-making-options-ex-03",
+            level: "warm-up",
+            q: "A book is long 120 call contracts with delta +0.55 and short 80 put contracts with delta −0.40. Each contract represents 100 shares. Compute the book's net underlying delta and the number of shares to trade for a one-for-one delta hedge, ignoring basis and discrete-lot constraints.",
+            a: "The long calls contribute 120×100×0.55=+6,600 shares of delta. The short puts contribute −80×100×(−0.40)=+3,200 shares. Net delta is +9,800 shares, so sell 9,800 shares to make the first-order net delta zero. The short-put position contributes positive delta because the position sign and the put's negative option delta both matter.",
+            hints: ["Multiply each contract count by the contract multiplier and the option delta.", "Apply the short-position sign separately from the put's negative delta.", "Trade the opposite of the resulting net share delta."],
+            commonWrong: "Ignoring the contract multiplier or treating a short put as having the same delta sign as a long put."
+          },
+          {
+            id: "market-making-options-ex-04",
+            level: "interview",
+            q: "A call has delta 0.40, gamma 0.06 per dollar and vega 8 per 1.00 volatility. Spot rises by $2 and implied volatility falls by 0.5 vol points. Estimate the price change, ignoring theta and cross-Greeks.",
+            a: "Delta: 0.40 × 2 = 0.80. Gamma: ½ × 0.06 × 4 = 0.12. Vega: 8 × (−0.005) = −0.04. Total ≈ +0.88.",
+            hints: ["Write the three-term Taylor approximation.", "A fall of half a vol point is −0.005.", "Add 0.80, 0.12 and −0.04."],
+            commonWrong: "Using a negative gamma contribution for a long call; gamma is positive in this example."
+          },
+          {
+            id: "market-making-options-ex-05",
+            level: "interview",
+            q: "A market maker is short $600 of vega per vol point in the June expiry and approximately flat vega in September. What is the direction of a small June-only volatility lean if the aim is to attract option-selling flow that reduces the June short-vega exposure?",
+            a: "Raise June quoted volatility, leaving September unchanged. The higher June theo makes the bid more attractive to sellers, encouraging the market maker to buy options and add vega. The lean should be bounded and monitored.",
+            hints: ["A seller trades into the market maker's bid.", "Buying options adds positive vega to the market maker's book.", "Raise the June quote, not every expiry indiscriminately."],
+            commonWrong: "Applying a parallel surface shift despite the exposure being concentrated in one expiry."
+          },
+          {
+            id: "market-making-options-ex-06",
+            level: "interview",
+            q: "A portfolio has delta −2,400 shares, gamma +35 shares per dollar and vega +$500 per vol point. What is the immediate delta hedge, and which risks remain after it is applied?",
+            a: "Buy 2,400 shares to offset the −2,400 delta. The +35 gamma and +$500-per-point vega remain; the book is still exposed to curvature in spot and changes in implied volatility.",
+            hints: ["Offset delta with an equal and opposite underlying position.", "The hedge instrument changes delta, not the option convexity.", "List gamma and vega after setting net delta to zero."],
+            commonWrong: "Reporting the whole position as risk-free once net delta is zero."
+          },
+          {
+            id: "market-making-options-ex-07",
+            level: "interview",
+            q: "A quote is 2.10 / 2.26 and the venue tick is 0.05. Round the bid down and ask up so neither side becomes more aggressive than intended.",
+            a: "Bid rounds down to 2.10; ask rounds up to 2.30. The rounded spread is 0.20.",
+            hints: ["The bid must not increase when rounded.", "The ask must not decrease when rounded.", "Use the next valid tick in the outward direction."],
+            commonWrong: "Rounding both sides to the nearest tick, which can make one side more aggressive."
+          },
+          {
+            id: "market-making-options-ex-08",
+            level: "interview",
+            q: "A short-vega front-month book loses $1,250 when front-month implied volatility rises by 2.5 points. Estimate the vega per point and explain why a flat total vega number could conceal this risk.",
+            a: "Vega is −$1,250 / 2.5 = −$500 per point. A total across expiries can hide offsetting long and short buckets; the front-month exposure must be shown separately from back-month vega.",
+            hints: ["Divide the P&L change by the volatility change.", "The sign is negative because the book loses when vol rises.", "Think about offsetting expiry buckets."],
+            commonWrong: "Netting all expiries before checking the shape of the term-structure exposure."
+          },
+          {
+            id: "market-making-options-ex-09",
+            level: "interview",
+            q: "A delta-hedged options book has gamma −24 shares per dollar. The underlying rises by $1.50. Using the local approximation, compute (i) the change in the option book's delta, (ii) the underlying trade required to restore delta neutrality, and (iii) the option book's gamma P&L. Explain why the hedge trade and gamma P&L are different quantities.",
+            a: "The option book's delta changes by gamma×spot move = −24×1.50=−36 shares. To restore neutrality, buy 36 shares. The option book's gamma P&L is ½×(−24)×1.50²=−$27. The delta change determines the new hedge quantity; gamma P&L is the second-order change in option value. They are related through gamma but are not interchangeable. The execution cost and subsequent P&L of the new hedge depend on the actual trade price and are not included in the option-only gamma approximation.",
+            hints: ["Use gamma times the spot move for the first-order change in delta.", "The hedge trade must offset that delta change.", "Use one-half gamma times the squared spot move for option gamma P&L."],
+            commonWrong: "Using gamma×spot move as the option P&L, or confusing the hedge quantity with the second-order value change."
+          },
+          {
+            id: "market-making-options-ex-10",
+            level: "hard",
+            q: "Two expiries have vega buckets +$900 and −$850 per vol point. The parallel net is only +$50. A scenario raises the front expiry by 3 points and lowers the back expiry by 1 point. Find the vega P&L and explain why net vega is misleading here.",
+            a: "P&L = 900 × 3 + (−850) × (−1) = 2,700 + 850 = +$3,550. A parallel net vega of +$50 would predict only +$50 for a one-point parallel move; it does not describe a non-parallel term-structure shock.",
+            hints: ["Apply each expiry's own volatility shock to its own vega.", "The back bucket has both negative vega and a negative volatility shock.", "Add the two bucket P&Ls; do not multiply the net by one assumed move."],
+            commonWrong: "Multiplying the net +$50 by an arbitrary average volatility move."
+          },
+          {
+            id: "market-making-options-ex-11",
+            level: "hard",
+            q: "A call quote is built from a 30-vol-point surface value with a 1.2-point half-width. Vega is 0.16 per vol point. Estimate the price half-width. If fees and expected hedge cost total 0.035, what minimum additional edge remains before adverse-selection allowance?",
+            a: "The volatility-derived price half-width is 0.16 × 1.2 = 0.192. After 0.035 in fees and expected hedge cost, 0.157 remains for adverse selection and minimum required edge. This is a quote-budget calculation, not a guarantee of realised profit.",
+            hints: ["Vega is already stated per vol point, so no extra 0.01 conversion is needed.", "Multiply 0.16 by 1.2.", "Subtract the 0.035 cost budget."],
+            commonWrong: "Converting the volatility points again even though the vega unit is explicitly per point."
+          },
+          {
+            id: "market-making-options-ex-12",
+            level: "hard",
+            q: "A delta-neutral options book has short gamma and short front-expiry vega. A scheduled announcement is imminent, the front expiry is especially sensitive, and market data have become stale. State the correct quote-control response and identify the two independent reasons a delta hedge is insufficient.",
+            a: "Do not continue quoting from stale inputs. Pull or disable affected quotes until data and the surface are refreshed; when quoting resumes, use appropriately wider prices and smaller size under the desk's event and risk limits. Delta hedging does not remove short gamma exposure to spot curvature or short vega exposure to the event-driven volatility change.",
+            hints: ["A stale surface is not a valid theoretical input.", "Separate quote availability from the risk settings after the event.", "Name gamma and vega as distinct residual risks after delta hedging."],
+            commonWrong: "Keeping quotes live because delta is neutral, even though both model inputs and non-delta risks are uncontrolled."
+          }
+        ]
       }
     ],
     project: {
       title: "Project: simulate a market maker in Python",
-      time: "7 hours",
-      goal: "Build the models from the course as simulations and check each against the number you derived by hand.",
+      time: "10 hours",
+      goal: "Build the models from the course as simulations and check each against the number you derived by hand, then extend the simulator to options quotes and Greek-aware inventory control.",
       tasks: [
         "Simulate 400,000 rounds of the Lesson 3 market: V is 90 or 110 with equal chance, μ = 0.2 of traders are informed and the rest buy or sell with equal chance. For half-spreads h = 0, 1, 2, 3, 4 quote 100 ± h and record the mean profit per trade with its standard error. Compare each with h − 2.",
         "In the same simulation report the informed fraction among buyers and the share of buys that occurred when V = 110. Compare them with μ and (1 + μ)/2.",
         "Write update(π, trade, μ) and quotes(π, μ). Print the quote table for buy-buy-buy and buy-buy-sell from π = 0.5, then simulate 1,000,000 first trades and confirm that the average value estimate after the trade is 100.",
         "Write avellaneda_stoikov(s, q, γ, σ, τ, k) returning the reservation price, the spread, the bid and the ask. Reproduce the Lesson 5 table.",
         "Simulate 4,000 paths with a mid that moves by σ√dt × N(0, 1) each step (σ = 2, T = 1, dt = 0.005). On each step a buy arrives with probability 40·e^(−1.5·δ_ask)·dt and a sell with probability 40·e^(−1.5·δ_bid)·dt, where δ is the quote's distance from the mid. Use γ = 0.1 and a fixed half-spread of 0.8454. Run once with quotes centred on the mid and once centred on the reservation price s − qγσ²(T − t). Compare mean final wealth, its standard deviation and the standard deviation of final inventory.",
-        "For each simulated fill record spread capture (its distance from the mid at the fill, in your favour) and the 10-step markout. Check that total spread capture plus the inventory P&L, the sum over steps of q × (change in mid), equals final wealth to rounding error."
+        "For each simulated fill record spread capture (its distance from the mid at the fill, in your favour) and the 10-step markout. Check that total spread capture plus the inventory P&L, the sum over steps of q × (change in mid), equals final wealth to rounding error.",
+        "Extend the simulator to one European option across three expiries. At every time step obtain the forward and expiry-specific volatility from a supplied surface, reprice the option and calculate delta, gamma and vega. Build volatility bid/ask quotes, reprice both endpoints exactly, and compare their price widths with the local vega approximation across strikes and quote widths.",
+        "Maintain a portfolio with positions in at least two expiries. Hedge delta in the underlying after fills, but retain gamma and vega buckets. Run separate parallel-volatility, front-up/back-down term-structure and spot-gap scenarios; attribute P&L to delta, gamma, vega, theta, spread capture, hedge slippage and fees, and reconcile the components to total simulated P&L within a stated numerical tolerance.",
+        "Add a bounded expiry-specific volatility lean that responds to the sign and size of the vega bucket. Compare no lean, a fixed parallel lean and an expiry-specific lean using fill rates, residual bucket risk, adverse-selection markouts and P&L dispersion. Do not assume a higher fill rate is automatically better.",
+        "Inject a stale surface timestamp and a scheduled-event volatility shock. Verify that stale inputs disable affected quotes, that quotes reopen only after a successful refresh, and that event mode changes width and size under explicit risk limits. Record every quote-state transition and assert that no fill is accepted while quoting is disabled."
       ],
       check: "The mean profit per trade is about −2.01, −1.01, −0.01, 0.99 and 1.99 for h = 0 to 4 (standard error about 0.015), so the break-even half-spread is 2. The informed fraction among buyers is about 0.200 and P(V = 110 | buy) is about 0.600. The quote table matches Lesson 4 (98 / 102, then 100 / 103.85, 102 / 105.43, 103.85 / 106.70), and the average estimate after one trade is 100. The Avellaneda–Stoikov function gives 97.15 / 98.85 for q = 5. In the inventory simulation (4,000 paths, seed-dependent, so expect a few percent of noise) mean final wealth is about 19 for both strategies (19.2 centred on the mid and 18.3 with skewing), the standard deviation of final wealth falls from about 7.8 to 4.6 and the standard deviation of final inventory halves from about 4.6 to 2.3: skewing gives up a little profit for much less risk. Spread capture averages about 18 per path with inventory P&L near zero, and capture plus inventory P&L matches final wealth to about 1e-12."
     },
     checkpoint: {
       title: "Checkpoint test",
-      time: "90 minutes, closed book. Pass mark: 8 out of 10.",
+      time: "105 minutes, closed book. Pass mark: 10 out of 12.",
       questions: [
         { q: "Fair value is 250 and you quote 248 / 252. What is the edge per fill, and the expected profit from 300 balanced, uninformed trades?", a: "Edge 2 per fill. Expected profit = 300 × 2 = 600." },
         { q: "What is the fair value of the larger of two fair dice, and of the sum of two dice given that the sum is at least 9?", a: "Larger die: 161/36 = 4.47. Sum given at least 9: 10." },
@@ -175,7 +332,9 @@ export const QUANT_CURRICULUM_MARKET_MAKING = {
         { q: "s = 200, q = −3, γ = 0.1, σ = 1, τ = 2. Find the reservation price.", a: "r = 200 − (−3)(0.1)(1)(2) = 200.6." },
         { q: "Fills arrive at A·e^(−kδ) with k = 2. What distance maximises profit per side, and what is the profit rate as a fraction of A?", a: "δ = 1/k = 0.5, and the profit rate is A/(ke) = A/(2e) = 0.184 A." },
         { q: "A strategy captures 0.05 per fill and loses 0.15 on each informed fill. What informed share makes it break even?", a: "0.05/0.15 = 1/3." },
-        { q: "You make 5,000 fills with mean spread capture 0.05 and mean 1-minute markout −0.03. What is the expected P&L, and what does it say about the strategy?", a: "5,000 × 0.02 = 100. It is profitable, but more than half of the capture (0.03 of 0.05) goes to adverse selection, so a small rise in informed flow would turn it unprofitable." }
+        { q: "You make 5,000 fills with mean spread capture 0.05 and mean 1-minute markout −0.03. What is the expected P&L, and what does it say about the strategy?", a: "5,000 × 0.02 = 100. It is profitable, but more than half of the capture (0.03 of 0.05) goes to adverse selection, so a small rise in informed flow would turn it unprofitable." },
+        { q: "A call has vega 15 per 1.00 volatility. What is the local price change for a 0.4-vol-point rise?", a: "0.4 vol points is 0.004 in decimal volatility, so the approximate price change is 15 × 0.004 = 0.06." },
+        { q: "A delta-neutral book is short $700 vega per point in the front expiry and long $500 per point in the back expiry. Front vol rises 2 points while back vol falls 1 point. Find the first-order vega P&L and name the risk a delta hedge leaves untouched.", a: "Vega P&L = (−700 × 2) + (500 × −1) = −1,400 − 500 = −$1,900. Delta hedging does not remove gamma or expiry-bucket vega exposure." }
       ]
     }
   }

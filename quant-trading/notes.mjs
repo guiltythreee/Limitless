@@ -498,43 +498,43 @@ export const QUANT_TOPIC_NOTES = {
       {
         "title": "1. Price is a sum of discounted cash flows",
         "text": [
-          "A bond pays a coupon each period and the principal at the end. Price = Σ cash flow / (1 + y)ᵗ, where y is the yield. Price and yield move in opposite directions because a higher discount rate shrinks every term. The lab bond prices at 104.3295."
+          "A bond pays coupons on scheduled dates and returns principal at maturity. Under annual compounding with annual periods, its price is P(y) = Σₜ CFₜ/(1 + y)ᵗ, where CFₜ is the cash flow at year t and y is the annual effective yield per period. More generally, discount each dated cash flow with the discount factor for its payment date; do not use the annual-period formula unchanged for semiannual or irregular cash flows. Price falls as the discount rate rises because every positive cash flow is discounted more heavily. The lab's five-year bond has face value 100, annual coupon 6 and annual yield 5%, giving price 104.3295."
         ]
       },
       {
         "title": "2. Duration and convexity",
         "text": [
-          "Macaulay duration is the present-value-weighted average time of the cash flows, 4.4778 years in the lab bond. Modified duration = Macaulay / (1 + y) = 4.2645, and it says price falls about 4.26% for a 1% rise in yield. Convexity (23.44) corrects for curvature: price change ≈ −D·Δy + ½·C·(Δy)². Long bonds and low coupons mean larger duration."
+          "Macaulay duration is the present-value-weighted average payment time, Dₘₐc = [Σₜ t·CFₜ/(1+y)ᵗ]/P. For annual coupon periods, modified duration is Dₘₒd = Dₘₐc/(1+y); for other compounding/payment conventions the conversion must be adjusted. The lab bond has Dₘₐc = 4.4778 years and Dₘₒd = 4.2645 years. The first-order local estimate is ΔP/P ≈ −Dₘₒd·Δy, so a 0.01 yield increase predicts about a 4.26% price fall before curvature. Convexity C = [Σₜ t(t+1)CFₜ/(1+y)ᵗ⁺²]/P gives the second-order approximation ΔP/P ≈ −Dₘₒd·Δy + ½·C·(Δy)²; the lab value is about 23.44. Here Δy is a decimal yield change, not a percentage-point number. Duration and convexity are local sensitivities, not exact forecasts for large curve moves."
         ]
       },
       {
         "title": "3. Discount factors and the curve",
         "text": [
-          "A discount factor DF(t) is today's price of 1 paid at time t. A zero-coupon bond gives it directly. The zero rate follows from DF(t) = (1 + z)⁻ᵗ. The curve is the set of these rates across maturities."
+          "A discount factor DF(t) is today's price of one unit of currency paid at time t. A zero-coupon bond gives it directly. With annual effective compounding and t measured in years, the corresponding zero rate satisfies DF(t) = (1 + zₜ)⁻ᵗ. Under continuous compounding the relation is DF(t) = e^(−zₜt); these conventions must not be mixed. The zero curve is the collection of maturity-specific zero rates or discount factors."
         ]
       },
       {
         "title": "4. Bootstrapping, step by step",
         "text": [
-          "Instruments with coupons give several unknowns at once, so solve from the shortest maturity outwards. Take the 1-year DF₁ from a 1-year instrument. Then use a 2-year par bond to find DF₂ from c·DF₁ + (1 + c)·DF₂ = 1. Repeat for each maturity. Every new instrument adds exactly one new unknown."
+          "Coupon instruments involve several payment dates, so bootstrap discount factors from the shortest maturity outward. For a unit-notional, two-year par bond with annual coupon amount c and annual payments, c·DF(1) + (1+c)·DF(2) = 1, which determines DF(2) once DF(1) is known. In a general schedule, solve Σᵢ CFᵢ·DF(tᵢ) = observed instrument price, using the already-known earlier discount factors. The simple one-new-unknown-at-a-time description assumes a suitable set of instruments and a consistent collateral/discounting convention; real curves may require interpolation, basis treatment and instrument-specific conventions."
         ]
       },
       {
         "title": "5. Forwards and swaps",
         "text": [
-          "A forward rate between t₁ and t₂ is implied by no-arbitrage: (1 + z₂)^t₂ = (1 + z₁)^t₁ (1 + f). A par swap rate is the fixed rate that makes the swap worth zero: (1 − DF_N) / ΣDFᵢ. With DF₁ = 0.96154 and DF₂ = 0.91553 the two-year par swap rate is 4.500%."
+          "With annual effective zero rates z₁ and z₂, the annualised forward rate f over [t₁,t₂] satisfies (1+z₂)^t₂ = (1+z₁)^t₁(1+f)^(t₂−t₁). Equivalently, (1+f)^(t₂−t₁) = DF(t₁)/DF(t₂). The exponent is essential unless the forward period is exactly one year. For a unit-notional par fixed-for-floating swap with payment accrual fractions αᵢ and discount factors DF(tᵢ), the par fixed rate is K = [1−DF(T)]/[Σᵢ αᵢDF(tᵢ)] under the standard single-curve simplifying setup. The shorthand without αᵢ assumes annual accruals of one. With DF₁ = 0.96154 and DF₂ = 0.91553, annual payments give a two-year par swap rate of 4.500%."
         ]
       },
       {
         "title": "6. Short-rate models",
         "text": [
-          "Models such as Vasicek describe the short rate as mean-reverting: dr = a(b − r)dt + σdW. It can be negative. CIR adds a square-root term so it cannot go negative. Both generate whole curves and are used for pricing and risk."
+          "The Vasicek short-rate model is drₜ = a(b−rₜ)dt + σdWₜ, with a>0, and can assign positive probability to negative rates. The Cox–Ingersoll–Ross (CIR) model is drₜ = a(b−rₜ)dt + σ√rₜ dWₜ, with a,b,σ>0 and r₀≥0. It preserves non-negativity; the stronger condition 2ab≥σ² makes the zero boundary unattainable. These are idealised term-structure models, not direct forecasts: their assumptions, parameter estimation, calibration fit and limitations must be assessed before using them in any model."
         ]
       },
       {
         "title": "7. Indian government securities",
         "text": [
-          "India issues dated government securities (G-secs), Treasury bills and state development loans, with coupons paid half-yearly and market conventions set by the RBI and quoted via CCIL and the exchanges. Day count, settlement cycle and quoting convention are live rules; read the current RBI and CCIL pages rather than relying on notes."
+          "India's government securities include dated G-secs, Treasury bills and state development loans. Dated coupon securities commonly pay periodic coupons, while Treasury bills are discount instruments rather than coupon bonds. The applicable coupon frequency, day-count basis, settlement cycle, price/yield quotation and accrued-interest treatment depend on the instrument and current market rules. Treat this as an instrument taxonomy only: verify the latest RBI, CCIL and exchange documentation before using any convention in a worked real-market example."
         ]
       }
     ],

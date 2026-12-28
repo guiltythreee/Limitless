@@ -12,6 +12,12 @@ import { QUANT_CURRICULUM_INTERVIEW_PREP } from "./curriculum-quant-interview-pr
 import { QUANT_CURRICULUM_OPTIONS_DERIVATIVES } from "./curriculum-options-derivatives.mjs";
 import { QUANT_CURRICULUM_STOCHASTIC_PROCESSES } from "./curriculum-stochastic-processes.mjs";
 import { QUANT_CURRICULUM_POSITION_SIZING_KELLY } from "./curriculum-position-sizing-kelly.mjs";
+import { QUANT_CURRICULUM_FIXED_INCOME } from "./curriculum-fixed-income.mjs";
+import { QUANT_CURRICULUM_NUMERICAL_METHODS, QUANT_CURRICULUM_MONTE_CARLO } from "./curriculum-computational-finance.mjs";
+import { QUANT_CURRICULUM_PORTFOLIO_RISK } from "./curriculum-portfolio-risk.mjs";
+import { QUANT_CURRICULUM_ECONOMETRICS } from "./curriculum-econometrics.mjs";
+import { QUANT_CURRICULUM_EXECUTION } from "./curriculum-execution-algorithms.mjs";
+import { QUANT_CURRICULUM_FACTOR_MODELS } from "./curriculum-factor-models.mjs";
 export const QUANT_CURRICULUM = {
   ...QUANT_CURRICULUM_POSITION_SIZING_KELLY,
   ...QUANT_CURRICULUM_STOCHASTIC_PROCESSES,
@@ -21,6 +27,13 @@ export const QUANT_CURRICULUM = {
   ...QUANT_CURRICULUM_MARKET_MICROSTRUCTURE,
   ...QUANT_CURRICULUM_STATISTICS,
   ...QUANT_CURRICULUM_INTERVIEW_PREP,
+  ...QUANT_CURRICULUM_FIXED_INCOME,
+  ...QUANT_CURRICULUM_NUMERICAL_METHODS,
+  ...QUANT_CURRICULUM_MONTE_CARLO,
+  ...QUANT_CURRICULUM_PORTFOLIO_RISK,
+  ...QUANT_CURRICULUM_ECONOMETRICS,
+  ...QUANT_CURRICULUM_EXECUTION,
+  ...QUANT_CURRICULUM_FACTOR_MODELS,
   calculus: {
     title: "Single-variable Calculus: a complete course",
     level: "Starts from school algebra and functions",

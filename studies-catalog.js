@@ -3525,6 +3525,60 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
         ]
       },
       {
+        "id": "numerical-methods:lesson:lesson-1-numerical-problems-in-valuation-and-calibration",
+        "kind": "lesson",
+        "title": "Lesson 1. Numerical problems in valuation and calibration",
+        "parentId": "numerical-methods",
+        "capabilities": [
+          "theory"
+        ]
+      },
+      {
+        "id": "numerical-methods:lesson:lesson-2-quadrature-and-valuation-integrals",
+        "kind": "lesson",
+        "title": "Lesson 2. Quadrature and valuation integrals",
+        "parentId": "numerical-methods",
+        "capabilities": [
+          "theory"
+        ]
+      },
+      {
+        "id": "numerical-methods:lesson:lesson-3-tree-discretisation-and-convergence",
+        "kind": "lesson",
+        "title": "Lesson 3. Tree discretisation and convergence",
+        "parentId": "numerical-methods",
+        "capabilities": [
+          "theory"
+        ]
+      },
+      {
+        "id": "numerical-methods:lesson:lesson-4-finite-differences-and-pricing-equations",
+        "kind": "lesson",
+        "title": "Lesson 4. Finite differences and pricing equations",
+        "parentId": "numerical-methods",
+        "capabilities": [
+          "theory"
+        ]
+      },
+      {
+        "id": "numerical-methods:lesson:lesson-5-numerical-sensitivities-conditioning-and-error-budgets",
+        "kind": "lesson",
+        "title": "Lesson 5. Numerical sensitivities, conditioning and error budgets",
+        "parentId": "numerical-methods",
+        "capabilities": [
+          "theory"
+        ]
+      },
+      {
+        "id": "numerical-methods:lesson:lesson-6-independent-validation-and-computational-project",
+        "kind": "lesson",
+        "title": "Lesson 6. Independent validation and computational project",
+        "parentId": "numerical-methods",
+        "capabilities": [
+          "theory"
+        ]
+      },
+      {
         "id": "stochastic-processes",
         "kind": "topic",
         "title": "Stochastic Processes",
@@ -3575,6 +3629,60 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
         ]
       },
       {
+        "id": "econometrics:lesson:lesson-1-financial-regression-specification-and-identification",
+        "kind": "lesson",
+        "title": "Lesson 1. Financial regression, specification and identification",
+        "parentId": "econometrics",
+        "capabilities": [
+          "theory"
+        ]
+      },
+      {
+        "id": "econometrics:lesson:lesson-2-heteroskedasticity-serial-dependence-and-hac-inference",
+        "kind": "lesson",
+        "title": "Lesson 2. Heteroskedasticity, serial dependence and HAC inference",
+        "parentId": "econometrics",
+        "capabilities": [
+          "theory"
+        ]
+      },
+      {
+        "id": "econometrics:lesson:lesson-3-unit-roots-cointegration-and-error-correction",
+        "kind": "lesson",
+        "title": "Lesson 3. Unit roots, cointegration and error correction",
+        "parentId": "econometrics",
+        "capabilities": [
+          "theory"
+        ]
+      },
+      {
+        "id": "econometrics:lesson:lesson-4-conditional-volatility-and-arch-garch-models",
+        "kind": "lesson",
+        "title": "Lesson 4. Conditional volatility and ARCH/GARCH models",
+        "parentId": "econometrics",
+        "capabilities": [
+          "theory"
+        ]
+      },
+      {
+        "id": "econometrics:lesson:lesson-5-panel-data-factor-regressions-and-repeated-observations",
+        "kind": "lesson",
+        "title": "Lesson 5. Panel data, factor regressions and repeated observations",
+        "parentId": "econometrics",
+        "capabilities": [
+          "theory"
+        ]
+      },
+      {
+        "id": "econometrics:lesson:lesson-6-identification-event-studies-and-forecast-evaluation",
+        "kind": "lesson",
+        "title": "Lesson 6. Identification, event studies and forecast evaluation",
+        "parentId": "econometrics",
+        "capabilities": [
+          "theory"
+        ]
+      },
+      {
         "id": "stochastic-modelling",
         "kind": "topic",
         "title": "Stochastic Modelling",
@@ -3590,6 +3698,60 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
         "title": "Monte Carlo Methods & Simulation",
         "description": "Use controlled random simulation to estimate quantities that are difficult to calculate analytically.",
         "parentId": "quant-trading-course",
+        "capabilities": [
+          "theory"
+        ]
+      },
+      {
+        "id": "monte-carlo-methods:lesson:lesson-1-expectations-as-simulation-estimators",
+        "kind": "lesson",
+        "title": "Lesson 1. Expectations as simulation estimators",
+        "parentId": "monte-carlo-methods",
+        "capabilities": [
+          "theory"
+        ]
+      },
+      {
+        "id": "monte-carlo-methods:lesson:lesson-2-monte-carlo-uncertainty-and-convergence",
+        "kind": "lesson",
+        "title": "Lesson 2. Monte Carlo uncertainty and convergence",
+        "parentId": "monte-carlo-methods",
+        "capabilities": [
+          "theory"
+        ]
+      },
+      {
+        "id": "monte-carlo-methods:lesson:lesson-3-antithetic-variables-control-variates-and-conditioning",
+        "kind": "lesson",
+        "title": "Lesson 3. Antithetic variables, control variates and conditioning",
+        "parentId": "monte-carlo-methods",
+        "capabilities": [
+          "theory"
+        ]
+      },
+      {
+        "id": "monte-carlo-methods:lesson:lesson-4-importance-sampling-and-stratification",
+        "kind": "lesson",
+        "title": "Lesson 4. Importance sampling and stratification",
+        "parentId": "monte-carlo-methods",
+        "capabilities": [
+          "theory"
+        ]
+      },
+      {
+        "id": "monte-carlo-methods:lesson:lesson-5-quasi-monte-carlo-and-low-discrepancy-designs",
+        "kind": "lesson",
+        "title": "Lesson 5. Quasi-Monte Carlo and low-discrepancy designs",
+        "parentId": "monte-carlo-methods",
+        "capabilities": [
+          "theory"
+        ]
+      },
+      {
+        "id": "monte-carlo-methods:lesson:lesson-6-markov-chain-simulation-and-diagnostics",
+        "kind": "lesson",
+        "title": "Lesson 6. Markov-chain simulation and diagnostics",
+        "parentId": "monte-carlo-methods",
         "capabilities": [
           "theory"
         ]
@@ -3640,6 +3802,60 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
         "title": "Factor Models & Alpha Research",
         "description": "Build, test and combine return signals while separating alpha from factor exposure.",
         "parentId": "quant-trading-course",
+        "capabilities": [
+          "theory"
+        ]
+      },
+      {
+        "id": "factor-models-alpha:lesson:lesson-1-factor-models-common-structure-identification-and-risk-premia",
+        "kind": "lesson",
+        "title": "Lesson 1. Factor models: common structure, identification and risk premia",
+        "parentId": "factor-models-alpha",
+        "capabilities": [
+          "theory"
+        ]
+      },
+      {
+        "id": "factor-models-alpha:lesson:lesson-2-cross-sectional-factor-construction-and-point-in-time-data",
+        "kind": "lesson",
+        "title": "Lesson 2. Cross-sectional factor construction and point-in-time data",
+        "parentId": "factor-models-alpha",
+        "capabilities": [
+          "theory"
+        ]
+      },
+      {
+        "id": "factor-models-alpha:lesson:lesson-3-signal-evaluation-ic-sorts-decay-and-uncertainty",
+        "kind": "lesson",
+        "title": "Lesson 3. Signal evaluation: IC, sorts, decay and uncertainty",
+        "parentId": "factor-models-alpha",
+        "capabilities": [
+          "theory"
+        ]
+      },
+      {
+        "id": "factor-models-alpha:lesson:lesson-4-factor-regressions-alpha-and-fama-macbeth",
+        "kind": "lesson",
+        "title": "Lesson 4. Factor regressions, alpha and Fama–MacBeth",
+        "parentId": "factor-models-alpha",
+        "capabilities": [
+          "theory"
+        ]
+      },
+      {
+        "id": "factor-models-alpha:lesson:lesson-5-neutralisation-combination-and-multiple-testing",
+        "kind": "lesson",
+        "title": "Lesson 5. Neutralisation, combination and multiple testing",
+        "parentId": "factor-models-alpha",
+        "capabilities": [
+          "theory"
+        ]
+      },
+      {
+        "id": "factor-models-alpha:lesson:lesson-6-systematic-research-validation-and-reproducibility",
+        "kind": "lesson",
+        "title": "Lesson 6. Systematic research validation and reproducibility",
+        "parentId": "factor-models-alpha",
         "capabilities": [
           "theory"
         ]
@@ -3803,6 +4019,15 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
         ]
       },
       {
+        "id": "options-derivatives:lesson:lesson-7-volatility-surfaces-calibration-and-static-arbitrage-controls",
+        "kind": "lesson",
+        "title": "Lesson 7. Volatility surfaces, calibration and static-arbitrage controls",
+        "parentId": "options-derivatives",
+        "capabilities": [
+          "theory"
+        ]
+      },
+      {
         "id": "fixed-income",
         "kind": "topic",
         "title": "Fixed Income & Interest Rates",
@@ -3877,6 +4102,15 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
         ]
       },
       {
+        "id": "market-making:lesson:lesson-7-options-market-making-volatility-quotes-greeks-and-inventory",
+        "kind": "lesson",
+        "title": "Lesson 7. Options market making: volatility quotes, Greeks and inventory",
+        "parentId": "market-making",
+        "capabilities": [
+          "theory"
+        ]
+      },
+      {
         "id": "execution-transaction-costs",
         "kind": "topic",
         "title": "Execution & Transaction Costs",
@@ -3887,11 +4121,119 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
         ]
       },
       {
+        "id": "execution-transaction-costs:lesson:lesson-1-execution-objectives-benchmarks-and-implementation-shortfall",
+        "kind": "lesson",
+        "title": "Lesson 1. Execution objectives, benchmarks and implementation shortfall",
+        "parentId": "execution-transaction-costs",
+        "capabilities": [
+          "theory"
+        ]
+      },
+      {
+        "id": "execution-transaction-costs:lesson:lesson-2-spread-temporary-impact-and-permanent-impact",
+        "kind": "lesson",
+        "title": "Lesson 2. Spread, temporary impact and permanent impact",
+        "parentId": "execution-transaction-costs",
+        "capabilities": [
+          "theory"
+        ]
+      },
+      {
+        "id": "execution-transaction-costs:lesson:lesson-3-twap-vwap-and-participation-schedules",
+        "kind": "lesson",
+        "title": "Lesson 3. TWAP, VWAP and participation schedules",
+        "parentId": "execution-transaction-costs",
+        "capabilities": [
+          "theory"
+        ]
+      },
+      {
+        "id": "execution-transaction-costs:lesson:lesson-4-the-almgren-chriss-risk-cost-framework",
+        "kind": "lesson",
+        "title": "Lesson 4. The Almgren–Chriss risk-cost framework",
+        "parentId": "execution-transaction-costs",
+        "capabilities": [
+          "theory"
+        ]
+      },
+      {
+        "id": "execution-transaction-costs:lesson:lesson-5-child-order-choice-fill-uncertainty-and-execution-risk",
+        "kind": "lesson",
+        "title": "Lesson 5. Child-order choice, fill uncertainty and execution risk",
+        "parentId": "execution-transaction-costs",
+        "capabilities": [
+          "theory"
+        ]
+      },
+      {
+        "id": "execution-transaction-costs:lesson:lesson-6-transaction-cost-analysis-and-empirical-validation",
+        "kind": "lesson",
+        "title": "Lesson 6. Transaction-cost analysis and empirical validation",
+        "parentId": "execution-transaction-costs",
+        "capabilities": [
+          "theory"
+        ]
+      },
+      {
         "id": "portfolio-optimization",
         "kind": "topic",
         "title": "Portfolio Optimization",
         "description": "Allocate capital across assets under risk and practical constraints.",
         "parentId": "quant-trading-course",
+        "capabilities": [
+          "theory"
+        ]
+      },
+      {
+        "id": "portfolio-optimization:lesson:lesson-1-portfolio-returns-covariance-and-diversification",
+        "kind": "lesson",
+        "title": "Lesson 1. Portfolio returns, covariance and diversification",
+        "parentId": "portfolio-optimization",
+        "capabilities": [
+          "theory"
+        ]
+      },
+      {
+        "id": "portfolio-optimization:lesson:lesson-2-mean-variance-objectives-and-feasible-portfolios",
+        "kind": "lesson",
+        "title": "Lesson 2. Mean–variance objectives and feasible portfolios",
+        "parentId": "portfolio-optimization",
+        "capabilities": [
+          "theory"
+        ]
+      },
+      {
+        "id": "portfolio-optimization:lesson:lesson-3-covariance-estimation-and-estimation-error",
+        "kind": "lesson",
+        "title": "Lesson 3. Covariance estimation and estimation error",
+        "parentId": "portfolio-optimization",
+        "capabilities": [
+          "theory"
+        ]
+      },
+      {
+        "id": "portfolio-optimization:lesson:lesson-4-robust-allocation-constraints-and-turnover",
+        "kind": "lesson",
+        "title": "Lesson 4. Robust allocation, constraints and turnover",
+        "parentId": "portfolio-optimization",
+        "capabilities": [
+          "theory"
+        ]
+      },
+      {
+        "id": "portfolio-optimization:lesson:lesson-5-portfolio-risk-measures-and-tail-behaviour",
+        "kind": "lesson",
+        "title": "Lesson 5. Portfolio risk measures and tail behaviour",
+        "parentId": "portfolio-optimization",
+        "capabilities": [
+          "theory"
+        ]
+      },
+      {
+        "id": "portfolio-optimization:lesson:lesson-6-factor-risk-stress-testing-and-risk-attribution",
+        "kind": "lesson",
+        "title": "Lesson 6. Factor risk, stress testing and risk attribution",
+        "parentId": "portfolio-optimization",
         "capabilities": [
           "theory"
         ]

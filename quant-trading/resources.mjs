@@ -464,7 +464,7 @@ export const QUANT_TOPIC_RESOURCES = {
   },
   "numerical-methods": {
     "status": "partial",
-    "gap": "A quant-focused lab sequence that turns the theory into tested code is still to be written; the MIT course and FNC give the theory. See Labs.",
+    "gap": "The authored six-lesson finance-computation course now applies the theory to valuation, calibration, trees and PDEs; external resources remain the source for general numerical-analysis depth.",
     "items": [
       {
         "title": "Fundamentals of Numerical Computation",
@@ -620,7 +620,7 @@ export const QUANT_TOPIC_RESOURCES = {
   },
   "econometrics": {
     "status": "partial",
-    "gap": "Verified free labs for cointegration and financial time series were not found; OpenEconometrics and the Mixtape cover identification and panel methods. See Labs for the financial casebook.",
+    "gap": "A six-lesson authored course now covers regression specification, HAC inference, unit roots/cointegration, GARCH, panel/factor regressions and identification/forecast evaluation. The existing spurious-regression lab remains; additional fully verified hands-on datasets and deeper structural econometrics remain follow-up work.",
     "items": [
       {
         "title": "Introduction to Econometrics with R",
@@ -698,7 +698,7 @@ export const QUANT_TOPIC_RESOURCES = {
   },
   "monte-carlo-methods": {
     "status": "partial",
-    "gap": "A workbook comparing stratification, control variates and quasi-Monte Carlo, with solutions, is still to be written; the CMU notes give the theory. See Labs.",
+    "gap": "The authored six-lesson course now covers stratification, control variates, importance sampling, quasi-Monte Carlo and MCMC diagnostics; external notes remain useful for deeper general theory.",
     "items": [
       {
         "title": "University of Edinburgh — Monte Carlo Methods",
@@ -818,7 +818,7 @@ export const QUANT_TOPIC_RESOURCES = {
   },
   "factor-models-alpha": {
     "status": "partial",
-    "gap": "No verified free source covers signal construction, information coefficient, decay and turnover end to end; the Labs section provides the alpha-research workflow.",
+    "gap": "A six-lesson authored Factor Models and Systematic Research course now covers point-in-time construction, IC/sorts/decay, factor regressions, Fama–MacBeth, neutralisation, multiple testing and chronological validation. Existing references provide supplementary Fama–MacBeth and factor-model material; deeper verified datasets and specialist factor families remain enrichment gaps.",
     "items": [
       {
         "title": "R. Susmel — Financial Econometrics, Lecture 3-d (CAPM tests, Fama–MacBeth, Fama–French 3 and 5 factors)",
@@ -1064,7 +1064,7 @@ export const QUANT_TOPIC_RESOURCES = {
   },
   "execution-transaction-costs": {
     "status": "partial",
-    "gap": "Optional extra work: no free hands-on transaction-cost-analysis exercise was found. The Study notes explain implementation shortfall, impact and schedules, and the Labs section builds an impact-and-schedule exercise.",
+    "gap": "A six-lesson authored course now covers implementation shortfall, impact models, TWAP/VWAP/participation schedules, the Almgren–Chriss framework, child-order fill risk and TCA validation. Remaining enrichment includes richer venue-specific data examples and independently verified empirical datasets; the course uses synthetic data.",
     "items": [
       {
         "title": "Almgren & Chriss — Optimal Execution of Portfolio Transactions (1999)",
@@ -1088,7 +1088,7 @@ export const QUANT_TOPIC_RESOURCES = {
   },
   "portfolio-optimization": {
     "status": "partial",
-    "gap": "Optional extra work: no verified free resource covers risk parity or turnover-constrained optimisation in depth. The Study notes explain both, and Ledoit-Wolf and Black-Litterman are covered by the linked sources.",
+    "gap": "The new six-lesson authored course now covers mean–variance and minimum-variance formulations, covariance estimation/shrinkage, robust allocation, turnover constraints, tail risk, factor attribution and stress testing. Risk parity and full Black–Litterman derivations remain enrichment topics; the linked papers and implementation references provide deeper follow-up.",
     "items": [
       {
         "title": "Convex Optimization — Boyd and Vandenberghe",
