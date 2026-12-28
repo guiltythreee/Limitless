@@ -1,9 +1,19 @@
 # Current source/export checkpoint — 28 December 2026
 
-**Main baseline at this checkpoint:** `d939407ced9576e987ad281300a032e2a137c1df` (this follow-up changes status documentation only).
+**Main baseline at this checkpoint:** `945e587e5b444cbdd09a656c41865c4f4953b22e` (this follow-up changes status documentation only).
 **Current Metallurgy source commit:** `73bb8051ca97bc8a0a7047a4eb8719845d8bc5b6` (PR #1661, merged; exact-head content CI passed 7/7).
 **Current Metallurgy export:** `e7bbef755181781d1ed9ab8834d473a420132c9d` (PR #1663, merged; `metallurgy/.source-commit` points to source commit `73bb8051ca97bc8a0a7047a4eb8719845d8bc5b6`; build ID `metallurgy-7c0454b9986e991934f2`).
 **Current production Worker:** `8a4bf9d2-1d35-4263-8cd9-b75087a15311`, deployed by Cloudflare run #52263095554 from main commit `19f8a959376808a9d517792eaced6d012e9216fc`.
+
+## Semester 4 MCQ practice correction — PR #1669
+
+- The six Semester 4 course routes were already integrated and deployed; this follow-up fixes the actual Practice workspace, which previously asked learners to type written working that the platform could not grade.
+- PR #1669 maps all 216 existing practice exercises (36 in each of MT251–MT256) to four selectable options and one answer key. The existing lesson stems and worked explanations remain the content source; the current workspace provides automatic checking, correctness feedback and explanation display.
+- MCQ answers/results use a new browser-local key. Existing written drafts under the former key are preserved and are not migrated or deleted.
+- The change adds a 216-question coverage/answer-key/UI regression test and records the MCQ data source in the curriculum quality profile.
+- PR #1669 is open. Do not treat its code as merged or deployed until exact-head checks and the applicable release gate pass.
+- The MCQ answer keys/distractors still need independent Metallurgical Engineering sample review. This does not change the provisional 2025-cohort scope or the exclusion of the 2026–27 cohort.
+
 
 ## MT252 correction and publication state
 
