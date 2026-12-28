@@ -266,15 +266,15 @@ The unconditional geometric tail and conditional memorylessness application are 
 | Mixed advanced | 0 | No item integrates multiple advanced frameworks. |
 
 
-### Probability axioms and countable additivity — 10 active items
+### Probability axioms and countable additivity — 11 active items
 
 | Demand category | Count | Evidence/examples |
 |---|---:|---|
-| Conceptual understanding | 3 | Valid discrete probability assignment; nonempty null events; range restriction for event probabilities. |
-| Routine foundations | 2 | Monotonicity bound for an intersection and the Fréchet lower bound. |
-| Multi-step reasoning | 4 | Geometric waiting-time parity, alternating-player first-head probability, even mass of a geometric-on-positive-integers law, and countable-additivity over a disjoint geometric sequence. |
+| Conceptual understanding | 5 | Detecting an impossible assignment from monotonicity; checking a finite probability distribution; distinguishing null from empty events; applying the Fréchet consistency bounds; and enforcing the probability range on a union. |
+| Routine foundations | 2 | Summing the even support of a geometric law and applying countable additivity to a specified disjoint geometric sequence. |
+| Multi-step reasoning | 2 | Deriving the parity of a geometric waiting time and the first-head winning probability in an alternating game. |
 | Unfamiliar applications | 0 | No separate unfamiliar-context item. |
-| Proofs/counterexamples | 1 | Countable additivity rules out assigning zero to every singleton of a countably infinite sample space while assigning probability one to the whole space. |
+| Proofs/counterexamples | 2 | Countable additivity rules out assigning zero to every singleton of a countably infinite sample space while assigning probability one to the whole space; a second proof derives continuity from below by disjointifying an increasing sequence. |
 | Mixed advanced | 0 | No item integrates a second advanced framework. |
 
 Two repetitions were retired:
@@ -456,7 +456,7 @@ The retained sensor question uses different failure probabilities; the retired i
 
 The retired three-group weighted average duplicated a retained total-probability calculation without adding a new conditioning or inference step.
 
-### Probability axioms — 10 active items
+### Probability axioms — 11 active items
 
 | Demand category | Count | Evidence/examples |
 |---|---:|---|
@@ -962,13 +962,13 @@ The repeated bank headings above were written at different stages of the audit. 
 | Bank | Active items | Conceptual | Routine | Multi-step | Unfamiliar | Proof/counterexample | Mixed advanced |
 |---|---:|---:|---:|---:|---:|---:|---:|
 | Event operations | 11 | 2 | 3 | 5 | 0 | 1 | 0 |
-| Probability axioms | 10 | 3 | 3 | 3 | 0 | 1 | 0 |
+| Probability axioms | 11 | 5 | 2 | 2 | 0 | 2 | 0 |
 | Random permutations | 13 | 0 | 4 | 4 | 3 | 1 | 1 |
 
 **Classification basis and exclusions**
 
 - **Event operations:** the subset relation and indicator-sum interpretation are conceptual; the two-set population count, nested-event difference, and mutually-exclusive complement are routine; conditional exactly-one, three-event inclusion–exclusion, indicator covariance, and the dependence-robust union bound require multiple steps; the item rejecting an unnecessary independence assumption is classified as a proof/assumption check. The direct symmetric-difference substitution at `events-operations:6` is archived and excluded.
-- **Probability axioms:** impossible-assignment and null-event distinctions, together with the range constraint on a union, are conceptual; checking a finite probability assignment, summing the even support of a geometric law, and applying the Fréchet lower bound are routine; the geometric waiting-time parity, alternating first-head game, and countable disjoint geometric sum are multi-step; the countable-additivity contradiction is a proof/counterexample task. The two archived repetitions at `axioms:8` and `axioms:11` are excluded.
+- **Probability axioms:** the impossible-assignment, finite-distribution, null-event, Fréchet-consistency and union-range checks are conceptual; summing the even support of a geometric law and a specified disjoint geometric sequence are routine; the geometric waiting-time parity and alternating first-head game are multi-step; the countable-additivity contradiction and continuity-from-below derivation are proof tasks. The two archived repetitions at `axioms:8` and `axioms:11` are excluded.
 - **Random permutations:** four retained items are routine recurrence/counting or point-probability calculations; four require inclusion–exclusion, indicator/covariance reasoning, or cycle-expectation derivations; the airplane-seat, adjacent-ace bijection, and finite secretary-rule problems are unfamiliar applications; the derangement identities item checks exact identities against a limiting statement; the 100-prisoner strategy is mixed advanced. The fixed-point-count parameter repeat at `random-permutations:7` is archived and excluded. The retained fixed-point variance item is counted as multi-step, not routine.
 
 These classifications are still first-pass dominant-demand judgements and remain open to independent review. This reconciliation resolves the arithmetic and snapshot conflicts; it does not certify the entire 63-lesson bank or imply study readiness.
