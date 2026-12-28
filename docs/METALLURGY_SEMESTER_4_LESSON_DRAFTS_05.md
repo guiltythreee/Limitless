@@ -261,6 +261,8 @@ For a metal ion `M^{z+}`, the cathode reaction is `M^{z+}+ze⁻→M`. The actual
 `m=ηMIt/(zF)`.
 Current efficiency is reduced by side reactions, incomplete current use and operating losses. The cell voltage and energy consumption require an electrical balance beyond Faraday's mass calculation.
 
+**Copper electrorefining references:** [*Extractive Metallurgy of Copper*, §1.3.5](https://www.sciencedirect.com/book/9780128218754/extractive-metallurgy-of-copper); [Aalto University, *Copper Electrorefining*](https://aaltodoc.aalto.fi/bitstreams/2730dc7d-4cc2-4694-8f94-6b920be0db05/download), for anode/cathode reactions, acidified sulfate electrolyte and impurity deportment; and the [U.S. EPA primary copper refining process document](https://nepis.epa.gov/Exe/ZyPURL.cgi?Dockey=P100Q76G.TXT), for electrolyte bleed and slime/by-product streams.
+
 ### 5.4 Process integration and recovery accounting
 
 A hydrometallurgical flowsheet is a sequence of leach, solid/liquid separation, purification, metal recovery and solution recycle. Overall recovery is the product of stage recoveries only when the stage boundaries and metal streams are defined consistently. For example, a 90% leach extraction followed by 95% downstream recovery gives 85.5% overall recovery if the downstream percentage applies to the leached metal.
@@ -328,8 +330,6 @@ The result estimates deposited mass. It does not calculate energy use because ce
 
 6. **Name two environmental streams that a hydrometallurgical flowsheet must manage.**  
    Leach residue/tailings and spent or impurity-bearing aqueous effluent are two examples.
-
-**Copper electrorefining references:** [*Extractive Metallurgy of Copper*, §1.3.5](https://www.sciencedirect.com/book/9780128218754/extractive-metallurgy-of-copper); [Aalto University, *Copper Electrorefining*](https://aaltodoc.aalto.fi/bitstreams/2730dc7d-4cc2-4694-8f94-6b920be0db05/download), for anode/cathode reactions, acidified sulfate electrolyte and impurity deportment; and the [U.S. EPA primary copper refining process document](https://nepis.epa.gov/Exe/ZyPURL.cgi?Dockey=P100Q76G.TXT), for electrolyte bleed and slime/by-product streams.
 
 ### Checkpoint
 
