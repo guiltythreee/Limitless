@@ -10,6 +10,39 @@ export function createStudyCharts(React: any) {
   const h = React.createElement;
   const useState = React.useState as <T>(initial: T) => [T, (value: T) => void];
 
+  /** Questions solved per day, split into correct and not correct, with the goal line. */
+  function DayBars({ bars, goal }: { bars: DayBar[]; goal: number }) {
+    const W = 760, H = 190, padL = 30, padB = 22, padT = 10;
+    const max = Math.max(goal, ...bars.map((b) => b.total), 4);
+    const bw = (W - padL) / bars.length;
+    const y = (v: number) => padT + (H - padT - padB) * (1 - v / max);
+    const every = Math.ceil(bars.length / 12);
+    return (
+      <svg viewBox={`0 0 ${W} ${H}`} className="h-auto w-full text-mutedgold" role="img" aria-label="Questions solved per day">
+        {[0, 0.5, 1].map((f) => (
+          <g key={f}>
+            <line x1={padL} x2={W} y1={y(max * f)} y2={y(max * f)} stroke="currentColor" opacity=".2" strokeDasharray="4 4" />
+            <text x={padL - 6} y={y(max * f) + 3} textAnchor="end" fontSize="9" fill="currentColor">{Math.round(max * f)}</text>
+          </g>
+        ))}
+        {bars.map((b, i) => {
+          const x = padL + i * bw + bw * 0.18;
+          const w = Math.max(2, bw * 0.64);
+          return (
+            <g key={b.day}>
+              <title>{`${b.day}: ${b.total} solved, ${b.correct} correct`}</title>
+              <rect x={x} y={y(b.total)} width={w} height={y(0) - y(b.total)} fill="var(--bad)" opacity=".85" rx="1.5" />
+              <rect x={x} y={y(b.correct)} width={w} height={y(0) - y(b.correct)} fill="var(--good)" rx="1.5" />
+              {i % every === 0 && <text x={x + w / 2} y={H - 6} textAnchor="middle" fontSize="9" fill="currentColor">{b.label}</text>}
+            </g>
+          );
+        })}
+        <line x1={padL} x2={W} y1={y(goal)} y2={y(goal)} stroke="var(--gold)" strokeDasharray="5 4" />
+        <text x={W} y={y(goal) - 4} textAnchor="end" fontSize="9" fill="var(--gold)">daily goal {goal}</text>
+      </svg>
+    );
+  }
+
   function DiffBars({ title, headline, sub, data, color, max }: {
   title: string; headline: string; sub: string; color: string; max?: number;
   data: { label: string; value: number; tip: string }[];
@@ -50,39 +83,6 @@ export function createStudyCharts(React: any) {
       </div>
       </div>
     </section>
-  );
-}
-
-/** Questions solved per day, split into correct and not correct, with the goal line. */
-function DayBars({ bars, goal }: { bars: DayBar[]; goal: number }) {
-  const W = 760, H = 190, padL = 30, padB = 22, padT = 10;
-  const max = Math.max(goal, ...bars.map((b) => b.total), 4);
-  const bw = (W - padL) / bars.length;
-  const y = (v: number) => padT + (H - padT - padB) * (1 - v / max);
-  const every = Math.ceil(bars.length / 12);
-  return (
-    <svg viewBox={`0 0 ${W} ${H}`} className="h-auto w-full text-mutedgold" role="img" aria-label="Questions solved per day">
-      {[0, 0.5, 1].map((f) => (
-        <g key={f}>
-          <line x1={padL} x2={W} y1={y(max * f)} y2={y(max * f)} stroke="currentColor" opacity=".2" strokeDasharray="4 4" />
-          <text x={padL - 6} y={y(max * f) + 3} textAnchor="end" fontSize="9" fill="currentColor">{Math.round(max * f)}</text>
-        </g>
-      ))}
-      {bars.map((b, i) => {
-        const x = padL + i * bw + bw * 0.18;
-        const w = Math.max(2, bw * 0.64);
-        return (
-          <g key={b.day}>
-            <title>{`${b.day}: ${b.total} solved, ${b.correct} correct`}</title>
-            <rect x={x} y={y(b.total)} width={w} height={y(0) - y(b.total)} fill="var(--bad)" opacity=".85" rx="1.5" />
-            <rect x={x} y={y(b.correct)} width={w} height={y(0) - y(b.correct)} fill="var(--good)" rx="1.5" />
-            {i % every === 0 && <text x={x + w / 2} y={H - 6} textAnchor="middle" fontSize="9" fill="currentColor">{b.label}</text>}
-          </g>
-        );
-      })}
-      <line x1={padL} x2={W} y1={y(goal)} y2={y(goal)} stroke="var(--gold)" strokeDasharray="5 4" />
-      <text x={W} y={y(goal) - 4} textAnchor="end" fontSize="9" fill="var(--gold)">daily goal {goal}</text>
-    </svg>
   );
 }
 
