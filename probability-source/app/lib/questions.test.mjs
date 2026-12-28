@@ -1320,6 +1320,13 @@ test("independent cold-solve audit covers probability axioms and countable addit
   assert.match(axiomsLesson.objective, /countable additivity/);
   assert.ok(axiomsLesson.body.some((paragraph) => /for every sequence A₁,A₂,… of pairwise disjoint events/.test(paragraph)),
     "the introductory axioms lesson must state the countable, not merely finite, additivity axiom");
+  assert.equal(activeQuestions.filter(({ lessonId }) => lessonId === "axioms").length, 11,
+    "the active Axioms bank and its cognitive-demand audit must reconcile");
+  assert.deepEqual(
+    archivedQuestions.filter(({ lessonId }) => lessonId === "axioms").map(({ key }) => key).sort(),
+    ["axioms:11", "axioms:8"],
+    "the two retired Axioms questions remain historically resolvable and excluded from active practice",
+  );
   const items = new Map(allQuestions.map(({ item }) => [item.source, item]));
   const expectedKeys = {
     E15: 0, "new-Z02": 0, E27: 3, M27: 2, M29: 0, M44: 2,
