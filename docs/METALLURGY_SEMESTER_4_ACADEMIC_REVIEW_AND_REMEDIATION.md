@@ -573,3 +573,10 @@ A separate 2008 *Journal of Manufacturing Engineering* paper by Rukmangathan and
 
 
 A further source-mapping defect was found in ORCHID's released `literature/systems/CU-NI.json`: six records (five phase-transition and one partial-enthalpy record) are linked to DOI `10.1007/s11106-007-0013-9`, which resolves to Turchanin et al., “V. Copper-cobalt system,” not the Cu–Ni “VI. Copper-nickel system.” The correct Cu–Ni article is DOI `10.1007/s11106-007-0073-x`. Those ORCHID literature records are excluded from Cu–Ni phase-boundary evidence pending correction of their source mapping. This does not invalidate the separately pinned `CuNi-92Mey-LB.tdb` assessment or its calculated diagram JSON.
+
+
+### Cu–Ni low-temperature miscibility-gap assessment comparison — 28 December 2026
+
+The pinned ORCHID-Diagrams JSON contains a low-temperature FCC_A1/FCC_A1#2 coexistence boundary. Its maximum boundary temperature is 641.72 K; at that point the two composition branches are x_Ni=0.59401 and 0.60445, giving a critical composition near 0.59923. This is the model critical point from the an Mey (1992) TDB as calculated by the ORCHID/pycalphad v2026.10.1 workflow.
+
+Turchanin et al. (2007) report a different **calculated** critical point, 605 K at x_Ni=0.60, from their own thermodynamic assessment. The 36.72 K difference is an assessment/model difference, not evidence of two measured critical temperatures. The MT252 learner text should describe Cu–Ni as isomorphous over its normal solidification range, while explicitly avoiding the claim of complete solid solubility at every temperature. Any quoted low-temperature critical point must name its assessment/database.
