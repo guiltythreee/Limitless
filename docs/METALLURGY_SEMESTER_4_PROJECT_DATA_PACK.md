@@ -118,14 +118,20 @@ Each row reproduces the supplied A, B and C bulk mole fractions to the stated pr
 
 **Approximate tie-line cross-check:** Iowa State University MAT E 2150 lecture notes, *Phase Equilibria 2 & 3*, pp. 65–69, show a cooling path at approximately 35 wt% Ni and give two illustrative tie-line composition pairs. Treat these as approximate readings from the teaching diagram, not a new experimental assessment or a temperature-indexed database:
 
-| Cooling state | Bulk alloy, wt% Ni | Liquid, wt% Ni | α solid, wt% Ni | Calculated f_α | Calculated f_L |
-| --- | ---: | ---: | ---: | ---: | ---: |
-| c | 35 | 32 | 46 | 0.2143 | 0.7857 |
-| d | 35 | 24 | 43 | 0.5789 | 0.4211 |
+| Cooling state | Bulk alloy, wt% Ni | Liquid, wt% Ni | α solid, wt% Ni | Mass f_α | Mass f_L | Molar f_α | Molar f_L |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| c | 35 | 32 | 46 | 0.2143 | 0.7857 | 0.2162 | 0.7838 |
+| d | 35 | 24 | 43 | 0.5789 | 0.4211 | 0.5827 | 0.4173 |
 
-Lever-rule checks: at state c, \(f_\alpha=(35-32)/(46-32)=3/14\); at state d, \(f_\alpha=(35-24)/(43-24)=11/19\); \(f_L=1-f_\alpha\). The phase fractions reproduce the stated 35 wt% Ni bulk composition. The source does not give temperatures for these two tie lines; do not invent them or use the pairs to fit liquidus/solidus curves.
+The direct lever rule on wt% compositions gives **mass fractions**: at state c, \(f_{\alpha,m}=(35-32)/(46-32)=3/14\); at state d, \(f_{\alpha,m}=(35-24)/(43-24)=11/19\); \(f_{L,m}=1-f_{\alpha,m}\). Both mass-basis balances reproduce the stated 35 wt% Ni bulk composition.
 
-For the project's 20, 40 and 60 wt% Ni compositions, learners should read/digitise the relevant tie-line intersections from the DoITPoMS diagram, state the temperature and composition basis, and report the uncertainty introduced by graph reading. Convert wt% to mole fraction before comparing with a CALPHAD result. Keep the separate hypothetical eutectic data above labelled as synthetic; it is not Cu–Ni data.
+For comparison with a CALPHAD result on a mole-fraction basis, first convert each composition using \(x_{Ni}=(w_{Ni}/M_{Ni})/[w_{Ni}/M_{Ni}+(1-w_{Ni})/M_{Cu}]\), with \(M_{Ni}=58.6934\;\mathrm{g\,mol^{-1}}\) and \(M_{Cu}=63.546\;\mathrm{g\,mol^{-1}}\). Convert each phase's mass fraction to a molar phase fraction using \(y_{\alpha}=(f_{\alpha,m}/\bar M_{\alpha})/[(f_{\alpha,m}/\bar M_{\alpha})+(f_{L,m}/\bar M_L)]\), where \(\bar M_\phi=(1-x_{Ni,\phi})M_{Cu}+x_{Ni,\phi}M_{Ni}\). The molar fractions in the table are calculated from those relations; do not label the wt%-basis lever-rule values as molar fractions.
+
+| Bulk composition | 20 wt% Ni | 35 wt% Ni | 40 wt% Ni | 60 wt% Ni |
+| --- | ---: | ---: | ---: | ---: |
+| Converted x_Ni | 0.2130 | 0.3683 | 0.4192 | 0.6189 |
+
+The source does not give temperatures for the two 35 wt% Ni tie lines; do not invent them or use the pairs to fit liquidus/solidus curves. For the project's 20, 40 and 60 wt% Ni compositions, learners should read/digitise the relevant tie-line intersections from the DoITPoMS diagram, state the temperature and composition basis, and report graph-reading uncertainty. Keep the separate hypothetical eutectic data above labelled as synthetic; it is not Cu–Ni data.
 
 **Reference:** T. Cullinan, Iowa State University, MAT E 2150, *Phase Equilibria 2 & 3*, Cu–Ni binary isomorphous diagram and 35 wt% Ni cooling path, pp. 65–69, [course PDF](https://faculty.sites.iastate.edu/tec/files/inline-files/L16%20-%20Phase%20Equilibria%202.pdf).
 
