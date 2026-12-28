@@ -55,7 +55,7 @@ export const SEMESTER_FOUR_MCQ: Record<string, SemesterFourMCQ> = {
   "mt252-l1-5": { options: ["f_α=0.50", "f_α=0.25", "f_α=0.75", "f_α=0.40"], correctIndex: 0 },
   "mt252-l1-6": { options: ["The equilibrium phase count at a stated state.", "Transformation time or final grain morphology.", "The equilibrium compositions of coexisting phases.", "The phase fields at specified temperature and composition."], correctIndex: 1 },
   "mt252-l2-1": { options: ["0.25", "0.75", "0.50", "0.40"], correctIndex: 2 },
-  "mt252-l2-2": { options: ["0.25", "0.75", "0.50", "0.40"], correctIndex: 3 },
+  "mt252-l2-2": { options: ["0.25", "0.75", "0.50", "0.40"], correctIndex: 2 },
   "mt252-l2-3": { options: ["60 kg", "20 kg", "40 kg", "75 kg"], correctIndex: 0 },
   "mt252-l2-4": { options: ["α+liquid", "Liquid only", "α only", "β only"], correctIndex: 1 },
   "mt252-l2-5": { options: ["The temperature where the first solid appears.", "The temperature where the alloy becomes fully liquid.", "The temperature where the last liquid disappears.", "The temperature where the first eutectic constituent forms."], correctIndex: 2 },
@@ -237,3 +237,22 @@ export const SEMESTER_FOUR_MCQ: Record<string, SemesterFourMCQ> = {
   "mt256-l6-5": { options: ["The controller may overdrive the heater because it believes the process is colder than it is.", "The controller will always reduce heater output.", "The process becomes insensitive to temperature.", "A low bias affects only the display, never control."], correctIndex: 0 },
   "mt256-l6-6": { options: ["Calibration verifies only the display; a loop check measures material composition.", "Calibration checks an instrument against a reference; a loop check verifies signal transmission and operation through the connected chain.", "Calibration and loop check are identical.", "A loop check replaces sensor calibration."], correctIndex: 1 },
 };
+
+/** Stable per-question rotation prevents answer-position patterns while keeping the key attached. */
+export function getSemesterFourMCQ(id: string): SemesterFourMCQ | undefined {
+  const item = SEMESTER_FOUR_MCQ[id];
+  if (!item) return undefined;
+  let hash = 2166136261;
+  for (let index = 0; index < id.length; index += 1) {
+    hash = Math.imul(hash ^ id.charCodeAt(index), 16777619);
+  }
+  const shift = (hash >>> 0) % 4;
+  const options = [
+    ...item.options.slice(shift),
+    ...item.options.slice(0, shift),
+  ] as [string, string, string, string];
+  return {
+    options,
+    correctIndex: ((item.correctIndex - shift + 4) % 4) as 0 | 1 | 2 | 3,
+  };
+}
