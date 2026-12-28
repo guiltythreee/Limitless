@@ -545,14 +545,14 @@ The earlier “real Cu–Ni reference/database” discovery blocker is partly su
 
 - The Iowa State MAT E 2150 *Phase Equilibria 2* lecture notes (PDF page 65) show a 35 wt% Ni Cu–Ni equilibrium-cooling schematic. At state c, liquid = 32 wt% Ni and α = 46 wt% Ni; at state d, liquid = 24 wt% Ni and α = 43 wt% Ni. These are approximate teaching coordinates, not raw experimental data; the source does not provide the two tie-line temperatures.
 - The wt%-basis lever rule gives mass fractions: state c (f_{\alpha,m}=0.2143), (f_{L,m}=0.7857); state d (f_{\alpha,m}=0.5789), (f_{L,m}=0.4211). Converting the phase compositions to mole fraction and then converting phase masses to moles gives molar phase fractions 0.2162/0.7838 and 0.5827/0.4173 respectively.
-- Bulk 20/35/40/60 wt% Ni converts to (x_{Ni}=0.213013/0.368280/0.419207/0.618905), using (M_{Ni}=58.6934\;\mathrm{g\,mol^{-1}}) and (M_{Cu}=63.546\;\mathrm{g\,mol^{-1}}).
+- Bulk 20/35/40/60 wt% Ni converts to x_Ni = 0.213013/0.368280/0.419207/0.618905 using standard atomic masses Ni 58.6934 and Cu 63.546 g mol⁻¹. For the CALPHAD interpolation below, the TDB header's Ni mass of 58.69 g mol⁻¹ is used instead.
 - The independent DoITPoMS 20/40/60 wt% tie-line intersections, temperatures and graph-reading uncertainties remain to be digitised. Do not infer temperatures for the Iowa State state-c/state-d schematic.
 
 ### P6 — Pinned ORCHID model and interpolated boundaries
 
 - TDB: `CuNi-92Mey-LB.tdb`, ORCHID `v2026.10` tag, SHA-256 `7e52adda858e302168ae26b5abfe17f4726ccbfaaff0880abcad5b38e3f559e1`; its header identifies S. an Mey (1992).
 - Published model data: ORCHID-Diagrams `v2026.10.1`, `phase-diagrams/sgte/CuNi-92Mey-LB.json`; metadata records pycalphad 0.11.2, status `ok`, 300–2500 K, and stable labels FCC_A1, LIQUID and FCC_A1+LIQUID.
-- The JSON's liquid and FCC_A1 boundary arrays were linearly interpolated against (x_{Ni}) after converting bulk wt% Ni to mole fraction. The resulting model liquidus/solidus pairs are: 20 wt% Ni, 1200.50/1164.07 °C; 35 wt% Ni, 1266.93/1216.70 °C; 40 wt% Ni, 1285.42/1233.86 °C; 60 wt% Ni, 1347.07/1305.74 °C.
+- The JSON's liquid and FCC_A1 boundary arrays were linearly interpolated against x_Ni after converting bulk wt% Ni to mole fraction with the TDB header's atomic masses (Ni 58.69 and Cu 63.546 g mol⁻¹). The resulting model liquidus/solidus pairs are: 20 wt% Ni, 1200.50/1164.08 °C; 35 wt% Ni, 1266.94/1216.71 °C; 40 wt% Ni, 1285.43/1233.87 °C; 60 wt% Ni, 1347.07/1305.74 °C.
 - The published JSON is a pycalphad-derived result and a useful model cross-check, **not an independent pycalphad run performed for this project**. Its metadata does not expose the calculation pressure or complete solver settings; a reproduction must establish and record these rather than assume them.
 - ORCHID `v2026.10.1` licensing/notice documents identify the SGTE binary collection as CC BY 4.0 and require attribution to B. Hallstedt (2025) and the original assessment. Cite S. an Mey (1992), Hallstedt (2025), ORCHID-Diagrams DOI `10.5281/zenodo.24909113` and ORCHID data DOI `10.5281/zenodo.24909111`.
 
