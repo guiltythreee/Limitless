@@ -167,3 +167,15 @@
 - The numerical pass is not independent Metallurgical Engineering approval. Provisional course outcomes and reference mapping, worked-example quality metadata, practical MATLAB/LabVIEW execution, and original/licensed microscopy/scanning-probe assets remain subject-review or evidence gates.
 - No merge, static-export publication or production Worker deployment has occurred. Lectern remains untouched.
 - The documentation-only head `f3753219` has no associated pull-request workflow runs at the time of this checkpoint; the previously passing code-bearing CI remains applicable because no code or generated bundle changed in this commit.
+
+
+## Follow-up checkpoint — 28 December 2026, after MT252 reference integration
+
+- Current PR #1597 head: `4671622c47f34b64df39813e3605c28e860663dd`. PR is open, ready for review (`draft=false`) and GitHub reports it mergeable. It has not been merged or deployed.
+- The seven commits after code-bearing head `9ebef0ef333eab494db32bdf600dc7c66197ffed` modify only four documentation files: the academic review, assessment/project briefs, handoff and project data pack. No application source, learner JSON bundle, generator or test code changed; the successful code-bearing CI therefore remains applicable.
+- The current-main comparison contains 44 changed paths and no Quant Trading paths. The PR's older 205-file listing includes paths already identical to current main; it is not the effective current-main diff.
+- The MT252-P2 project pack and brief now cite the DoITPoMS Cu–Ni reference diagram and include two approximate 35 wt% Ni tie-line examples from Iowa State University lecture notes. Lever-rule fractions (0.2143/0.7857 and 0.5789/0.4211) were recomputed and both close to 35.0 wt% Ni.
+- The MT252-P6 project pack and brief now pin `CuNi-92Mey-LB.tdb`, ORCHID release `v2026.10`, the original S. an Mey (1992) assessment, pycalphad 0.11.2 provenance and SHA-256 `7e52adda858e302168ae26b5abfe17f4726ccbfaaff0880abcad5b38e3f559e1`. The tagged TDB was fetched from the ORCHID GitHub repository; its SHA-256 was independently recomputed and matched exactly. The ORCHID `NOTICE.md` and `LICENSES.md` confirm CC BY 4.0 for the SGTE binary collection.
+- **Still open:** the pycalphad run itself has not been executed; 20/40/60 wt% Ni tie-line coordinates still need to be digitised with uncertainty; phase/composition closure and comparison with the reference diagram remain to be archived. This is not yet a completed CALPHAD validation.
+- The exact-head code-bearing workflows remain 24 successful, 2 superseded failed evidence-gate attempts, 1 cancelled and 2 skipped; the later evidence gate passed. No workflows were triggered by the documentation-only commits.
+- Independent Metallurgical Engineering subject review and the remaining course-specific evidence gates are still required. No static export or production Worker deployment has occurred. Lectern remains untouched.
