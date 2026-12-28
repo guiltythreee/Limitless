@@ -45,7 +45,7 @@ try {
   await page.locator("#cf-paste-extension > summary").click();
   assert.equal(await page.locator('#cf-paste-extension a[download]').getAttribute("href"), "./limitless-codeforces-paste.zip");
   const code = "#include <bits/stdc++.h>\nint main() { return 0; } // paste me";
-  await page.locator("#cf-practice-code").fill(code);
+  await page.locator("#cf-code-editor .cm-content").fill(code);
   const before = context.pages().length;
   const opened = context.waitForEvent("page", { timeout: 15000 });
   await page.locator("#cf-practice-submit").click();

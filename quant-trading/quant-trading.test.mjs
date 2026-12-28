@@ -421,3 +421,24 @@ assert.equal(registeredQuantLessons.filter((item) => item.parentId === "factor-m
 assert.match(factorCourse.lessons[1].teach.join(" "), /publication time/);
 assert.match(factorCourse.lessons[3].teach.join(" "), /Fama–MacBeth/);
 assert.match(factorCourse.lessons[4].teach.join(" "), /multiple testing/i);
+
+// The textbook reader: every listed file exists and renders, and page markup from the source cannot run.
+{
+  const { existsSync, readFileSync } = await import("node:fs");
+  const { createRequire } = await import("node:module");
+  const { DOCUMENTS, renderDocument, resolveLink } = await import("./reader-render.mjs");
+  const { CHAPTERS, PARTS } = await import("./library-manifest.mjs");
+  const { Marked } = await import("./vendor/marked/marked.esm.js");
+  const katex = createRequire(import.meta.url)("./vendor/katex/katex.min.js");
+  for (const path of Object.keys(DOCUMENTS)) {
+    const file = new URL(`./library/zcoderz/${path}`, import.meta.url);
+    assert.ok(existsSync(file), `library file missing: ${path}`);
+    assert.deepEqual(renderDocument(readFileSync(file, "utf8"), path, { marked: new Marked(), katex }).errors, [], `formula errors in ${path}`);
+  }
+  assert.equal(new Set(CHAPTERS.map((chapter) => chapter.number)).size, 43);
+  assert.ok(CHAPTERS.every((chapter) => PARTS.filter(([, , first, last]) => chapter.number >= first && chapter.number <= last).length === 1), "every chapter belongs to one part");
+  const hostile = renderDocument('<img src=x onerror=alert(1)> [x](javascript:alert(1)) <a id="ok">', "docs/HOW_TO_STUDY.md", { marked: new Marked(), katex }).html;
+  assert.ok(!hostile.includes("<img") && !hostile.includes("javascript:") && hostile.includes('<a id="ok">'));
+  assert.equal(resolveLink("../solutions/ch14_solutions_a.md#x", "chapters/ch14_change_of_measure_girsanov.md"), "reader.html?doc=solutions/ch14_solutions_a.md#x");
+  assert.match(resolveLink("../quantkit/python/README.md", "chapters/GLOSSARY.md"), /^https:\/\/github\.com\/zcoderz\//);
+}

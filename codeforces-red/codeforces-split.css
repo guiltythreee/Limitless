@@ -1,0 +1,47 @@
+/* Full-screen split view of the practice workspace (see codeforces-split.js). */
+html:has(#cf-practice-workspace.cf-split:not([hidden])) { overflow: hidden; }
+#cf-practice-workspace.cf-split:not([hidden]) { position: fixed; inset: 0; z-index: 1000; display: flex; flex-direction: column; margin: 0; padding: 10px; border-radius: 0; box-sizing: border-box; }
+.cf-split .cf-practice-header { flex: none; }
+.cf-split .cf-practice-layout { display: flex; flex: 1; min-height: 0; gap: 0; align-items: stretch; }
+.cf-split :is(.cf-practice-statement-panel, .cf-practice-editor-panel, #cf-test-drawer) { min-width: 0; min-height: 0; overflow: auto; box-sizing: border-box; }
+.cf-split .cf-practice-statement-panel { flex: 0 0 var(--cf-split, 50%); }
+.cf-split .cf-practice-editor-panel { flex: 1 1 0; display: flex; flex-direction: column; }
+.cf-split .cf-practice-editor-panel > * { flex: none; }
+.cf-split .cf-practice-editor-panel > #cf-practice-code { flex: 1 0 400px; resize: none; }
+#cf-split-divider { flex: 0 0 12px; cursor: col-resize; touch-action: none; background: linear-gradient(currentColor, currentColor) center / 2px 60px no-repeat; }
+#cf-test-drawer { flex: 0 0 min(360px, 34%); margin-left: 8px; padding: 12px; border: 1px solid var(--comp-border); border-radius: 11px; font-size: 14px; }
+#cf-test-drawer[hidden] { display: none; }
+.cf-test-head, .cf-test-run, #cf-test-list li { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.cf-test-run { justify-content: flex-start; }
+#cf-test-list { list-style: none; margin: 8px 0; padding: 0; }
+#cf-test-list li { padding: 4px 0; }
+#cf-test-tab { flex: none; align-self: stretch; margin-left: 8px; padding: 10px 6px; writing-mode: vertical-rl; }
+@media (max-width: 900px) {
+  #cf-practice-workspace.cf-split:not([hidden]) { display: block; overflow: auto; }
+  .cf-split .cf-practice-layout { flex-direction: column; gap: 10px; }
+  .cf-split .cf-practice-statement-panel, .cf-split .cf-practice-editor-panel, #cf-test-drawer { flex: none; overflow: visible; margin-left: 0; }
+  .cf-split .cf-practice-editor-panel { order: -1; }
+  .cf-split .cf-practice-editor-panel > #cf-practice-code { flex: none; height: 55vh; }
+  #cf-split-divider { display: none; }
+  #cf-test-tab { order: -2; align-self: flex-end; writing-mode: horizontal-tb; }
+  #cf-test-drawer { order: -2; }
+}
+
+/* The page behind must not show through a full-screen panel. */
+#cf-practice-workspace.cf-split:not([hidden]) { background: var(--cf-bg, Canvas); }
+/* Light theme: several labels inherited near-white text on pale buttons and cards. */
+html[data-theme="light"] #cf-practice-workspace :is(button:not(.cf-practice-run):not(.cf-practice-submit), summary, summary *, h2, .cf-practice-result > strong, .cf-practice-result pre, .cf-practice-result small) { color: var(--cf-ink); opacity: 1; }
+
+/* CodeMirror editor (tools/codeforces-editor). Dark in both site themes, like the box it replaces. */
+#cf-practice-code[hidden] { display: none !important; }
+#cf-code-editor { display: flex; height: 460px; min-width: 0; min-height: 0; overflow: hidden; border: 1px solid var(--comp-border); border-radius: 9px; background: #10233a; color: #e8f1fc; /* visual-exception: fixed code surface */ }
+#cf-code-editor .cm-editor { flex: 1; min-width: 0; font-size: 14px; }
+#cf-code-editor .cm-editor.cm-focused { outline: 2px solid var(--cf-focus, Highlight); outline-offset: -2px; }
+#cf-code-editor .cm-scroller { overflow: auto; font-family: ui-monospace, SFMono-Regular, Consolas, monospace; line-height: 1.55; }
+#cf-code-editor .cm-gutters { background: #0d1d31; color: #8ba6c4; border: 0; } /* visual-exception: fixed code surface */
+#cf-code-editor :is(.cm-activeLine, .cm-activeLineGutter) { background: rgb(255 255 255 / 6%); } /* visual-exception: fixed code surface */
+#cf-code-editor .cm-cursor { border-left-color: #fff; } /* visual-exception: fixed code surface */
+#cf-code-editor .cm-selectionBackground, #cf-code-editor .cm-focused .cm-selectionBackground { background: #2d5a8a !important; } /* visual-exception: fixed code surface */
+#cf-code-editor .cm-matchingBracket { background: #3d6b4f; } /* visual-exception: fixed code surface */
+.cf-split .cf-practice-editor-panel > #cf-code-editor { flex: 1 0 400px; height: auto; }
+@media (max-width: 900px) { .cf-split .cf-practice-editor-panel > #cf-code-editor { flex: none; height: 55vh; } }
