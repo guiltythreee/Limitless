@@ -433,6 +433,80 @@ async function auditKeyboardThemeToggle() {
   console.log(check.status.toUpperCase() + " " + check.id + " | failures: " + check.failures.length);
 }
 
+
+async function auditStylesheetRecovery() {
+  const check = { id: "home-stylesheet-failure-and-reload-recovery", failures: [], status: "passed" };
+  const context = await browser.newContext({
+    viewport: { width: 1365, height: 900 },
+    colorScheme: "dark",
+    reducedMotion: "reduce",
+  });
+  const page = await context.newPage();
+  let failedStylesheetUrl = null;
+  let stylesheetAttempts = 0;
+  let signalFailure;
+  const firstFailure = new Promise((resolve) => { signalFailure = resolve; });
+  try {
+    await page.route("**/*.css", async (route) => {
+      const requestUrl = new URL(route.request().url());
+      if (requestUrl.origin !== new URL(baseUrl).origin) {
+        await route.continue();
+        return;
+      }
+      if (!failedStylesheetUrl) {
+        failedStylesheetUrl = requestUrl.href;
+        stylesheetAttempts += 1;
+        signalFailure(failedStylesheetUrl);
+        await route.abort("failed");
+        return;
+      }
+      if (requestUrl.href === failedStylesheetUrl) stylesheetAttempts += 1;
+      await route.continue();
+    });
+
+    const response = await page.goto(new URL("/", baseUrl).toString(), {
+      waitUntil: "domcontentloaded",
+      timeout: 60000,
+    });
+    if (!response?.ok()) throw new Error("Home route did not load (HTTP " + (response?.status() ?? "no response") + ")");
+    const failedUrl = await firstFailure;
+    if (!failedUrl) throw new Error("No same-origin stylesheet request was intercepted.");
+    if (stylesheetAttempts !== 1) {
+      throw new Error("Expected one failed stylesheet request before recovery; saw " + stylesheetAttempts);
+    }
+
+    const recoveredResponsePromise = page.waitForResponse(
+      (candidate) => candidate.url() === failedUrl,
+      { timeout: 15000 },
+    );
+    await page.reload({ waitUntil: "domcontentloaded", timeout: 60000 });
+    const recoveredResponse = await recoveredResponsePromise;
+    if (!recoveredResponse.ok()) {
+      throw new Error("Stylesheet did not recover on reload (HTTP " + recoveredResponse.status() + ")");
+    }
+    await page.waitForFunction((href) => {
+      const link = [...document.querySelectorAll('link[rel="stylesheet"]')].find((item) => item.href === href);
+      return Boolean(link?.sheet);
+    }, failedUrl, { timeout: 15000 });
+    if (stylesheetAttempts !== 2) {
+      throw new Error("Expected one failed stylesheet request and one successful retry; saw " + stylesheetAttempts);
+    }
+    check.recovery = {
+      failedFirstRequest: true,
+      recoveredOnReload: true,
+      attempts: stylesheetAttempts,
+      stylesheet: new URL(failedUrl).pathname,
+    };
+  } catch (error) {
+    check.status = "failed";
+    check.failures.push(error instanceof Error ? error.message : String(error));
+  } finally {
+    await context.close();
+  }
+  interactionResults.push(check);
+  console.log(check.status.toUpperCase() + " " + check.id + " | failures: " + check.failures.length);
+}
+
 try {
   await fs.mkdir(outputDir, { recursive: true });
   for (const route of routes) {
@@ -457,6 +531,7 @@ try {
   const networkRecoveryChecks = await runNetworkRecoveryChecks({ browser, baseUrl });
 
   await auditKeyboardThemeToggle();
+  await auditStylesheetRecovery();
 
   const report = {
     generatedAt: new Date().toISOString(),
