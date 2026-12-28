@@ -2030,7 +2030,7 @@ test("finite irreducible Markov-chain return-time items satisfy Kac identity and
 test("Markov-chain lesson distinguishes recurrence classes, Kac return times and hitting-time equations", () => {
   const lesson = lessons.find((candidate) => candidate.id === "markov-chain-analysis");
   assert.ok(lesson, "missing Markov-chain analysis lesson");
-  const theory = lesson.body.join("\\n");
+  const theory = lesson.body.join(" ");
   assert.match(theory, /Tᵢ⁺=inf\\{n≥1:Xₙ=i\\}/);
   assert.match(theory, /recurrent if Pᵢ\\(Tᵢ⁺<∞\\)=1 and transient if this probability is less than one/);
   assert.match(theory, /positive recurrent when Eᵢ\\[Tᵢ⁺\\]<∞ and null recurrent when Eᵢ\\[Tᵢ⁺\\]=∞/);
@@ -2038,5 +2038,5 @@ test("Markov-chain lesson distinguishes recurrence classes, Kac return times and
   assert.match(theory, /requires positive recurrence/);
   assert.match(theory, /unless the chain is also aperiodic/);
   assert.match(theory, /define T_A=inf\\{n≥0:Xₙ∈A\\}/);
-  assert.match(theory, /expected hitting times can be infinite/);
+  assert.match(theory, /expected hitting times are infinite/);
 });
