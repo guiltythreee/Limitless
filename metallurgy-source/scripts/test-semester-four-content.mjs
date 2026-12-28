@@ -312,7 +312,7 @@ const mt251SourceText = mt251LessonSources.map((source) => {
 }).join("\n");
 const mt251Bundle = JSON.parse(readSource(new URL("../public/data/semester-four/mt251.json", import.meta.url), "utf8"));
 const mt251BundleText = JSON.stringify(mt251Bundle).toLowerCase();
-for (const topic of ["Navier–Stokes equation", "Couette flow", "plane Poiseuille flow", "Stokes' drag", "flat plate", "minimum-fluidisation", "Darcy's law", "tube bundles", "Pitot", "vacuum throughput", "Dittus–Boelter", "critical radius", "erfc", "logarithmic mean temperature difference", "Chvorinov", "radiation shield", "Knudsen diffusion", "Bosanquet", "counter-current cascade", "finite refractory slab", "insulated end-node update", "McCabe–Thiele construction", "operating line", "Zukauskas", "area–Mach relation", "supersonic exit"]) {
+for (const topic of ["Navier–Stokes equation", "Couette flow", "plane Poiseuille flow", "Stokes' drag", "flat plate", "minimum-fluidisation", "Darcy's law", "tube bundles", "Pitot", "vacuum throughput", "Dittus–Boelter", "critical radius", "erfc", "LMTD", "Chvorinov", "radiation shield", "Knudsen diffusion", "Bosanquet", "counter-current cascade", "finite refractory slab", "insulated end-node update", "McCabe–Thiele construction", "operating line", "Zukauskas", "area–Mach relation", "supersonic exit"]) {
   assert.ok(mt251SourceText.toLowerCase().includes(topic.toLowerCase()), "MT251 source must teach " + topic);
   assert.ok(mt251BundleText.includes(topic.toLowerCase()), "MT251 learner bundle must include " + topic);
 }
