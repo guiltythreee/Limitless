@@ -126,6 +126,7 @@ jobs:
           name: site-visual-quality-${{ github.sha }}
           path: |
             artifacts/visual-quality/
+            artifacts/dashboard-acceptance/
             ${{ runner.temp }}/visual-quality-server.log
           if-no-files-found: warn
           retention-days: 14
