@@ -242,9 +242,9 @@ export const SEMESTER_FOUR_MCQ: Record<string, SemesterFourMCQ> = {
 export function getSemesterFourMCQ(id: string): SemesterFourMCQ | undefined {
   const item = SEMESTER_FOUR_MCQ[id];
   if (!item) return undefined;
-  let hash = 2166136261;
+  let hash = 0;
   for (let index = 0; index < id.length; index += 1) {
-    hash = Math.imul(hash ^ id.charCodeAt(index), 16777619);
+    hash = (hash * 31 + id.charCodeAt(index)) | 0;
   }
   const shift = (hash >>> 0) % 4;
   const options = [
