@@ -299,6 +299,32 @@ async function auditKeyboardThemeToggle() {
   try {
     await page.addInitScript(() => {
       if (!localStorage.getItem("limitless.site.theme")) localStorage.setItem("limitless.site.theme", "dark");
+      // The staged audit has no production Supabase credentials. Supply only
+      // the minimal signed-out auth surface so the real profile-menu UI mounts;
+      // no sign-in, sign-out, or remote data operation is permitted in this test.
+      if (!window.limitlessSupabase) {
+        const listeners = [];
+        window.limitlessSupabase = {
+          auth: {
+            onAuthStateChange(callback) {
+              listeners.push(callback);
+              return { data: { subscription: { unsubscribe() {} } } };
+            },
+            async getSession() {
+              return { data: { session: null }, error: null };
+            },
+            async signInWithPassword() {
+              throw new Error("Authentication is disabled in the visual-quality test");
+            },
+            async signUp() {
+              throw new Error("Authentication is disabled in the visual-quality test");
+            },
+            async signOut() {
+              throw new Error("Authentication is disabled in the visual-quality test");
+            },
+          },
+        };
+      }
     });
     const response = await page.goto(new URL("/", baseUrl).toString(), { waitUntil: "domcontentloaded", timeout: 60000 });
     if (!response?.ok()) throw new Error("Home route did not load (HTTP " + (response?.status() ?? "no response") + ")");
