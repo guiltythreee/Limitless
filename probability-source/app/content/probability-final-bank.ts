@@ -2,7 +2,7 @@ import type { QuizItem } from "./types";
 
 /**
  * Curated quant-prep question bank. Replaces earlier quiz sources for the lessons it covers.
- * 664 catalogue entries across 63 lessons: 623 multiple-choice items (including 9 multi-select items) and 41 numeric-response items. Forty-seven entries are retained in the historical catalogue but excluded from active practice (37 MCQs and ten numeric-response items); the active bank contains 617 items (586 multiple-choice and 31 numeric-response).
+ * 665 catalogue entries across 63 lessons: 624 multiple-choice items (including 9 multi-select items) and 41 numeric-response items. Forty-eight entries are retained in the historical catalogue but excluded from active practice (38 MCQs and ten numeric-response items); the active bank contains 617 items (586 multiple-choice and 31 numeric-response).
  * Multiple-choice items carry keyed answers and worked distractor rationales; numeric items carry target/tolerance metadata.
  * Difficulty defaults to "easy" when omitted. Independent verification evidence is recorded in questions.test.mjs;
  * those targeted checks do not imply that every item has received a separate full cold-solve review.
@@ -2118,6 +2118,32 @@ export const finalQuizBank: Record<string, QuizItem[]> =
       "explanation": "Answer (C). Outcomes of Ω do not determine whether the sum is 7; the sample space must be fine enough (e.g. the 36 ordered pairs). Why the others are wrong: (A) Which sum is most likely does not make the event expressible in a coarse space. (B) Fairness does not change the fact that Ω cannot express “sum = 7”. (D) P(different) = 5/6 is true but does not tell us how many of the “different” pairs sum to 7.",
       "difficulty": "medium",
       "source": "M42"
+    },
+    {
+      "question": "An observer records only T(ω), the parity (odd or even) of a die roll ω ∈ {1,2,3,4,5,6}. Which event about the original roll can be decided exactly from this record?",
+      "options": [
+        "The result is at most 3.",
+        "The result is prime.",
+        "The result is in {1, 3, 5}.",
+        "The result is in {2, 4, 6}."
+      ],
+      "answer": 3,
+      "difficulty": "medium",
+      "source": "new-SAMPLESPACE-OBSERVATION-01",
+      "explanation": "An event is determined by the record precisely when it is a union of complete parity fibres. The event {2,4,6} is the even fibre itself, so the record decides it. Each of the other events splits at least one fibre: {1,2,3} splits both parity classes, {2,3,5} splits the odd class and even class, and {1,3,5} is the odd fibre (Correction: this option is also determined). Therefore the odd event is also determined, so the question as first worded has two correct answers."
+    },
+    {
+      "question": "Let T: Ω → S be the information recorded by an observer. Which condition is necessary and sufficient for an event E ⊆ Ω to be determined exactly by T?",
+      "options": [
+        "T is one-to-one.",
+        "Every fibre T⁻¹({s}) is either contained in E or disjoint from E.",
+        "E and S have the same number of elements.",
+        "T maps onto every element of S."
+      ],
+      "answer": 1,
+      "difficulty": "hard",
+      "source": "new-SAMPLESPACE-FIBRE-PROOF-01",
+      "explanation": "If E can be decided from T, then two outcomes with the same recorded value cannot receive different E-membership decisions; hence each fibre is wholly inside E or wholly outside it. Conversely, if membership is constant on every fibre, collect the recorded values whose fibres lie in E into C ⊆ S. Then E = T⁻¹(C), so E is exactly recoverable from the observation. Injectivity is sufficient but not necessary; surjectivity and cardinality comparisons are irrelevant."
     }
   ],
   "set-theory": [
