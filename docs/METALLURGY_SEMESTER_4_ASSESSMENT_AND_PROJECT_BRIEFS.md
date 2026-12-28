@@ -136,11 +136,11 @@ A CALPHAD calculation predicts a phase boundary that differs from an experimenta
 
 ### MT252-P2 — Cu–Ni isomorphous solidification
 
-- **Aim:** Predict phase compositions and fractions along a cooling path.
-- **Synthetic dataset:** Bulk compositions `20, 40, 60 wt% Ni`; instructor-supplied liquidus/solidus coordinates at selected temperatures.
-- **Tasks:** Draw tie lines; calculate α and liquid compositions/fractions; construct a cooling-path table; explain coring and homogenisation.
-- **Deliverables:** Annotated diagrams, lever-rule calculations and microstructure prediction.
-- **Assessment:** Tie-line interpretation (25%), calculations (25%), microstructure reasoning (25%), limitations (15%), clarity (10%).
+- **Aim:** Predict phase compositions and fractions along a cooling path using a real binary reference diagram.
+- **Reference dataset:** Use the University of Cambridge DoITPoMS Cu–Ni interactive phase diagram. Digitise liquidus/solidus intersections for bulk compositions 20, 40 and 60 wt% Ni at selected temperatures; report graph-reading uncertainty. The project data pack supplies a separate approximate 35 wt% Ni tie-line cold-solve from Iowa State University lecture notes for calculation checking. It is reference-derived teaching data, not a new experimental assessment.
+- **Tasks:** Draw tie lines; calculate α and liquid compositions/fractions; construct a cooling-path table; explain coring and homogenisation; convert wt% Ni to mole fraction before comparison with CALPHAD.
+- **Deliverables:** Annotated reference diagram, digitisation table with uncertainty, lever-rule calculations and microstructure prediction.
+- **Assessment:** Tie-line interpretation (25%), calculations (25%), microstructure reasoning (25%), source/basis/uncertainty limitations (15%), clarity (10%).
 
 ### MT252-P3 — Al–Si casting microstructure
 
@@ -166,12 +166,13 @@ A CALPHAD calculation predicts a phase boundary that differs from an experimenta
 - **Deliverables:** Ternary composition plot, isopleth, phase-fraction calculation, invariant-reaction annotation and a provenance/limitations note.
 - **Assessment:** Composition geometry (15%), phase-balance solution (25%), isopleth construction (20%), phase-rule/reaction interpretation (20%), limitations and reproducibility (20%).
 
-### MT252-P6 — Compare experimental and CALPHAD equilibrium
+### MT252-P6 — Compare experimental/reference and CALPHAD equilibrium
 
-- **Aim:** Compare an experimentally supplied binary diagram with a pycalphad calculation.
-- **Synthetic dataset:** A permitted open thermodynamic database, selected binary composition range, temperature grid and a supplied experimental transition table.
-- **Tasks:** Record database and phase selection; calculate equilibrium; plot predicted phase fields; compare selected boundaries; identify database/kinetic/experimental limitations.
-- **Deliverables:** Reproducible script, phase diagram, comparison table and model-validation note.
+- **Aim:** Compare a real Cu–Ni reference diagram with a reproducible pycalphad calculation.
+- **Database:** ORCHID 2026.10, `CuNi-92Mey-LB.tdb`, SHA-256 `7e52adda858e302168ae26b5abfe17f4726ccbfaaff0880abcad5b38e3f559e1`; original assessment S. an Mey (1992); pycalphad 0.11.2. The project data pack records the source, licence attribution, phase declarations and suggested calculation domain.
+- **Reference:** DoITPoMS Cu–Ni phase diagram, with the Iowa State University 35 wt% Ni tie-line example as a secondary teaching cross-check. The CALPHAD output is model evidence, not experimental data.
+- **Tasks:** Verify the TDB checksum; record database and phase selection, composition basis, pressure, temperature grid and software version; calculate equilibrium; plot predicted phase fields; compare selected boundaries/tie lines with the reference; check phase-fraction and bulk-composition closure; identify database/kinetic/experimental limitations.
+- **Deliverables:** Reproducible script and environment record, TDB provenance/checksum, phase diagram, comparison table, closure checks and model-validation note.
 - **Assessment:** Reproducibility (20%), correct setup (25%), comparison (25%), limitations (20%), communication (10%).
 
 ---
