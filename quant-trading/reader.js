@@ -132,7 +132,7 @@ function showBook() {
   article.replaceChildren(
     element("h1", "", "Quantitative finance textbook"),
     element("p", "", "Read the parts in order. Each chapter has its solutions underneath."),
-    element("p", "crumb", `${doneIn(CHAPTERS)} of ${CHAPTERS.length} chapters done. Ticks are saved in this browser only.`),
+    element("p", "crumb", `${doneIn(CHAPTERS)} of ${CHAPTERS.length} chapter pages done. Ticks are saved in this browser only.`),
     resume, search, ...insideSearch(search), empty, ...parts,
     element("h2", "", "Study guides"),
     element("div", "pills", ...Object.entries(GUIDES).map(([path, title]) => open(path, title))),
