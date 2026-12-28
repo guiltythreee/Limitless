@@ -212,7 +212,7 @@ test("Gamma-Poisson posterior prediction includes parameter uncertainty", () => 
 test("the curated final bank covers every Probability lesson", () => {
   assert.equal(activeQuestions.length, 616);
   assert.equal(allQuestions.length, 666);
-  assert.equal(archivedQuestions.length, 49);
+  assert.equal(archivedQuestions.length, 50);
   assert.equal(new Set(activeQuestions.map(({ item }) => item.source)).size, 616);
   assert.equal(new Set(allQuestions.map(({ item }) => item.source)).size, 666);
   assert.equal(activeQuestions.filter(({ item }) => !item.numericAnswer).length, 585);
@@ -1695,7 +1695,7 @@ test("Chapter 2 additions preserve every pre-existing question index", () => {
   assert.equal(archivedChapter2.filter((question) => question.item.numericAnswer).length, 2);
   assert.equal(archivedChapter2.filter((question) => !question.item.numericAnswer).length, 9);
   assert.equal(archivedQuestions.filter((question) => question.item.numericAnswer).length, 10);
-  assert.equal(archivedQuestions.filter((question) => !question.item.numericAnswer).length, 39);
+  assert.equal(archivedQuestions.filter((question) => !question.item.numericAnswer).length, 40);
   assert.equal(new Set(chapter2.map((question) => question.item.source)).size, 67);
   const expectedKeys = {
     "ch2-conditional-01": "conditional:19",
