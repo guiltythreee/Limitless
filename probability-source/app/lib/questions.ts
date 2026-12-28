@@ -60,6 +60,8 @@ export const retiredQuestionKeys: ReadonlySet<string> = new Set([
   "equally-likely:1", // two-person birthday collision is a small-parameter instance of the birthday-collision problem retained in Occupancy and Coupon Collecting.
   "equally-likely:9", // another two-dice prime-sum count repeats the sum-frequency enumeration already exercised by the retained dice-sum and three-dice counting questions.
   "counting:2", // duplicates the exact five-person adjacent-pair block calculation already worked in the counting lesson; retain the general linear-adjacency probability theorem.
+  "combinations:0", // same-suit two-card probability is a context/parameter variant of the retained two-category hypergeometric foundation at combinations:1.
+  "combinations:2", // restricted committee count repeats the lesson’s worked committee example and the counting lesson’s restricted-committee calculation.
   "generating-functions:11", // numeric parity substitution duplicates the retained general parity-extraction identity at generating-functions:8.
 ]);
 
