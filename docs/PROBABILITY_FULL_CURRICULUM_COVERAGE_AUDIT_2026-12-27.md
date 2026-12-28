@@ -14,8 +14,8 @@ The following checks were performed directly against the branch source files:
 - The coverage ledger contains **35 topic areas**.
 - The union of the ledger's `lessonIds` contains **63 unique lesson IDs**.
 - Every final-bank lesson key appears in exactly one coverage area; there are no duplicate coverage mappings, unmapped bank lessons, or coverage lesson IDs missing from the final bank.
-- The final bank contains **666 historical entries**, of which **48 are archived** and **618 are active**.
-- The active bank contains **587 multiple-choice** and **31 numeric-response** questions; the historical catalogue contains **625 multiple-choice** and **41 numeric-response** entries, as recorded in the canonical source header and README.
+- The final bank contains **666 historical entries**, of which **49 are archived** and **617 are active**.
+- The active bank contains **586 multiple-choice** and **31 numeric-response** questions; the historical catalogue contains **625 multiple-choice** and **41 numeric-response** entries, as recorded in the canonical source header and README.
 - The 11 archived Chapter 2 questions remain in the historical catalogue; they are not part of active practice.
 
 This establishes structural reconciliation only. It does not establish that the 618 active questions are all pedagogically distinct, well-distracted, or appropriately demanding; answer-key verification is recorded separately.
@@ -24,11 +24,11 @@ This establishes structural reconciliation only. It does not establish that the 
 
 | Coverage scope | Areas | Published lessons | Active questions |
 |---|---:|---:|---:|
-| Core | 10 | 32 | 353 |
+| Core | 10 | 32 | 352 |
 | Elective | 17 | 24 | 220 |
 | Enrichment | 7 | 7 | 45 |
 | Planned | 1 | 0 | 0 |
-| **Total** | **35** | **63** | **618** |
+| **Total** | **35** | **63** | **617** |
 
 The ledger currently marks **34 areas expanded** and **one area planned**. “Expanded” is the repository's coverage status, not a guarantee of exhaustive textbook coverage or full pedagogical readiness.
 
@@ -89,7 +89,7 @@ The ledger currently marks **34 areas expanded** and **one area planned**. “Ex
 - Scope totals and active/archived counts reconcile with the current source.
 
 **Not certified**
-- A complete independent cold-solve of all 638 questions that were active before the redundancy retirement; all 618 currently active questions remain covered.
+- A complete independent cold-solve of all 638 questions that were active before the redundancy retirement; all 617 currently active questions remain covered.
 - Full verification of every numerical answer, proof, explanation, and distractor.
 - A complete cognitive-demand classification of the active bank against the curriculum's target distribution.
 - Whether every lesson's exposition is sufficiently self-contained for a learner encountering the material for the first time.
