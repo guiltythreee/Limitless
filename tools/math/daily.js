@@ -1,6 +1,6 @@
 /* ==================================================================
    Math Trainer — one-button daily training
-   Warm-up (adaptive) -> one speed drill (rotates) -> one report.
+   Skill check (20) -> targeted practice (10) -> one speed drill (rotates) -> one report.
    The user chooses nothing.
    ================================================================== */
 (function () {
@@ -28,7 +28,7 @@
   }
   function renderStatus() {
     var rows = history(), last = rows[rows.length - 1];
-    $('daily-status').textContent = 'About 10 minutes. No setup. Today’s speed round: ' +
+    $('daily-status').textContent = 'About 15 minutes. No setup. Today’s speed round: ' +
       todaysDrill(rows.length).name + '.' + (last ? ' Sessions finished: ' + rows.length + '.' : '');
   }
 
@@ -46,19 +46,44 @@
   }
 
   function begin() {
-    session = { drill: todaysDrill(history().length), warmRight: 0, warmTotal: 0, misses: [] };
+    session = { drill: todaysDrill(history().length), check: '', targeted: '', misses: [] };
     document.body.classList.add('is-daily');
-    G.startWarmup(afterWarmup);
+    G.startSkillCheck(afterCheck);
   }
 
-  function afterWarmup(attempts) {
+  function tally(attempts) {
+    var right = 0;
     attempts.forEach(function (a) {
-      session.warmTotal++;
-      if (a.result === 'correct') session.warmRight++;
+      if (a.result === 'correct') right++;
       else session.misses.push({ text: a.text, given: a.result === 'wrong' ? a.given : 'no answer', answer: a.answerText, rule: '' });
     });
-    screen('Warm-up done', session.warmRight + ' of ' + session.warmTotal + ' correct',
-      'Next: ' + session.drill.name + '. The clock starts when you press the button.',
+    return right + ' of ' + attempts.length;
+  }
+
+  function skillNames(slots) {
+    return slots.map(function (slot) {
+      var skill = window.MathSkillTaxonomy.getSkill(slot.skillId);
+      return skill ? skill.label : slot.skillId;
+    }).join(', ');
+  }
+
+  function afterCheck(attempts, weak) {
+    session.check = tally(attempts);
+    if (!weak.length) { beforeSpeed('Skill check done', session.check + ' correct'); return; }
+    screen('Skill check done', session.check + ' correct',
+      'Next: 10 questions of targeted practice on ' + skillNames(weak) + '.',
+      'Start targeted practice', function () {
+        document.body.classList.add('is-daily');
+        G.startTargeted(weak, function (rows) {
+          session.targeted = tally(rows);
+          beforeSpeed('Targeted practice done', session.targeted + ' correct');
+        });
+      }, true);
+  }
+
+  function beforeSpeed(title, headline) {
+    screen(title, headline,
+      'Last step: ' + session.drill.name + '. The clock starts when you press the button.',
       'Start speed round', speed, true);
   }
 
@@ -79,7 +104,7 @@
       : (result.score > before.score ? 'Up ' : 'Down ') + Math.abs(result.score - before.score) + ' from last time (' + before.score + ').';
     var misses = session.misses.concat(result.misses);
     screen('Training done', d.name + ': score ' + result.score,
-      change + ' Warm-up: ' + session.warmRight + ' of ' + session.warmTotal + '.' +
+      change + ' Skill check: ' + session.check + '.' + (session.targeted ? ' Targeted practice: ' + session.targeted + '.' : '') +
       (misses.length ? ' Look over what you missed:' : ' Nothing missed.'),
       'Done', home, false);
     misses.forEach(function (m) {

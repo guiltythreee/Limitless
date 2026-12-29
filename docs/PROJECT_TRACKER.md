@@ -137,6 +137,10 @@ This checkpoint records an intermediate state. The production publication addend
 
 ---
 
+# Current work — 29 December 2026 (Maths Trainer targeted practice)
+
+PR #1676 (one-button training, Quant tests) merged as `a73b3674`. Branch `feat/math-targeted-practice`: the daily session is now a 20-question skill check, 10 questions of targeted practice on missed (otherwise slowest) skills, then the speed drill. Checked: Playwright 5/5 locally; maths Node tests pass except the pre-existing closure test. Not merged.
+
 # Current work — 29 December 2026 (Maths Trainer one-button training)
 
 Branch `feat/math-quant-prep` (PR #1676), not merged or deployed. The menu is now one "Start today's training" button (adaptive or retention warm-up, then one rotating speed drill, every 7th session a full 80 in 8, then one report) plus a collapsed More section (custom session, quant tests, Trick Chamber, records). This replaces the four tabs below. Check-in, coach, adaptive plan details, profile move and offline status are hidden, not deleted (`#retired-ui`). Checked: maths Node tests (only the pre-existing closure test fails) and the updated Playwright suite 5/5 locally; three browser tests for the hidden check-in were removed. Not run: Cloudflare verification, independent review.
