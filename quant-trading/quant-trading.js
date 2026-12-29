@@ -130,10 +130,6 @@ function renderCurriculum(topicId){
   mount.hidden=false;
   const heading=make("div","quant-resource-heading"); const text=make("div","");
   text.append(make("div","quant-section-kicker","LEARNING MATERIAL"),make("h3","",course.title)); heading.appendChild(text); mount.appendChild(heading);
-  mount.appendChild(make("p","quant-resource-use",course.intro));
-  const meta=make("div","quant-curriculum-meta"); meta.append(make("span","quant-resource-type",course.level)); mount.appendChild(meta);
-  const out=make("article","quant-lab"); out.appendChild(make("strong","quant-lab-title","By the end you can"));
-  const outList=make("ul","quant-lab-tasks"); course.outcomes.forEach((o)=>outList.appendChild(make("li","",o))); out.appendChild(outList); mount.appendChild(out);
   course.lessons.forEach((lesson,index)=>{
     const card=make("details","quant-lesson"); if(index===0) card.open=true;
     const summary=make("summary",""); summary.append(make("strong","quant-lab-title",lesson.title),make("span","quant-resource-type",lesson.time)); card.appendChild(summary);
@@ -162,6 +158,12 @@ function renderCurriculum(topicId){
     body.appendChild(make("div","quant-solution-label","Exercises: try each before opening the answer")); body.appendChild(qaList(lesson.exercises,"Show the answer"));
     card.appendChild(body); mount.appendChild(card);
   });
+  const about=make("details","quant-lesson quant-about"); about.appendChild(make("summary","","About this course"));
+  about.appendChild(make("p","quant-resource-use",course.intro));
+  const meta=make("div","quant-curriculum-meta"); meta.append(make("span","quant-resource-type",course.level)); about.appendChild(meta);
+  const out=make("article","quant-lab"); out.appendChild(make("strong","quant-lab-title","By the end you can"));
+  const outList=make("ul","quant-lab-tasks"); course.outcomes.forEach((o)=>outList.appendChild(make("li","",o))); out.appendChild(outList); about.appendChild(out);
+  mount.appendChild(about);
   const project=make("article","quant-lab"); const top=make("div","quant-resource-item-top"); top.append(make("strong","quant-lab-title",course.project.title),make("span","quant-resource-type",course.project.time));
   project.append(top,make("p","quant-resource-use",course.project.goal));
   const tl=make("ol","quant-lab-tasks"); course.project.tasks.forEach((t)=>tl.appendChild(make("li","",t))); project.appendChild(tl);
@@ -233,11 +235,11 @@ function renderResources(topicId){
   content.appendChild(list);
 }
 function selectTopic(id,updateHash=true){
-  const topic=topicById.get(id); if(!topic) return; activeId=id; activeGroup=QUANT_TRADING_GROUPS.find((group)=>group.title===topic.group)?.id||null; home.hidden=true; setSidebar(true); stageDetail.hidden=true; detail.hidden=false;
+  const topic=topicById.get(id); if(!topic) return; activeId=id; activeGroup=QUANT_TRADING_GROUPS.find((group)=>group.title===topic.group)?.id||null; home.hidden=true; setSidebar(false); stageDetail.hidden=true; detail.hidden=false;
   $("topic-stage").textContent=topic.group; $("topic-index").textContent="";
   $("topic-title").textContent=topic.title; $("topic-summary").textContent=topic.summary; $("topic-objective").textContent=topic.objective; $("topic-focus").textContent=topic.focus; $("topic-prerequisites").textContent=topic.prerequisites;
   const list=$("topic-concepts"); list.replaceChildren(); topic.concepts.forEach((concept)=>list.appendChild(make("li","",concept)));
-  renderMathTopic(id); renderCurriculum(id); renderResources(id); renderNotes(id); renderLabs(id);
+  renderMathTopic(id); renderCurriculum(id); renderResources(id); renderNotes(id); renderLabs(id); $("topic-about").open=!QUANT_CURRICULUM[id];
   const index=QUANT_TRADING_TOPICS.indexOf(topic); $("previous-topic").disabled=index===0; $("next-topic").disabled=index===QUANT_TRADING_TOPICS.length-1;
   renderNavigation(search.value); if(updateHash) history.replaceState(null,"","#"+topic.id);
   detail.scrollIntoView({behavior:"smooth",block:"start"});
@@ -294,7 +296,7 @@ renderOverview(); renderNavigation(); route();
 // Deep link to one lesson: index.html?lesson=N#topic (used by the Jane Street plan).
 const lessonParam = new URLSearchParams(location.search).get("lesson");
 if (lessonParam !== null && topicById.has(location.hash.slice(1))) {
-  const cards = document.querySelectorAll("#topic-curriculum details.quant-lesson");
+  const cards = document.querySelectorAll("#topic-curriculum details.quant-lesson:not(.quant-about)");
   const wanted = cards[Number(lessonParam)];
   if (wanted) { cards.forEach((card) => { card.open = card === wanted; }); wanted.scrollIntoView({ block: "start" }); }
 }
