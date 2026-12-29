@@ -38,14 +38,30 @@ function renderNavigation(query="") {
   }
   if(!visible) nav.appendChild(make("p","quant-empty","No topics match this search."));
 }
+// Only subjects with something to study are listed. Each line says what it is for.
+const CORE=[
+  ["quant-interview-prep","Interview practice","How to attack a question and explain your answer."],
+  ["probability","Probability","The base for almost every interview question.","../probability/studies/"],
+  ["combinatorics","Counting","How many ways something can happen.","../combinatorics/"],
+  ["game-theory","Game theory","Deciding when someone else is deciding too.","../game-theory/"],
+  ["market-making","Market making","Quoting a buy price and a sell price."],
+  ["position-sizing-kelly","Bet sizing","How much to risk when the odds favour you."],
+  ["python","Python","The coding you need for data questions."],
+  ["statistics","Statistics","What a sample can and cannot tell you."],
+];
+function subjectRow(title,note,href){
+  const item=make("li",""), link=make("a","quant-subject"); link.href=href;
+  link.append(make("strong","",title),make("span","",note)); item.appendChild(link); return item;
+}
 function renderOverview(){
   const mount=$("stage-cards"); mount.replaceChildren();
-  QUANT_TRADING_GROUPS.forEach((group,index)=>{
-    const items=QUANT_TRADING_TOPICS.filter((topic)=>topic.group===group.title);
-    const button=make("button","quant-stage-card"); button.type="button";
-    button.append(make("span","", "SUBJECT"),make("h3","",group.title),make("p","",group.note),make("small","","Explore topics →"));
-    button.addEventListener("click",()=>selectStage(group.id)); mount.appendChild(button);
-  });
+  const core=make("ul","quant-subjects");
+  for(const [id,title,note,href] of CORE) core.appendChild(subjectRow(title,note,href||"#"+id));
+  const rest=QUANT_TRADING_TOPICS.filter((topic)=>QUANT_CURRICULUM[topic.id]&&!CORE.some(([id])=>id===topic.id));
+  const other=make("details","quant-other"), list=make("ul","quant-subjects");
+  other.appendChild(make("summary","","Other quant subjects, not needed for Jane Street yet ("+rest.length+")"));
+  for(const topic of rest) list.appendChild(subjectRow(topic.title,topic.summary,"#"+topic.id));
+  other.appendChild(list); mount.append(core,other);
 }
 function mathSupport(topicIds){
   const referenceMap=globalThis.LIMITLESS_STUDY_CONTENT_REFERENCES?.quantTrading||{};
@@ -240,7 +256,7 @@ function selectTopic(id,updateHash=true){
   $("topic-title").textContent=topic.title; $("topic-summary").textContent=topic.summary; $("topic-objective").textContent=topic.objective; $("topic-focus").textContent=topic.focus; $("topic-prerequisites").textContent=topic.prerequisites;
   const list=$("topic-concepts"); list.replaceChildren(); topic.concepts.forEach((concept)=>list.appendChild(make("li","",concept)));
   renderMathTopic(id); renderCurriculum(id); renderResources(id); renderNotes(id); renderLabs(id); $("topic-about").open=!QUANT_CURRICULUM[id];
-  const index=QUANT_TRADING_TOPICS.indexOf(topic); $("previous-topic").disabled=index===0; $("next-topic").disabled=index===QUANT_TRADING_TOPICS.length-1;
+  const index=QUANT_TRADING_TOPICS.filter((item)=>QUANT_CURRICULUM[item.id]).indexOf(topic); $("previous-topic").hidden=index<1; $("next-topic").hidden=index<0||!QUANT_TRADING_TOPICS.slice(QUANT_TRADING_TOPICS.indexOf(topic)+1).some((item)=>QUANT_CURRICULUM[item.id]);
   renderNavigation(search.value); if(updateHash) history.replaceState(null,"","#"+topic.id);
   detail.scrollIntoView({behavior:"smooth",block:"start"});
 }
@@ -256,12 +272,12 @@ function renderProgress(){
   const count=STEPS.filter((step)=>done.has(step.id)).length, next=nextStep(done);
   $("prep-progress").max=STEPS.length; $("prep-progress").value=count;
   $("prep-count").textContent=count+" of "+STEPS.length+" steps done.";
-  $("prep-next").textContent=next?"Next: "+next.title:"Every step is done.";
+  $("prep-next").textContent=next?"Your next lesson: "+next.title:"Every step is done.";
 }
 function searchLibrary(query){
   const term=query.trim().toLowerCase(), list=$("library-results"), matches=[];
   if(term){
-    for(const topic of QUANT_TRADING_TOPICS){
+    for(const topic of QUANT_TRADING_TOPICS.filter((item)=>QUANT_CURRICULUM[item.id])){
       if((topic.title+" "+topic.summary+" "+topic.concepts.join(" ")).toLowerCase().includes(term)) matches.push([topic.title,"#"+topic.id]);
       (QUANT_CURRICULUM[topic.id]?.lessons??[]).forEach((lesson,index)=>{
         if(lesson.title.toLowerCase().includes(term)) matches.push([topic.title+" · "+lesson.title,"?lesson="+index+"#"+topic.id]);
@@ -278,16 +294,17 @@ function searchLibrary(query){
 function route(){
   const id=location.hash.slice(1);
   if(topicById.has(id)) selectTopic(id,false);
-  else if(id.startsWith("stage-")&&QUANT_TRADING_GROUPS.some((group)=>group.id===id.slice(6))) selectStage(id.slice(6));
-  else showHome(id==="library"?"#library":"");
+  else showHome(id==="library"||id.startsWith("stage-")?"#library":"");
 }
 search.addEventListener("input",()=>renderNavigation(search.value));
 $("library-search").addEventListener("input",(event)=>searchLibrary(event.target.value));
 $("back-to-stages").addEventListener("click",()=>showHome("#library"));
-$("back-to-stage").addEventListener("click",()=>{if(activeGroup) selectStage(activeGroup); else showHome("#library");});
+$("back-to-stage").addEventListener("click",()=>showHome("#library"));
 $("all-topics").addEventListener("click",()=>showHome("#library"));
-$("previous-topic").addEventListener("click",()=>{const i=QUANT_TRADING_TOPICS.findIndex((topic)=>topic.id===activeId);if(i>0)selectTopic(QUANT_TRADING_TOPICS[i-1].id);});
-$("next-topic").addEventListener("click",()=>{const i=QUANT_TRADING_TOPICS.findIndex((topic)=>topic.id===activeId);if(i<QUANT_TRADING_TOPICS.length-1)selectTopic(QUANT_TRADING_TOPICS[i+1].id);});
+const STUDIABLE=QUANT_TRADING_TOPICS.filter((topic)=>QUANT_CURRICULUM[topic.id]);
+function step(by){const next=STUDIABLE[STUDIABLE.findIndex((topic)=>topic.id===activeId)+by];if(next) selectTopic(next.id);}
+$("previous-topic").addEventListener("click",()=>step(-1));
+$("next-topic").addEventListener("click",()=>step(1));
 window.addEventListener("hashchange",route);
 window.addEventListener("pageshow",renderProgress);
 window.addEventListener("limitless:cloud-sync-hydrated",renderProgress);

@@ -39,30 +39,25 @@
       <nav class="quant-breadcrumb" aria-label="Breadcrumb"><a href="../">Limitless</a><span>/</span><a href="../#interdisciplinary-paths">Interdisciplinary Exploration</a><span>/</span><strong>Quant Trading</strong></nav>
       <!-- academic-breadcrumb:end -->
       <div id="quant-home">
-      <section class="quant-career-focus" aria-labelledby="jane-street-title">
-        <div class="quant-section-kicker">JANE STREET PREP</div>
-        <h2 id="jane-street-title">What to study today</h2>
+      <section id="quant-today" class="quant-career-focus" aria-labelledby="jane-street-title">
+        <h1 id="jane-street-title">Quant Trading</h1>
+        <p id="prep-next" class="quant-next"></p>
+        <p><a class="quant-start" href="jane-street.html">Start today's study</a> <a class="quant-second" href="interview.html">Interview problems</a></p>
         <progress id="prep-progress" value="0" max="1" aria-label="Jane Street prep progress"></progress>
-        <p class="quant-overview-intro" role="status"><span id="prep-count"></span> <span id="prep-next"></span></p>
-        <p class="quant-overview-intro"><a href="jane-street.html">Open today's plan →</a> · <a href="interview.html">Interview problems →</a></p>
+        <p id="prep-count" role="status"></p>
       </section>
-      <section class="quant-career-focus" aria-labelledby="textbook-title">
-        <div class="quant-section-kicker">TEXTBOOK</div>
-        <h2 id="textbook-title">Quantitative finance from Chapter 1</h2>
-        <p class="quant-overview-intro">43 chapters in six parts, from calculus to interview questions, with worked solutions.</p>
-        <p class="quant-overview-intro"><a href="reader.html">Open the textbook →</a></p>
-      </section>
-      <section id="library" class="quant-overview" aria-labelledby="overview-title">
-        <div class="quant-overview-heading"><div><div class="quant-section-kicker">LIBRARY</div><h2 id="overview-title">Explore all Quant Trading topics</h2></div></div>
-        <label class="quant-search"><span aria-hidden="true">⌕</span><input id="library-search" type="search" placeholder="Search topics, lessons, chapters…" autocomplete="off" aria-label="Search the library"></label>
+      <section id="library" aria-labelledby="overview-title">
+        <h2 id="overview-title">Subjects</h2>
+        <label class="quant-search"><span aria-hidden="true">⌕</span><input id="library-search" type="search" placeholder="Search lessons and chapters" autocomplete="off" aria-label="Search the library"></label>
         <p id="library-status" role="status"></p>
         <ul id="library-results"></ul>
-        <div id="stage-cards" class="quant-stage-grid"></div>
+        <div id="stage-cards"></div>
+        <p class="quant-book"><a href="reader.html">Textbook: 43 chapters with worked solutions →</a></p>
       </section>
       </div>
       <section id="stage-detail" class="quant-stage-detail" hidden aria-labelledby="stage-title"><div class="quant-stage-detail-top"><button id="back-to-stages" class="quant-back-button" type="button">← All stages</button><span id="stage-topic-count" class="quant-topic-index"></span></div><div id="stage-kicker" class="quant-section-kicker"></div><h2 id="stage-title"></h2><p id="stage-description" class="quant-overview-intro"></p><div id="stage-topic-list" class="quant-stage-topic-list"></div><section id="stage-math" class="quant-resources" aria-label="Supporting mathematics" hidden></section></section>
       <section id="topic-detail" class="quant-topic-detail" role="tabpanel" hidden aria-live="polite" aria-labelledby="topic-title">
-        <div class="quant-detail-top"><button id="back-to-stage" class="quant-back-button" type="button">← Back to stage topics</button><div><div id="topic-stage" class="quant-section-kicker"></div><div id="topic-index" class="quant-topic-index"></div></div><span class="quant-topic-badge">TOPIC</span></div>
+        <div class="quant-detail-top"><button id="back-to-stage" class="quant-back-button" type="button">← All subjects</button><div><div id="topic-stage" class="quant-section-kicker"></div><div id="topic-index" class="quant-topic-index"></div></div><span class="quant-topic-badge">TOPIC</span></div>
         <h2 id="topic-title"></h2><p id="topic-summary" class="quant-topic-summary"></p>
         <section id="topic-curriculum" class="quant-resources quant-curriculum" aria-label="Curriculum" hidden></section>
         <details class="quant-career-extra" id="topic-about"><summary>Topic overview and supporting maths</summary>
@@ -73,9 +68,9 @@
         <section id="topic-notes" class="quant-resources quant-notes" aria-label="Study notes" hidden></section>
         <section id="topic-labs" class="quant-resources quant-labs" aria-label="Labs and problem sets" hidden></section>
         </details>
-        <div class="quant-topic-footer"><button id="previous-topic" type="button" class="quant-secondary">← Previous topic</button><button id="next-topic" type="button" class="quant-primary">Next topic →</button></div>
+        <div class="quant-topic-footer"><button id="previous-topic" type="button" class="quant-secondary">← Previous subject</button><button id="next-topic" type="button" class="quant-primary">Next subject →</button></div>
       </section>
-      <footer class="quant-footer">Limitless · Quant Trading <span>Follow the Jane Street plan, or use the library when you need one topic.</span></footer>
+      <footer class="quant-footer">Limitless · Quant Trading</footer>
     </main>
   </div>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>

@@ -293,3 +293,15 @@ body.quant-page :is(
 #library-results li { padding: .5rem 0; border-bottom: 1px solid var(--border); }
 #library .quant-search { margin-bottom: .8rem; }
 #quant-home [hidden] { display: none !important; }
+
+#quant-home { max-width: 46rem; margin: 0 auto; }
+#quant-today h1 { font-size: 1.8rem; margin: .2rem 0 .8rem; color: var(--text); text-shadow: none; letter-spacing: normal; }
+.quant-next { font-size: 1.15rem; }
+.quant-start, .quant-second { display: inline-block; padding: .65rem 1.1rem; border: 1px solid var(--gold); border-radius: .5rem; margin: 0 .5rem .5rem 0; text-decoration: none; }
+.quant-start { background: var(--gold); color: var(--panel); font-weight: 600; }
+.quant-subjects { list-style: none; padding: 0; margin: .5rem 0; }
+.quant-subject { display: block; padding: .75rem 0; border-bottom: 1px solid var(--border); text-decoration: none; color: inherit; }
+.quant-subject strong { display: block; font-size: 1.05rem; }
+.quant-subject span { color: var(--muted); font-size: .92rem; line-height: 1.5; }
+.quant-other summary { cursor: pointer; padding: .9rem 0; }
+.quant-book { margin-top: 1.2rem; }
