@@ -1824,16 +1824,60 @@
 
   /* menu tabs: Practice opens first; arrow keys move between tabs */
   /* small hook for automated tests; harmless for players */
-  /* daily session warm-up: a due retention check first, otherwise the adaptive mix */
-  function startWarmup(onDone) {
+  /* daily session, step 1: a 20-question skill check. A due retention check runs first. */
+  var checkPlan = null;
+  function startSkillCheck(onDone) {
+    function check() {
+      checkPlan = C.buildAdaptivePlan({
+        sessionLength: 20, tiers: E.TIERS.map(function (tier) { return tier.id; }),
+        availableSkills: A.SCREENING_SKILLS, defaultTier: prefs.tier,
+        rotationOffset: load(KEY_RUNS, []).length, now: Date.now()
+      });
+      if (!checkPlan || !checkPlan.slots.length) { onDone([], []); return; }
+      dailyHook = function (attempts) { onDone(attempts, weakSlots(attempts)); };
+      runPlan(checkPlan);
+    }
     renderRetentionReview();
-    var due = currentRetentionPlan && currentRetentionPlan.slots.length;
+    if (currentRetentionPlan && currentRetentionPlan.slots.length) {
+      dailyHook = check; startRetentionReview();
+    } else check();
+  }
+
+  function runPlan(plan) {
+    prefs.mode = 'drill'; save(KEY_PREFS, prefs);
+    startRun({ mode: 'drill', tier: prefs.tier,
+      drill: { skills: [], weights: {}, kind: 'standard', before: {} }, adaptivePlan: plan });
+  }
+
+  /* the skills to train next: the ones just missed, otherwise the slowest three */
+  function weakSlots(attempts) {
+    var rows = attempts.map(function (a, i) { return { a: a, slot: checkPlan.slots[i] }; })
+      .filter(function (row) { return row.slot; });
+    var missed = rows.filter(function (row) { return row.a.result !== 'correct'; });
+    var pick = missed.length ? missed : rows.slice().sort(function (x, y) {
+      return y.a.time / y.a.target - x.a.time / x.a.target;
+    }).slice(0, 3);
+    var seen = Object.create(null);
+    return pick.map(function (row) { return row.slot; }).filter(function (slot) {
+      if (seen[slot.skillId]) return false;
+      seen[slot.skillId] = true; return true;
+    }).slice(0, 5);
+  }
+
+  /* step 2: ten questions spread over the weak skills, with the worked method after a miss */
+  function startTargeted(weak, onDone) {
+    var slots = [];
+    for (var i = 0; i < 10 && weak.length; i++) {
+      slots.push(Object.assign({}, weak[i % weak.length], { id: 'targeted-slot-' + (i + 1), position: i + 1, strategy: 'remediation' }));
+    }
+    var plan = { version: checkPlan.version, id: 'math-targeted-' + Date.now().toString(36), sessionLength: slots.length,
+      purpose: 'targeted-practice', slots: slots, skillPlans: [], summary: { counts: { remediation: slots.length } } };
     dailyHook = onDone;
-    if (due) startRetentionReview(); else startAdaptivePlan();
+    runPlan(plan);
   }
 
   window.MathGame = {
-    startWarmup: startWarmup, renderMenu: renderMenu,
+    startSkillCheck: startSkillCheck, startTargeted: startTargeted, renderMenu: renderMenu,
     show: show, state: function () { return MathRunState.state(); }, prefs: prefs, MODES: MODES, meta: meta,
     analyse: C.analyse, prescription: C.prescription, buildProfile: buildProfile, DIFFS: DIFFS,
     startRun: startRun, startAssessment:startAssessment, assessmentState:function(){return assessmentState;}, KEYS: S.KEYS, isMastered: isMastered, trickAssessmentValid: trickAssessmentValid
