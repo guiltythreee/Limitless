@@ -1824,16 +1824,12 @@
 
   /* menu tabs: Practice opens first; arrow keys move between tabs */
   /* small hook for automated tests; harmless for players */
-  /* daily session, step 1: a 20-question skill check. A due retention check runs first. */
+  /* daily session, step 1: a 60-question skill check, about three per skill. A due retention check runs first. */
   var checkPlan = null;
   function startSkillCheck(onDone) {
     function check() {
-      checkPlan = C.buildAdaptivePlan({
-        sessionLength: 20, tiers: E.TIERS.map(function (tier) { return tier.id; }),
-        availableSkills: A.SCREENING_SKILLS, defaultTier: prefs.tier,
-        rotationOffset: load(KEY_RUNS, []).length, now: Date.now()
-      });
-      if (!checkPlan || !checkPlan.slots.length) { onDone([], []); return; }
+      checkPlan = longPlan();
+      if (!checkPlan) { onDone([], []); return; }
       dailyHook = function (attempts) { onDone(attempts, weakSlots(attempts)); };
       runPlan(checkPlan);
     }
@@ -1843,31 +1839,52 @@
     } else check();
   }
 
+  /* the planner builds at most 20 slots at a time, so join three plans; each starts further along the skill list */
+  function longPlan() {
+    var parts = [0, 1, 2].map(function (part) {
+      return C.buildAdaptivePlan({
+        sessionLength: 20, tiers: E.TIERS.map(function (tier) { return tier.id; }),
+        availableSkills: A.SCREENING_SKILLS, defaultTier: prefs.tier,
+        rotationOffset: load(KEY_RUNS, []).length + part * 7, now: Date.now()
+      });
+    }).filter(function (plan) { return plan && plan.slots.length; });
+    if (!parts.length) return null;
+    var slots = [];
+    parts.forEach(function (plan) {
+      plan.slots.forEach(function (slot) {
+        slots.push(Object.assign({}, slot, { id: 'check-slot-' + (slots.length + 1), position: slots.length + 1 }));
+      });
+    });
+    return Object.assign({}, parts[0], { id: 'math-check-' + Date.now().toString(36), sessionLength: slots.length, slots: slots });
+  }
+
   function runPlan(plan) {
     prefs.mode = 'drill'; save(KEY_PREFS, prefs);
     startRun({ mode: 'drill', tier: prefs.tier,
       drill: { skills: [], weights: {}, kind: 'standard', before: {} }, adaptivePlan: plan });
   }
 
-  /* the skills to train next: the ones just missed, otherwise the slowest three */
+  /* the skills to train next: the most missed (up to six), otherwise the slowest three */
   function weakSlots(attempts) {
-    var rows = attempts.map(function (a, i) { return { a: a, slot: checkPlan.slots[i] }; })
-      .filter(function (row) { return row.slot; });
-    var missed = rows.filter(function (row) { return row.a.result !== 'correct'; });
-    var pick = missed.length ? missed : rows.slice().sort(function (x, y) {
-      return y.a.time / y.a.target - x.a.time / x.a.target;
-    }).slice(0, 3);
-    var seen = Object.create(null);
-    return pick.map(function (row) { return row.slot; }).filter(function (slot) {
-      if (seen[slot.skillId]) return false;
-      seen[slot.skillId] = true; return true;
-    }).slice(0, 5);
+    var bySkill = Object.create(null);
+    attempts.forEach(function (a, i) {
+      var slot = checkPlan.slots[i];
+      if (!slot) return;
+      var row = bySkill[slot.skillId] || (bySkill[slot.skillId] = { slot: slot, missed: 0, slow: 0 });
+      if (a.result !== 'correct') row.missed++;
+      row.slow = Math.max(row.slow, a.time / a.target);
+    });
+    var rows = Object.keys(bySkill).map(function (id) { return bySkill[id]; });
+    var missed = rows.filter(function (row) { return row.missed; })
+      .sort(function (x, y) { return y.missed - x.missed || y.slow - x.slow; }).slice(0, 6);
+    var pick = missed.length ? missed : rows.sort(function (x, y) { return y.slow - x.slow; }).slice(0, 3);
+    return pick.map(function (row) { return row.slot; });
   }
 
-  /* step 2: ten questions spread over the weak skills, with the worked method after a miss */
+  /* step 2: thirty questions spread over the weak skills, with the worked method after a miss */
   function startTargeted(weak, onDone) {
     var slots = [];
-    for (var i = 0; i < 10 && weak.length; i++) {
+    for (var i = 0; i < 30 && weak.length; i++) {
       slots.push(Object.assign({}, weak[i % weak.length], { id: 'targeted-slot-' + (i + 1), position: i + 1, strategy: 'remediation' }));
     }
     var plan = { version: checkPlan.version, id: 'math-targeted-' + Date.now().toString(36), sessionLength: slots.length,
