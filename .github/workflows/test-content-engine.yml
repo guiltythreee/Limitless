@@ -152,6 +152,7 @@ jobs:
           node --experimental-strip-types --experimental-loader ./shared/learning-player/ts-extension-loader.mjs game-theory/game-theory.test.mjs
           node --experimental-strip-types --experimental-loader ./shared/learning-player/ts-extension-loader.mjs quant-trading/quant-trading.test.mjs
           node --experimental-strip-types --experimental-loader ./shared/learning-player/ts-extension-loader.mjs quant-trading/jane-street-plan.test.mjs
+          node --experimental-strip-types --experimental-loader ./shared/learning-player/ts-extension-loader.mjs quant-trading/interview-problems.test.mjs
           node scripts/sync-site-nav.mjs --check
           node codeforces-red/icpc-regional.test.mjs
           node codeforces-red/cp-scroll-usability.test.mjs

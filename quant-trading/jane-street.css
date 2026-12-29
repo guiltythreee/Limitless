@@ -16,3 +16,5 @@ summary { cursor: pointer; padding: .7rem 0 0; }
 .js-phase li { margin: .5rem 0; }
 .js-undo { font: inherit; font-size: .8rem; margin-left: .5rem; background: none; border: 0; color: var(--muted); text-decoration: underline; cursor: pointer; padding: .2rem; }
 .js-tick { color: var(--accent); }
+input { font: inherit; width: 100%; max-width: 18rem; padding: .5rem; background: var(--bg); color: var(--text); border: 1px solid var(--line); border-radius: .4rem; }
+button:disabled, input:disabled { opacity: .5; cursor: default; }
