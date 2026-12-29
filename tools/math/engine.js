@@ -117,7 +117,7 @@
     return rat(n, Math.pow(10, fp.length));
   }
 
-  /* submit=false: only an exact match counts (used for auto-advance)
+  /* submit=false: only an exact match counts (the live game always passes true)
      submit=true : tolerance questions (roots, estimates) also accepted */
   function checkAnswer(q, input, submit) {
     var v = parseInput(input);
@@ -517,7 +517,7 @@
     throw new Error('pow: could not generate');
   };
 
-  /* estimation: exact match auto-advances, anything within 1% counts on Enter */
+  /* estimation: on Enter, the exact value or anything within 1% counts */
   G.est = function (r, p) {
     var truth, text, expr, diff;
     var rel = p.rel == null ? 0.01 : p.rel;

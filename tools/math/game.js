@@ -43,7 +43,7 @@
 
   /* ---------- the rules ---------- */
   var MODES = {
-    test80: { name: '80 in 8', desc: '80 questions in 8 minutes. The test-style run.', count: 80, seconds: 480, usesTier: true, minSample: 60 },
+    test80: { name: 'Tier 80', desc: '80 questions in 8 minutes. The test-style run.', count: 80, seconds: 480, usesTier: true, minSample: 60 },
     blitz: { name: 'Tier Blitz', desc: '2 minutes. Answer as many as you can.', seconds: 120, usesTier: true, minSample: 25 },
     limitless: { name: 'Limitless', desc: 'Endless. Lose all your lives and it ends. The tier climbs as you score.', usesTier: false, forcePenalty: 'sudden' },
     drill: { name: 'Weak-Spot Drill', desc: '40 questions aimed at your weak skills, or any skill you pick.', count: 40, usesTier: true }
@@ -64,7 +64,7 @@
   var PENALTY_NOTES = {
     practice: 'Best for learning a new tier: no fear, just reps.',
     fair: 'Recommended for daily training.',
-    strict: 'Use for the 80 in 8 test run. The real test’s marking rules are not confirmed, so this is a practice guess.',
+    strict: 'Use for a Tier 80 test run. The real test’s marking rules are not confirmed, so this is a practice guess.',
     escalating: 'Stops panic streaks: the third wrong answer in a row hurts.',
     sudden: 'Best for Abyss and Limitless.'
   };
@@ -119,7 +119,7 @@
 
   /* ---------- tiny DOM helper ---------- */
 
-  var SCREENS = ['screen-menu', 'screen-assessment', 'screen-play', 'screen-results', 'screen-tricks'];
+  var SCREENS = ['screen-menu', 'screen-assessment', 'screen-play', 'screen-results', 'screen-tricks', 'screen-quant', 'screen-daily'];
   function show(id) {
     SCREENS.forEach(function (s) { $(s).hidden = (s !== id); });
     document.body.setAttribute('data-screen', id.replace('screen-', ''));
@@ -479,6 +479,7 @@
       drill:{skills:[],weights:{},kind:'standard',before:{}},adaptivePlan:plan});
   }
 
+  var dailyHook = null;
   function renderMenu() {
     setMood();
     var mode = MODES[prefs.mode];
@@ -1075,11 +1076,13 @@
     MathRunState.markEnded();
     clearInterval(tickTimer);
     if (s.trick) { finishTrick(); return; }
+    var hook = dailyHook; dailyHook = null;
     if (!s.attempts.length) { show('screen-menu'); renderMenu(); return; }
     var summary = summarise(s, reason);
     MathXP.touchStreak();
     persist(s, summary);
     awardMetaRun(s, summary);
+    if (hook) { hook(s.attempts); return; }
     renderResults(s, summary);
   }
 
@@ -1610,7 +1613,7 @@
   function exportProgress() {
     var data = { app: 'limitless-math', version: 2, exportedAt: new Date().toISOString(),
       runs: load(KEY_RUNS, []), attempts: load(KEY_ATT, []), assessments: load(KEYS.assessments, []),
-      assessmentDraft: S.load(KEYS.assessmentDraft, null), meta: meta };
+      assessmentDraft: S.load(KEYS.assessmentDraft, null), meta: meta, quant: load(KEYS.quant, []) };
     downloadJson(data, 'limitless-math-progress-' + new Date().toISOString().slice(0, 10) + '.json');
     $('io-note').textContent = 'Exported ' + data.runs.length + ' runs.';
   }
@@ -1621,7 +1624,7 @@
       try {
         var data = JSON.parse(reader.result);
         if (data && data.app === 'limitless-math-profile') {
-          $('io-note').textContent = 'That is a weak-spot analysis. Use “Upload analysis” in the coach panel at the top.';
+          $('io-note').textContent = 'That is a weak-spot analysis. Use “Upload analysis” in the coach panel under Progress.';
           return;
         }
         if (!S.isValidProgressFile(data)) throw new Error('not a progress file');
@@ -1655,6 +1658,14 @@
           if((!currentDraft||importedAt>currentAt) && !S.save(KEYS.assessmentDraft,data.assessmentDraft)) {
             failedAreas.push('assessment draft');
           }
+        }
+        if (Array.isArray(data.quant)) {
+          var quant=load(KEYS.quant,[]),quantIds={};
+          quant.forEach(function(row){if(row&&typeof row.id==='string')quantIds[row.id]=true;});
+          data.quant.forEach(function(row){if(row&&typeof row.id==='string'&&typeof row.score==='number'&&!quantIds[row.id]){quant.push(row);quantIds[row.id]=true;}});
+          quant.sort(function(a,b){return a.ts-b.ts;});
+          if (!save(KEYS.quant,quant.slice(-200))) failedAreas.push('quant prep scores');
+          if (window.MathQuant) window.MathQuant.render();
         }
         if (data.meta && !mergeMeta(data.meta, null)) failedAreas.push('XP and learning metadata');
         // A queued retry is not proof of a durable save, so keep partial completion explicit.
@@ -1721,6 +1732,7 @@
   /* navbar: Math Trainer home / back to the open topic.
      Leaves at once, exactly like "Back to Limitless": an unfinished run is dropped, not saved. */
   function navigate(target) {
+    dailyHook = null;
     var s = MathRunState.state();
     if (s && !s.ended) { MathRunState.markEnded(); clearInterval(tickTimer); MathRunState.reset(); }
     if (target === 'topic' && openTrickId) {
@@ -1780,22 +1792,26 @@
       answerBox.value = cleaned;
       try { answerBox.setSelectionRange(Math.max(0, pos - removed), Math.max(0, pos - removed)); } catch (er) {}
     }
-    var s = MathRunState.state();
-    if (!s || s.ended || s.busy) return;
-    var res = E.checkAnswer(s.q, answerBox.value, false);
-    if (res.status === 'correct') resolve('correct', answerBox.value.trim());
+    /* Nothing is checked while typing: moving on by itself would reveal that
+       the answer is right. Right and wrong answers both need Enter. */
   });
+  function submitTyped() {
+    var s = MathRunState.state();
+    if (!s || s.ended) return;
+    var val = answerBox.value;
+    if (!val.trim()) return;
+    var res = E.checkAnswer(s.q, val, true);
+    if (res.status === 'correct') resolve('correct', val.trim());
+    else if (res.status === 'wrong') resolve('wrong', val.trim());
+    else { answerBox.classList.remove('is-shake'); void answerBox.offsetWidth; answerBox.classList.add('is-shake'); }
+  }
+  $('btn-answer-submit').addEventListener('click', function () { submitTyped(); if (!answerBox.disabled) answerBox.focus(); });
   answerBox.addEventListener('keydown', function (e) {
     var s = MathRunState.state();
     if (!s || s.ended) return;
     if (e.key === 'Enter') {
       e.preventDefault();
-      var val = answerBox.value;
-      if (!val.trim()) return;
-      var res = E.checkAnswer(s.q, val, true);
-      if (res.status === 'correct') resolve('correct', val.trim());
-      else if (res.status === 'wrong') resolve('wrong', val.trim());
-      else { answerBox.classList.remove('is-shake'); void answerBox.offsetWidth; answerBox.classList.add('is-shake'); }
+      submitTyped();
     } else if (e.key === 'Tab') {
       e.preventDefault();
       resolve(DIFFS[s.diff].skipCosts ? 'wrong' : 'skip', '');
@@ -1806,9 +1822,19 @@
   });
   document.querySelector('.arena').addEventListener('click', function () { answerBox.focus(); });
 
+  /* menu tabs: Practice opens first; arrow keys move between tabs */
   /* small hook for automated tests; harmless for players */
+  /* daily session warm-up: a due retention check first, otherwise the adaptive mix */
+  function startWarmup(onDone) {
+    renderRetentionReview();
+    var due = currentRetentionPlan && currentRetentionPlan.slots.length;
+    dailyHook = onDone;
+    if (due) startRetentionReview(); else startAdaptivePlan();
+  }
+
   window.MathGame = {
-    state: function () { return MathRunState.state(); }, prefs: prefs, MODES: MODES, meta: meta,
+    startWarmup: startWarmup, renderMenu: renderMenu,
+    show: show, state: function () { return MathRunState.state(); }, prefs: prefs, MODES: MODES, meta: meta,
     analyse: C.analyse, prescription: C.prescription, buildProfile: buildProfile, DIFFS: DIFFS,
     startRun: startRun, startAssessment:startAssessment, assessmentState:function(){return assessmentState;}, KEYS: S.KEYS, isMastered: isMastered, trickAssessmentValid: trickAssessmentValid
   };

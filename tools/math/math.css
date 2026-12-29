@@ -391,3 +391,19 @@ kbd { padding: 2px 7px; border: 1px solid var(--border); border-radius: 3px; bac
 .teaching-solution h3 { margin: 0 0 10px; color: var(--gold); font: 600 13px/1.4 Arial, sans-serif; }
 .teaching-solution ol { margin: 0; padding-left: 22px; color: var(--ink-soft); font: 13px/1.65 Arial, sans-serif; }
 .teaching-solution li + li { margin-top: 6px; }
+
+.answer-actions { justify-content: center; }
+
+.quant-question { overflow-wrap: anywhere; }
+.quant-choices { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; max-width: 460px; margin: 16px auto; }
+.quant-choices[hidden], #quant-typed[hidden], #quant-continue[hidden], #quant-skip[hidden] { display: none; }
+.quant-choice { min-width: 0; font-size: 20px; }
+
+
+/* one-button daily training */
+.daily-card { text-align: center; }
+.daily-start { width: 100%; max-width: 420px; font-size: 20px; padding: 18px; }
+.more-menu > summary { cursor: pointer; padding: 6px 0; color: var(--muted); }
+.more-menu .panel { margin-top: 12px; }
+.daily-headline { font-size: 22px; color: var(--gold-bright); }
+body.is-daily .hud-item:nth-child(3), body.is-daily .hud-item:nth-child(4) { display: none; }
