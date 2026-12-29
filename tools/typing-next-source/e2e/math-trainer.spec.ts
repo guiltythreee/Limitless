@@ -230,14 +230,20 @@ test("Maths Trainer offers one training button and keeps everything else under M
 
   await start.click();
   await expect(page.locator("#screen-play")).toBeVisible();
-  for (let step = 0; step < 40 && !(await page.locator("#screen-daily").isVisible()); step += 1) {
-    if (await page.locator("#teaching-next").isVisible()) { await page.locator("#teaching-next").click(); continue; }
-    const answer = await page.evaluate(() => (window as any).MathGame.state().q.answerText);
-    await page.locator("#answer").fill(answer);
-    await page.locator("#answer").press("Enter");
-    await page.waitForTimeout(900);
-  }
-  await expect(page.locator("#daily-headline")).toContainText("of 12 correct");
+  const playRun = async (wrongFirst: boolean) => {
+    for (let step = 0; step < 60 && !(await page.locator("#screen-daily").isVisible()); step += 1) {
+      if (await page.locator("#teaching-next").isVisible()) { await page.locator("#teaching-next").click(); continue; }
+      const answer = await page.evaluate(() => (window as any).MathGame.state().q.answerText);
+      await page.locator("#answer").fill(wrongFirst && step === 0 ? "123456" : answer);
+      await page.locator("#answer").press("Enter");
+      await page.waitForTimeout(900);
+    }
+  };
+  await playRun(true);
+  await expect(page.locator("#daily-headline")).toContainText("19 of 20 correct");
+  await page.getByRole("button", { name: "Start targeted practice" }).click();
+  await playRun(false);
+  await expect(page.locator("#daily-headline")).toContainText("10 of 10 correct");
   await page.getByRole("button", { name: "Start speed round" }).click();
   await page.evaluate(() => { (window as any).MathQuant.state().end = performance.now(); });
   await expect(page.locator("#daily-title")).toHaveText("Training done");
