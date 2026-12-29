@@ -1,6 +1,6 @@
 /* ==================================================================
    Math Trainer — one-button daily training
-   Skill check (20) -> targeted practice (10) -> one speed drill (rotates) -> one report.
+   Skill check (60) -> targeted practice (30) -> one speed drill (rotates) -> one report.
    The user chooses nothing.
    ================================================================== */
 (function () {
@@ -28,7 +28,7 @@
   }
   function renderStatus() {
     var rows = history(), last = rows[rows.length - 1];
-    $('daily-status').textContent = 'About 15 minutes. No setup. Today’s speed round: ' +
+    $('daily-status').textContent = 'About 30 minutes. No setup. Today’s speed round: ' +
       todaysDrill(rows.length).name + '.' + (last ? ' Sessions finished: ' + rows.length + '.' : '');
   }
 
@@ -71,7 +71,7 @@
     session.check = tally(attempts);
     if (!weak.length) { beforeSpeed('Skill check done', session.check + ' correct'); return; }
     screen('Skill check done', session.check + ' correct',
-      'Next: 10 questions of targeted practice on ' + skillNames(weak) + '.',
+      'Next: 30 questions of targeted practice on ' + skillNames(weak) + '.',
       'Start targeted practice', function () {
         document.body.classList.add('is-daily');
         G.startTargeted(weak, function (rows) {

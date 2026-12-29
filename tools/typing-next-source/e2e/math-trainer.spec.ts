@@ -213,6 +213,7 @@ test("Maths Trainer exports and imports retention metadata through a real browse
 });
 
 test("Maths Trainer offers one training button and keeps everything else under More", async ({ page }) => {
+  test.setTimeout(240_000);
   await page.setViewportSize({ width: 390, height: 844 });
   const pageErrors: string[] = [];
   page.on("pageerror", (error) => pageErrors.push(error.message));
@@ -231,7 +232,7 @@ test("Maths Trainer offers one training button and keeps everything else under M
   await start.click();
   await expect(page.locator("#screen-play")).toBeVisible();
   const playRun = async (wrongFirst: boolean) => {
-    for (let step = 0; step < 60 && !(await page.locator("#screen-daily").isVisible()); step += 1) {
+    for (let step = 0; step < 120 && !(await page.locator("#screen-daily").isVisible()); step += 1) {
       if (await page.locator("#teaching-next").isVisible()) { await page.locator("#teaching-next").click(); continue; }
       const answer = await page.evaluate(() => (window as any).MathGame.state().q.answerText);
       await page.locator("#answer").fill(wrongFirst && step === 0 ? "123456" : answer);
@@ -240,10 +241,17 @@ test("Maths Trainer offers one training button and keeps everything else under M
     }
   };
   await playRun(true);
-  await expect(page.locator("#daily-headline")).toContainText("19 of 20 correct");
+  await expect(page.locator("#daily-headline")).toContainText("59 of 60 correct");
+  const perSkill = await page.evaluate(() => {
+    const counts: Record<string, number> = {};
+    for (const slot of (window as any).MathGame.state().adaptivePlan.slots) counts[slot.skillId] = (counts[slot.skillId] || 0) + 1;
+    return Object.values(counts);
+  });
+  console.log("questions per skill", JSON.stringify(perSkill));
+  expect(Math.min(...perSkill)).toBeGreaterThanOrEqual(2);
   await page.getByRole("button", { name: "Start targeted practice" }).click();
   await playRun(false);
-  await expect(page.locator("#daily-headline")).toContainText("10 of 10 correct");
+  await expect(page.locator("#daily-headline")).toContainText("30 of 30 correct");
   await page.getByRole("button", { name: "Start speed round" }).click();
   await page.evaluate(() => { (window as any).MathQuant.state().end = performance.now(); });
   await expect(page.locator("#daily-title")).toHaveText("Training done");
