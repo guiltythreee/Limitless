@@ -18,3 +18,8 @@ summary { cursor: pointer; padding: .7rem 0 0; }
 .js-tick { color: var(--accent); }
 input { font: inherit; width: 100%; max-width: 18rem; padding: .5rem; background: var(--bg); color: var(--text); border: 1px solid var(--line); border-radius: .4rem; }
 button:disabled, input:disabled { opacity: .5; cursor: default; }
+.js-links { list-style: none; padding: 0; }
+.js-links li { padding: .55rem 0; border-bottom: 1px solid var(--line); }
+.js-links input { width: auto; margin-right: .6rem; }
+.js-source { display: block; color: var(--muted); font-size: .85rem; }
+h3 { font-size: 1rem; margin: 1rem 0 0; }
