@@ -79,19 +79,20 @@ export const PHASES = [
 export const STEPS = PHASES.flatMap((phase, index) => phase.steps.map((step) => ({ ...step, phase: index })));
 
 const WARMUP = { id: "warmup", title: "Mental maths, 10 minutes", href: "../tools/math/", how: "Speed with accuracy. Do this first, every day." };
-// Sunday first: one short practice per weekday so none is forgotten.
+// Sunday first. Most days are a timed interview set; the rest keep the other skills alive.
+const SET = { title: "Interview problems: one timed set of five", href: "interview.html" };
 const DRILLS = [
-  { title: "Review: redo two problems you got wrong this week", href: "../probability/practice/" },
-  { title: "Probability: five mixed questions against a clock", href: "../probability/practice/" },
+  SET,
+  SET,
   { title: "Estimation: one market-size question, said aloud", href: "../guesstimation/#topic-market-sizing" },
-  { title: "Trading game: quote a market on an unknown number, then update after each trade", href: "index.html?lesson=3#quant-interview-prep" },
+  SET,
   { title: "Coding: one problem, explaining as you type", href: "../codeforces-red/" },
-  { title: "Probability: five mixed questions against a clock", href: "../probability/practice/" },
+  SET,
   { title: "Game theory: solve one game and explain the strategy", href: "../game-theory/" },
 ];
 export const dayKey = (date = new Date()) => `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
 export function dailyTasks(date = new Date()) {
-  return [WARMUP, { id: "drill", how: "15 minutes, after the main step.", ...DRILLS[date.getDay()] }];
+  return [WARMUP, { id: "drill", how: "After the main step, 15 to 25 minutes.", ...DRILLS[date.getDay()] }];
 }
 
 function parse(raw) { try { return JSON.parse(raw); } catch { return undefined; } }
