@@ -43,6 +43,10 @@
 
 ---
 
+# Current work — 29 December 2026 (Maths Trainer one-button training)
+
+Branch `feat/math-quant-prep` (PR #1676), not merged or deployed. The menu is now one "Start today's training" button (adaptive or retention warm-up, then one rotating speed drill, every 7th session a full 80 in 8, then one report) plus a collapsed More section (custom session, quant tests, Trick Chamber, records). This replaces the four tabs below. Check-in, coach, adaptive plan details, profile move and offline status are hidden, not deleted (`#retired-ui`). Checked: maths Node tests (only the pre-existing closure test fails) and the updated Playwright suite 5/5 locally; three browser tests for the hidden check-in were removed. Not run: Cloudflare verification, independent review.
+
 # Current work — 28 December 2026 (Maths Trainer Quant Prep)
 
 Branch `feat/math-quant-prep` (base `751b90a`), not merged or deployed. Answers now need Enter (or the on-screen button) so typing no longer reveals a correct answer. Adds Quant Prep: 2-minute benchmark, multiple-choice 80 in 8, number sequences, missing number (`tools/math/quant-engine.js`, `quant.js`). Scores are kept under `limitless.math.v1.quant`, included in progress export/import, not in cloud sync. Checked: maths Node tests and a local Chromium run of each mode. `test-math-offline-dependency-closure.cjs` already failed on the base commit (cloud-sync source assertion). The menu is now split into Practice, Quant Tests, Learn and Progress tabs, and the typed "80 in 8" mode is labelled Tier 80. Maths Trainer Playwright suite passed 10/10 locally after the tab change. Not run: Cloudflare verification.
