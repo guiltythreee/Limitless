@@ -24,6 +24,7 @@
     "/tools/math/offline.js",
     "/tools/math/quant-engine.js",
     "/tools/math/quant.js",
+    "/tools/math/daily.js",
     "/tools/math/retention-review.js",
     "/tools/math/run-state.js",
     "/tools/math/skill-taxonomy.js",

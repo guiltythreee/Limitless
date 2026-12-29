@@ -21,7 +21,7 @@
     var runs = saved();
     Object.keys(Q.MODES).forEach(function (id) {
       var mode = Q.MODES[id];
-      var scores = runs.filter(function (x) { return x.mode === id; }).map(function (x) { return x.score; });
+      var scores = runs.filter(function (x) { return x.mode === id && !x.daily; }).map(function (x) { return x.score; });
       var button = U.h('button', 'chip');
       button.type = 'button';
       button.setAttribute('data-quant', id);
@@ -35,10 +35,11 @@
     });
   }
 
-  function start(id) {
+  function start(id, daily) {
     stop();
-    run = { id: id, mode: Q.MODES[id], rng: E.makeRng((Math.random() * 4294967296) >>> 0),
-      asked: 0, right: 0, wrong: 0, skipped: 0, misses: [], end: performance.now() + Q.MODES[id].seconds * 1000, waiting: false };
+    var mode = daily ? Object.assign({}, Q.MODES[id], { seconds: daily.seconds, count: daily.count }) : Q.MODES[id];
+    run = { daily: daily || null, id: id, mode: mode, rng: E.makeRng((Math.random() * 4294967296) >>> 0),
+      asked: 0, right: 0, wrong: 0, skipped: 0, misses: [], end: performance.now() + mode.seconds * 1000, waiting: false };
     window.MathGame.show('screen-quant');
     $('quant-title').textContent = run.mode.name;
     $('quant-results').hidden = true;
@@ -134,8 +135,13 @@
     if (completed) {
       var runs = saved();
       runs.push({ id: 'q' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), ts: Date.now(), mode: done.id,
-        score: total, right: done.right, wrong: done.wrong, skipped: done.skipped });
+        score: total, right: done.right, wrong: done.wrong, skipped: done.skipped,
+        daily: !!done.daily, seconds: done.mode.seconds });
       note = S.save(KEY, runs.slice(-MAX_RUNS)) ? 'Score saved in this browser.' : 'The score could not be saved.';
+    }
+    if (done.daily) {
+      done.daily.onDone({ completed: completed, score: total, right: done.right, wrong: done.wrong, misses: done.misses, note: note });
+      return;
     }
     $('quant-arena').hidden = true;
     $('quant-results').hidden = false;
@@ -172,5 +178,5 @@
   ['nav-home', 'btn-menu'].forEach(function (id) { $(id).addEventListener('click', renderCards); });
 
   renderCards();
-  window.MathQuant = { start: start, state: function () { return run; }, render: renderCards };
+  window.MathQuant = { start: start, stop: stop, state: function () { return run; }, render: renderCards };
 })();

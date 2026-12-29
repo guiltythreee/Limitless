@@ -119,7 +119,7 @@
 
   /* ---------- tiny DOM helper ---------- */
 
-  var SCREENS = ['screen-menu', 'screen-assessment', 'screen-play', 'screen-results', 'screen-tricks', 'screen-quant'];
+  var SCREENS = ['screen-menu', 'screen-assessment', 'screen-play', 'screen-results', 'screen-tricks', 'screen-quant', 'screen-daily'];
   function show(id) {
     SCREENS.forEach(function (s) { $(s).hidden = (s !== id); });
     document.body.setAttribute('data-screen', id.replace('screen-', ''));
@@ -479,6 +479,7 @@
       drill:{skills:[],weights:{},kind:'standard',before:{}},adaptivePlan:plan});
   }
 
+  var dailyHook = null;
   function renderMenu() {
     setMood();
     var mode = MODES[prefs.mode];
@@ -1075,11 +1076,13 @@
     MathRunState.markEnded();
     clearInterval(tickTimer);
     if (s.trick) { finishTrick(); return; }
+    var hook = dailyHook; dailyHook = null;
     if (!s.attempts.length) { show('screen-menu'); renderMenu(); return; }
     var summary = summarise(s, reason);
     MathXP.touchStreak();
     persist(s, summary);
     awardMetaRun(s, summary);
+    if (hook) { hook(s.attempts); return; }
     renderResults(s, summary);
   }
 
@@ -1729,6 +1732,7 @@
   /* navbar: Math Trainer home / back to the open topic.
      Leaves at once, exactly like "Back to Limitless": an unfinished run is dropped, not saved. */
   function navigate(target) {
+    dailyHook = null;
     var s = MathRunState.state();
     if (s && !s.ended) { MathRunState.markEnded(); clearInterval(tickTimer); MathRunState.reset(); }
     if (target === 'topic' && openTrickId) {
@@ -1819,28 +1823,17 @@
   document.querySelector('.arena').addEventListener('click', function () { answerBox.focus(); });
 
   /* menu tabs: Practice opens first; arrow keys move between tabs */
-  var tabButtons = Array.prototype.slice.call(document.querySelectorAll('.math-tab'));
-  function openTab(button) {
-    tabButtons.forEach(function (b) {
-      var on = b === button;
-      b.setAttribute('aria-selected', on ? 'true' : 'false');
-      b.tabIndex = on ? 0 : -1;
-      $(b.getAttribute('aria-controls')).hidden = !on;
-    });
-  }
-  tabButtons.forEach(function (button, i) {
-    button.addEventListener('click', function () { openTab(button); });
-    button.addEventListener('keydown', function (e) {
-      var to = e.key === 'ArrowRight' ? i + 1 : e.key === 'ArrowLeft' ? i - 1 : e.key === 'Home' ? 0 : e.key === 'End' ? tabButtons.length - 1 : null;
-      if (to === null) return;
-      e.preventDefault();
-      var next = tabButtons[(to + tabButtons.length) % tabButtons.length];
-      openTab(next); next.focus();
-    });
-  });
-
   /* small hook for automated tests; harmless for players */
+  /* daily session warm-up: a due retention check first, otherwise the adaptive mix */
+  function startWarmup(onDone) {
+    renderRetentionReview();
+    var due = currentRetentionPlan && currentRetentionPlan.slots.length;
+    dailyHook = onDone;
+    if (due) startRetentionReview(); else startAdaptivePlan();
+  }
+
   window.MathGame = {
+    startWarmup: startWarmup, renderMenu: renderMenu,
     show: show, state: function () { return MathRunState.state(); }, prefs: prefs, MODES: MODES, meta: meta,
     analyse: C.analyse, prescription: C.prescription, buildProfile: buildProfile, DIFFS: DIFFS,
     startRun: startRun, startAssessment:startAssessment, assessmentState:function(){return assessmentState;}, KEYS: S.KEYS, isMastered: isMastered, trickAssessmentValid: trickAssessmentValid
