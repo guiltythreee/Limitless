@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="description" content="Learn C++ by building small projects and checking them in your browser."><title>C++ Projects | Limitless</title><script>(function(){var t="dark";try{t=localStorage.getItem("limitless.site.theme")==="light"?"light":"dark"}catch(_){}var r=document.documentElement;r.setAttribute("data-theme",t);r.setAttribute("data-study-theme",t);document.addEventListener("limitless:themechange",function(e){var n=e.detail&&e.detail.theme==="light"?"light":"dark";r.setAttribute("data-theme",n);r.setAttribute("data-study-theme",n)})})();</script><link rel="stylesheet" href="../../theme.css"><link rel="stylesheet" href="../../hub-theme.css"><style>.cr-topbar{position:relative;z-index:2;display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;min-height:62px;padding:10px clamp(14px,4vw,36px);border-bottom:1px solid var(--ll-line);background:color-mix(in srgb,var(--ll-bg) 92%,transparent);backdrop-filter:blur(14px)}.cr-brand{display:inline-flex;align-items:center;min-height:40px;padding:4px 6px;color:var(--ll-ink);font-size:14px;font-weight:700;letter-spacing:.12em}.cr-topbar nav{display:flex;align-items:center;justify-content:flex-end;flex-wrap:wrap;gap:6px;margin-left:auto}.cr-topbar nav a{display:inline-flex;align-items:center;min-height:40px;padding:6px 9px;border-radius:8px;color:var(--ll-muted);font-family:var(--ll-font-ui);font-size:.8125rem;line-height:1.2;text-decoration:none}.cr-topbar nav a:hover,.cr-topbar nav a[aria-current="page"]{color:var(--ll-accent);background:var(--ll-surface-raised)}@media(max-width:760px){.cr-topbar{align-items:center}.cr-topbar nav{width:100%;justify-content:flex-start;margin-left:0;flex-wrap:nowrap;overflow-x:auto;white-space:nowrap;overscroll-behavior-x:contain;scrollbar-width:thin;scroll-snap-type:x proximity;padding-bottom:3px;-webkit-overflow-scrolling:touch}.cr-topbar nav a{flex:0 0 auto;scroll-snap-align:start}}.cs-card a:focus-visible,.cs-back:focus-visible,.cr-brand:focus-visible,.cr-topbar nav a:focus-visible{outline:2px solid var(--ll-focus);outline-offset:3px}</style><link rel="stylesheet" href="course.css">
+</head><body><header class="cr-topbar"><a class="cr-brand" href="../../">∞ LIMITLESS</a><nav aria-label="Site navigation">
+      <!-- site-nav:start -->
+      <a href="../../">Home</a>
+      <a href="../../#continue-learning" aria-current="page">Study</a>
+      <a href="../../downloads/">Downloads</a>
+      <a href="../../tools/typing/">Bookkeys</a>
+      <a href="../../tools/lectern/">Lectern</a>
+      <a href="../../competition/">Competition</a>
+      <a href="../../codeforces-red/">Competitive Programming</a>
+      <a href="../../meta/">Progression</a>
+      <!-- site-nav:end -->
+    </nav></header>
+<main class="cpp">
+  <p><a href="../../computer-science/">← Computer Science</a></p>
+  <h1 id="title">C++ project</h1>
+  <p>You will write a program that prints the bill for buying some shares.</p>
+
+  <h2>Before you start</h2>
+  <p>You only need to know that a program runs from the top of <code>main</code> downwards. Everything else is below.</p>
+
+  <h2>The ideas, from the bottom up</h2>
+  <ol>
+    <li><strong>A variable is a labelled box.</strong> <code>int quantity = 4;</code> makes a box for whole numbers. <code>double price = 250.50;</code> makes one for numbers with a decimal point.</li>
+    <li><strong><code>std::cin</code> fills boxes.</strong> <code>std::cin &gt;&gt; price;</code> reads the next number you are given.</li>
+    <li><strong>Arithmetic works as on paper.</strong> <code>double value = price * quantity;</code></li>
+    <li><strong>A percentage is a part of 100.</strong> A fee of <code>p</code> percent on <code>value</code> is <code>value * p / 100</code>.</li>
+    <li><strong><code>std::cout</code> prints.</strong> <code>std::cout &lt;&lt; "Value: " &lt;&lt; value &lt;&lt; '\n';</code> prints a label, a number and a new line.</li>
+    <li><strong>Two decimals.</strong> Print <code>std::fixed &lt;&lt; std::setprecision(2)</code> once, before your first number.</li>
+  </ol>
+
+  <h2>Your task</h2>
+  <p><strong>Input:</strong> <span id="io-input"></span></p>
+  <p><strong>Output:</strong> <span id="io-output"></span></p>
+  <div class="sample"><div><h3>Given</h3><pre id="sample-in"></pre></div><div><h3>Print</h3><pre id="sample-out"></pre></div></div>
+  <details><summary>Stuck? One hint</summary><p>Do it in this order: value first, then the fee from the value, then add the two for the total.</p></details>
+
+  <h2>Your code</h2>
+  <div id="cf-practice-run-help"></div>
+  <textarea id="code" rows="18" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Your C++ code"></textarea>
+  <p><button type="button" id="run">Check my code</button> <button type="button" id="reset">Start again</button></p>
+  <p id="status" role="status"></p>
+  <ul id="results"></ul>
+</main>
+<script src="lessons.js" defer></script>
+<script src="../codeforces-execution.js" defer></script>
+<script src="../codeforces-local-compiler.js" defer></script>
+<script src="course.js" defer></script>
+</body></html>

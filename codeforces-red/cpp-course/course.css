@@ -1,0 +1,9 @@
+.cpp { width: min(820px, calc(100% - 32px)); margin: 32px auto 72px; color: var(--ll-ink); font-family: var(--ll-font-ui); line-height: 1.65; }
+.cpp a { color: var(--ll-accent); text-decoration: underline; }
+.cpp pre, .cpp textarea { padding: 12px; border: 1px solid var(--ll-line); border-radius: 10px; background: var(--ll-surface); color: var(--ll-ink); font: 14px/1.5 ui-monospace, Consolas, monospace; white-space: pre-wrap; overflow-wrap: anywhere; }
+.cpp textarea { width: 100%; box-sizing: border-box; white-space: pre; tab-size: 4; }
+.cpp button { min-height: 40px; padding: 8px 16px; border: 1px solid var(--ll-line); border-radius: 10px; background: var(--ll-surface-raised); color: var(--ll-ink); font: inherit; cursor: pointer; }
+.cpp button:disabled { cursor: progress; }
+.cpp :focus-visible { outline: 2px solid var(--ll-focus); outline-offset: 2px; }
+.cpp .sample { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; }
+#results { list-style: none; padding: 0; }
