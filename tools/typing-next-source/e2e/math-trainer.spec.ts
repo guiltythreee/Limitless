@@ -256,6 +256,14 @@ test("Maths Trainer offers one training button and keeps everything else under M
   expect(Math.min(...perSkill)).toBeGreaterThanOrEqual(2);
   await expect(page.locator("#daily-detail")).toContainText("(missed, level");
   await expect(page.locator("#daily-detail")).toContainText("(slow, level");
+  // Lessons come first: they work through the answer that was wrong, one step at a time.
+  await page.getByRole("button", { name: "Start lessons" }).click();
+  await expect(page.locator("#daily-title")).toContainText("Lesson 1 of 2");
+  await expect(page.locator("#daily-detail")).toContainText("You answered 123456.");
+  await expect(page.locator(".lesson-steps li").last()).toContainText(/The (answer|total|difference|product|quotient|result) is/);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(1);
+  await page.screenshot({ path: "/tmp/lesson.png", fullPage: true });
+  await page.getByRole("button", { name: "Next lesson" }).click();
   await page.getByRole("button", { name: "Start targeted practice" }).click();
   await playRun(false);
   await expect(page.locator("#daily-headline")).toContainText("30 of 30 correct");

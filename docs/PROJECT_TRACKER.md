@@ -137,6 +137,10 @@ This checkpoint records an intermediate state. The production publication addend
 
 ---
 
+# Current work — 30 December 2026 (Maths Trainer levels and lessons)
+
+Branch `feat/math-levels` (includes #1690): each skill has its own level that moves automatically (`levels.js`), weak spots come from saved history, every screening skill has a worked method (`teaching-content.js`), and up to three short lessons run before targeted practice. Checked: Playwright 5/5 locally; lesson test checks every worked equation; maths Node tests pass except the pre-existing closure test. Not merged, not verified on Cloudflare, no independent review.
+
 # Current work — 29 December 2026 (Maths Trainer targeted practice)
 
 PR #1676 (one-button training, Quant tests) merged as `a73b3674`. Branch `feat/math-targeted-practice`: the daily session is now a 20-question skill check, 10 questions of targeted practice on missed (otherwise slowest) skills, then the speed drill. Checked: Playwright 5/5 locally; maths Node tests pass except the pre-existing closure test. Not merged.

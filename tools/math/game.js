@@ -480,6 +480,28 @@
   }
 
   var dailyHook = null;
+
+  /* today's worst question per skill, so the lesson can work through the player's own miss */
+  var lessonBook = {};
+  function keepForLesson(q, result, given, time) {
+    if (!q.teaching || !q.primarySkillId) return;
+    var rank = result !== 'correct' ? 2 : (q.target && time > q.target * 1.2 ? 1 : 0);
+    var kept = lessonBook[q.primarySkillId];
+    if (!rank || (kept && kept.rank > rank)) return;
+    lessonBook[q.primarySkillId] = { rank: rank, text: q.text, given: result === 'wrong' ? given : '',
+      time: Math.round(time), target: Math.round(q.target || 0), teaching: q.teaching };
+  }
+  /* today's own question if there is one, otherwise a fresh example at that level */
+  function lessonFor(slot) {
+    if (lessonBook[slot.skillId]) return lessonBook[slot.skillId];
+    var rng = E.makeRng(Date.now() % 100000 + 1);
+    for (var i = 0; i < 20; i++) {
+      var q;
+      try { q = E.assessmentQuestion(slot.skillId, slot.tierId, rng, { recent: [] }, {}); } catch (e) { return null; }
+      if (q.teaching) return { rank: 0, text: q.text, teaching: q.teaching };
+    }
+    return null;
+  }
   function renderMenu() {
     setMood();
     var mode = MODES[prefs.mode];
@@ -986,6 +1008,8 @@
       msg = 'Skipped · ' + (showHint ? q.hint : E.withCommas(q.answerText));
     }
     fb.textContent = msg; fb.className = cls;
+
+    keepForLesson(q, result, given, time);
 
     s.attempts.push({
       i:s.attempts.length+1,gen:q.id,skill:q.skill,text:q.text,answerText:q.answerText,
@@ -1827,6 +1851,7 @@
   /* daily session, step 1: a 60-question skill check, about three per skill. A due retention check runs first. */
   var checkPlan = null;
   function startSkillCheck(onDone) {
+    lessonBook = {};
     function check() {
       checkPlan = longPlan();
       if (!checkPlan) { onDone([], []); return; }
@@ -1894,7 +1919,7 @@
   }
 
   window.MathGame = {
-    startSkillCheck: startSkillCheck, startTargeted: startTargeted, skillStates: skillStates, renderMenu: renderMenu,
+    startSkillCheck: startSkillCheck, startTargeted: startTargeted, lessonFor: lessonFor, skillStates: skillStates, renderMenu: renderMenu,
     show: show, state: function () { return MathRunState.state(); }, prefs: prefs, MODES: MODES, meta: meta,
     analyse: C.analyse, prescription: C.prescription, buildProfile: buildProfile, DIFFS: DIFFS,
     startRun: startRun, startAssessment:startAssessment, assessmentState:function(){return assessmentState;}, KEYS: S.KEYS, isMastered: isMastered, trickAssessmentValid: trickAssessmentValid
