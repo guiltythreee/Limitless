@@ -251,7 +251,7 @@
 }
 .sp-learning-resources li>small{
   color:var(--faint);
-  font-size:.68rem;
+  font-size:.75rem;
   line-height:1.45;
 }
 .sp-topic-navigation{
