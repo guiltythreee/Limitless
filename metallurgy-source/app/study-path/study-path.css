@@ -193,14 +193,14 @@
   margin:0;
   color:var(--paper);
   font-family:inherit;
-  font-size:.78rem;
+  font-size:.9rem;
   font-weight:600;
   line-height:1.4;
 }
 .sp-learning-resources>p{
   margin:0;
   color:var(--faint);
-  font-size:.67rem;
+  font-size:.875rem;
   line-height:1.6;
 }
 .sp-learning-resources ul{
@@ -219,7 +219,7 @@
 }
 .sp-learning-resources li>a{
   color:var(--gold);
-  font-size:.72rem;
+  font-size:.875rem;
   font-weight:700;
   line-height:1.4;
   text-decoration:none;
@@ -227,12 +227,12 @@
 .sp-learning-resources li>a:hover{text-decoration:underline}
 .sp-learning-resources li>span{
   color:var(--faint);
-  font-size:.61rem;
+  font-size:.75rem;
 }
 .sp-learning-resources li>p{
   margin:0;
   color:var(--dim);
-  font-size:.67rem;
+  font-size:.875rem;
   line-height:1.55;
 }
 
