@@ -264,7 +264,7 @@ function searchLibrary(query){
         if(lesson.title.toLowerCase().includes(term)) matches.push([topic.title+" · "+lesson.title,"?lesson="+index+"#"+topic.id]);
       });
     }
-    for(const group of TOPICS) for(const [title,href,source] of [...group.learn,...group.solve])
+    for(const group of TOPICS) for(const [title,href,source] of [...group.learn,...group.solve,...(group.backup??[])])
       if((group.title+" "+title).toLowerCase().includes(term)&&!matches.some((match)=>match[1]===href)) matches.push([group.title+" · "+title+" ("+source+")",href]);
     for(const chapter of CHAPTERS) if(chapter.title.toLowerCase().includes(term)) matches.push(["Textbook · "+chapter.title,"reader.html?doc="+chapter.path]);
   }

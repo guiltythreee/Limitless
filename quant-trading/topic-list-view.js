@@ -1,5 +1,5 @@
 import { LEVELS, MODULES } from "./practice-list.mjs";
-import { CORE, PLAN_KEY, currentTopic, readId, readProgress, setTick, solveId, topicStatus } from "./path.mjs";
+import { CORE, PLAN_KEY, backupId, currentTopic, readId, readProgress, setTick, solveId, topicStatus } from "./path.mjs";
 
 const storage = { getItem: (key) => window.localStorage.getItem(key), setItem: (key, value) => window.localStorage.setItem(key, value) };
 const el = (tag, text, className) => { const node = document.createElement(tag); if (text !== undefined) node.textContent = text; if (className) node.className = className; return node; };
@@ -35,6 +35,11 @@ export function mountTopicList(mount, { progress, count, now, next, plan = false
     const node = el("div", undefined, "qt-body");
     if (topic.learn.length) node.append(...links("1. Read", topic.learn, readId, "Read", registry));
     if (topic.solve.length) node.append(...links(topic.learn.length ? "2. Solve" : "Solve", topic.solve, solveId, "Solved", registry));
+    if (topic.backup) {
+      const more = el("details", undefined, "qt-backup");
+      more.append(el("summary", "Backup on Limitless"), ...links("If the links above are not enough", topic.backup, backupId, "Done", registry));
+      node.append(more);
+    }
     const skip = el("label", undefined, "qt-skip");
     skip.append(tick("t:" + topic.id, `Finished: ${topic.title}`, registry), "I have finished this topic");
     node.append(skip);
