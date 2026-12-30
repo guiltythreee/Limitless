@@ -69,7 +69,15 @@ for (const title of [
   "Corrosion – Part I",
   "Introductory Materials Informatics"
 ]) assert.ok(page.includes(title), "topic-specific resource must be present: " + title);
-assert.ok(page.includes("https://gate2027.iitm.ac.in/exam_papers_and_syllabus"), "official GATE syllabus must remain available");
+assert.ok(page.includes("https://gate2027.iitm.ac.in/static/doc/GATE2027_Syllabus/MT_GATE2027_Syllabus.pdf"), "official GATE Metallurgical Engineering syllabus PDF must remain directly available");
+assert.ok(page.includes('format: "Course syllabus"'), "a syllabus PDF must not be labelled as lecture notes");
+assert.ok(!page.includes("https://nptel.ac.in/courses?all=1&discipline=113"), "topic links must not send learners to the generic NPTEL catalogue");
+for (const href of [
+  "https://nptel.ac.in/courses/113104068",
+  "https://nptel.ac.in/courses/113101003",
+  "https://nptel.ac.in/courses/113104104",
+  "https://nptel.ac.in/courses/113104634"
+]) assert.ok(page.includes(href), "verified topic-specific NPTEL course link must remain available: " + href);
 assert.ok(page.includes('href="../../mathematics/"'), "mathematical theory must link to canonical Mathematics");
 assert.ok(page.includes('href="../../quant-trading/"'), "Quant Trading must remain a separate pathway");
 assert.ok(page.includes("does not yet ship native theory lessons"), "MT201 theory gap must be described honestly");
