@@ -6,7 +6,7 @@ import SiteHeader from "../platform/SiteHeader";
 import { loadTheme, saveTheme } from "../lib/progress";
 
 type CourseLink = { label: string; href: string; kind?: "internal" | "external" };
-type LearningResource = { title: string; provider: string; format: "Video course" | "Course syllabus" | "Lecture notes" | "Reference" | "Dataset / software"; href: string; coverage: string };
+type LearningResource = { title: string; provider: string; format: "Video course" | "Individual lecture" | "Course syllabus" | "Lecture notes" | "Problem sets" | "Assessment materials" | "Reference" | "Dataset / software"; href: string; coverage: string; subtopics?: string[]; access?: string; verification?: string };
 type StudyUnit = {
   number: string;
   title: string;
@@ -210,7 +210,20 @@ const UNITS: StudyUnit[] = [
     ],
     resources: [
       { title: "Principles of Extractive Metallurgy", provider: "NPTEL · IIT Kharagpur", format: "Video course", href: "https://nptel.ac.in/courses/113105441", coverage: "Mineral beneficiation, unit operations and processes, extraction and refining of metals." },
-      { title: "Ironmaking and Steelmaking", provider: "NPTEL · IIT Kharagpur", format: "Video course", href: "https://nptel.ac.in/courses/113105098", coverage: "60 archived lessons on ironmaking, steelmaking and process fundamentals." },
+      { title: "Ironmaking and Steelmaking", provider: "NPTEL · IIT Kharagpur", format: "Video course", href: "https://nptel.ac.in/courses/113105098", coverage: "Archived lecture series on ironmaking, steelmaking and process fundamentals." },
+      { title: "Transport Phenomena in Materials", provider: "NPTEL · IIT Madras", format: "Video course", href: "https://nptel.ac.in/courses/112106237?semester=jan2027&tab=lessons", coverage: "Materials-focused momentum, heat and mass transfer. The course page lists 33 recordings from an earlier offering, plus slides and transcripts; the current course schedule may differ.", subtopics: ["Momentum transfer: balances, Navier–Stokes and simple flows", "Momentum transfer: pipe flow, porous media and friction factors", "Heat transfer: steady and transient conduction", "Heat transfer: convection and empirical correlations", "Mass transfer: diffusion and solute transfer", "Mass transfer: convective correlations and similarity"], access: "Free to learn; earlier recordings available", verification: "Course page and 33-lesson listing checked; individual video playback not tested." },
+      { title: "Transport Phenomena in Materials Engineering — Lecture Notes", provider: "MIT OpenCourseWare · 3.185", format: "Lecture notes", href: "https://ocw.mit.edu/courses/3-185-transport-phenomena-in-materials-engineering-fall-2003/pages/lecture-notes/", coverage: "Lecture-note index explicitly lists steady and unsteady diffusion, multilayer heat conduction, finite differences, phase change, radiation, Newtonian fluids, Navier–Stokes, drag on a sphere, boundary layers, turbulence and coupled heat/mass transfer.", subtopics: ["Momentum transfer: Newtonian flow, Navier–Stokes and sphere drag", "Momentum transfer: boundary layers and turbulent flow", "Heat transfer: multilayer conduction and finite differences", "Heat transfer: phase change and radiation", "Mass transfer: steady and unsteady diffusion", "Mass transfer: coupled fluids, heat and mass transfer"], access: "Open course materials", verification: "Lecture-note contents page checked; course is Fall 2003." },
+      { title: "Transport Phenomena in Materials Engineering — Problem Sets", provider: "MIT OpenCourseWare · 3.185", format: "Problem sets", href: "https://ocw.mit.edu/courses/3-185-transport-phenomena-in-materials-engineering-fall-2003/download/", coverage: "Course download index lists problem-set PDFs and some corresponding solution files. Individual questions have not yet been mapped to MT251 subtopics.", subtopics: ["Momentum transfer: transport problem-solving practice", "Heat transfer: conduction and phase-change problem-solving", "Mass transfer: diffusion problem-solving"], access: "Open course materials", verification: "Course download index checked; individual problems and solution coverage not yet indexed." },
+      { title: "Transport Phenomena in Materials Engineering — Exams and Solutions", provider: "MIT OpenCourseWare · 3.185", format: "Assessment materials", href: "https://ocw.mit.edu/courses/3-185-transport-phenomena-in-materials-engineering-fall-2003/pages/exams/", coverage: "The exams page lists a mathematics quiz, two tests and a final exam, with solution files. Questions have not yet been individually classified.", subtopics: ["Momentum transfer: integrated transport assessment", "Heat transfer: integrated transport assessment", "Mass transfer: integrated transport assessment"], access: "Open course materials", verification: "Exam and solution listing checked; individual PDFs not yet topic-indexed." },
+      { title: "Fundamentals of Particle and Fluid Solid Processing", provider: "NPTEL · IIT Kharagpur", format: "Video course", href: "https://nptel.ac.in/courses/103105161", coverage: "Official syllabus includes packed-bed flow, Ergun and Kozeny–Carman equations, Darcy's law, permeability, minimum fluidization velocity, fluidization regimes and sedimentation.", subtopics: ["Momentum transfer: packed beds, Ergun equation and Darcy flow", "Momentum transfer: fluidization and minimum fluidization velocity", "Momentum transfer: sedimentation and particle-fluid drag"], access: "Archived course materials", verification: "Official syllabus PDF checked; complete lesson and assignment files not individually inspected." },
+      { title: "Mass Transfer Operations I", provider: "NPTEL · IIT Guwahati", format: "Video course", href: "https://nptel.ac.in/courses/103103035", coverage: "42-lesson course listing includes Fick's law and steady diffusion, diffusion coefficients, convective mass-transfer correlations, mass-transfer theories, packed-tower design and counter-current multi-stage tray absorption.", subtopics: ["Mass transfer: Fick's law and steady diffusion", "Mass transfer: mass-transfer coefficients and correlations", "Mass transfer: packed-tower design", "Mass transfer: counter-current staged absorption"], access: "Free to audit", verification: "Course page and lesson outline checked; weekly assignments currently shown as unavailable." },
+      { title: "Knudsen Diffusion in Porous Solids — Module 2, Lecture 7", provider: "NPTEL · Mass Transfer Operations I", format: "Lecture notes", href: "https://archive.nptel.ac.in/content/storage2/courses/103103035/module2/lec7.pdf#page=2", coverage: "The inspected page derives the Knudsen diffusivity and gives the corresponding flux relation for diffusion in fine pores.", subtopics: ["Mass transfer: Knudsen diffusion in porous solids"], access: "Open archived PDF", verification: "Page 2 text checked; the full seven-page PDF and its exercises have not been reviewed." },
+      { title: "Fuel, Furnace and Refractory", provider: "NPTEL · IIT Kanpur", format: "Video course", href: "https://nptel.ac.in/courses/113104058", coverage: "Forty lessons include furnace fluid flow, mechanical energy balance, flow-meter design, burner design, refractory calculations, gas radiation and steady heat flow in furnaces and heat exchangers.", subtopics: ["Momentum transfer: furnace flow, mechanical energy balance and flow meters", "Heat transfer: refractory design and gas radiation", "Heat transfer: steady furnace heat flow and heat exchangers"], access: "Free to audit", verification: "Course page and 40-lesson outline checked; individual video playback not tested." },
+      { title: "Refractory and Gas Radiation — Module 3, Lecture 31", provider: "NPTEL · IIT Kanpur", format: "Individual lecture", href: "https://nptel.ac.in/courses/113104058/lesson/157921", coverage: "A dedicated lecture in the Fuel, Furnace and Refractory course on refractory and gas radiation.", subtopics: ["Heat transfer: radiation in furnaces and participating gases"], access: "Free to audit", verification: "Individual lecture page checked; video playback not tested." },
+      { title: "Heat Transfer Operations — Radiation Shield", provider: "NPTEL · archived course", format: "Individual lecture", href: "https://archive.nptel.ac.in/content/storage2/courses/103103032/module7/lec32/1.html", coverage: "Lecture 32 derives the added radiative resistance introduced by a low-emissivity shield between two surfaces.", subtopics: ["Heat transfer: radiation resistance and shields"], access: "Open archived lecture page", verification: "Individual lecture text checked." },
+      { title: "Heat Transfer Operations — Heat Exchangers", provider: "NPTEL · archived course", format: "Individual lecture", href: "https://archive.nptel.ac.in/content/storage2/courses/103103032/module8/lec33/1.html", coverage: "Lecture 33 introduces heat-exchanger analysis, performance prediction and sizing; related course material includes LMTD, correction factors and NTU methods.", subtopics: ["Heat transfer: heat-exchanger fundamentals and design", "Heat transfer: LMTD and exchanger performance"], access: "Open archived lecture page", verification: "Individual lecture text checked; companion lesson pages not all inspected." },
+      { title: "Manufacturing Processes — Casting and Joining", provider: "NPTEL · IIT Kanpur", format: "Video course", href: "https://nptel.ac.in/courses/112104301", coverage: "The course outline explicitly includes solidification of pure metals and alloys and Chvorinov's solidification-time rule.", subtopics: ["Heat transfer: solidification and Chvorinov's rule"], access: "Provider access varies", verification: "Course outline checked; individual video playback and assignments not tested." },
+      { title: "Vacuum Technology and Process Applications — Syllabus", provider: "NPTEL", format: "Course syllabus", href: "https://archive.nptel.ac.in/content/syllabus_pdf/127105231.pdf#page=1", coverage: "The syllabus lists rotary, diffusion, Roots, turbomolecular, ion and cryopumps, vacuum gauges, conductance, effective pumping speed and pump-down calculations, including metallurgical furnace applications.", subtopics: ["Momentum transfer: vacuum pumps, conductance and throughput"], access: "Open syllabus PDF", verification: "Syllabus PDF inspected; course lectures and worked calculations not verified." }
     ],
     prerequisites: "Gibbs energy, reaction equilibrium, phase diagrams, heat/mass transfer and basic fluid mechanics.",
     lesson: {
@@ -333,6 +346,57 @@ const UNITS: StudyUnit[] = [
 ];
 
 
+const RESOURCE_SUBTOPICS: Record<string, Record<string, string[]>> = {
+  "01": {
+    "Materials Science and Engineering": ["Crystal structures and crystallographic directions", "Crystal defects and diffusion", "Strengthening and structure–property relationships"],
+    "Structure of Materials": ["Lattice geometry and crystal symmetry", "Crystal defects", "Diffusion and phase transformations"],
+    "Defects in Crystals": ["Point defects", "Dislocations and stacking faults", "Grain boundaries and planar defects"]
+  },
+  "02": {
+    "Phase Diagrams in Materials Science and Engineering": ["Gibbs energy and chemical potential", "Phase rule and lever rule", "Binary and ternary phase diagrams", "Solidification equilibria"],
+    "Materials Science and Engineering": ["Fe–C phase equilibria", "Phase rule and lever rule", "Heat-treatment and microstructure"]
+  },
+  "03": {
+    "Diffusion in Solids": ["Fick's laws and diffusion profiles", "Atomic diffusion mechanisms", "Diffusion modelling"],
+    "Phase Transformations and Heat Treatment": ["Phase transformation kinetics", "Heat-treatment processes"],
+    "Structure of Materials": ["Diffusion in solids", "Phase transformations"]
+  },
+  "04": {
+    "Materials Science and Engineering": ["Stress–strain behaviour", "Strengthening mechanisms", "Fracture and fatigue"],
+    "Mechanical Behaviour of Materials (Part I)": ["Stress and strain tensors", "Yielding and plasticity", "Dislocation-based strengthening", "Hardness and impact testing", "Mechanical behaviour of composites"]
+  },
+  "05": {
+    "Principles of Extractive Metallurgy": ["Mineral beneficiation", "Pyrometallurgy", "Hydrometallurgy and refining"],
+    "Ironmaking and Steelmaking": ["Ironmaking", "Steelmaking", "Secondary refining and process routes"]
+  },
+  "06": {
+    "Crystal Symmetry, X-Ray Diffraction and Physical Properties": ["Crystal symmetry and diffraction", "X-ray diffraction and phase identification"],
+    "Advanced Characterization Techniques": ["Advanced diffraction and microscopy", "Surface analysis and spectroscopy"],
+    "Corrosion – Part I": ["Electrochemical thermodynamics and kinetics", "Corrosion mechanisms and protection"],
+    "Aqueous Corrosion and Its Control": ["Aqueous corrosion mechanisms", "Industrial corrosion control"]
+  },
+  "07": {
+    "Introductory Materials Informatics": ["Materials data and informatics", "Data-driven materials discovery"],
+    "pycalphad documentation": ["CALPHAD equilibrium calculations"],
+    "Materials Project API": ["Computed materials properties and datasets"],
+    "Matbench benchmarks": ["Materials-property machine-learning benchmarks"]
+  }
+};
+
+function groupResourcesBySubtopic(unit: StudyUnit) {
+  const groups = new Map<string, LearningResource[]>();
+  for (const resource of unit.resources) {
+    const subtopics = resource.subtopics ?? RESOURCE_SUBTOPICS[unit.number]?.[resource.title] ?? [unit.title];
+    for (const subtopic of subtopics) {
+      const items = groups.get(subtopic) ?? [];
+      items.push(resource);
+      groups.set(subtopic, items);
+    }
+  }
+  return Array.from(groups, ([subtopic, resources]) => ({ subtopic, resources }));
+}
+
+
 
 export default function StudyPathPage() {
   const [theme, setTheme] = useState<"dark" | "light">("dark");
@@ -440,17 +504,23 @@ export default function StudyPathPage() {
                     ))}
                   </div>
                   <section className="sp-learning-resources" aria-label={`Supplementary resources for ${unit.title}`}>
-                    <h4>Supplementary learning resources</h4>
-                    <p>External material is optional and supports—not replaces—the explanation above. Video courses may include archived recordings; check the provider page for current access and term details.</p>
-                    <ul>
-                      {unit.resources.map((resource) => (
-                        <li key={resource.href + resource.title}>
-                          <a href={resource.href} target="_blank" rel="noreferrer">{resource.title} ↗</a>
-                          <span>{resource.format} · {resource.provider}</span>
-                          <p>{resource.coverage}</p>
-                        </li>
-                      ))}
-                    </ul>
+                    <h4>Supplementary learning resources by subtopic</h4>
+                    <p>External material is optional and supports—not replaces—the explanation above. Each entry is grouped under the concepts it covers. Provider access and archived-course availability can change.</p>
+                    {groupResourcesBySubtopic(unit).map((group) => (
+                      <div className="sp-resource-subtopic" key={group.subtopic}>
+                        <h5>{group.subtopic}</h5>
+                        <ul>
+                          {group.resources.map((resource) => (
+                            <li key={resource.href + resource.title}>
+                              <a href={resource.href} target="_blank" rel="noreferrer">{resource.title} ↗</a>
+                              <span>{resource.format} · {resource.provider}{resource.access ? ` · ${resource.access}` : ""}</span>
+                              <p>{resource.coverage}</p>
+                              {resource.verification && <small>{resource.verification}</small>}
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+                    ))}
                   </section>
                   <div className="sp-study-task">
                     <strong>Apply it</strong>
