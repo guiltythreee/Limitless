@@ -20,6 +20,10 @@ This standard applies to site-wide UI, shared components, standalone workspaces 
 - Disabled controls may be exempt from some WCAG contrast requirements, but must remain distinguishable and understandable; do not use opacity as a blanket solution for secondary information.
 - Body and reading copy should be at least 16 CSS px with line-height 1.6–1.8. Keep line length around 60–72 characters. Metadata may be smaller only when supplementary.
 
+## Academic reading typography
+
+Long-form learner-facing content follows [the Academic Content Typography Standard](ACADEMIC_CONTENT_TYPOGRAPHY_STANDARD.md): use a readable system serif stack for theory, explanations, worked examples and solutions; retain sans-serif typography for interface chrome, navigation, controls and metadata; use the existing mathematical renderer for equations; and preserve clear hierarchy and generous vertical rhythm. This is a content-layer typography rule, not permission for a blanket visual reskin. Subject palettes, layouts, theme tokens and protected visual identities remain intact.
+
 ## Components and interaction
 
 - Define default, hover, active, selected, disabled, error, success and focus states where applicable.
