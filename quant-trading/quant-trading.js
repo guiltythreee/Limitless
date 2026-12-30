@@ -7,7 +7,9 @@ import { QUANT_CURRICULUM } from "./curriculum.mjs";
 import { LESSON_CHAPTERS } from "./lesson-chapters.mjs";
 import { CHAPTERS } from "./library-manifest.mjs";
 import { groupQuantMathReferences } from "./math-links.mjs";
-import { STEPS, PLAN_KEY, completedSteps, nextStep } from "./jane-street-plan.mjs";
+import { PLAN_KEY, completedSteps, nextStep } from "./jane-street-plan.mjs";
+import { mountTopicList } from "./topic-list-view.js";
+import { TOPICS } from "./practice-list.mjs";
 const $ = (id) => document.getElementById(id);
 const nav = $("topic-navigation"), search = $("topic-search"), home = $("quant-home"), stageDetail = $("stage-detail"), detail = $("topic-detail");
 const sidebar = document.querySelector(".quant-sidebar"), shell = document.querySelector(".quant-shell");
@@ -38,30 +40,18 @@ function renderNavigation(query="") {
   }
   if(!visible) nav.appendChild(make("p","quant-empty","No topics match this search."));
 }
-// Only subjects with something to study are listed. Each line says what it is for.
-const CORE=[
-  ["quant-interview-prep","Interview practice","How to attack a question and explain your answer."],
-  ["probability","Probability","The base for almost every interview question.","../probability/studies/"],
-  ["combinatorics","Counting","How many ways something can happen.","../combinatorics/"],
-  ["game-theory","Game theory","Deciding when someone else is deciding too.","../game-theory/"],
-  ["market-making","Market making","Quoting a buy price and a sell price."],
-  ["position-sizing-kelly","Bet sizing","How much to risk when the odds favour you."],
-  ["python","Python","The coding you need for data questions."],
-  ["statistics","Statistics","What a sample can and cannot tell you."],
-];
-function subjectRow(title,note,href){
-  const item=make("li",""), link=make("a","quant-subject"); link.href=href;
-  link.append(make("strong","",title),make("span","",note)); item.appendChild(link); return item;
-}
+// The topic list first, then the remaining quant subjects, folded.
+const LISTED=new Set(["market-making","position-sizing-kelly","quant-interview-prep"]);
 function renderOverview(){
-  const mount=$("stage-cards"); mount.replaceChildren();
-  const core=make("ul","quant-subjects");
-  for(const [id,title,note,href] of CORE) core.appendChild(subjectRow(title,note,href||"#"+id));
-  const rest=QUANT_TRADING_TOPICS.filter((topic)=>QUANT_CURRICULUM[topic.id]&&!CORE.some(([id])=>id===topic.id));
-  const other=make("details","quant-other"), list=make("ul","quant-subjects");
-  other.appendChild(make("summary","","Other quant subjects, not needed for Jane Street yet ("+rest.length+")"));
-  for(const topic of rest) list.appendChild(subjectRow(topic.title,topic.summary,"#"+topic.id));
-  other.appendChild(list); mount.append(core,other);
+  const mount=$("stage-cards"), list=make("div",""), other=make("details","quant-other"), rows=make("ul","quant-subjects");
+  const rest=QUANT_TRADING_TOPICS.filter((topic)=>QUANT_CURRICULUM[topic.id]&&!LISTED.has(topic.id));
+  other.appendChild(make("summary","","Other quant subjects ("+rest.length+")"));
+  for(const topic of rest){
+    const item=make("li",""), link=make("a","quant-subject"); link.href="#"+topic.id;
+    link.append(make("strong","",topic.title)); item.appendChild(link); rows.appendChild(item);
+  }
+  other.appendChild(rows); mount.replaceChildren(list,other);
+  mountTopicList(list,{progress:$("prep-progress"),count:$("prep-count")});
 }
 function mathSupport(topicIds){
   const referenceMap=globalThis.LIMITLESS_STUDY_CONTENT_REFERENCES?.quantTrading||{};
@@ -269,10 +259,8 @@ function showHome(hash=""){
 }
 function renderProgress(){
   const done=completedSteps({getItem:(key)=>window.localStorage.getItem(key)});
-  const count=STEPS.filter((step)=>done.has(step.id)).length, next=nextStep(done);
-  $("prep-progress").max=STEPS.length; $("prep-progress").value=count;
-  $("prep-count").textContent=count+" of "+STEPS.length+" steps done.";
-  $("prep-next").textContent=next?"Your next lesson: "+next.title:"Every step is done.";
+  const next=nextStep(done);
+  $("prep-next").textContent=next?"Next lesson: "+next.title:"Every lesson in the plan is done.";
 }
 function searchLibrary(query){
   const term=query.trim().toLowerCase(), list=$("library-results"), matches=[];
@@ -283,6 +271,8 @@ function searchLibrary(query){
         if(lesson.title.toLowerCase().includes(term)) matches.push([topic.title+" · "+lesson.title,"?lesson="+index+"#"+topic.id]);
       });
     }
+    for(const group of TOPICS) for(const [title,href,source] of [...group.learn,...group.solve])
+      if((group.title+" "+title).toLowerCase().includes(term)&&!matches.some((match)=>match[1]===href)) matches.push([group.title+" · "+title+" ("+source+")",href]);
     for(const chapter of CHAPTERS) if(chapter.title.toLowerCase().includes(term)) matches.push(["Textbook · "+chapter.title,"reader.html?doc="+chapter.path]);
   }
   list.replaceChildren(...matches.slice(0,30).map(([label,href])=>{

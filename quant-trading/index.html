@@ -40,19 +40,18 @@
       <!-- academic-breadcrumb:end -->
       <div id="quant-home">
       <section id="quant-today" class="quant-career-focus" aria-labelledby="jane-street-title">
-        <h1 id="jane-street-title">Quant Trading</h1>
-        <p id="prep-next" class="quant-next"></p>
-        <p><a class="quant-start" href="jane-street.html">Start today's study</a> <a class="quant-second" href="interview.html">Interview problems</a> <a class="quant-second" href="practice.html">Theory and problem list</a></p>
-        <progress id="prep-progress" value="0" max="1" aria-label="Jane Street prep progress"></progress>
+        <h1 id="jane-street-title">Quant Topic List</h1>
+        <p class="quant-tagline">Topics for trading interviews, in order.</p>
         <p id="prep-count" role="status"></p>
+        <progress id="prep-progress" value="0" max="1" aria-label="Topics completed"></progress>
+        <p id="prep-next" class="quant-next"></p>
+        <p><a class="quant-start" href="jane-street.html">Start today's study</a> <a class="quant-second" href="interview.html">Interview problems</a> <a class="quant-second" href="reader.html">Textbook</a></p>
       </section>
-      <section id="library" aria-labelledby="overview-title">
-        <h2 id="overview-title">Subjects</h2>
-        <label class="quant-search"><span aria-hidden="true">⌕</span><input id="library-search" type="search" placeholder="Search lessons and chapters" autocomplete="off" aria-label="Search the library"></label>
+      <section id="library" aria-label="Topics">
+        <label class="quant-search"><span aria-hidden="true">⌕</span><input id="library-search" type="search" placeholder="Search topics, problems and chapters" autocomplete="off" aria-label="Search the library"></label>
         <p id="library-status" role="status"></p>
         <ul id="library-results"></ul>
         <div id="stage-cards"></div>
-        <p class="quant-book"><a href="reader.html">Textbook: 43 chapters with worked solutions →</a></p>
       </section>
       </div>
       <section id="stage-detail" class="quant-stage-detail" hidden aria-labelledby="stage-title"><div class="quant-stage-detail-top"><button id="back-to-stages" class="quant-back-button" type="button">← All stages</button><span id="stage-topic-count" class="quant-topic-index"></span></div><div id="stage-kicker" class="quant-section-kicker"></div><h2 id="stage-title"></h2><p id="stage-description" class="quant-overview-intro"></p><div id="stage-topic-list" class="quant-stage-topic-list"></div><section id="stage-math" class="quant-resources" aria-label="Supporting mathematics" hidden></section></section>
