@@ -382,10 +382,6 @@ try {
   await resumePage.getByRole("button", { name: "Resume Test", exact: true }).click();
   await resumePage.getByRole("button", { name: "Continue reading", exact: true }).click();
   await resumePage.waitForFunction(() => document.querySelector(".lc-page-input")?.value === "2", null, { timeout: 10_000 });
-  const resumedNote = resumePage.locator('.lc-note[data-id="' + resumeNoteId + '"] .lc-note-text');
-  await resumedNote.waitFor({ state: "visible", timeout: 10_000 });
-  assert.equal(await resumedNote.inputValue(), "Resume alongside this note",
-    "resuming a book must retain and render its existing page note");
   const resumedFraction = await resumePage.evaluate(() => {
     const scroller = document.querySelector(".lc-scroll");
     const secondPage = document.querySelector('.lc-page[data-page="2"]');
@@ -393,10 +389,37 @@ try {
   });
   assert.ok(resumedFraction > 0.3 && resumedFraction < 0.5,
     `the reader should restore the position within page 2 (got ${resumedFraction})`);
+  assert.equal(await resumePage.getByRole("button", { name: "Next page" }).isDisabled(), true,
+    "next-page navigation should disable at the final page");
+  await resumePage.getByRole("button", { name: "Previous page" }).click();
+  await resumePage.waitForFunction(() => document.querySelector(".lc-page-input")?.value === "1");
+  assert.equal(await resumePage.getByRole("button", { name: "Previous page" }).isDisabled(), true,
+    "previous-page navigation should disable at the first page");
+  await resumePage.getByRole("button", { name: "Next page" }).click();
+  await resumePage.waitForFunction(() => document.querySelector(".lc-page-input")?.value === "2");
+  const resumedNote = resumePage.locator('.lc-note[data-id="' + resumeNoteId + '"] .lc-note-text');
+  await resumedNote.waitFor({ state: "visible", timeout: 10_000 });
+  assert.equal(await resumedNote.inputValue(), "Resume alongside this note",
+    "resuming a book must retain and render its existing page note");
+
+  const pdfScroller = resumePage.locator(".lc-scroll");
+  await pdfScroller.focus();
+  await pdfScroller.press("Home");
+  await resumePage.waitForFunction(() => document.querySelector(".lc-page-input")?.value === "1");
+  await pdfScroller.press("End");
+  await resumePage.waitForFunction(() => document.querySelector(".lc-page-input")?.value === "2");
+  // PDF Contents should expose publisher bookmarks when available and explain the fallback when absent.
+  await resumePage.getByRole("button", { name: "Contents", exact: true }).click();
+  await resumePage.getByText(/This PDF does not contain navigable bookmarks/).waitFor();
+  await resumePage.getByRole("button", { name: "Read", exact: true }).click();
 
   // Read mode should use the full canvas; annotation modes should open a real side workspace.
   await resumePage.getByRole("button", { name: "Notes", exact: true }).click();
   await resumePage.waitForFunction(() => document.querySelector(".lc-reader")?.classList.contains("has-workspace"));
+  const notePreview = resumePage.getByRole("button", { name: "Page 2. Resume alongside this note", exact: true });
+  await notePreview.waitFor({ state: "visible" });
+  assert.equal(await notePreview.locator(".lc-workspace-preview").textContent(), "Resume alongside this note",
+    "the notes workspace should show the full note preview");
   const desktopAnnotationLayout = await resumePage.evaluate(() => {
     const reader = document.querySelector(".lc-reader").getBoundingClientRect();
     const scroller = document.querySelector(".lc-scroll").getBoundingClientRect();
@@ -451,7 +474,7 @@ try {
       toolbarScrollWidth: toolbar.scrollWidth,
       readerWidth: reader.getBoundingClientRect().width,
       buttonsInsideToolbar: buttons.length > 0 && buttons.every(button => inside(button, toolbar)),
-      modeButtonsInsideReader: modeButtons.length === 3 && modeButtons.every(button => inside(button, reader)),
+      modeButtonsInsideReader: modeButtons.length === 4 && modeButtons.every(button => inside(button, reader)),
       pageInputVisible: !!document.querySelector(".lc-page-input") &&
         document.querySelector(".lc-page-input").getBoundingClientRect().width > 0,
       annotationWorkspaceVisible: (() => {

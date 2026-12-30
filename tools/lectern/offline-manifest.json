@@ -22,6 +22,7 @@
     "/tools/lectern/pdf-read.mjs",
     "/tools/lectern/store.mjs",
     "/tools/lectern/viewer.js",
+    "/tools/lectern/contents-active.mjs",
     "/tools/lectern/detect.mjs",
     "/tools/lectern/annotated-pdf.mjs",
     "/tools/lectern/backup.mjs",

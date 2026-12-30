@@ -943,7 +943,10 @@ html[data-theme="light"] .lc-note-error {
   .bt-outline { min-height: 15rem; }
   .bt-head { align-items: flex-start; }
   .bt-head h1.lc-reader-title { max-width: 100%; white-space: normal; }
-  .lc-reader { height: calc(100dvh - 9rem); min-height: 25rem; }
+  .lc-reader {
+    height: calc(100dvh - 8rem);
+    min-height: min(25rem, calc(100dvh - 8rem));
+  }
   .lc-toolbar { gap: .35rem; padding: .5rem; }
   .lc-workspace { max-height: 11rem; }
   .lc-epub-toolbar, .lc-epub-tabs { padding: .5rem; }
@@ -970,7 +973,7 @@ html[data-theme="light"] .lc-note-error {
   min-height: 0;
 }
 .lc-reader.has-workspace {
-  grid-template-columns: minmax(0, 1fr) minmax(18rem, 22rem);
+  grid-template-columns: minmax(0, 1fr) minmax(20rem, 25rem);
 }
 .lc-reader.has-workspace .lc-scroll { grid-column: 1; }
 .lc-reader.has-workspace .lc-workspace {
@@ -1064,4 +1067,214 @@ html[data-theme="light"] .bt-message {
     flex: 1 1 auto;
     max-width: 9rem;
   }
+}
+
+
+/* Compact, accessible PDF page stepping stays grouped with the page field at every width. */
+.lc-page-nav {
+  display: inline-flex;
+  align-items: center;
+  gap: .25rem;
+  flex: 0 0 auto;
+}
+#app .lc-page-nav .lc-page-step {
+  min-width: 2rem;
+  min-height: 2rem;
+  padding: .2rem .45rem;
+  line-height: 1;
+}
+#app .lc-page-nav .lc-page-step:disabled {
+  opacity: .38;
+  cursor: not-allowed;
+}
+.lc-page-nav .lc-page-input { text-align: center; }
+@media (max-width: 560px) {
+  .lc-page-nav { gap: .15rem; }
+  #app .lc-page-nav .lc-page-step { min-width: 2.25rem; min-height: 2.25rem; }
+}
+
+
+/* Annotation workspace entries show readable context instead of truncating every item to one line. */
+#app .lc-workspace-item {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: start;
+  gap: .55rem;
+  width: 100%;
+  min-width: 0;
+  padding: .6rem .7rem;
+  text-align: left;
+  white-space: normal;
+}
+.lc-workspace-page {
+  color: var(--gold-bright);
+  font-size: .76rem;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.lc-workspace-preview {
+  min-width: 0;
+  color: var(--text);
+  font-size: .82rem;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
+  overflow: hidden;
+}
+#app .lc-workspace-item:focus-visible {
+  outline: 2px solid var(--gold-bright);
+  outline-offset: 2px;
+}
+
+
+/* ---- reading comfort: give the page and saved work room to breathe ---- */
+.lc-reader {
+  min-height: 28rem;
+  height: min(84dvh, 1080px);
+  border-color: var(--ll-line);
+  background-color: var(--ll-surface);
+}
+.lc-modebar,
+.lc-toolbar {
+  flex: 0 0 auto;
+}
+.lc-modebar {
+  align-items: center;
+  gap: .5rem;
+  padding: .65rem .85rem;
+  background: var(--ll-surface);
+  border-bottom-color: var(--ll-line);
+}
+.lc-toolbar {
+  gap: .6rem;
+  padding: .65rem .85rem;
+  background: var(--ll-surface-raised);
+  border-bottom: 1px solid var(--ll-line);
+}
+.lc-workspace {
+  flex: 0 0 auto;
+  max-height: min(18rem, 30vh);
+  padding: .85rem 1rem;
+  background: var(--ll-surface);
+  border-bottom-color: var(--ll-line);
+}
+.lc-workspace-help,
+.lc-workspace-empty {
+  color: var(--ll-muted);
+  line-height: 1.55;
+}
+.lc-workspace-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr));
+  align-items: stretch;
+  gap: .55rem;
+}
+#app .lc-workspace-item {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: none;
+  min-width: 0;
+  padding: .65rem .75rem;
+  overflow: visible;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  text-overflow: clip;
+  text-align: left;
+  line-height: 1.5;
+  color: var(--ll-ink);
+  background: var(--ll-surface-raised);
+  border-color: var(--ll-line);
+}
+#app .lc-workspace-item:hover {
+  border-color: var(--ll-accent);
+}
+#app .lc-workspace-item:focus-visible,
+#app .lc-modebar .lc-btn:focus-visible,
+#app .lc-toolbar .lc-btn:focus-visible,
+#app .lc-page-input:focus-visible {
+  outline: 2px solid var(--ll-focus);
+  outline-offset: 2px;
+}
+.lc-scroll {
+  min-height: 0;
+  overscroll-behavior: contain;
+  scrollbar-gutter: stable;
+}
+.lc-page {
+  max-width: calc(100% - 2rem);
+}
+.lc-epub-layout {
+  gap: 1rem;
+  padding: clamp(.5rem, 1.5vw, 1rem);
+}
+.lc-epub-page {
+  min-height: 36rem;
+  height: min(82vh, 1040px);
+  box-shadow: 0 12px 36px color-mix(in srgb, var(--ll-ink) 12%, transparent);
+}
+.lc-epub-workspace {
+  position: sticky;
+  top: .75rem;
+  max-height: min(82vh, 1040px);
+  border-color: var(--ll-line);
+  background: var(--ll-surface);
+}
+@media (max-width: 720px) {
+  .lc-reader {
+    height: min(84dvh, 920px);
+    min-height: 26rem;
+  }
+  .lc-workspace {
+    max-height: 24vh;
+    padding: .65rem;
+  }
+  .lc-workspace-list {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .lc-epub-page {
+    height: 74vh;
+    min-height: 30rem;
+  }
+  .lc-epub-workspace {
+    position: static;
+    max-height: 38vh;
+  }
+}
+@media (max-width: 480px) {
+  .lc-reader {
+    height: 76vh;
+    min-height: 24rem;
+  }
+  .lc-modebar,
+  .lc-toolbar {
+    padding: .5rem;
+    gap: .4rem;
+  }
+  .lc-workspace {
+    max-height: 22vh;
+  }
+  .lc-epub-page {
+    height: 70vh;
+    min-height: 27rem;
+  }
+}
+
+
+/* PDF Contents: preserve bookmark hierarchy and keep the reader's current section visible. */
+#app .lc-contents-item {
+  grid-template-columns: minmax(0, 1fr);
+  padding-inline-start: calc(.75rem + var(--lc-outline-depth, 0) * .9rem);
+}
+#app .lc-contents-item[aria-current="location"] {
+  border-color: var(--ll-accent);
+  background: color-mix(in srgb, var(--ll-accent) 12%, var(--ll-surface-raised));
+}
+.lc-contents-current {
+  margin: .25rem 0 .6rem;
+  color: var(--ll-muted);
+  font-size: .86rem;
+  line-height: 1.45;
 }
