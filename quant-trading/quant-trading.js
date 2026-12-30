@@ -7,7 +7,6 @@ import { QUANT_CURRICULUM } from "./curriculum.mjs";
 import { LESSON_CHAPTERS } from "./lesson-chapters.mjs";
 import { CHAPTERS } from "./library-manifest.mjs";
 import { groupQuantMathReferences } from "./math-links.mjs";
-import { PLAN_KEY, completedSteps, nextStep } from "./jane-street-plan.mjs";
 import { mountTopicList } from "./topic-list-view.js";
 import { TOPICS } from "./practice-list.mjs";
 const $ = (id) => document.getElementById(id);
@@ -51,7 +50,7 @@ function renderOverview(){
     link.append(make("strong","",topic.title)); item.appendChild(link); rows.appendChild(item);
   }
   other.appendChild(rows); mount.replaceChildren(list,other);
-  mountTopicList(list,{progress:$("prep-progress"),count:$("prep-count")});
+  mountTopicList(list,{progress:$("prep-progress"),count:$("prep-count"),next:$("prep-next")});
 }
 function mathSupport(topicIds){
   const referenceMap=globalThis.LIMITLESS_STUDY_CONTENT_REFERENCES?.quantTrading||{};
@@ -255,12 +254,6 @@ function setSidebar(visible){
 }
 function showHome(hash=""){
   activeId=null; activeGroup=null; detail.hidden=true; stageDetail.hidden=true; setSidebar(false); home.hidden=false;
-  history.replaceState(null,"",location.pathname+hash); renderProgress();
-}
-function renderProgress(){
-  const done=completedSteps({getItem:(key)=>window.localStorage.getItem(key)});
-  const next=nextStep(done);
-  $("prep-next").textContent=next?"Next lesson: "+next.title:"Every lesson in the plan is done.";
 }
 function searchLibrary(query){
   const term=query.trim().toLowerCase(), list=$("library-results"), matches=[];
@@ -296,9 +289,6 @@ function step(by){const next=STUDIABLE[STUDIABLE.findIndex((topic)=>topic.id===a
 $("previous-topic").addEventListener("click",()=>step(-1));
 $("next-topic").addEventListener("click",()=>step(1));
 window.addEventListener("hashchange",route);
-window.addEventListener("pageshow",renderProgress);
-window.addEventListener("limitless:cloud-sync-hydrated",renderProgress);
-window.addEventListener("storage",(event)=>{if(event.key===PLAN_KEY)renderProgress();});
 renderOverview(); renderNavigation(); route();
 // Deep link to one lesson: index.html?lesson=N#topic (used by the Jane Street plan).
 const lessonParam = new URLSearchParams(location.search).get("lesson");

@@ -2,7 +2,6 @@
 // Nothing is taught here: every step links to its owning course.
 // Sources for the priorities: janestreet.com/trading-interviews and /probability-markets.
 export const PLAN_KEY = "limitless.quant.jane-street.v1";
-const PROBABILITY_KEY = "hc3-progress-v3";
 
 const prob = (id, title) => ({ id: `probability:${id}`, probability: id, title, course: "Probability", href: `../probability/?lesson=${id}#study`, how: "Read it, then solve its questions without looking at the answers." });
 const quant = (topic, n, title, course) => ({ id: `quant:${topic}:${n}`, title, course, href: `index.html?lesson=${n}#${topic}`, how: "Try each exercise before opening its answer." });
@@ -78,23 +77,6 @@ export const PHASES = [
 ];
 export const STEPS = PHASES.flatMap((phase, index) => phase.steps.map((step) => ({ ...step, phase: index })));
 
-const WARMUP = { id: "warmup", title: "Mental maths, 10 minutes", href: "../tools/math/", how: "Speed with accuracy. Do this first, every day." };
-// Sunday first. Most days are a timed interview set; the rest keep the other skills alive.
-const SET = { title: "Interview problems: one timed set of five", href: "interview.html" };
-const DRILLS = [
-  SET,
-  SET,
-  { title: "Estimation: one market-size question, said aloud", href: "../guesstimation/#topic-market-sizing" },
-  SET,
-  { title: "Coding: one problem, explaining as you type", href: "../codeforces-red/" },
-  SET,
-  { title: "Game theory: solve one game and explain the strategy", href: "../game-theory/" },
-];
-export const dayKey = (date = new Date()) => `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
-export function dailyTasks(date = new Date()) {
-  return [WARMUP, { id: "drill", how: "After the main step, 15 to 25 minutes.", ...DRILLS[date.getDay()] }];
-}
-
 function parse(raw) { try { return JSON.parse(raw); } catch { return undefined; } }
 
 // Returns { ok:false } when saved data cannot be read, so it is never overwritten.
@@ -116,20 +98,3 @@ export function setStepDone(storage, id, done) {
   const rest = plan.done.filter((item) => item !== id);
   return write(storage, { ...plan, done: done ? [...rest, id] : rest });
 }
-export function setDailyDone(storage, id, done, date = new Date()) {
-  const plan = readPlan(storage);
-  if (!plan.ok) return false;
-  const key = dayKey(date);
-  const rest = (plan.days[key] ?? []).filter((item) => item !== id);
-  return write(storage, { ...plan, days: { ...plan.days, [key]: done ? [...rest, id] : rest } });
-}
-// Probability lessons already marked complete in that course count automatically.
-export function completedSteps(storage) {
-  const done = new Set(readPlan(storage).done);
-  try {
-    const completed = parse(storage.getItem(PROBABILITY_KEY))?.completed;
-    if (Array.isArray(completed)) for (const step of STEPS) if (step.probability && completed.includes(step.probability)) done.add(step.id);
-  } catch { /* unreadable course data simply counts nothing */ }
-  return done;
-}
-export const nextStep = (done) => STEPS.find((step) => !done.has(step.id)) ?? null;
