@@ -1865,7 +1865,7 @@
   }
 
   /* The skills to train next: ones you missed, and ones you got right but slowly.
-     Slow means correct answers averaged over 1.2 times the target time. Up to six skills;
+     Slow means the middle (median) correct answer took over 1.2 times the target time, so one pause does not count. Up to six skills;
      two places are kept for slow ones so that misses cannot crowd them out. */
   var SLOW_RATIO = 1.2;
   function weakSlots(attempts) {
@@ -1873,10 +1873,10 @@
     attempts.forEach(function (a, i) {
       var slot = checkPlan.slots[i];
       if (!slot) return;
-      var row = bySkill[slot.skillId] || (bySkill[slot.skillId] = { slot: slot, missed: 0, right: 0, ratio: 0 });
+      var row = bySkill[slot.skillId] || (bySkill[slot.skillId] = { slot: slot, missed: 0, ratios: [], ratio: 0 });
       if (a.result !== 'correct') { row.missed++; return; }
-      row.right++;
-      row.ratio += (a.time / (a.target * allowance) - row.ratio) / row.right;
+      row.ratios.push(a.time / (a.target * allowance));
+      row.ratio = median(row.ratios);
     });
     var rows = Object.keys(bySkill).map(function (id) { return bySkill[id]; });
     var missed = rows.filter(function (row) { return row.missed; })

@@ -213,7 +213,7 @@ test("Maths Trainer exports and imports retention metadata through a real browse
 });
 
 test("Maths Trainer offers one training button and keeps everything else under More", async ({ page }) => {
-  test.setTimeout(240_000);
+  test.setTimeout(300_000);
   await page.setViewportSize({ width: 390, height: 844 });
   const pageErrors: string[] = [];
   page.on("pageerror", (error) => pageErrors.push(error.message));
@@ -235,7 +235,11 @@ test("Maths Trainer offers one training button and keeps everything else under M
     for (let step = 0; step < 120 && !(await page.locator("#screen-daily").isVisible()); step += 1) {
       if (await page.locator("#teaching-next").isVisible()) { await page.locator("#teaching-next").click(); continue; }
       const answer = await page.evaluate(() => (window as any).MathGame.state().q.answerText);
-      if (slowSecond && step === 1) await page.waitForTimeout(20_000);
+      const slow = slowSecond && await page.evaluate(() => {
+        const state = (window as any).MathGame.state(), slots = state.adaptivePlan.slots;
+        return state.attempts.length > 0 && slots[state.attempts.length]?.skillId === slots[1].skillId;
+      });
+      if (slow) await page.waitForTimeout(25_000);
       await page.locator("#answer").fill(wrongFirst && step === 0 ? "123456" : answer);
       await page.locator("#answer").press("Enter");
       await page.waitForTimeout(900);
