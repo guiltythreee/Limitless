@@ -167,7 +167,7 @@ const UNITS: StudyUnit[] = [
     ],
     resources: [
       { title: "Materials Science and Engineering", provider: "NPTEL · IIT Roorkee", format: "Video course", href: "https://nptel.ac.in/courses/113107078", coverage: "Mechanical properties, elastic/plastic deformation, engineering and true stress–strain, strengthening, fracture and fatigue." },
-      { title: "Mechanical Behaviour of Materials (Part I)", provider: "NPTEL · IIT Kanpur", format: "Video course", href: "https://nptel.ac.in/courses/113104104", coverage: "45 lectures covering stress and strain tensors, Mohr’s circle, viscoelasticity, tensile testing, yield criteria, plasticity, dislocation theory, strengthening mechanisms and mechanical properties including fracture, fatigue and creep." },
+      { title: "Mechanical Behaviour of Materials (Part I)", provider: "NPTEL · IIT Kanpur", format: "Video course", href: "https://nptel.ac.in/courses/113104104", coverage: "45 lectures covering stress and strain tensors, Mohr’s circle, viscoelasticity, tensile testing, yield criteria, plasticity, dislocation theory, strengthening mechanisms, hardness and impact testing, and the mechanical behaviour of composites." },
     ],
     prerequisites: "Stress and strain, crystal defects, dislocation motion and elementary mechanics.",
     lesson: {
