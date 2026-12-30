@@ -148,7 +148,8 @@ export async function openViewer(host, { bookId, store, pdfjs, getProblems, getR
     pageEls.push(page);
     scroller.append(page);
   }
-  host.replaceChildren(el('div', 'lc-reader', modeButtons, toolbar, workspace, scroller));
+  const reader = el('div', 'lc-reader', modeButtons, toolbar, workspace, scroller);
+  host.replaceChildren(reader);
 
   // ---- highlights and markers ----
   const annotationLoad = await loadAnnotationsForViewer(store, bookId);
@@ -228,6 +229,7 @@ export async function openViewer(host, { bookId, store, pdfjs, getProblems, getR
     markerButton.hidden = activeMode !== 'highlights';
     noteButton.hidden = activeMode !== 'notes';
     workspace.hidden = activeMode === 'read';
+    reader.classList.toggle('has-workspace', activeMode !== 'read');
     if ((tool === 'marker' && activeMode !== 'highlights') ||
         (tool === 'note' && activeMode !== 'notes')) setTool(null);
     renderWorkspace();
