@@ -1,4 +1,4 @@
-import { TOPICS, itemId } from "./practice-list.mjs";
+import { TOPICS, itemId, carryOver } from "./practice-list.mjs";
 
 const KEY = "limitless.quant.practice-list.v1";
 const el = (tag, text, className) => { const node = document.createElement(tag); if (text !== undefined) node.textContent = text; if (className) node.className = className; return node; };
@@ -12,12 +12,13 @@ function read() {
     return value?.version === 1 && Array.isArray(value.done) ? { ok: true, done: value.done } : { ok: false, done: [] };
   } catch { return { ok: false, done: [] }; }
 }
-let done = new Set(read().done), failed = !read().ok;
+let done = new Set(carryOver(read().done)), failed = !read().ok;
 function toggle(id, checked) {
   checked ? done.add(id) : done.delete(id);
   const saved = read();
   if (!saved.ok) failed = true;
-  else try { const next = new Set(saved.done); checked ? next.add(id) : next.delete(id); window.localStorage.setItem(KEY, JSON.stringify({ version: 1, done: [...next] })); } catch { failed = true; }
+  else try { const next = new Set(saved.done); checked ? next.add(id) : next.delete(id);
+    if (!checked) for (const old of ["more-easy", "more-medium"]) next.delete(`${old}:${id.slice(id.indexOf(":") + 1)}`); window.localStorage.setItem(KEY, JSON.stringify({ version: 1, done: [...next] })); } catch { failed = true; }
   summary();
 }
 // Problem ticks only; reading links have none.
