@@ -308,6 +308,23 @@ try {
   await frame.locator("#epub-one").waitFor({ timeout: 20_000 });
   await frame.getByText(/distinctive passage for highlighting/).waitFor();
 
+  // Reader typography controls should affect the rendered EPUB frame and restore publisher defaults.
+  await page.getByLabel("Reading font", { exact: true }).selectOption("Georgia, serif");
+  await page.waitForFunction(() => {
+    const frame = [...document.querySelectorAll(".lc-epub-page iframe")].find(item => item.contentDocument?.body?.textContent?.includes("distinctive passage"));
+    return frame && getComputedStyle(frame.contentDocument.body).fontFamily.includes("Georgia");
+  });
+  await page.getByLabel("Line spacing", { exact: true }).selectOption("1.55");
+  const comfortableLineHeight = await frame.locator("body").evaluate(element => getComputedStyle(element).lineHeight);
+  assert.notEqual(comfortableLineHeight, "normal", "comfortable line spacing should override publisher defaults");
+  await page.getByLabel("Reading font", { exact: true }).selectOption("publisher");
+  await page.getByLabel("Line spacing", { exact: true }).selectOption("publisher");
+  await page.waitForFunction(() => {
+    const frame = [...document.querySelectorAll(".lc-epub-page iframe")].find(item => item.contentDocument?.body?.textContent?.includes("distinctive passage"));
+    return frame && !frame.contentDocument.body.style.getPropertyValue("font-family") &&
+      !frame.contentDocument.body.style.getPropertyValue("line-height");
+  });
+
   await frame.locator("#epub-one").evaluate(element => {
     const range = document.createRange();
     range.selectNodeContents(element);
