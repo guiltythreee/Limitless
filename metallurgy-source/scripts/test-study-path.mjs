@@ -59,6 +59,16 @@ for (const route of ["/mt200/", "/mt201/", "/mt202/", "/mt203/", "/wo200/"]) {
   assert.ok(page.includes(route), "study path must retain relevant existing course route: " + route);
 }
 assert.ok(page.includes("https://nptel.ac.in/courses/113107078"), "supplementary materials course must remain available");
+assert.equal((page.match(/resources: \[/g) ?? []).length, 7, "each of the seven units must define its own topic-matched resource set");
+assert.match(page, /Supplementary learning resources/, "each active topic must expose its supplementary resources");
+assert.match(page, /External material is optional and supports—not replaces—the explanation above/, "external references must remain supplementary");
+for (const title of [
+  "Phase Diagrams in Materials Science and Engineering",
+  "Diffusion in Solids",
+  "Principles of Extractive Metallurgy",
+  "Corrosion – Part I",
+  "Introductory Materials Informatics"
+]) assert.ok(page.includes(title), "topic-specific resource must be present: " + title);
 assert.ok(page.includes("https://gate2027.iitm.ac.in/exam_papers_and_syllabus"), "official GATE syllabus must remain available");
 assert.ok(page.includes('href="../../mathematics/"'), "mathematical theory must link to canonical Mathematics");
 assert.ok(page.includes('href="../../quant-trading/"'), "Quant Trading must remain a separate pathway");
