@@ -1864,21 +1864,31 @@
       drill: { skills: [], weights: {}, kind: 'standard', before: {} }, adaptivePlan: plan });
   }
 
-  /* the skills to train next: the most missed (up to six), otherwise the slowest three */
+  /* The skills to train next: ones you missed, and ones you got right but slowly.
+     Slow means correct answers averaged over 1.2 times the target time. Up to six skills;
+     two places are kept for slow ones so that misses cannot crowd them out. */
+  var SLOW_RATIO = 1.2;
   function weakSlots(attempts) {
-    var bySkill = Object.create(null);
+    var bySkill = Object.create(null), allowance = (DIFFS[prefs.diff] || DIFFS.normal).target;
     attempts.forEach(function (a, i) {
       var slot = checkPlan.slots[i];
       if (!slot) return;
-      var row = bySkill[slot.skillId] || (bySkill[slot.skillId] = { slot: slot, missed: 0, slow: 0 });
-      if (a.result !== 'correct') row.missed++;
-      row.slow = Math.max(row.slow, a.time / a.target);
+      var row = bySkill[slot.skillId] || (bySkill[slot.skillId] = { slot: slot, missed: 0, right: 0, ratio: 0 });
+      if (a.result !== 'correct') { row.missed++; return; }
+      row.right++;
+      row.ratio += (a.time / (a.target * allowance) - row.ratio) / row.right;
     });
     var rows = Object.keys(bySkill).map(function (id) { return bySkill[id]; });
     var missed = rows.filter(function (row) { return row.missed; })
-      .sort(function (x, y) { return y.missed - x.missed || y.slow - x.slow; }).slice(0, 6);
-    var pick = missed.length ? missed : rows.sort(function (x, y) { return y.slow - x.slow; }).slice(0, 3);
-    return pick.map(function (row) { return row.slot; });
+      .sort(function (x, y) { return y.missed - x.missed || y.ratio - x.ratio; });
+    var slow = rows.filter(function (row) { return !row.missed && row.ratio > SLOW_RATIO; })
+      .sort(function (x, y) { return y.ratio - x.ratio; });
+    var pick = missed.slice(0, 4).concat(slow.slice(0, 2));
+    pick = pick.concat(missed.slice(4), slow.slice(2)).slice(0, 6);
+    if (!pick.length) pick = rows.sort(function (x, y) { return y.ratio - x.ratio; }).slice(0, 3);
+    return pick.map(function (row) {
+      return Object.assign({}, row.slot, { why: row.missed ? 'missed' : (row.ratio > SLOW_RATIO ? 'slow' : 'slowest') });
+    });
   }
 
   /* step 2: thirty questions spread over the weak skills, with the worked method after a miss */

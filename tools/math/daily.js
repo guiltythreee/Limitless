@@ -63,7 +63,7 @@
   function skillNames(slots) {
     return slots.map(function (slot) {
       var skill = window.MathSkillTaxonomy.getSkill(slot.skillId);
-      return skill ? skill.label : slot.skillId;
+      return (skill ? skill.label : slot.skillId) + (slot.why ? ' (' + slot.why + ')' : '');
     }).join(', ');
   }
 

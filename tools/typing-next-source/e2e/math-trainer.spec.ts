@@ -231,16 +231,17 @@ test("Maths Trainer offers one training button and keeps everything else under M
 
   await start.click();
   await expect(page.locator("#screen-play")).toBeVisible();
-  const playRun = async (wrongFirst: boolean) => {
+  const playRun = async (wrongFirst: boolean, slowSecond = false) => {
     for (let step = 0; step < 120 && !(await page.locator("#screen-daily").isVisible()); step += 1) {
       if (await page.locator("#teaching-next").isVisible()) { await page.locator("#teaching-next").click(); continue; }
       const answer = await page.evaluate(() => (window as any).MathGame.state().q.answerText);
+      if (slowSecond && step === 1) await page.waitForTimeout(20_000);
       await page.locator("#answer").fill(wrongFirst && step === 0 ? "123456" : answer);
       await page.locator("#answer").press("Enter");
       await page.waitForTimeout(900);
     }
   };
-  await playRun(true);
+  await playRun(true, true);
   await expect(page.locator("#daily-headline")).toContainText("59 of 60 correct");
   const perSkill = await page.evaluate(() => {
     const counts: Record<string, number> = {};
@@ -249,6 +250,8 @@ test("Maths Trainer offers one training button and keeps everything else under M
   });
   console.log("questions per skill", JSON.stringify(perSkill));
   expect(Math.min(...perSkill)).toBeGreaterThanOrEqual(2);
+  await expect(page.locator("#daily-detail")).toContainText("(missed)");
+  await expect(page.locator("#daily-detail")).toContainText("(slow)");
   await page.getByRole("button", { name: "Start targeted practice" }).click();
   await playRun(false);
   await expect(page.locator("#daily-headline")).toContainText("30 of 30 correct");
