@@ -24,3 +24,6 @@
 #today h2 { margin-top: 0; }
 #today .qt-body { padding: 0; }
 .qt-body input { width: auto; }
+.qt-topic > summary span:nth-child(4) { white-space: nowrap; letter-spacing: -.05em; }
+@media (max-width: 520px) { .qt-topic > summary, .qt-head { grid-template-columns: 1.4rem minmax(0,1fr) 4.2rem 3rem 2.2rem; } }
+#progress { width: 100%; }
