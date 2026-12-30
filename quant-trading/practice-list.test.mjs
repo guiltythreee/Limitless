@@ -1,12 +1,13 @@
 import assert from "node:assert/strict";
 import { existsSync } from "node:fs";
-import { TOPICS, itemId, carryOver } from "./practice-list.mjs";
+import { LEVELS, TOPICS, carryOver, problemId, topicStatus } from "./practice-list.mjs";
 
-const ids = TOPICS.flatMap((topic) => topic.solve.map(([title]) => itemId(topic, title)));
-assert.equal(new Set(ids).size, ids.length, "tick ids are unique");
+assert.equal(new Set(TOPICS.map((topic) => topic.id)).size, TOPICS.length, "topic ids are unique");
+const problems = TOPICS.flatMap((topic) => topic.solve);
+assert.equal(new Set(problems.map(problemId)).size, problems.length, "each problem is listed once");
 for (const topic of TOPICS) {
-  assert.ok(topic.learn.length && topic.solve.length && topic.why, topic.id);
-  assert.equal(new Set(topic.solve.map((entry) => entry[1])).size, topic.solve.length, `${topic.id} repeats a link`);
+  assert.ok(topic.level >= 1 && topic.level <= LEVELS.length && topic.stars >= 1 && topic.stars <= 3, topic.id);
+  assert.ok(topic.learn.length || topic.solve.length, topic.id);
   for (const [title, href, source] of [...topic.learn, ...topic.solve]) {
     assert.ok(title && source, `${topic.id}: ${href}`);
     if (href.startsWith("https://")) continue;
@@ -14,7 +15,9 @@ for (const topic of TOPICS) {
     assert.ok(existsSync(new URL(path.endsWith("/") ? `${path}index.html` : path, import.meta.url)), href);
   }
 }
-console.log(`Practice list: ${TOPICS.length} topics, ${ids.length} problem links.`);
-assert.ok(carryOver(["more-easy:Half Time"]).includes("more-probability:Half Time"), "old ticks follow a moved puzzle");
-const links = TOPICS.flatMap((topic) => topic.solve.map((entry) => entry[1])).filter((href) => href.includes("brainstellar.com/puzzles/"));
-assert.equal(new Set(links).size, links.length, "each puzzle is listed once");
+const socks = problems.find((entry) => entry[0] === "Pair of Socks");
+assert.deepEqual(carryOver(["counting:Pair of Socks"]), [problemId(socks)], "earlier ticks follow the problem");
+const counting = TOPICS.find((topic) => topic.id === "counting");
+assert.equal(topicStatus(counting, new Set()), "new");
+assert.equal(topicStatus(counting, new Set(counting.solve.map(problemId))), "done");
+console.log(`Topic list: ${TOPICS.length} topics, ${problems.length} problems.`);

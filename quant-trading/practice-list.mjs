@@ -1,72 +1,1361 @@
-// A topic-by-topic list of outside theory and problems, in study order.
-// Links only: nothing is copied from the sites. Each URL was opened or found by search on 2026-12-29.
-const JS = "https://www.janestreet.com";
-const stat = (n) => `https://stat110.hsites.harvard.edu/sites/g/files/omnuum10111/files/stat110/files/strategic_practice_and_homework_${n}.pdf`;
-const BOOK = "https://math.dartmouth.edu/~prob/prob/prob.pdf";
-const easy = (n, title) => [title, `https://brainstellar.com/puzzles/easy/${n}`, "Brainstellar · easy"];
-const medium = (n, title) => [title, `https://brainstellar.com/puzzles/medium/${n}`, "Brainstellar · medium"];
-const own = (topic) => [`Timed set on Limitless (includes ${topic})`, "interview.html", "Limitless"];
-
-const ALL_EASY = [easy(1, "Rolling the bullet"), easy(2, "Pirates & The Treasure"), easy(3, "The Returning Explorer"), easy(4, "Which Switch?"), easy(5, "Lucky Candy"), easy(6, "All Girls World?"), easy(7, "Tigers & The Sheep"), easy(8, "Duck & Fox"), easy(9, "The Plane in the Wind"), easy(10, "Burning Cords"), easy(11, "Pair of Socks"), easy(12, "Antipodal points"), easy(13, "Half Time"), easy(14, "Monty Hall Problem"), easy(15, "Prisoner's Hat"), easy(16, "Knight and Knave"), easy(17, "Water & Wine"), easy(18, "100 Light bulbs"), easy(19, "UnBiased coin"), easy(20, "You have a train to catch!"), easy(21, "2 Eggs"), easy(23, "Shooting in Circle"), easy(24, "Invisible Dice"), easy(25, "Daughter or Son"), easy(26, "Dark Room Deck"), easy(27, "Cheating Husbands"), easy(28, "Father of lies"), easy(29, "Devil's Penny"), easy(30, "Witches at the coffee shop"), easy(31, "Poisonous wine"), easy(32, "Half Heads")];
-const ALL_MEDIUM = [medium(101, "Drunk Passenger"), medium(102, "Stick to Triangle"), medium(103, "Rabbit on the Staircase"), medium(104, "Sharing Wood"), medium(105, "Infinity & Beyond"), medium(106, "Chuck a Luck"), medium(107, "Multilingual"), medium(108, "Guess the Toss"), medium(109, "Pattern on Snowflakes"), medium(110, "King's Salary"), medium(111, "Counting on friends"), medium(112, "Random Ratio"), medium(114, "Second Chance"), medium(115, "Innocent Monkey"), medium(116, "Consecutive Heads"), medium(117, "Chess Tournament"), medium(118, "Number of Double Heads"), medium(119, "Breaking Stick"), medium(120, "Prisoner's Hat (multicolor)"), medium(121, "Rainbow Hats"), medium(122, "2 Equations & 3 Unknowns"), medium(123, "Domino Covering"), medium(124, "Fruit Magic"), medium(125, "Catching Ants"), medium(126, "Color Complex"), medium(127, "Light Bulbs in circle"), medium(128, "Chocolate Bar"), medium(129, "Dead Men Walking"), medium(130, "Square Infection"), medium(1002, "To Begin or Not to begin?"), medium(1003, "Crazy Postman"), medium(1004, "Single Bid"), medium(1005, "Waiting for a Truck"), medium(1006, "The Blind Archer"), medium(1011, "Min & Max"), medium(1013, "Crazy Clock"), medium(1014, "Candy Game"), medium(1015, "Overlapping Coins"), medium(1016, "Scaling a Square"), medium(1019, "Weird Sequences")];
-const MONTHLY = [["pressure-points-index", "Pressure Points (Nov 2026)"], ["it-s-a-metric-too-index", "It's a Metric, Too (Oct 2026)"], ["hint-singles-index", "Hint Singles (Sep 2026)"], ["andys-afternoon-amble-index", "Andy's Afternoon Amble (Aug 2026)"], ["pent-up-frustration-3-knight-moves-7-index", "Pent-Up Frustration 3 / Knight Moves 7 (Jul 2026)"], ["regional-artwork-index", "Regional Artwork (Jun 2026)"], ["arch-madness-index", "Arch Madness (May 2026)"], ["can-u-dig-it-index", "Can U Dig It? (Apr 2026)"], ["planetary-parade-index", "Planetary Parade (Mar 2026)"]].map(([slug, title]) => [title, `${JS}/puzzles/${slug}/`, "Jane Street · monthly puzzle"]);
-
-const hard = (n, title) => [title, `https://brainstellar.com/puzzles/hard/${n}`, "Brainstellar · hard"];
-const deadly = (n, title) => [title, `https://brainstellar.com/puzzles/deadly/${n}`, "Brainstellar · very hard"];
-const ALL_HARD = [hard(22, "e^Pi or Pi^e"), hard(201, "Colored Runs of Cards"), hard(202, "Drunk Ant"), hard(203, "Distance from North Pole"), hard(204, "Expected Breakup Length"), hard(205, "Messing with Envelops"), hard(206, "Collecting Lucky coupons"), hard(207, "The Noodles"), hard(208, "Distinct Number Draws"), hard(209, "Greed for an ACE"), hard(210, "Random point on disk"), hard(211, "Enclosing The Center"), hard(213, "Sum To One"), hard(215, "Random Walk"), hard(216, "Left Some Candies"), hard(217, "Catching the Submarine"), hard(218, "Catching the Spy"), hard(220, "Pure Gold"), hard(222, "Counter Strike"), hard(223, "Sharing a Secret"), hard(224, "Weights Reckoning"), hard(225, "Gas Stations on Circular Trek"), hard(226, "Bricking Box"), hard(1017, "Consecutive sums"), hard(1018, "Intersecting Pillars"), hard(1020, "Color Switches")];
-const ALL_DEADLY = [deadly(221, "Game of Divisors"), deadly(1008, "Bullets of Fate"), deadly(1009, "Clan Size"), deadly(1012, "Prisoner's Hat (Infinity)")];
-const PROBABILITY_IDS = [1, 5, 6, 13, 14, 19, 20, 24, 25, 28, 30, 32, 101, 102, 106, 108, 109, 112, 114, 115, 116, 117, 118, 119, 201, 202, 203, 204, 205, 206, 207, 208, 209, 210, 211, 213, 215, 216, 1002, 1003, 1004, 1005, 1006, 1008, 1009, 1020];
-const STRATEGY_IDS = [2, 7, 8, 15, 16, 21, 27, 31, 105, 110, 120, 121, 217, 218, 220, 221, 222, 1011, 1012];
-const OLDER_MONTHLY = [["subtiles-2", "Subtiles 2"], ["timely-journey", "Timely Journey"], ["robot-javelin", "Robot Javelin"], ["shut-the-box", "Shut the Box"], ["robot-baseball", "Robot Baseball"], ["hooks-11", "Hooks 11"], ["dogs-playing-poker", "Dogs Playing Poker"], ["robot-road-trip", "Robot Road Trip"], ["some-ones-somewhere", "Some Ones, Somewhere"], ["number-cross-5", "Number Cross 5"], ["sum-one-somewhere", "Sum One, Somewhere"], ["hall-of-mirrors-3", "Hall of Mirrors 3"], ["top-score-give-or-take", "Top Score (Give or Take)"], ["somewhat-square-sudoku", "Somewhat Square Sudoku"], ["games-night", "Games Night!"], ["beside-the-point", "Beside the Point"], ["knight-moves-6", "Knight Moves 6"], ["fences-2", "Fences 2"], ["tree-edge-triage", "Tree-edge Triage"], ["many-happy-returns", "Many Happy Returns"], ["altered-states-2", "Altered States 2"], ["number-cross-4", "Number Cross 4"], ["robot-capture-the-flag", "Robot Capture-the-Flag"], ["hooks-10", "Hooks 10"], ["some-off-square", "Some Off Square"], ["some-f-squares", "Some F Squares"], ["hall-of-mirrors-2", "Hall of Mirrors 2"], ["knight-moves-5", "Knight Moves 5"], ["a-weird-tour", "A Weird Tour"], ["getting-from-a-to-b", "Getting from a to b"], ["single-cross-2", "Single-Cross 2"], ["choco-banana", "Choco Banana"], ["hooks-9", "Hooks 9"], ["game-night", "Game Night!"], ["arc-edge-acreage", "Arc-edge Acreage"], ["robot-long-jump", "Robot Long Jump"], ["twenty-four-seven-four-in-one", "Twenty Four Seven (Four-in-One)"], ["lesses-more", "Lesses More"], ["die-agony", "Die Agony"], ["pent-up-frustration-2", "'Pent-up' Frustration 2"], ["robot-archery", "Robot Archery"], ["split-division-2", "Split Division 2"], ["robot-swimming-trials", "Robot Swimming Trials"], ["knight-moves-4", "Knight Moves 4"], ["robot-tug-of-war", "Robot Tug-of-War"], ["it-s-symmetric-2", "It's Symmetric 2"], ["robot-weightlifting", "Robot Weightlifting"], ["past-tens", "Past Tens"], ["bracketology-101", "Bracketology 101"], ["tit-for-tat", "Tit for Tat"]].map(([slug, title]) => [title, `${JS}/puzzles/${slug}-index/`, "Jane Street · monthly puzzle"]);
-
-export const TOPICS = [
-  { id: "counting", title: "Counting", why: "Every probability starts by counting what can happen.",
-    learn: [["Counting lessons", "../combinatorics/", "Limitless"], ["Probability book, chapter 3", BOOK, "Grinstead and Snell · free PDF"]],
-    solve: [easy(11, "Pair of Socks"), medium(103, "Rabbit on the Staircase"), ["Practice set 1: counting and story proofs", stat(1), "Harvard Stat 110 · with solutions"]] },
-  { id: "conditioning", title: "Conditional probability and Bayes", why: "How one piece of information changes the odds.",
-    learn: [["Conditional probability lesson", "../probability/?lesson=conditional#study", "Limitless"], ["Probability book, chapter 4", BOOK, "Grinstead and Snell · free PDF"]],
-    solve: [easy(14, "Monty Hall Problem"), easy(25, "Daughter or Son"), easy(19, "UnBiased Coin"), medium(108, "Guess the Toss"), ["Practice set 2: inclusion–exclusion, independence, conditioning", stat(2), "Harvard Stat 110 · with solutions"], own("Bayes")] },
-  { id: "expected-value", title: "Expected value", why: "What a gamble is worth on average. Trading is built on this.",
-    learn: [["Expectation lesson", "../probability/?lesson=random-variables#study", "Limitless"], ["Probability book, chapter 6", BOOK, "Grinstead and Snell · free PDF"]],
-    solve: [easy(6, "All Girls World?"), easy(24, "Invisible Dice"), medium(106, "Chuck a Luck"), ["Practice set 4: expectation and indicators", stat(4), "Harvard Stat 110 · with solutions"], own("expected value")] },
-  { id: "recursion", title: "Recursion and random walks", why: "Solve a long game by looking one step ahead.",
-    learn: [["Random walks and ruin lesson", "../probability/?lesson=gamblers-ruin#study", "Limitless"], ["Probability book, chapters 11 and 12", BOOK, "Grinstead and Snell · free PDF"]],
-    solve: [medium(116, "Consecutive Heads"), medium(118, "Number of Double Heads"), ["Practice set 3: conditioning and gambler's ruin", stat(3), "Harvard Stat 110 · with solutions"]] },
-  { id: "stopping", title: "When to stop", why: "Keep what you have, or try again?",
-    learn: [["Optimal Stopping, chapters 1 and 2", "https://www.math.ucla.edu/~tom/Stopping/Contents.html", "Ferguson, UCLA · free"]],
-    solve: [medium(114, "Second Chance"), own("stopping")] },
-  { id: "tricks", title: "Symmetry and geometry", why: "Shortcuts that replace long calculations.",
-    learn: [["Order statistics lesson", "../probability/?lesson=order-statistics#study", "Limitless"]],
-    solve: [medium(101, "Drunk Passenger"), easy(29, "Devil's Penny"), easy(12, "Antipodal Points"), medium(102, "Stick to Triangle"), medium(119, "Breaking Stick"), ["Practice set 9: order statistics, conditional expectation", stat(9), "Harvard Stat 110 · with solutions"]] },
-  { id: "markets", title: "Quoting and bidding", why: "The other person may know more than you.",
-    learn: [["Jane Street's probability and markets guide", `${JS}/probability-markets/`, "Jane Street"], ["Market making lessons", "index.html#market-making", "Limitless"]],
-    solve: [medium(1004, "Single Bid"), own("quoting")] },
-  { id: "games", title: "Game theory", why: "Your best move depends on theirs.",
-    learn: [["Game theory lessons", "../game-theory/", "Limitless"], ["Game Theory, parts I to III", "https://www.math.ucla.edu/~tom/Game_Theory/Contents.html", "Ferguson, UCLA · free"]],
-    solve: [["Exercises in Ferguson's Game Theory (solutions included)", "https://www.math.ucla.edu/~tom/Game_Theory/Contents.html", "Ferguson, UCLA"]] },
-  { id: "stretch", title: "Jane Street's own puzzles", why: "Much harder than interview questions. Try one a month, after the topics above.",
-    learn: [["What Jane Street says about trading interviews", `${JS}/trading-interviews/`, "Jane Street"]],
-    solve: [["Current monthly puzzle", `${JS}/puzzles/current-puzzle/`, "Jane Street"], ["All past puzzles", `${JS}/puzzles/archive/`, "Jane Street"]] },
+// The Quant topic list: module, topic, difficulty 1-5, importance 1-3 stars, what to read and what to solve.
+// Difficulty and importance of a topic are Limitless's judgement. Outside material is linked, never copied.
+export const LEVELS = ["Very easy", "Easy", "Medium", "Hard", "Very hard"];
+export const MODULES = [
+ {
+  "title": "Counting",
+  "topics": [
+   {
+    "id": "counting",
+    "title": "Counting principles",
+    "level": 1,
+    "stars": 3,
+    "learn": [
+     [
+      "Multiplication rule and permutations",
+      "../probability/?lesson=counting#study",
+      "Limitless lesson"
+     ],
+     [
+      "Grinstead and Snell, chapter 3",
+      "https://math.dartmouth.edu/~prob/prob/prob.pdf",
+      "Free book"
+     ]
+    ],
+    "solve": [
+     [
+      "Pair of Socks",
+      "https://brainstellar.com/puzzles/easy/11",
+      "Brainstellar · easy"
+     ]
+    ]
+   },
+   {
+    "id": "combinations",
+    "title": "Combinations",
+    "level": 2,
+    "stars": 3,
+    "learn": [
+     [
+      "Combinations and binomial coefficients",
+      "../probability/?lesson=combinations#study",
+      "Limitless lesson"
+     ],
+     [
+      "Combinatorics course",
+      "../combinatorics/",
+      "Limitless"
+     ]
+    ],
+    "solve": [
+     [
+      "Practice set 1: counting and story proofs",
+      "https://stat110.hsites.harvard.edu/sites/g/files/omnuum10111/files/stat110/files/strategic_practice_and_homework_1.pdf",
+      "Harvard Stat 110 · with solutions"
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "title": "Probability",
+  "topics": [
+   {
+    "id": "sample-space",
+    "title": "Sample space",
+    "level": 1,
+    "stars": 3,
+    "learn": [
+     [
+      "Sample spaces and events",
+      "../probability/?lesson=sample-space#study",
+      "Limitless lesson"
+     ],
+     [
+      "Equally likely outcomes",
+      "../probability/?lesson=equally-likely#study",
+      "Limitless lesson"
+     ]
+    ],
+    "solve": [
+     [
+      "Daughter or Son",
+      "https://brainstellar.com/puzzles/easy/25",
+      "Brainstellar · easy"
+     ]
+    ]
+   },
+   {
+    "id": "conditional",
+    "title": "Conditional probability",
+    "level": 2,
+    "stars": 3,
+    "learn": [
+     [
+      "Conditional probability",
+      "../probability/?lesson=conditional#study",
+      "Limitless lesson"
+     ],
+     [
+      "Grinstead and Snell, chapter 4",
+      "https://math.dartmouth.edu/~prob/prob/prob.pdf",
+      "Free book"
+     ]
+    ],
+    "solve": [
+     [
+      "Monty Hall Problem",
+      "https://brainstellar.com/puzzles/easy/14",
+      "Brainstellar · easy"
+     ],
+     [
+      "Practice set 2: inclusion–exclusion, independence, conditioning",
+      "https://stat110.hsites.harvard.edu/sites/g/files/omnuum10111/files/stat110/files/strategic_practice_and_homework_2.pdf",
+      "Harvard Stat 110 · with solutions"
+     ]
+    ]
+   },
+   {
+    "id": "bayes",
+    "title": "Bayes' theorem",
+    "level": 2,
+    "stars": 3,
+    "learn": [
+     [
+      "Total probability",
+      "../probability/?lesson=total-probability#study",
+      "Limitless lesson"
+     ],
+     [
+      "Bayes' theorem",
+      "../probability/?lesson=bayes#study",
+      "Limitless lesson"
+     ]
+    ],
+    "solve": [
+     [
+      "Guess the Toss",
+      "https://brainstellar.com/puzzles/medium/108",
+      "Brainstellar · medium"
+     ]
+    ]
+   },
+   {
+    "id": "independence",
+    "title": "Independence",
+    "level": 2,
+    "stars": 2,
+    "learn": [
+     [
+      "Independence",
+      "../probability/?lesson=conditional-independence#study",
+      "Limitless lesson"
+     ]
+    ],
+    "solve": [
+     [
+      "UnBiased Coin",
+      "https://brainstellar.com/puzzles/easy/19",
+      "Brainstellar · easy"
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "title": "Expected value",
+  "topics": [
+   {
+    "id": "expectation",
+    "title": "Expectation",
+    "level": 2,
+    "stars": 3,
+    "learn": [
+     [
+      "Random variables and expectation",
+      "../probability/?lesson=random-variables#study",
+      "Limitless lesson"
+     ],
+     [
+      "Grinstead and Snell, chapter 6",
+      "https://math.dartmouth.edu/~prob/prob/prob.pdf",
+      "Free book"
+     ]
+    ],
+    "solve": [
+     [
+      "All Girls World?",
+      "https://brainstellar.com/puzzles/easy/6",
+      "Brainstellar · easy"
+     ],
+     [
+      "Chuck a Luck",
+      "https://brainstellar.com/puzzles/medium/106",
+      "Brainstellar · medium"
+     ],
+     [
+      "Invisible Dice",
+      "https://brainstellar.com/puzzles/easy/24",
+      "Brainstellar · easy"
+     ]
+    ]
+   },
+   {
+    "id": "linearity",
+    "title": "Linearity and indicators",
+    "level": 3,
+    "stars": 3,
+    "learn": [
+     [
+      "Indicators, expectation and variance",
+      "../probability/?lesson=expectation-variance#study",
+      "Limitless lesson"
+     ]
+    ],
+    "solve": [
+     [
+      "Practice set 4: expectation and indicators",
+      "https://stat110.hsites.harvard.edu/sites/g/files/omnuum10111/files/stat110/files/strategic_practice_and_homework_4.pdf",
+      "Harvard Stat 110 · with solutions"
+     ]
+    ]
+   },
+   {
+    "id": "stopping",
+    "title": "When to stop",
+    "level": 3,
+    "stars": 3,
+    "learn": [
+     [
+      "Optimal Stopping, chapters 1 and 2",
+      "https://www.math.ucla.edu/~tom/Stopping/Contents.html",
+      "Ferguson, UCLA"
+     ]
+    ],
+    "solve": [
+     [
+      "Second Chance",
+      "https://brainstellar.com/puzzles/medium/114",
+      "Brainstellar · medium"
+     ]
+    ]
+   },
+   {
+    "id": "kelly",
+    "title": "Bet sizing",
+    "level": 3,
+    "stars": 2,
+    "learn": [
+     [
+      "Discrete Kelly",
+      "index.html?lesson=0#position-sizing-kelly",
+      "Limitless lesson"
+     ]
+    ],
+    "solve": []
+   }
+  ]
+ },
+ {
+  "title": "Processes and continuous",
+  "topics": [
+   {
+    "id": "recursion",
+    "title": "Recursion and states",
+    "level": 3,
+    "stars": 3,
+    "learn": [
+     [
+      "Random walks and hitting problems",
+      "../probability/?lesson=gamblers-ruin#study",
+      "Limitless lesson"
+     ]
+    ],
+    "solve": [
+     [
+      "Consecutive Heads",
+      "https://brainstellar.com/puzzles/medium/116",
+      "Brainstellar · medium"
+     ],
+     [
+      "Number of Double Heads",
+      "https://brainstellar.com/puzzles/medium/118",
+      "Brainstellar · medium"
+     ],
+     [
+      "Rabbit on the Staircase",
+      "https://brainstellar.com/puzzles/medium/103",
+      "Brainstellar · medium"
+     ]
+    ]
+   },
+   {
+    "id": "random-walks",
+    "title": "Random walks",
+    "level": 3,
+    "stars": 2,
+    "learn": [
+     [
+      "Random walks and gambler's ruin",
+      "index.html?lesson=0#stochastic-processes",
+      "Limitless lesson"
+     ],
+     [
+      "Grinstead and Snell, chapter 12",
+      "https://math.dartmouth.edu/~prob/prob/prob.pdf",
+      "Free book"
+     ]
+    ],
+    "solve": [
+     [
+      "Practice set 3: conditioning and gambler's ruin",
+      "https://stat110.hsites.harvard.edu/sites/g/files/omnuum10111/files/stat110/files/strategic_practice_and_homework_3.pdf",
+      "Harvard Stat 110 · with solutions"
+     ],
+     [
+      "Drunk Ant",
+      "https://brainstellar.com/puzzles/hard/202",
+      "Brainstellar · hard"
+     ],
+     [
+      "Random Walk",
+      "https://brainstellar.com/puzzles/hard/215",
+      "Brainstellar · hard"
+     ]
+    ]
+   },
+   {
+    "id": "markov",
+    "title": "Markov chains",
+    "level": 4,
+    "stars": 2,
+    "learn": [
+     [
+      "Markov chains",
+      "index.html?lesson=1#stochastic-processes",
+      "Limitless lesson"
+     ],
+     [
+      "Grinstead and Snell, chapter 11",
+      "https://math.dartmouth.edu/~prob/prob/prob.pdf",
+      "Free book"
+     ]
+    ],
+    "solve": []
+   },
+   {
+    "id": "symmetry",
+    "title": "Symmetry",
+    "level": 3,
+    "stars": 2,
+    "learn": [],
+    "solve": [
+     [
+      "Drunk Passenger",
+      "https://brainstellar.com/puzzles/medium/101",
+      "Brainstellar · medium"
+     ],
+     [
+      "Devil's Penny",
+      "https://brainstellar.com/puzzles/easy/29",
+      "Brainstellar · easy"
+     ],
+     [
+      "Antipodal Points",
+      "https://brainstellar.com/puzzles/easy/12",
+      "Brainstellar · easy"
+     ]
+    ]
+   },
+   {
+    "id": "geometric",
+    "title": "Geometric probability",
+    "level": 3,
+    "stars": 1,
+    "learn": [
+     [
+      "Continuous random variables",
+      "../probability/?lesson=continuous-rv#study",
+      "Limitless lesson"
+     ]
+    ],
+    "solve": [
+     [
+      "Stick to Triangle",
+      "https://brainstellar.com/puzzles/medium/102",
+      "Brainstellar · medium"
+     ],
+     [
+      "Breaking Stick",
+      "https://brainstellar.com/puzzles/medium/119",
+      "Brainstellar · medium"
+     ],
+     [
+      "Random point on disk",
+      "https://brainstellar.com/puzzles/hard/210",
+      "Brainstellar · hard"
+     ],
+     [
+      "Enclosing The Center",
+      "https://brainstellar.com/puzzles/hard/211",
+      "Brainstellar · hard"
+     ]
+    ]
+   },
+   {
+    "id": "order-statistics",
+    "title": "Order statistics",
+    "level": 4,
+    "stars": 2,
+    "learn": [
+     [
+      "Order statistics",
+      "../probability/?lesson=order-statistics#study",
+      "Limitless lesson"
+     ]
+    ],
+    "solve": [
+     [
+      "Practice set 9: order statistics, conditional expectation",
+      "https://stat110.hsites.harvard.edu/sites/g/files/omnuum10111/files/stat110/files/strategic_practice_and_homework_9.pdf",
+      "Harvard Stat 110 · with solutions"
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "title": "Trading",
+  "topics": [
+   {
+    "id": "quoting",
+    "title": "Quotes and fair value",
+    "level": 2,
+    "stars": 3,
+    "learn": [
+     [
+      "Quotes, spread and edge",
+      "index.html?lesson=0#market-making",
+      "Limitless lesson"
+     ],
+     [
+      "Fair value",
+      "index.html?lesson=1#market-making",
+      "Limitless lesson"
+     ],
+     [
+      "Probability and markets guide",
+      "https://www.janestreet.com/probability-markets/",
+      "Jane Street"
+     ]
+    ],
+    "solve": []
+   },
+   {
+    "id": "adverse-selection",
+    "title": "Adverse selection",
+    "level": 3,
+    "stars": 3,
+    "learn": [
+     [
+      "A trade is information",
+      "index.html?lesson=2#market-making",
+      "Limitless lesson"
+     ],
+     [
+      "Learning from order flow",
+      "index.html?lesson=3#market-making",
+      "Limitless lesson"
+     ]
+    ],
+    "solve": [
+     [
+      "Single Bid",
+      "https://brainstellar.com/puzzles/medium/1004",
+      "Brainstellar · medium"
+     ]
+    ]
+   },
+   {
+    "id": "inventory",
+    "title": "Inventory risk",
+    "level": 3,
+    "stars": 2,
+    "learn": [
+     [
+      "Inventory and reservation price",
+      "index.html?lesson=4#market-making",
+      "Limitless lesson"
+     ]
+    ],
+    "solve": []
+   },
+   {
+    "id": "games",
+    "title": "Game theory",
+    "level": 3,
+    "stars": 2,
+    "learn": [
+     [
+      "Game theory course",
+      "../game-theory/",
+      "Limitless"
+     ],
+     [
+      "Game Theory, parts I to III",
+      "https://www.math.ucla.edu/~tom/Game_Theory/Contents.html",
+      "Ferguson, UCLA"
+     ]
+    ],
+    "solve": []
+   }
+  ]
+ },
+ {
+  "title": "Interview",
+  "topics": [
+   {
+    "id": "answering",
+    "title": "How to answer aloud",
+    "level": 1,
+    "stars": 3,
+    "learn": [
+     [
+      "A method for quant questions",
+      "index.html?lesson=0#quant-interview-prep",
+      "Limitless lesson"
+     ],
+     [
+      "Trading interviews",
+      "https://www.janestreet.com/trading-interviews/",
+      "Jane Street"
+     ]
+    ],
+    "solve": []
+   },
+   {
+    "id": "timed",
+    "title": "Timed mixed sets",
+    "level": 3,
+    "stars": 3,
+    "learn": [],
+    "solve": [
+     [
+      "Interview problems on Limitless",
+      "interview.html",
+      "Limitless"
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "title": "More practice",
+  "topics": [
+   {
+    "id": "more-probability",
+    "title": "Mixed probability",
+    "level": 4,
+    "stars": 2,
+    "learn": [],
+    "solve": [
+     [
+      "Rolling the bullet",
+      "https://brainstellar.com/puzzles/easy/1",
+      "Brainstellar · easy"
+     ],
+     [
+      "Lucky Candy",
+      "https://brainstellar.com/puzzles/easy/5",
+      "Brainstellar · easy"
+     ],
+     [
+      "Half Time",
+      "https://brainstellar.com/puzzles/easy/13",
+      "Brainstellar · easy"
+     ],
+     [
+      "You have a train to catch!",
+      "https://brainstellar.com/puzzles/easy/20",
+      "Brainstellar · easy"
+     ],
+     [
+      "Father of lies",
+      "https://brainstellar.com/puzzles/easy/28",
+      "Brainstellar · easy"
+     ],
+     [
+      "Witches at the coffee shop",
+      "https://brainstellar.com/puzzles/easy/30",
+      "Brainstellar · easy"
+     ],
+     [
+      "Half Heads",
+      "https://brainstellar.com/puzzles/easy/32",
+      "Brainstellar · easy"
+     ],
+     [
+      "Pattern on Snowflakes",
+      "https://brainstellar.com/puzzles/medium/109",
+      "Brainstellar · medium"
+     ],
+     [
+      "Random Ratio",
+      "https://brainstellar.com/puzzles/medium/112",
+      "Brainstellar · medium"
+     ],
+     [
+      "Innocent Monkey",
+      "https://brainstellar.com/puzzles/medium/115",
+      "Brainstellar · medium"
+     ],
+     [
+      "Chess Tournament",
+      "https://brainstellar.com/puzzles/medium/117",
+      "Brainstellar · medium"
+     ],
+     [
+      "To Begin or Not to begin?",
+      "https://brainstellar.com/puzzles/medium/1002",
+      "Brainstellar · medium"
+     ],
+     [
+      "Crazy Postman",
+      "https://brainstellar.com/puzzles/medium/1003",
+      "Brainstellar · medium"
+     ],
+     [
+      "Waiting for a Truck",
+      "https://brainstellar.com/puzzles/medium/1005",
+      "Brainstellar · medium"
+     ],
+     [
+      "The Blind Archer",
+      "https://brainstellar.com/puzzles/medium/1006",
+      "Brainstellar · medium"
+     ],
+     [
+      "Colored Runs of Cards",
+      "https://brainstellar.com/puzzles/hard/201",
+      "Brainstellar · hard"
+     ],
+     [
+      "Distance from North Pole",
+      "https://brainstellar.com/puzzles/hard/203",
+      "Brainstellar · hard"
+     ],
+     [
+      "Expected Breakup Length",
+      "https://brainstellar.com/puzzles/hard/204",
+      "Brainstellar · hard"
+     ],
+     [
+      "Messing with Envelops",
+      "https://brainstellar.com/puzzles/hard/205",
+      "Brainstellar · hard"
+     ],
+     [
+      "Collecting Lucky coupons",
+      "https://brainstellar.com/puzzles/hard/206",
+      "Brainstellar · hard"
+     ],
+     [
+      "The Noodles",
+      "https://brainstellar.com/puzzles/hard/207",
+      "Brainstellar · hard"
+     ],
+     [
+      "Distinct Number Draws",
+      "https://brainstellar.com/puzzles/hard/208",
+      "Brainstellar · hard"
+     ],
+     [
+      "Greed for an ACE",
+      "https://brainstellar.com/puzzles/hard/209",
+      "Brainstellar · hard"
+     ],
+     [
+      "Sum To One",
+      "https://brainstellar.com/puzzles/hard/213",
+      "Brainstellar · hard"
+     ],
+     [
+      "Left Some Candies",
+      "https://brainstellar.com/puzzles/hard/216",
+      "Brainstellar · hard"
+     ],
+     [
+      "Color Switches",
+      "https://brainstellar.com/puzzles/hard/1020",
+      "Brainstellar · hard"
+     ],
+     [
+      "Bullets of Fate",
+      "https://brainstellar.com/puzzles/deadly/1008",
+      "Brainstellar · very hard"
+     ],
+     [
+      "Clan Size",
+      "https://brainstellar.com/puzzles/deadly/1009",
+      "Brainstellar · very hard"
+     ]
+    ]
+   },
+   {
+    "id": "more-strategy",
+    "title": "Strategy puzzles",
+    "level": 4,
+    "stars": 1,
+    "learn": [],
+    "solve": [
+     [
+      "Pirates & The Treasure",
+      "https://brainstellar.com/puzzles/easy/2",
+      "Brainstellar · easy"
+     ],
+     [
+      "Tigers & The Sheep",
+      "https://brainstellar.com/puzzles/easy/7",
+      "Brainstellar · easy"
+     ],
+     [
+      "Duck & Fox",
+      "https://brainstellar.com/puzzles/easy/8",
+      "Brainstellar · easy"
+     ],
+     [
+      "Prisoner's Hat",
+      "https://brainstellar.com/puzzles/easy/15",
+      "Brainstellar · easy"
+     ],
+     [
+      "Knight and Knave",
+      "https://brainstellar.com/puzzles/easy/16",
+      "Brainstellar · easy"
+     ],
+     [
+      "2 Eggs",
+      "https://brainstellar.com/puzzles/easy/21",
+      "Brainstellar · easy"
+     ],
+     [
+      "Cheating Husbands",
+      "https://brainstellar.com/puzzles/easy/27",
+      "Brainstellar · easy"
+     ],
+     [
+      "Poisonous wine",
+      "https://brainstellar.com/puzzles/easy/31",
+      "Brainstellar · easy"
+     ],
+     [
+      "Infinity & Beyond",
+      "https://brainstellar.com/puzzles/medium/105",
+      "Brainstellar · medium"
+     ],
+     [
+      "King's Salary",
+      "https://brainstellar.com/puzzles/medium/110",
+      "Brainstellar · medium"
+     ],
+     [
+      "Prisoner's Hat (multicolor)",
+      "https://brainstellar.com/puzzles/medium/120",
+      "Brainstellar · medium"
+     ],
+     [
+      "Rainbow Hats",
+      "https://brainstellar.com/puzzles/medium/121",
+      "Brainstellar · medium"
+     ],
+     [
+      "Min & Max",
+      "https://brainstellar.com/puzzles/medium/1011",
+      "Brainstellar · medium"
+     ],
+     [
+      "Catching the Submarine",
+      "https://brainstellar.com/puzzles/hard/217",
+      "Brainstellar · hard"
+     ],
+     [
+      "Catching the Spy",
+      "https://brainstellar.com/puzzles/hard/218",
+      "Brainstellar · hard"
+     ],
+     [
+      "Pure Gold",
+      "https://brainstellar.com/puzzles/hard/220",
+      "Brainstellar · hard"
+     ],
+     [
+      "Counter Strike",
+      "https://brainstellar.com/puzzles/hard/222",
+      "Brainstellar · hard"
+     ],
+     [
+      "Game of Divisors",
+      "https://brainstellar.com/puzzles/deadly/221",
+      "Brainstellar · very hard"
+     ],
+     [
+      "Prisoner's Hat (Infinity)",
+      "https://brainstellar.com/puzzles/deadly/1012",
+      "Brainstellar · very hard"
+     ]
+    ]
+   },
+   {
+    "id": "more-logic",
+    "title": "Logic and maths puzzles",
+    "level": 3,
+    "stars": 1,
+    "learn": [],
+    "solve": [
+     [
+      "The Returning Explorer",
+      "https://brainstellar.com/puzzles/easy/3",
+      "Brainstellar · easy"
+     ],
+     [
+      "Which Switch?",
+      "https://brainstellar.com/puzzles/easy/4",
+      "Brainstellar · easy"
+     ],
+     [
+      "The Plane in the Wind",
+      "https://brainstellar.com/puzzles/easy/9",
+      "Brainstellar · easy"
+     ],
+     [
+      "Burning Cords",
+      "https://brainstellar.com/puzzles/easy/10",
+      "Brainstellar · easy"
+     ],
+     [
+      "Water & Wine",
+      "https://brainstellar.com/puzzles/easy/17",
+      "Brainstellar · easy"
+     ],
+     [
+      "100 Light bulbs",
+      "https://brainstellar.com/puzzles/easy/18",
+      "Brainstellar · easy"
+     ],
+     [
+      "Shooting in Circle",
+      "https://brainstellar.com/puzzles/easy/23",
+      "Brainstellar · easy"
+     ],
+     [
+      "Dark Room Deck",
+      "https://brainstellar.com/puzzles/easy/26",
+      "Brainstellar · easy"
+     ],
+     [
+      "Sharing Wood",
+      "https://brainstellar.com/puzzles/medium/104",
+      "Brainstellar · medium"
+     ],
+     [
+      "Multilingual",
+      "https://brainstellar.com/puzzles/medium/107",
+      "Brainstellar · medium"
+     ],
+     [
+      "Counting on friends",
+      "https://brainstellar.com/puzzles/medium/111",
+      "Brainstellar · medium"
+     ],
+     [
+      "2 Equations & 3 Unknowns",
+      "https://brainstellar.com/puzzles/medium/122",
+      "Brainstellar · medium"
+     ],
+     [
+      "Domino Covering",
+      "https://brainstellar.com/puzzles/medium/123",
+      "Brainstellar · medium"
+     ],
+     [
+      "Fruit Magic",
+      "https://brainstellar.com/puzzles/medium/124",
+      "Brainstellar · medium"
+     ],
+     [
+      "Catching Ants",
+      "https://brainstellar.com/puzzles/medium/125",
+      "Brainstellar · medium"
+     ],
+     [
+      "Color Complex",
+      "https://brainstellar.com/puzzles/medium/126",
+      "Brainstellar · medium"
+     ],
+     [
+      "Light Bulbs in circle",
+      "https://brainstellar.com/puzzles/medium/127",
+      "Brainstellar · medium"
+     ],
+     [
+      "Chocolate Bar",
+      "https://brainstellar.com/puzzles/medium/128",
+      "Brainstellar · medium"
+     ],
+     [
+      "Dead Men Walking",
+      "https://brainstellar.com/puzzles/medium/129",
+      "Brainstellar · medium"
+     ],
+     [
+      "Square Infection",
+      "https://brainstellar.com/puzzles/medium/130",
+      "Brainstellar · medium"
+     ],
+     [
+      "Crazy Clock",
+      "https://brainstellar.com/puzzles/medium/1013",
+      "Brainstellar · medium"
+     ],
+     [
+      "Candy Game",
+      "https://brainstellar.com/puzzles/medium/1014",
+      "Brainstellar · medium"
+     ],
+     [
+      "Overlapping Coins",
+      "https://brainstellar.com/puzzles/medium/1015",
+      "Brainstellar · medium"
+     ],
+     [
+      "Scaling a Square",
+      "https://brainstellar.com/puzzles/medium/1016",
+      "Brainstellar · medium"
+     ],
+     [
+      "Weird Sequences",
+      "https://brainstellar.com/puzzles/medium/1019",
+      "Brainstellar · medium"
+     ],
+     [
+      "e^Pi or Pi^e",
+      "https://brainstellar.com/puzzles/hard/22",
+      "Brainstellar · hard"
+     ],
+     [
+      "Sharing a Secret",
+      "https://brainstellar.com/puzzles/hard/223",
+      "Brainstellar · hard"
+     ],
+     [
+      "Weights Reckoning",
+      "https://brainstellar.com/puzzles/hard/224",
+      "Brainstellar · hard"
+     ],
+     [
+      "Gas Stations on Circular Trek",
+      "https://brainstellar.com/puzzles/hard/225",
+      "Brainstellar · hard"
+     ],
+     [
+      "Bricking Box",
+      "https://brainstellar.com/puzzles/hard/226",
+      "Brainstellar · hard"
+     ],
+     [
+      "Consecutive sums",
+      "https://brainstellar.com/puzzles/hard/1017",
+      "Brainstellar · hard"
+     ],
+     [
+      "Intersecting Pillars",
+      "https://brainstellar.com/puzzles/hard/1018",
+      "Brainstellar · hard"
+     ]
+    ]
+   },
+   {
+    "id": "more-sets",
+    "title": "University problem sets",
+    "level": 3,
+    "stars": 1,
+    "learn": [],
+    "solve": [
+     [
+      "Stat 110 practice set 5",
+      "https://stat110.hsites.harvard.edu/sites/g/files/omnuum10111/files/stat110/files/strategic_practice_and_homework_5.pdf",
+      "Harvard Stat 110 · with solutions"
+     ],
+     [
+      "Stat 110 practice set 6: exponential distribution, generating functions",
+      "https://stat110.hsites.harvard.edu/sites/g/files/omnuum10111/files/stat110/files/strategic_practice_and_homework_6.pdf",
+      "Harvard Stat 110 · with solutions"
+     ],
+     [
+      "Stat 110 practice set 7",
+      "https://stat110.hsites.harvard.edu/sites/g/files/omnuum10111/files/stat110/files/strategic_practice_and_homework_7.pdf",
+      "Harvard Stat 110 · with solutions"
+     ],
+     [
+      "Stat 110 practice set 8",
+      "https://stat110.hsites.harvard.edu/sites/g/files/omnuum10111/files/stat110/files/strategic_practice_and_homework_8.pdf",
+      "Harvard Stat 110 · with solutions"
+     ],
+     [
+      "Stat 110 practice set 10",
+      "https://stat110.hsites.harvard.edu/sites/g/files/omnuum10111/files/stat110/files/strategic_practice_and_homework_10.pdf",
+      "Harvard Stat 110 · with solutions"
+     ],
+     [
+      "Stat 110 practice set 11",
+      "https://stat110.hsites.harvard.edu/sites/g/files/omnuum10111/files/stat110/files/strategic_practice_and_homework_11.pdf",
+      "Harvard Stat 110 · with solutions"
+     ]
+    ]
+   },
+   {
+    "id": "monthly",
+    "title": "Jane Street monthly puzzles",
+    "level": 5,
+    "stars": 1,
+    "learn": [],
+    "solve": [
+     [
+      "Pressure Points (Nov 2026)",
+      "https://www.janestreet.com/puzzles/pressure-points-index/",
+      "Jane Street · monthly puzzle"
+     ],
+     [
+      "It's a Metric, Too (Oct 2026)",
+      "https://www.janestreet.com/puzzles/it-s-a-metric-too-index/",
+      "Jane Street · monthly puzzle"
+     ],
+     [
+      "Hint Singles (Sep 2026)",
+      "https://www.janestreet.com/puzzles/hint-singles-index/",
+      "Jane Street · monthly puzzle"
+     ],
+     [
+      "Andy's Afternoon Amble (Aug 2026)",
+      "https://www.janestreet.com/puzzles/andys-afternoon-amble-index/",
+      "Jane Street · monthly puzzle"
+     ],
+     [
+      "Pent-Up Frustration 3 / Knight Moves 7 (Jul 2026)",
+      "https://www.janestreet.com/puzzles/pent-up-frustration-3-knight-moves-7-index/",
+      "Jane Street · monthly puzzle"
+     ],
+     [
+      "Regional Artwork (Jun 2026)",
+      "https://www.janestreet.com/puzzles/regional-artwork-index/",
+      "Jane Street · monthly puzzle"
+     ],
+     [
+      "Arch Madness (May 2026)",
+      "https://www.janestreet.com/puzzles/arch-madness-index/",
+      "Jane Street · monthly puzzle"
+     ],
+     [
+      "Can U Dig It? (Apr 2026)",
+      "https://www.janestreet.com/puzzles/can-u-dig-it-index/",
+      "Jane Street · monthly puzzle"
+     ],
+     [
+      "Planetary Parade (Mar 2026)",
+      "https://www.janestreet.com/puzzles/planetary-parade-index/",
+      "Jane Street · monthly puzzle"
+     ],
+     [
+      "Subtiles 2",
+      "https://www.janestreet.com/puzzles/subtiles-2-index/",
+      "Jane Street · monthly puzzle"
+     ],
+     [
+      "Timely Journey",
+      "https://www.janestreet.com/puzzles/timely-journey-index/",
+      "Jane Street · monthly puzzle"
+     ],
+     [
+      "Robot Javelin",
+      "https://www.janestreet.com/puzzles/robot-javelin-index/",
+      "Jane Street · monthly puzzle"
+     ],
+     [
+      "Shut the Box",
+      "https://www.janestreet.com/puzzles/shut-the-box-index/",
+      "Jane Street · monthly puzzle"
+     ],
+     [
+      "Robot Baseball",
+      "https://www.janestreet.com/puzzles/robot-baseball-index/",
+      "Jane Street · monthly puzzle"
+     ],
+     [
+      "Hooks 11",
+      "https://www.janestreet.com/puzzles/hooks-11-index/",
+      "Jane Street · monthly puzzle"
+     ],
+     [
+      "Dogs Playing Poker",
+      "https://www.janestreet.com/puzzles/dogs-playing-poker-index/",
+      "Jane Street · monthly puzzle"
+     ],
+     [
+      "Robot Road Trip",
+      "https://www.janestreet.com/puzzles/robot-road-trip-index/",
+      "Jane Street · monthly puzzle"
+     ],
+     [
+      "Some Ones, Somewhere",
+      "https://www.janestreet.com/puzzles/some-ones-somewhere-index/",
+      "Jane Street · monthly puzzle"
+     ],
+     [
+      "Number Cross 5",
+      "https://www.janestreet.com/puzzles/number-cross-5-index/",
+      "Jane Street · monthly puzzle"
+     ],
+     [
+      "Sum One, Somewhere",
+      "https://www.janestreet.com/puzzles/sum-one-somewhere-index/",
+      "Jane Street · monthly puzzle"
+     ],
+     [
+      "Hall of Mirrors 3",
+      "https://www.janestreet.com/puzzles/hall-of-mirrors-3-index/",
+      "Jane Street · monthly puzzle"
+     ],
+     [
+      "Top Score (Give or Take)",
+      "https://www.janestreet.com/puzzles/top-score-give-or-take-index/",
+      "Jane Street · monthly puzzle"
+     ],
+     [
+      "Somewhat Square Sudoku",
+      "https://www.janestreet.com/puzzles/somewhat-square-sudoku-index/",
+      "Jane Street · monthly puzzle"
+     ],
+     [
+      "Games Night!",
+      "https://www.janestreet.com/puzzles/games-night-index/",
+      "Jane Street · monthly puzzle"
+     ],
+     [
+      "Beside the Point",
+      "https://www.janestreet.com/puzzles/beside-the-point-index/",
+      "Jane Street · monthly puzzle"
+     ],
+     [
+      "Knight Moves 6",
+      "https://www.janestreet.com/puzzles/knight-moves-6-index/",
+      "Jane Street · monthly puzzle"
+     ],
+     [
+      "Fences 2",
+      "https://www.janestreet.com/puzzles/fences-2-index/",
+      "Jane Street · monthly puzzle"
+     ],
+     [
+      "Tree-edge Triage",
+      "https://www.janestreet.com/puzzles/tree-edge-triage-index/",
+      "Jane Street · monthly puzzle"
+     ],
+     [
+      "Many Happy Returns",
+      "https://www.janestreet.com/puzzles/many-happy-returns-index/",
+      "Jane Street · monthly puzzle"
+     ],
+     [
+      "Altered States 2",
+      "https://www.janestreet.com/puzzles/altered-states-2-index/",
+      "Jane Street · monthly puzzle"
+     ],
+     [
+      "Number Cross 4",
+      "https://www.janestreet.com/puzzles/number-cross-4-index/",
+      "Jane Street · monthly puzzle"
+     ],
+     [
+      "Robot Capture-the-Flag",
+      "https://www.janestreet.com/puzzles/robot-capture-the-flag-index/",
+      "Jane Street · monthly puzzle"
+     ],
+     [
+      "Hooks 10",
+      "https://www.janestreet.com/puzzles/hooks-10-index/",
+      "Jane Street · monthly puzzle"
+     ],
+     [
+      "Some Off Square",
+      "https://www.janestreet.com/puzzles/some-off-square-index/",
+      "Jane Street · monthly puzzle"
+     ],
+     [
+      "Some F Squares",
+      "https://www.janestreet.com/puzzles/some-f-squares-index/",
+      "Jane Street · monthly puzzle"
+     ],
+     [
+      "Hall of Mirrors 2",
+      "https://www.janestreet.com/puzzles/hall-of-mirrors-2-index/",
+      "Jane Street · monthly puzzle"
+     ],
+     [
+      "Knight Moves 5",
+      "https://www.janestreet.com/puzzles/knight-moves-5-index/",
+      "Jane Street · monthly puzzle"
+     ],
+     [
+      "A Weird Tour",
+      "https://www.janestreet.com/puzzles/a-weird-tour-index/",
+      "Jane Street · monthly puzzle"
+     ],
+     [
+      "Getting from a to b",
+      "https://www.janestreet.com/puzzles/getting-from-a-to-b-index/",
+      "Jane Street · monthly puzzle"
+     ],
+     [
+      "Single-Cross 2",
+      "https://www.janestreet.com/puzzles/single-cross-2-index/",
+      "Jane Street · monthly puzzle"
+     ],
+     [
+      "Choco Banana",
+      "https://www.janestreet.com/puzzles/choco-banana-index/",
+      "Jane Street · monthly puzzle"
+     ],
+     [
+      "Hooks 9",
+      "https://www.janestreet.com/puzzles/hooks-9-index/",
+      "Jane Street · monthly puzzle"
+     ],
+     [
+      "Game Night!",
+      "https://www.janestreet.com/puzzles/game-night-index/",
+      "Jane Street · monthly puzzle"
+     ],
+     [
+      "Arc-edge Acreage",
+      "https://www.janestreet.com/puzzles/arc-edge-acreage-index/",
+      "Jane Street · monthly puzzle"
+     ],
+     [
+      "Robot Long Jump",
+      "https://www.janestreet.com/puzzles/robot-long-jump-index/",
+      "Jane Street · monthly puzzle"
+     ],
+     [
+      "Twenty Four Seven (Four-in-One)",
+      "https://www.janestreet.com/puzzles/twenty-four-seven-four-in-one-index/",
+      "Jane Street · monthly puzzle"
+     ],
+     [
+      "Lesses More",
+      "https://www.janestreet.com/puzzles/lesses-more-index/",
+      "Jane Street · monthly puzzle"
+     ],
+     [
+      "Die Agony",
+      "https://www.janestreet.com/puzzles/die-agony-index/",
+      "Jane Street · monthly puzzle"
+     ],
+     [
+      "'Pent-up' Frustration 2",
+      "https://www.janestreet.com/puzzles/pent-up-frustration-2-index/",
+      "Jane Street · monthly puzzle"
+     ],
+     [
+      "Robot Archery",
+      "https://www.janestreet.com/puzzles/robot-archery-index/",
+      "Jane Street · monthly puzzle"
+     ],
+     [
+      "Split Division 2",
+      "https://www.janestreet.com/puzzles/split-division-2-index/",
+      "Jane Street · monthly puzzle"
+     ],
+     [
+      "Robot Swimming Trials",
+      "https://www.janestreet.com/puzzles/robot-swimming-trials-index/",
+      "Jane Street · monthly puzzle"
+     ],
+     [
+      "Knight Moves 4",
+      "https://www.janestreet.com/puzzles/knight-moves-4-index/",
+      "Jane Street · monthly puzzle"
+     ],
+     [
+      "Robot Tug-of-War",
+      "https://www.janestreet.com/puzzles/robot-tug-of-war-index/",
+      "Jane Street · monthly puzzle"
+     ],
+     [
+      "It's Symmetric 2",
+      "https://www.janestreet.com/puzzles/it-s-symmetric-2-index/",
+      "Jane Street · monthly puzzle"
+     ],
+     [
+      "Robot Weightlifting",
+      "https://www.janestreet.com/puzzles/robot-weightlifting-index/",
+      "Jane Street · monthly puzzle"
+     ],
+     [
+      "Past Tens",
+      "https://www.janestreet.com/puzzles/past-tens-index/",
+      "Jane Street · monthly puzzle"
+     ],
+     [
+      "Bracketology 101",
+      "https://www.janestreet.com/puzzles/bracketology-101-index/",
+      "Jane Street · monthly puzzle"
+     ],
+     [
+      "Tit for Tat",
+      "https://www.janestreet.com/puzzles/tit-for-tat-index/",
+      "Jane Street · monthly puzzle"
+     ]
+    ]
+   },
+   {
+    "id": "other",
+    "title": "Other problems",
+    "level": 3,
+    "stars": 1,
+    "learn": [],
+    "solve": [
+     [
+      "Exercises in Ferguson's Game Theory (solutions included)",
+      "https://www.math.ucla.edu/~tom/Game_Theory/Contents.html",
+      "Ferguson, UCLA"
+     ],
+     [
+      "Current monthly puzzle",
+      "https://www.janestreet.com/puzzles/current-puzzle/",
+      "Jane Street"
+     ],
+     [
+      "All past puzzles",
+      "https://www.janestreet.com/puzzles/archive/",
+      "Jane Street"
+     ]
+    ]
+   }
+  ]
+ }
 ];
-// Every remaining Brainstellar puzzle, by the site's own difficulty; not yet sorted by topic.
-const sorted = new Set(TOPICS.flatMap((topic) => topic.solve.map((entry) => entry[1])));
-const rest = (list) => list.filter((entry) => !sorted.has(entry[1]));
-const more = (id, title, why, solve) => ({ id, title, why, learn: [["Practise the topics above first", "practice.html", "Limitless"]], solve });
-const number = (entry) => Number(entry[1].split("/").pop());
-const left = rest([...ALL_EASY, ...ALL_MEDIUM, ...ALL_HARD, ...ALL_DEADLY]);
-const pick = (ids) => left.filter((entry) => ids.includes(number(entry)));
-TOPICS.splice(TOPICS.length - 1, 0,
-  more("more-probability", "More probability puzzles", "Brainstellar's probability set, easy to very hard. Do these after topics 1 to 6.", pick(PROBABILITY_IDS)),
-  more("more-strategy", "Strategy puzzles", "Games against other players or against rules, easy to very hard.", pick(STRATEGY_IDS)),
-  more("more-logic", "Logic and maths puzzles", "Lower priority: useful for thinking aloud, less about odds.", left.filter((entry) => !PROBABILITY_IDS.includes(number(entry)) && !STRATEGY_IDS.includes(number(entry)))),
-  more("more-sets", "More university problem sets", "Longer sets with full solutions.", [5, 6, 7, 8, 10, 11].map((n) => [`Stat 110 practice set ${n}${n === 6 ? ": exponential distribution, generating functions" : ""}`, stat(n), "Harvard Stat 110 · with solutions"])),
-  more("monthly", "Jane Street monthly puzzles", "Very long and hard, some are grid puzzles. Optional: one a month is plenty.", [...MONTHLY, ...OLDER_MONTHLY]),
-);
-export const itemId = (topic, title) => `${topic.id}:${title}`;
 
-// Ticks made while puzzles sat in the old "easy" and "medium" sections still count.
+export const TOPICS = MODULES.flatMap((module) => module.topics);
+export const problemId = (entry) => "p:" + entry[1];
+
+// Ticks saved by the earlier list were "section:title"; match them to the same problem by title.
 export function carryOver(done) {
-  const titles = new Set(done.filter((id) => /^more-(easy|medium):/.test(id)).map((id) => id.slice(id.indexOf(":") + 1)));
-  const moved = TOPICS.flatMap((topic) => topic.solve.filter(([title]) => titles.has(title)).map(([title]) => itemId(topic, title)));
-  return [...done, ...moved.filter((id) => !done.includes(id))];
+  const byTitle = new Map(TOPICS.flatMap((topic) => topic.solve.map((entry) => [entry[0], problemId(entry)])));
+  return [...new Set(done.map((id) => (id.startsWith("p:") ? id : byTitle.get(id.slice(id.indexOf(":") + 1)) ?? id)))];
+}
+export function topicStatus(topic, done) {
+  const solved = topic.solve.filter((entry) => done.has(problemId(entry))).length;
+  if (!topic.solve.length) return done.has("t:" + topic.id) ? "done" : "new";
+  if (solved === topic.solve.length) return "done";
+  return solved ? "started" : "new";
 }
