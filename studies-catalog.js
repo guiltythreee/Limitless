@@ -5281,9 +5281,9 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
         ]
       },
       {
-        "id": "quant-interview-prep:lesson:lesson-1-a-repeatable-method-for-quantitative-questions",
+        "id": "quant-interview-prep:lesson:lesson-1-how-to-answer-a-question",
         "kind": "lesson",
-        "title": "Lesson 1. A repeatable method for quantitative questions",
+        "title": "Lesson 1. How to answer a question",
         "parentId": "quant-interview-prep",
         "capabilities": [
           "theory"
@@ -5299,9 +5299,9 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
         ]
       },
       {
-        "id": "quant-interview-prep:lesson:lesson-3-expected-value-risk-and-repeated-decisions",
+        "id": "quant-interview-prep:lesson:lesson-3-expected-value-when-to-stop-and-bet-size",
         "kind": "lesson",
-        "title": "Lesson 3. Expected value, risk and repeated decisions",
+        "title": "Lesson 3. Expected value, when to stop, and bet size",
         "parentId": "quant-interview-prep",
         "capabilities": [
           "theory"
@@ -5329,6 +5329,15 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
         "id": "quant-interview-prep:lesson:lesson-6-research-walkthroughs-and-mock-interviews",
         "kind": "lesson",
         "title": "Lesson 6. Research walkthroughs and mock interviews",
+        "parentId": "quant-interview-prep",
+        "capabilities": [
+          "theory"
+        ]
+      },
+      {
+        "id": "quant-interview-prep:lesson:lesson-7-symmetry",
+        "kind": "lesson",
+        "title": "Lesson 7. Symmetry",
         "parentId": "quant-interview-prep",
         "capabilities": [
           "theory"
