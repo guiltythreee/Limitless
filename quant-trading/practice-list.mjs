@@ -3,6 +3,44 @@
 export const LEVELS = ["Very easy", "Easy", "Medium", "Hard", "Very hard"];
 export const MODULES = [
  {
+  "title": "Start here",
+  "topics": [
+   {
+    "id": "answering",
+    "title": "How to answer a question",
+    "level": 1,
+    "stars": 3,
+    "learn": [
+     [
+      "A method for quant questions",
+      "index.html?lesson=0#quant-interview-prep",
+      "Limitless lesson"
+     ],
+     [
+      "Trading interviews",
+      "https://www.janestreet.com/trading-interviews/",
+      "Jane Street"
+     ]
+    ],
+    "solve": []
+   },
+   {
+    "id": "mental-maths",
+    "title": "Mental maths",
+    "level": 1,
+    "stars": 3,
+    "learn": [
+     [
+      "Mental maths trainer",
+      "../tools/math/",
+      "Limitless"
+     ]
+    ],
+    "solve": []
+   }
+  ]
+ },
+ {
   "title": "Counting",
   "topics": [
    {
@@ -45,6 +83,11 @@ export const MODULES = [
       "Combinatorics course",
       "../combinatorics/",
       "Limitless"
+     ],
+     [
+      "Inclusion–exclusion and cases",
+      "../probability/?lesson=advanced-counting#study",
+      "Probability"
      ]
     ],
     "solve": [
@@ -75,6 +118,11 @@ export const MODULES = [
       "Equally likely outcomes",
       "../probability/?lesson=equally-likely#study",
       "Limitless lesson"
+     ],
+     [
+      "Probability using counting",
+      "../probability/?lesson=probability-counting#study",
+      "Probability"
      ]
     ],
     "solve": [
@@ -116,31 +164,6 @@ export const MODULES = [
     ]
    },
    {
-    "id": "bayes",
-    "title": "Bayes' theorem",
-    "level": 2,
-    "stars": 3,
-    "learn": [
-     [
-      "Total probability",
-      "../probability/?lesson=total-probability#study",
-      "Limitless lesson"
-     ],
-     [
-      "Bayes' theorem",
-      "../probability/?lesson=bayes#study",
-      "Limitless lesson"
-     ]
-    ],
-    "solve": [
-     [
-      "Guess the Toss",
-      "https://brainstellar.com/puzzles/medium/108",
-      "Brainstellar · medium"
-     ]
-    ]
-   },
-   {
     "id": "independence",
     "title": "Independence",
     "level": 2,
@@ -157,6 +180,36 @@ export const MODULES = [
       "UnBiased Coin",
       "https://brainstellar.com/puzzles/easy/19",
       "Brainstellar · easy"
+     ]
+    ]
+   },
+   {
+    "id": "bayes",
+    "title": "Bayes' theorem",
+    "level": 2,
+    "stars": 3,
+    "learn": [
+     [
+      "Total probability",
+      "../probability/?lesson=total-probability#study",
+      "Limitless lesson"
+     ],
+     [
+      "Bayes' theorem",
+      "../probability/?lesson=bayes#study",
+      "Limitless lesson"
+     ],
+     [
+      "Interview drill: counting and conditioning",
+      "index.html?lesson=1#quant-interview-prep",
+      "Interview practice"
+     ]
+    ],
+    "solve": [
+     [
+      "Guess the Toss",
+      "https://brainstellar.com/puzzles/medium/108",
+      "Brainstellar · medium"
      ]
     ]
    }
@@ -210,6 +263,11 @@ export const MODULES = [
       "Indicators, expectation and variance",
       "../probability/?lesson=expectation-variance#study",
       "Limitless lesson"
+     ],
+     [
+      "Matching and coupon collection",
+      "../probability/?lesson=occupancy-coupon#study",
+      "Probability"
      ]
     ],
     "solve": [
@@ -221,44 +279,74 @@ export const MODULES = [
     ]
    },
    {
-    "id": "stopping",
-    "title": "When to stop",
-    "level": 3,
-    "stars": 3,
+    "id": "distributions",
+    "title": "Distributions and variance",
+    "level": 2,
+    "stars": 2,
     "learn": [
      [
-      "Optimal Stopping, chapters 1 and 2",
-      "https://www.math.ucla.edu/~tom/Stopping/Contents.html",
-      "Ferguson, UCLA"
+      "Discrete distributions",
+      "../probability/?lesson=discrete-distributions#study",
+      "Probability"
      ]
     ],
     "solve": [
      [
-      "Second Chance",
-      "https://brainstellar.com/puzzles/medium/114",
-      "Brainstellar · medium"
+      "No calls in an hour",
+      "interview.html?problem=poisson-none",
+      "Limitless"
+     ],
+     [
+      "Spread of ten tosses",
+      "interview.html?problem=heads-variance",
+      "Limitless"
      ]
     ]
    },
    {
-    "id": "kelly",
-    "title": "Bet sizing",
+    "id": "conditional-expectation",
+    "title": "Conditional expectation",
     "level": 3,
-    "stars": 2,
+    "stars": 3,
     "learn": [
      [
-      "Discrete Kelly",
-      "index.html?lesson=0#position-sizing-kelly",
-      "Limitless lesson"
+      "Conditional expectation",
+      "../probability/?lesson=conditional-expectation#study",
+      "Probability"
      ]
     ],
-    "solve": []
-   }
-  ]
- },
- {
-  "title": "Processes and continuous",
-  "topics": [
+    "solve": [
+     [
+      "A die, then coins",
+      "interview.html?problem=die-then-coins",
+      "Limitless"
+     ]
+    ]
+   },
+   {
+    "id": "symmetry",
+    "title": "Symmetry",
+    "level": 3,
+    "stars": 2,
+    "learn": [],
+    "solve": [
+     [
+      "Drunk Passenger",
+      "https://brainstellar.com/puzzles/medium/101",
+      "Brainstellar · medium"
+     ],
+     [
+      "Devil's Penny",
+      "https://brainstellar.com/puzzles/easy/29",
+      "Brainstellar · easy"
+     ],
+     [
+      "Antipodal Points",
+      "https://brainstellar.com/puzzles/easy/12",
+      "Brainstellar · easy"
+     ]
+    ]
+   },
    {
     "id": "recursion",
     "title": "Recursion and states",
@@ -290,6 +378,41 @@ export const MODULES = [
     ]
    },
    {
+    "id": "stopping",
+    "title": "When to stop",
+    "level": 3,
+    "stars": 3,
+    "learn": [
+     [
+      "Optimal Stopping, chapters 1 and 2",
+      "https://www.math.ucla.edu/~tom/Stopping/Contents.html",
+      "Ferguson, UCLA"
+     ],
+     [
+      "Interview drill: expected value and risk",
+      "index.html?lesson=2#quant-interview-prep",
+      "Interview practice"
+     ],
+     [
+      "Decisions and utility",
+      "../game-theory/#topic-decisions-and-utility",
+      "Game theory"
+     ]
+    ],
+    "solve": [
+     [
+      "Second Chance",
+      "https://brainstellar.com/puzzles/medium/114",
+      "Brainstellar · medium"
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "title": "Processes and continuous",
+  "topics": [
+   {
     "id": "random-walks",
     "title": "Random walks",
     "level": 3,
@@ -304,6 +427,11 @@ export const MODULES = [
       "Grinstead and Snell, chapter 12",
       "https://math.dartmouth.edu/~prob/prob/prob.pdf",
       "Free book"
+     ],
+     [
+      "Martingales and stopping times",
+      "index.html?lesson=2#stochastic-processes",
+      "Stochastic processes"
      ]
     ],
     "solve": [
@@ -341,35 +469,27 @@ export const MODULES = [
       "Free book"
      ]
     ],
-    "solve": []
-   },
-   {
-    "id": "symmetry",
-    "title": "Symmetry",
-    "level": 3,
-    "stars": 2,
-    "learn": [],
     "solve": [
      [
-      "Drunk Passenger",
-      "https://brainstellar.com/puzzles/medium/101",
-      "Brainstellar · medium"
+      "One Hundred Solved Exercises in Stochastic Processes",
+      "https://www.stat.berkeley.edu/~aldous/150/takis_exercises.pdf",
+      "Konstantopoulos, hosted at Berkeley"
      ],
      [
-      "Devil's Penny",
-      "https://brainstellar.com/puzzles/easy/29",
-      "Brainstellar · easy"
+      "Long-run sunny days",
+      "interview.html?problem=weather-chain",
+      "Limitless"
      ],
      [
-      "Antipodal Points",
-      "https://brainstellar.com/puzzles/easy/12",
-      "Brainstellar · easy"
+      "Ant on a cube",
+      "interview.html?problem=cube-ant",
+      "Limitless"
      ]
     ]
    },
    {
     "id": "geometric",
-    "title": "Geometric probability",
+    "title": "Continuous and geometric probability",
     "level": 3,
     "stars": 1,
     "learn": [
@@ -377,6 +497,11 @@ export const MODULES = [
       "Continuous random variables",
       "../probability/?lesson=continuous-rv#study",
       "Limitless lesson"
+     ],
+     [
+      "Joint distributions and covariance",
+      "../probability/?lesson=joint-distributions#study",
+      "Probability"
      ]
     ],
     "solve": [
@@ -399,6 +524,11 @@ export const MODULES = [
       "Enclosing The Center",
       "https://brainstellar.com/puzzles/hard/211",
       "Brainstellar · hard"
+     ],
+     [
+      "Two uniforms, small sum",
+      "interview.html?problem=sum-under-half",
+      "Limitless"
      ]
     ]
    },
@@ -449,7 +579,18 @@ export const MODULES = [
       "Jane Street"
      ]
     ],
-    "solve": []
+    "solve": [
+     [
+      "Profit from one sale",
+      "interview.html?problem=quote-profit",
+      "Limitless"
+     ],
+     [
+      "Choosing the spread",
+      "interview.html?problem=best-spread",
+      "Limitless"
+     ]
+    ]
    },
    {
     "id": "adverse-selection",
@@ -466,6 +607,11 @@ export const MODULES = [
       "Learning from order flow",
       "index.html?lesson=3#market-making",
       "Limitless lesson"
+     ],
+     [
+      "Incomplete information",
+      "../game-theory/#topic-incomplete-information-and-adverse-selection",
+      "Game theory"
      ]
     ],
     "solve": [
@@ -486,9 +632,55 @@ export const MODULES = [
       "Inventory and reservation price",
       "index.html?lesson=4#market-making",
       "Limitless lesson"
+     ],
+     [
+      "Choosing the spread and measuring performance",
+      "index.html?lesson=5#market-making",
+      "Market making"
+     ],
+     [
+      "Interview drill: market-making games",
+      "index.html?lesson=3#quant-interview-prep",
+      "Interview practice"
      ]
     ],
-    "solve": []
+    "solve": [
+     [
+      "Risk of a position",
+      "interview.html?problem=long-risk",
+      "Limitless"
+     ],
+     [
+      "Moving your quotes",
+      "interview.html?problem=reservation",
+      "Limitless"
+     ]
+    ]
+   },
+   {
+    "id": "kelly",
+    "title": "Bet sizing",
+    "level": 3,
+    "stars": 2,
+    "learn": [
+     [
+      "Discrete Kelly",
+      "index.html?lesson=0#position-sizing-kelly",
+      "Limitless lesson"
+     ],
+     [
+      "The Kelly Criterion",
+      "https://crypto.stanford.edu/~blynn/pr/kelly.html",
+      "Ben Lynn, Stanford"
+     ]
+    ],
+    "solve": [
+     [
+      "Kelly at 2 to 1",
+      "interview.html?problem=kelly-odds",
+      "Limitless"
+     ]
+    ]
    },
    {
     "id": "games",
@@ -505,6 +697,16 @@ export const MODULES = [
       "Game Theory, parts I to III",
       "https://www.math.ucla.edu/~tom/Game_Theory/Contents.html",
       "Ferguson, UCLA"
+     ],
+     [
+      "Mixed strategies",
+      "../game-theory/#topic-mixed-strategies-and-minimax",
+      "Game theory"
+     ],
+     [
+      "Auctions and the winner's curse",
+      "../game-theory/#topic-auctions-and-winners-curse",
+      "Game theory"
      ]
     ],
     "solve": [
@@ -512,43 +714,50 @@ export const MODULES = [
       "Exercises in Ferguson's Game Theory (solutions included)",
       "https://www.math.ucla.edu/~tom/Game_Theory/Contents.html",
       "Ferguson, UCLA"
+     ],
+     [
+      "Unequal matching pennies",
+      "interview.html?problem=mixed-coin",
+      "Limitless"
+     ],
+     [
+      "First-price auction",
+      "interview.html?problem=first-price",
+      "Limitless"
      ]
     ]
-   }
-  ]
- },
- {
-  "title": "Interview",
-  "topics": [
+   },
    {
-    "id": "answering",
-    "title": "How to answer aloud",
-    "level": 1,
+    "id": "estimation",
+    "title": "Estimation",
+    "level": 2,
     "stars": 3,
     "learn": [
      [
-      "A method for quant questions",
-      "index.html?lesson=0#quant-interview-prep",
-      "Limitless lesson"
+      "Breaking an estimate into parts",
+      "../guesstimation/#topic-decomposition",
+      "Guesstimation"
      ],
      [
-      "Trading interviews",
-      "https://www.janestreet.com/trading-interviews/",
-      "Jane Street"
+      "Bounds and confidence",
+      "../guesstimation/#topic-bounds-and-error",
+      "Guesstimation"
+     ],
+     [
+      "Estimating under uncertainty",
+      "../guesstimation/#topic-estimation-under-uncertainty",
+      "Guesstimation"
      ]
     ],
-    "solve": []
-   },
-   {
-    "id": "timed",
-    "title": "Timed mixed sets",
-    "level": 3,
-    "stars": 3,
-    "learn": [],
     "solve": [
      [
-      "Interview problems on Limitless",
-      "interview.html",
+      "Fermi problems",
+      "https://sense-sensibility-science.berkeley.edu/topic/15",
+      "Sense and Sensibility and Science, Berkeley"
+     ],
+     [
+      "Market sizing practice",
+      "../guesstimation/#topic-market-sizing",
       "Limitless"
      ]
     ]
@@ -556,7 +765,121 @@ export const MODULES = [
   ]
  },
  {
-  "title": "More practice",
+  "title": "Code and data",
+  "topics": [
+   {
+    "id": "python",
+    "title": "Python for research",
+    "level": 2,
+    "stars": 1,
+    "learn": [
+     [
+      "Python as a research tool",
+      "index.html?lesson=0#python",
+      "Python"
+     ],
+     [
+      "NumPy arrays and numerical checks",
+      "index.html?lesson=1#python",
+      "Python"
+     ],
+     [
+      "Pandas and market data",
+      "index.html?lesson=2#python",
+      "Python"
+     ],
+     [
+      "Coding rounds: explain as you solve",
+      "index.html?lesson=4#quant-interview-prep",
+      "Interview practice"
+     ]
+    ],
+    "solve": [
+     [
+      "Coding practice",
+      "../codeforces-red/",
+      "Limitless"
+     ]
+    ]
+   },
+   {
+    "id": "statistics",
+    "title": "Statistics",
+    "level": 3,
+    "stars": 2,
+    "learn": [
+     [
+      "Estimation and sampling uncertainty",
+      "index.html?lesson=1#statistics",
+      "Statistics"
+     ],
+     [
+      "Hypothesis tests and effect sizes",
+      "index.html?lesson=2#statistics",
+      "Statistics"
+     ],
+     [
+      "Multiple testing and selection bias",
+      "index.html?lesson=3#statistics",
+      "Statistics"
+     ],
+     [
+      "Regression and diagnostics",
+      "index.html?lesson=4#statistics",
+      "Statistics"
+     ]
+    ],
+    "solve": []
+   }
+  ]
+ },
+ {
+  "title": "Final rehearsal",
+  "topics": [
+   {
+    "id": "timed",
+    "title": "Timed mixed sets",
+    "level": 3,
+    "stars": 3,
+    "learn": [
+     [
+      "Research walkthroughs and mock interviews",
+      "index.html?lesson=5#quant-interview-prep",
+      "Interview practice"
+     ]
+    ],
+    "solve": [
+     [
+      "Interview problems on Limitless",
+      "interview.html",
+      "Limitless"
+     ]
+    ]
+   },
+   {
+    "id": "mock",
+    "title": "Mock interview",
+    "level": 4,
+    "stars": 3,
+    "learn": [
+     [
+      "Watch Jane Street's mock interview, then record your own",
+      "https://www.janestreet.com/trading-interviews/",
+      "Jane Street"
+     ],
+     [
+      "Jane Street's probability and markets guide",
+      "https://www.janestreet.com/probability-markets/",
+      "Jane Street"
+     ]
+    ],
+    "solve": []
+   }
+  ]
+ },
+ {
+  "title": "Extra practice",
+  "extra": true,
   "topics": [
    {
     "id": "more-probability",
@@ -1344,10 +1667,4 @@ export const problemId = (entry) => "p:" + entry[1];
 export function carryOver(done) {
   const byTitle = new Map(TOPICS.flatMap((topic) => topic.solve.map((entry) => [entry[0], problemId(entry)])));
   return [...new Set(done.map((id) => (id.startsWith("p:") ? id : byTitle.get(id.slice(id.indexOf(":") + 1)) ?? id)))];
-}
-export function topicStatus(topic, done) {
-  const solved = topic.solve.filter((entry) => done.has(problemId(entry))).length;
-  if (!topic.solve.length) return done.has("t:" + topic.id) ? "done" : "new";
-  if (solved === topic.solve.length) return "done";
-  return solved ? "started" : "new";
 }

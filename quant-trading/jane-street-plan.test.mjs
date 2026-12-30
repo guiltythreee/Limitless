@@ -1,38 +1,44 @@
 import assert from "node:assert/strict";
-import { existsSync } from "node:fs";
-import { PHASES, STEPS, PLAN_KEY, completedSteps, dailyTasks, nextStep, readPlan, setDailyDone, setStepDone } from "./jane-street-plan.mjs";
+import { PLAN_KEY, STEPS, setStepDone } from "./jane-street-plan.mjs";
+import { CORE, currentTopic, readId, readProgress, setTick, solveId, topicStatus } from "./path.mjs";
+import { PROBLEMS } from "./interview-problems.mjs";
 import { QUANT_CURRICULUM } from "./curriculum.mjs";
 import { lessons } from "../probability-source/app/content/index.ts";
-import { GUESSTIMATION_PUBLISHED_TOPICS } from "../guesstimation/published-topics.mjs";
-import * as games from "../game-theory/curriculum-data.mjs";
 
 const memory = (seed = {}) => ({ data: { ...seed }, getItem(k) { return k in this.data ? this.data[k] : null; }, setItem(k, v) { this.data[k] = String(v); } });
 
-// Every step must lead to content that exists.
-const gameIds = JSON.stringify(Object.values(games));
-assert.equal(new Set(STEPS.map((s) => s.id)).size, STEPS.length, "step ids are unique");
-for (const step of STEPS) {
-  const [kind, a, b] = step.id.split(":");
-  if (kind === "probability") assert.ok(lessons.some((l) => l.id === a), step.id);
-  if (kind === "quant") assert.ok(QUANT_CURRICULUM[a]?.lessons[Number(b)], step.id);
-  if (kind === "guess") assert.ok(GUESSTIMATION_PUBLISHED_TOPICS.some((t) => t.id === a), step.id);
-  if (kind === "game") assert.ok(gameIds.includes(`"${a}"`), step.id);
+// Nothing from the earlier plan is left off the path, and every link leads to something.
+const read = new Set(CORE.flatMap((topic) => topic.learn.map((entry) => entry[1])));
+for (const step of STEPS) assert.ok(read.has(step.href), `not on the path: ${step.title}`);
+for (const href of [...read, ...CORE.flatMap((topic) => topic.solve.map((entry) => entry[1]))]) {
+  let match;
+  if ((match = href.match(/probability\/\?lesson=([\w-]+)/))) assert.ok(lessons.some((l) => l.id === match[1]), href);
+  if ((match = href.match(/^index\.html\?lesson=(\d+)#([\w-]+)/))) assert.ok(QUANT_CURRICULUM[match[2]]?.lessons[Number(match[1])], href);
+  if ((match = href.match(/^interview\.html\?problem=([\w-]+)/))) assert.ok(PROBLEMS.some((p) => p.id === match[1]), href);
 }
-for (let day = 4; day <= 10; day += 1) for (const task of dailyTasks(new Date(2027, 0, day))) {
-  const path = task.href.split(/[?#]/)[0];
-  assert.ok(existsSync(new URL(path.endsWith("/") ? `${path}index.html` : path, import.meta.url)), task.href);
-}
-assert.equal(PHASES.flatMap((p) => p.steps).length, STEPS.length);
 
 const store = memory();
-assert.equal(nextStep(completedSteps(store)).id, STEPS[0].id);
-assert.equal(setStepDone(store, STEPS[0].id, true), true);
-assert.equal(nextStep(completedSteps(store)).id, STEPS[1].id);
-store.setItem("hc3-progress-v3", JSON.stringify({ completed: ["sample-space"] }));
-assert.equal(nextStep(completedSteps(store)).id, "probability:counting", "probability course completion counts");
-setDailyDone(store, "warmup", true, new Date(2027, 0, 4));
-assert.deepEqual(readPlan(store).days["2027-01-04"], ["warmup"]);
+assert.equal(currentTopic(readProgress(store).done).id, CORE[0].id);
+setTick(store, "t:" + CORE[0].id, true);
+assert.equal(currentTopic(readProgress(store).done).id, CORE[1].id, "finishing a topic moves to the next");
+for (const entry of CORE[1].learn) setTick(store, readId(entry), true);
+assert.equal(topicStatus(CORE[1], readProgress(store).done), "done");
+
+// Earlier records still count.
+const counting = CORE.find((topic) => topic.id === "counting");
+const step = STEPS.find((item) => item.id === "probability:counting");
+const socks = counting.solve[0];
+const old = memory({ "limitless.quant.practice-list.v1": JSON.stringify({ version: 1, done: ["counting:Pair of Socks"] }) });
+setStepDone(old, step.id, true);
+let progress = readProgress(old);
+assert.ok(progress.done.has("r:" + step.href) && progress.done.has(solveId(socks)));
+setTick(old, "r:" + step.href, false);
+setTick(old, solveId(socks), false);
+progress = readProgress(old);
+assert.ok(!progress.done.has("r:" + step.href) && !progress.done.has(solveId(socks)), "unticking sticks");
+const course = memory({ "hc3-progress-v3": JSON.stringify({ completed: ["sample-space"] }) });
+assert.ok(readProgress(course).locked.has("r:../probability/?lesson=sample-space#study"));
 const broken = memory({ [PLAN_KEY]: "{oops" });
-assert.equal(setStepDone(broken, STEPS[0].id, true), false);
+assert.equal(setTick(broken, "t:x", true), false);
 assert.equal(broken.data[PLAN_KEY], "{oops", "unreadable data is not overwritten");
-console.log(`Jane Street plan: ${STEPS.length} steps, all linked content exists.`);
+console.log(`Study path: ${CORE.length} topics in order.`);

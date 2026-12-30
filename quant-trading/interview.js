@@ -24,6 +24,7 @@ function record(id, outcome) {
 }
 
 let timer = 0;
+const link = (href, text) => { const node = el("a", text, "js-open"); node.href = href; return node; };
 function status() {
   const solved = PROBLEMS.filter((problem) => session[problem.id] === "solved").length;
   const missed = PROBLEMS.filter((problem) => session[problem.id] === "missed").length;
@@ -38,7 +39,7 @@ function start() {
   );
 }
 
-function run(set) {
+function run(set, single = false) {
   const deadline = Date.now() + MINUTES * 60000;
   const clock = el("p", "", "js-label");
   const holder = el("div");
@@ -48,8 +49,7 @@ function run(set) {
     clock.textContent = left ? `Time left ${Math.floor(left / 60)}:${String(left % 60).padStart(2, "0")}` : "Time is up. Finish this problem; in an interview you would be asked for your best estimate.";
   };
   clearInterval(timer);
-  timer = setInterval(tick, 1000);
-  tick();
+  if (!single) { timer = setInterval(tick, 1000); tick(); }
   $("stage").replaceChildren(clock, holder);
 
   function show() {
@@ -71,7 +71,7 @@ function run(set) {
       reveal.replaceChildren(
         el("p", `Answer: ${problem.shown}`), el("p", problem.solution),
         el("h3", "Interviewer's follow-up"), el("p", problem.follow), follow,
-        button(index + 1 < set.length ? "Next problem →" : "See my result", () => { index += 1; index < set.length ? show() : end(); }),
+        single ? link("jane-street.html", "Back to today →") : button(index + 1 < set.length ? "Next problem →" : "See my result", () => { index += 1; index < set.length ? show() : end(); }),
       );
       for (const control of [input, check, hint, giveUp]) control.disabled = true;
     };
@@ -102,4 +102,5 @@ function run(set) {
   show();
 }
 
-start();
+const wanted = PROBLEMS.find((problem) => problem.id === new URLSearchParams(location.search).get("problem"));
+if (wanted) { status(); run([wanted], true); } else start();

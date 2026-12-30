@@ -4,19 +4,20 @@
   <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Jane Street: today · Limitless</title>
   <link rel="stylesheet" href="./jane-street.css">
+  <link rel="stylesheet" href="./topic-list.css">
   <script>(function(){var t='dark';try{t=localStorage.getItem('limitless.site.theme')==='light'?'light':'dark';}catch(_){}document.documentElement.setAttribute('data-theme',t);})();</script>
 </head>
 <body>
   <header><a href="index.html">← Quant Trading</a></header>
   <main>
-    <h1>Jane Street: do this today</h1>
+    <h1>Jane Street: today</h1>
+    <p>One topic at a time, from the basics to the end. Finish this one and the next appears.</p>
     <p id="status" role="status">Loading…</p>
-    <div id="today"></div>
-    <p><a href="index.html">Topic list →</a></p>
-    <h2>The whole order</h2>
-    <p>You don't need to pick anything. Finish the main step and the next one appears.</p>
+    <progress id="progress" value="0" max="1" aria-label="Topics finished"></progress>
+    <section id="today" class="js-task" aria-live="polite"></section>
+    <h2>The whole path</h2>
     <div id="route"></div>
-    <details class="js-phase"><summary>What this leaves out, and why</summary><p>Stochastic calculus, option pricing and the later textbook chapters are not in this order. Jane Street says trading interviews need no prior finance or advanced mathematics.</p><p>Priorities follow Jane Street's <a href="https://www.janestreet.com/trading-interviews/">trading interview page</a> and <a href="https://www.janestreet.com/probability-markets/">probability and markets guide</a>. The order itself is Limitless's judgement, not Jane Street's.</p></details>
+    <details class="js-phase"><summary>What this leaves out, and why</summary><p>Stochastic calculus and option pricing are not on the path. Jane Street says trading interviews need no prior finance or advanced mathematics.</p><p>Priorities follow Jane Street's <a href="https://www.janestreet.com/trading-interviews/">trading interview page</a> and <a href="https://www.janestreet.com/probability-markets/">probability and markets guide</a>. The order, difficulty and weight are Limitless's judgement, not Jane Street's.</p></details>
   </main>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="../supabase/config.js"></script>
