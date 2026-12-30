@@ -254,8 +254,8 @@ test("Maths Trainer offers one training button and keeps everything else under M
   });
   console.log("questions per skill", JSON.stringify(perSkill));
   expect(Math.min(...perSkill)).toBeGreaterThanOrEqual(2);
-  await expect(page.locator("#daily-detail")).toContainText("(missed)");
-  await expect(page.locator("#daily-detail")).toContainText("(slow)");
+  await expect(page.locator("#daily-detail")).toContainText("(missed, level");
+  await expect(page.locator("#daily-detail")).toContainText("(slow, level");
   await page.getByRole("button", { name: "Start targeted practice" }).click();
   await playRun(false);
   await expect(page.locator("#daily-headline")).toContainText("30 of 30 correct");
