@@ -6,6 +6,7 @@ import SiteHeader from "../platform/SiteHeader";
 import { loadTheme, saveTheme } from "../lib/progress";
 
 type CourseLink = { label: string; href: string; kind?: "internal" | "external" };
+type LearningResource = { title: string; provider: string; format: "Video course" | "Lecture notes" | "Reference" | "Dataset / software"; href: string; coverage: string };
 type StudyUnit = {
   number: string;
   title: string;
@@ -15,6 +16,7 @@ type StudyUnit = {
   startExternal?: boolean;
   coverage: string;
   courses: CourseLink[];
+  resources: LearningResource[];
   prerequisites: string;
   lesson: { heading: string; paragraphs: string[]; equations?: string[]; worked?: string; check: string[] };
   deliverable: string;
@@ -35,6 +37,11 @@ const UNITS: StudyUnit[] = [
       { label: "MT202 · Plastic deformation", href: "/mt202/?chapter=ch06" },
       { label: "MT202 · Strengthening", href: "/mt202/?chapter=ch07" },
       { label: "NPTEL · Materials Science and Engineering", href: "https://nptel.ac.in/courses/113107078", kind: "external" }
+    ],
+    resources: [
+      { title: "Materials Science and Engineering", provider: "NPTEL · IIT Roorkee", format: "Video course", href: "https://nptel.ac.in/courses/113107078", coverage: "Crystal structures, Miller indices, defects, diffusion, phase diagrams, mechanical properties and strengthening." },
+      { title: "Structure of Materials", provider: "NPTEL · IIT Kanpur", format: "Video course", href: "https://nptel.ac.in/courses/113104014", coverage: "45 lectures on crystal geometry, symmetry, lattices, defects, diffusion, phase diagrams and transformations." },
+      { title: "Defects in Crystalline Solids", provider: "NPTEL course archive", format: "Reference", href: "https://nptel.ac.in/courses?all=1&discipline=113", coverage: "Use the Metallurgy catalogue to locate the current Defects in Crystalline Solids offering; course availability can vary by term." },
     ],
     prerequisites: "Basic atomic structure, vectors and elementary mechanics.",
     lesson: {
@@ -72,6 +79,10 @@ const UNITS: StudyUnit[] = [
       { label: "MT201 · Ellingham diagrams", href: "/mt201/?chapter=ch11" },
       { label: "MT201 · Phase equilibria", href: "/mt201/?chapter=ch12" },
       { label: "NPTEL · Phase-diagram and metallurgy courses", href: "https://nptel.ac.in/courses?all=1&discipline=113", kind: "external" }
+    ],
+    resources: [
+      { title: "Phase Diagrams in Materials Science and Engineering", provider: "NPTEL · IIT Kanpur", format: "Video course", href: "https://nptel.ac.in/courses/113104068", coverage: "Free-energy formalism, chemical potential, phase rule, lever rule, binary and ternary equilibria, solidification and microstructure." },
+      { title: "Materials Science and Engineering", provider: "NPTEL · IIT Roorkee", format: "Video course", href: "https://nptel.ac.in/courses/113107078", coverage: "Phase-diagram and heat-treatment lectures, including Gibbs phase rule, lever rule and Fe–C equilibria." },
     ],
     prerequisites: "MT202 atomic bonding and crystal structure; calculus, logarithms and partial derivatives.",
     lesson: {
@@ -111,6 +122,11 @@ const UNITS: StudyUnit[] = [
       { label: "NPTEL · Phase Transformations and Heat Treatment", href: "https://nptel.ac.in/courses?all=1&discipline=113", kind: "external" },
       { label: "GATE MT · Official syllabus", href: "https://gate2027.iitm.ac.in/exam_papers_and_syllabus", kind: "external" }
     ],
+    resources: [
+      { title: "Diffusion in Solids", provider: "NPTEL · IIT Hyderabad", format: "Video course", href: "https://nptel.ac.in/courses/113106635", coverage: "Atomic mechanisms, diffusion equations, measurement of diffusivity and computational diffusion." },
+      { title: "Phase Transformations and Heat Treatment", provider: "NPTEL · IIT Bombay", format: "Video course", href: "https://nptel.ac.in/courses/113101003", coverage: "31 archived lessons on phase transformations and heat-treatment concepts." },
+      { title: "Structure of Materials", provider: "NPTEL · IIT Kanpur", format: "Video course", href: "https://nptel.ac.in/courses/113104014", coverage: "Diffusion in solids, phase diagrams and phase-transformation lecture sequence." },
+    ],
     prerequisites: "Chemical potential and free-energy driving force; derivatives, exponentials and differential equations.",
     lesson: {
       heading: "Separate the driving force from the rate",
@@ -148,6 +164,10 @@ const UNITS: StudyUnit[] = [
       { label: "MT202 · Plastic deformation", href: "/mt202/?chapter=ch06" },
       { label: "MT202 · Strengthening mechanisms", href: "/mt202/?chapter=ch07" },
       { label: "NPTEL · Metallurgy catalogue", href: "https://nptel.ac.in/courses?all=1&discipline=113", kind: "external" }
+    ],
+    resources: [
+      { title: "Materials Science and Engineering", provider: "NPTEL · IIT Roorkee", format: "Video course", href: "https://nptel.ac.in/courses/113107078", coverage: "Mechanical properties, elastic/plastic deformation, engineering and true stress–strain, strengthening, fracture and fatigue." },
+      { title: "Mechanical Behaviour of Materials (Part I)", provider: "NPTEL · IISc Bangalore", format: "Video course", href: "https://nptel.ac.in/courses?all=1&discipline=113", coverage: "Find the course in the Metallurgy catalogue for deeper treatment of mechanical response; offerings may change." },
     ],
     prerequisites: "Stress and strain, crystal defects, dislocation motion and elementary mechanics.",
     lesson: {
@@ -187,6 +207,11 @@ const UNITS: StudyUnit[] = [
       { label: "NPTEL · Transport Phenomena in Materials (IIT Madras archive)", href: "https://nptel.ac.in/courses/112106237", kind: "external" },
       { label: "MT201 · Ellingham diagrams and reduction", href: "/mt201/?chapter=ch11" },
       { label: "MT202 · Solidification", href: "/mt202/?chapter=ch03" }
+    ],
+    resources: [
+      { title: "Principles of Extractive Metallurgy", provider: "NPTEL · IIT Kharagpur", format: "Video course", href: "https://nptel.ac.in/courses/113105441", coverage: "Mineral processing, extraction and refining taught through unit processes and flowsheet reasoning." },
+      { title: "Ironmaking and Steelmaking", provider: "NPTEL · IIT Kharagpur", format: "Video course", href: "https://nptel.ac.in/courses/113105098", coverage: "60 archived lessons on ironmaking, steelmaking and process fundamentals." },
+      { title: "Materials and Energy Balance in Metallurgical Processes", provider: "NPTEL catalogue", format: "Reference", href: "https://nptel.ac.in/courses?all=1&discipline=113", coverage: "Find current materials/heat/energy-balance offerings for quantitative process calculations." },
     ],
     prerequisites: "Gibbs energy, reaction equilibrium, phase diagrams, heat/mass transfer and basic fluid mechanics.",
     lesson: {
@@ -230,6 +255,11 @@ const UNITS: StudyUnit[] = [
       { label: "NPTEL · Materials characterisation courses", href: "https://nptel.ac.in/courses?all=1&discipline=113", kind: "external" },
       { label: "ImageJ / Fiji learning resources", href: "https://imagej.github.io/learn/", kind: "external" }
     ],
+    resources: [
+      { title: "Materials Science and Engineering", provider: "NPTEL · IIT Roorkee", format: "Video course", href: "https://nptel.ac.in/courses/113107078", coverage: "Optical microscopy, metallography, quantitative microstructure, X-ray diffraction and materials classes." },
+      { title: "Corrosion – Part I", provider: "NPTEL · IIT Kanpur", format: "Video course", href: "https://nptel.ac.in/courses/113104082", coverage: "Electrochemical thermodynamics and kinetics, corrosion forms, mixed-potential theory and protection." },
+      { title: "Aqueous Corrosion and Its Control", provider: "NPTEL · IIT Bombay", format: "Video course", href: "https://nptel.ac.in/courses/113101098", coverage: "Electrochemical principles, metallurgical factors and industrial corrosion control." },
+    ],
     prerequisites: "Crystal geometry, phase equilibria, mechanical behaviour, electrochemistry and statistics.",
     lesson: {
       heading: "Choose a measurement that can answer the question",
@@ -270,6 +300,12 @@ const UNITS: StudyUnit[] = [
       { label: "Materials Project API", href: "https://docs.materialsproject.org/downloading-data/using-the-api/getting-started", kind: "external" },
       { label: "Matbench datasets and benchmarks", href: "https://github.com/materialsproject/matbench", kind: "external" },
       { label: "SciPy reference", href: "https://docs.scipy.org/doc/scipy/", kind: "external" }
+    ],
+    resources: [
+      { title: "Introductory Materials Informatics", provider: "NPTEL · IIT Kanpur / IIT Ropar", format: "Video course", href: "https://nptel.ac.in/courses/113104761", coverage: "Materials discovery, data-driven methods, computational materials and materials informatics." },
+      { title: "pycalphad documentation", provider: "Open-source pycalphad project", format: "Reference", href: "https://pycalphad.org/docs/latest/", coverage: "Thermodynamic databases, equilibrium calculations and CALPHAD workflows." },
+      { title: "Materials Project API", provider: "Materials Project", format: "Dataset / software", href: "https://docs.materialsproject.org/downloading-data/using-the-api/getting-started", coverage: "Reproducible access to computed materials properties and structured materials data." },
+      { title: "Matbench benchmarks", provider: "Materials Project", format: "Dataset / software", href: "https://github.com/materialsproject/matbench", coverage: "Benchmark datasets for evaluating machine-learning models on materials-property prediction." },
     ],
     prerequisites: "Calculus, linear algebra, probability/statistics, numerical methods and a working scientific Python environment.",
     lesson: {
@@ -403,6 +439,19 @@ export default function StudyPathPage() {
                         : <Link key={course.href + course.label} href={course.href}>{course.label} →</Link>
                     ))}
                   </div>
+                  <section className="sp-learning-resources" aria-label={`Supplementary resources for ${unit.title}`}>
+                    <h4>Supplementary learning resources</h4>
+                    <p>External material is optional and supports—not replaces—the explanation above. Video courses may include archived recordings; check the provider page for current access and term details.</p>
+                    <ul>
+                      {unit.resources.map((resource) => (
+                        <li key={resource.href + resource.title}>
+                          <a href={resource.href} target="_blank" rel="noreferrer">{resource.title} ↗</a>
+                          <span>{resource.format} · {resource.provider}</span>
+                          <p>{resource.coverage}</p>
+                        </li>
+                      ))}
+                    </ul>
+                  </section>
                   <div className="sp-study-task">
                     <strong>Apply it</strong>
                     <p>{unit.deliverable}</p>
