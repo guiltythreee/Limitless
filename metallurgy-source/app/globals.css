@@ -448,9 +448,11 @@ li { margin: 0.22rem 0; }
   padding: 2rem clamp(1.1rem, 4vw, 3rem) 2.6rem;
   max-width: 78ch;
   margin: 0 auto;
-  font-size: 1rem;
-  line-height: 1.75;
+  font-family: "Iowan Old Style", "Palatino Linotype", "Book Antiqua", Georgia, "Times New Roman", serif;
+  font-size: clamp(1rem, 0.98rem + 0.18vw, 1.125rem);
+  line-height: 1.78;
   color: var(--body);
+  text-wrap: pretty;
 }
 @media (max-width: 640px) { .prose { padding: 1.4rem 1.05rem 2rem; } }
 .prose .aim {
@@ -463,18 +465,18 @@ li { margin: 0.22rem 0; }
   line-height: 1.7;
 }
 .prose h3 {
-  font-family: Georgia, "Times New Roman", serif;
+  font-family: "Iowan Old Style", "Palatino Linotype", "Book Antiqua", Georgia, "Times New Roman", serif;
   color: var(--gold);
-  font-size: 1.14rem;
+  font-size: 1.24rem;
   font-weight: 600;
   letter-spacing: 0.01em;
   margin: 2.3rem 0 0.7rem;
 }
 .prose h3:first-of-type { margin-top: 0.6rem; }
 .prose h4 {
-  font-family: Georgia, "Times New Roman", serif;
+  font-family: "Iowan Old Style", "Palatino Linotype", "Book Antiqua", Georgia, "Times New Roman", serif;
   color: var(--paper);
-  font-size: 1rem;
+  font-size: 1.08rem;
   margin: 1.5rem 0 0.4rem;
 }
 .prose p { margin: 0.85rem 0; font-size: 1rem; line-height: 1.75; }
@@ -485,6 +487,7 @@ li { margin: 0.22rem 0; }
 
 /* Structured question papers use the same readable lesson-document column. */
 .prose .md-question-heading {
+  font-family: "Iowan Old Style", "Palatino Linotype", "Book Antiqua", Georgia, "Times New Roman", serif;
   display: flex;
   align-items: baseline;
   gap: .7rem;
