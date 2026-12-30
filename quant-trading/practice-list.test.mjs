@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { existsSync } from "node:fs";
-import { TOPICS, itemId } from "./practice-list.mjs";
+import { TOPICS, itemId, carryOver } from "./practice-list.mjs";
 
 const ids = TOPICS.flatMap((topic) => topic.solve.map(([title]) => itemId(topic, title)));
 assert.equal(new Set(ids).size, ids.length, "tick ids are unique");
@@ -15,3 +15,6 @@ for (const topic of TOPICS) {
   }
 }
 console.log(`Practice list: ${TOPICS.length} topics, ${ids.length} problem links.`);
+assert.ok(carryOver(["more-easy:Half Time"]).includes("more-probability:Half Time"), "old ticks follow a moved puzzle");
+const links = TOPICS.flatMap((topic) => topic.solve.map((entry) => entry[1])).filter((href) => href.includes("brainstellar.com/puzzles/"));
+assert.equal(new Set(links).size, links.length, "each puzzle is listed once");
