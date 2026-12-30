@@ -4134,3 +4134,22 @@ Branch `claude/probability-chapter-1`. All 15 sequence 09 lessons gained an open
 - PR #1394 is superseded and remains Draft only as historical source. Its unique Guesstimation/Game Theory work is in #1436; do not merge the stale branch. The correctness handoff is preserved in `docs/MATHEMATICS_CORRECTNESS_HANDOFF_2026-12-24.md`.
 - Passing CI is not independent academic certification. A separate subject-matter review/cold-solving pass remains outstanding.
 - Remaining Mathematics work: Logical Reasoning and Combinatorics coverage gaps, plus Guesstimation method-evidence gaps. Keep these separate from the completed scoring/Jensen corrections.
+
+
+## Network resilience audit refresh — 27 December 2026
+
+- Current source baseline: `31166845825c4c01e9f5b421d795a6c66a8381c0`. The refreshed route/data-class matrix and implementation handoff are in `docs/RESILIENT_EXPERIENCE_AUDIT_2026-12-27.md`; it supersedes the 19 December source audit for current status.
+- Runtime recovery already on main: homepage Learning Pulse (#863), Probability Books 01/02 (#865), Metallurgy partial-content retry (#860), CSES Worker timeout/2 MB streaming cap (#990), Supabase account-sync retry/backoff, and module-owned storage-health contracts.
+- Open acceptance/fix branches: #1628 (bounded production smoke verifier), #1629 (Probability/Metallurgy and homepage script recovery acceptance), and #1630 (CSES-only reconnect retry) all have final exact-head validation passed. Independent review remains outstanding for each.
+- Static export version skew remains separate under #890; CI version overrides do not establish end-user browser version affinity. No Cloudflare account/hostname operation was performed.
+- No runtime, generated export, dependency, cache, service worker, learner data, Supabase row, or production deployment changed. Lectern is explicitly excluded.
+
+- Follow-up audit finding: MT200/WO200 paired public paper loads lacked timeout and reconnect retry. PR #1633 now implements a shared bounded loader for those routes, MT200 exam loading and paper totals; final exact-head regression, export staging, asset-tree and browser acceptance passed. No production export publication occurred.
+
+- PR #1629 final exact-head validation completed on `d5c048a870520d90d37eb30234894f297e332348`: all required checks passed; five exact-source exports and repeat-build checks, isolated asset tree and Wrangler dry run, 22 routes / 132 visual cases, zero failures/serious/critical findings, all eight Probability Book 01/02 and Metallurgy MT201 reconnect/stale-response desktop/mobile journeys, and homepage profile-menu keyboard/theme persistence passed. The same head additionally injects a failed first `home-dashboard.js` request and verifies successful recovery on reload, with exactly two script attempts. Moderate heading-order and Quant Trading H1 warnings remain documented as non-blocking. Independent review remains outstanding; no production deployment.
+
+- PR #1633 final exact-head validation completed on `3a97efa162083146619c92bc149b23f7f5d7acb3`: Metallurgy regression, five exact-source exports, isolated asset tree, visual acceptance, tooling and Agent evidence passed. Independent review and post-merge Metallurgy export freshness remain outstanding; no deployment occurred.
+
+- PR #1634 final exact head: `413de5d1a8d1133fa98888e93bbf4976db7b7ad9`. All 16 Node adapter/service-worker tests and four Chromium Downloads acceptance tests passed; all five exact-source export builds and isolated asset-tree assembly passed; Site Visual Quality Acceptance covered 22 routes / 132 cases with zero failures, serious findings or critical findings. Shared-engine, navigation, module regression/build, Guideline checks, Project status sync and final Agent evidence passed. Export publication was skipped. This is metadata discovery only and does not change package lifecycle or learner data.
+
+- Issue #890 reuse check: preserved PR #895 is 18 commits ahead / 781 behind current main and changes generated outputs across all five exports. Its local two-Worker RSC pre-decode guard is not a complete asset-version pinning solution; preserve as research only, and do not merge/rebase wholesale. Any salvage requires selective fresh-main extraction and regenerated exports.
