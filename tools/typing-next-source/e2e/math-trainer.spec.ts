@@ -213,7 +213,7 @@ test("Maths Trainer exports and imports retention metadata through a real browse
 });
 
 test("Maths Trainer offers one training button and keeps everything else under More", async ({ page }) => {
-  test.setTimeout(240_000);
+  test.setTimeout(300_000);
   await page.setViewportSize({ width: 390, height: 844 });
   const pageErrors: string[] = [];
   page.on("pageerror", (error) => pageErrors.push(error.message));
@@ -231,16 +231,21 @@ test("Maths Trainer offers one training button and keeps everything else under M
 
   await start.click();
   await expect(page.locator("#screen-play")).toBeVisible();
-  const playRun = async (wrongFirst: boolean) => {
+  const playRun = async (wrongFirst: boolean, slowSecond = false) => {
     for (let step = 0; step < 120 && !(await page.locator("#screen-daily").isVisible()); step += 1) {
       if (await page.locator("#teaching-next").isVisible()) { await page.locator("#teaching-next").click(); continue; }
       const answer = await page.evaluate(() => (window as any).MathGame.state().q.answerText);
+      const slow = slowSecond && await page.evaluate(() => {
+        const state = (window as any).MathGame.state(), slots = state.adaptivePlan.slots;
+        return state.attempts.length > 0 && slots[state.attempts.length]?.skillId === slots[1].skillId;
+      });
+      if (slow) await page.waitForTimeout(25_000);
       await page.locator("#answer").fill(wrongFirst && step === 0 ? "123456" : answer);
       await page.locator("#answer").press("Enter");
       await page.waitForTimeout(900);
     }
   };
-  await playRun(true);
+  await playRun(true, true);
   await expect(page.locator("#daily-headline")).toContainText("59 of 60 correct");
   const perSkill = await page.evaluate(() => {
     const counts: Record<string, number> = {};
@@ -249,6 +254,16 @@ test("Maths Trainer offers one training button and keeps everything else under M
   });
   console.log("questions per skill", JSON.stringify(perSkill));
   expect(Math.min(...perSkill)).toBeGreaterThanOrEqual(2);
+  await expect(page.locator("#daily-detail")).toContainText("(missed, level");
+  await expect(page.locator("#daily-detail")).toContainText("(slow, level");
+  // Lessons come first: they work through the answer that was wrong, one step at a time.
+  await page.getByRole("button", { name: "Start lessons" }).click();
+  await expect(page.locator("#daily-title")).toContainText("Lesson 1 of 2");
+  await expect(page.locator("#daily-detail")).toContainText("You answered 123456.");
+  await expect(page.locator(".lesson-steps li").last()).toContainText(/The (answer|total|difference|product|quotient|result) is/);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(1);
+  await page.screenshot({ path: "/tmp/lesson.png", fullPage: true });
+  await page.getByRole("button", { name: "Next lesson" }).click();
   await page.getByRole("button", { name: "Start targeted practice" }).click();
   await playRun(false);
   await expect(page.locator("#daily-headline")).toContainText("30 of 30 correct");

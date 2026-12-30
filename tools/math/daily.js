@@ -46,7 +46,7 @@
   }
 
   function begin() {
-    session = { drill: todaysDrill(history().length), check: '', targeted: '', misses: [] };
+    session = { drill: todaysDrill(history().length), check: '', targeted: '', misses: [], before: G.skillStates() };
     document.body.classList.add('is-daily');
     G.startSkillCheck(afterCheck);
   }
@@ -63,22 +63,43 @@
   function skillNames(slots) {
     return slots.map(function (slot) {
       var skill = window.MathSkillTaxonomy.getSkill(slot.skillId);
-      return skill ? skill.label : slot.skillId;
+      return (skill ? skill.label : slot.skillId) + (slot.why ? ' (' + slot.why + ', level ' + slot.level + ')' : '');
     }).join(', ');
   }
 
   function afterCheck(attempts, weak) {
     session.check = tally(attempts);
     if (!weak.length) { beforeSpeed('Skill check done', session.check + ' correct'); return; }
+    /* at most three lessons, the player's own misses first */
+    var lessons = weak.map(function (slot) { return { slot: slot, lesson: G.lessonFor(slot) }; })
+      .filter(function (item) { return item.lesson; })
+      .sort(function (a, b) { return b.lesson.rank - a.lesson.rank; }).slice(0, 3);
+    function practise() {
+      document.body.classList.add('is-daily');
+      G.startTargeted(weak, function (rows) {
+        session.targeted = tally(rows);
+        beforeSpeed('Targeted practice done', session.targeted + ' correct');
+      });
+    }
     screen('Skill check done', session.check + ' correct',
-      'Next: 30 questions of targeted practice on ' + skillNames(weak) + '.',
-      'Start targeted practice', function () {
-        document.body.classList.add('is-daily');
-        G.startTargeted(weak, function (rows) {
-          session.targeted = tally(rows);
-          beforeSpeed('Targeted practice done', session.targeted + ' correct');
-        });
-      }, true);
+      'Next: ' + (lessons.length ? (lessons.length === 1 ? 'a short lesson' : lessons.length + ' short lessons') + ', then ' : '') +
+      '30 questions of targeted practice on ' + skillNames(weak) + '.',
+      lessons.length ? 'Start lessons' : 'Start targeted practice',
+      lessons.length ? function () { showLesson(lessons, 0, practise); } : practise, true);
+  }
+
+  function showLesson(lessons, index, done) {
+    var item = lessons[index], lesson = item.lesson, last = index === lessons.length - 1;
+    var why = lesson.rank === 2 ? (lesson.given ? 'You answered ' + lesson.given + '.' : 'You did not get this one.')
+      : lesson.rank === 1 ? 'Right, but it took ' + lesson.time + 's (target ' + lesson.target + 's).'
+      : 'A worked example at your level.';
+    screen('Lesson ' + (index + 1) + ' of ' + lessons.length + ': ' + window.MathSkillTaxonomy.getSkill(item.slot.skillId).label,
+      lesson.text, why + ' ' + lesson.teaching.concept + '.',
+      last ? 'Start targeted practice' : 'Next lesson',
+      last ? done : function () { showLesson(lessons, index + 1, done); }, true);
+    var steps = U.h('ol', 'lesson-steps');
+    lesson.teaching.solution.forEach(function (step) { steps.appendChild(U.h('li', '', step)); });
+    $('daily-misses').appendChild(steps);
   }
 
   function beforeSpeed(title, headline) {
@@ -93,6 +114,17 @@
     Q.start(d.id, { seconds: d.seconds, count: d.count, onDone: report });
   }
 
+  /* "Division 3 → 4" for every skill whose level changed today */
+  function levelMoves() {
+    var after = G.skillStates();
+    return Object.keys(after).filter(function (id) {
+      return session.before[id] && session.before[id].level !== after[id].level;
+    }).map(function (id) {
+      var skill = window.MathSkillTaxonomy.getSkill(id);
+      return (skill ? skill.label : id) + ' ' + (session.before[id].level + 1) + ' → ' + (after[id].level + 1);
+    }).join(', ');
+  }
+
   function report(result) {
     var rows = history(), d = session.drill;
     var same = rows.filter(function (r) { return r.mode === d.id && r.seconds === d.seconds; });
@@ -105,6 +137,7 @@
     var misses = session.misses.concat(result.misses);
     screen('Training done', d.name + ': score ' + result.score,
       change + ' Skill check: ' + session.check + '.' + (session.targeted ? ' Targeted practice: ' + session.targeted + '.' : '') +
+      (levelMoves() ? ' Levels changed: ' + levelMoves() + '.' : '') +
       (misses.length ? ' Look over what you missed:' : ' Nothing missed.'),
       'Done', home, false);
     misses.forEach(function (m) {
