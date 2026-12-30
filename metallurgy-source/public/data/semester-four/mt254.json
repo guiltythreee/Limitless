@@ -224,7 +224,7 @@
       },
       {
         "name": "Structure factor",
-        "expr": "F_{hkl}=Σ_j f_j exp[2πi(hx_j+ky_j+lz_j)]`; intensity contains `|F_{hkl}|²"
+        "expr": "`F_{hkl}=Σ_j f_j exp[2πi(hx_j+ky_j+lz_j)]`; intensity contains `|F_{hkl}|²`"
       }
     ],
     "memorise": [],

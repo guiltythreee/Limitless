@@ -460,7 +460,7 @@ li { margin: 0.22rem 0; }
   overflow-wrap: break-word;
 }
 @media (max-width: 640px) {
-  .prose { padding: 1.4rem 1.05rem 2rem; hyphens: auto; hyphenate-limit-chars: 7 3 3; }
+  .prose { padding: 1.4rem 1.05rem 2rem; }
 }
 .prose .aim {
   color: var(--soft);
@@ -663,6 +663,8 @@ li { margin: 0.22rem 0; }
   padding-bottom: 2px;
   text-align: center;
 }
+.fcard .fexpr.fexpr-text { color: var(--soft); text-align: left; line-height: 1.6; }
+.fcard .fexpr-text code { color: var(--goldhi); }
 .fcard .fvars {
   display: grid;
   grid-template-columns: max-content 1fr;

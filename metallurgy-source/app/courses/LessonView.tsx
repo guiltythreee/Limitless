@@ -72,14 +72,23 @@ export default function LessonView({ lesson }: { lesson: Lesson }) {
   );
 }
 
+/* Some relations are written as sentences, or as `code` parts joined by words. Typesetting those
+   as one equation runs the words together, so they are shown as text instead. */
+function isWritten(expr: string) {
+  if (expr.includes("`")) return true;
+  return !expr.includes("\\") && /[A-Za-z]{3,}[\s-]+[A-Za-z]{2,}/.test(expr);
+}
+
 /** Formula cards, as shown inside a lesson and on the course-wide formula sheet. */
 export function FormulaCards({ formulas }: { formulas: readonly Formula[] }) {
   return (
     <div className="formula-sheet">
       {formulas.map((f) => (
         <div className="fcard" key={f.name}>
-          <div className="fname">{f.name}</div>
-          <div className="fexpr"><Tex t={f.expr} display /></div>
+          <div className="fname" dangerouslySetInnerHTML={{ __html: mdInline(f.name) }} />
+          {isWritten(f.expr)
+            ? <div className="fexpr fexpr-text" dangerouslySetInnerHTML={{ __html: mdInline(f.expr) }} />
+            : <div className="fexpr"><Tex t={f.expr} display /></div>}
           {f.vars && f.vars.length > 0 && (
             <dl className="fvars">
               {f.vars.map((v) => {
