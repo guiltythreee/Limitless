@@ -7,6 +7,7 @@
     "/tools/math/assessment.js",
     "/tools/math/base.css",
     "/tools/math/daily.js",
+    "/tools/math/levels.js",
     "/tools/math/engine.js",
     "/tools/math/exercise-planner.js",
     "/tools/math/game.js",

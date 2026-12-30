@@ -1830,7 +1830,7 @@
     function check() {
       checkPlan = longPlan();
       if (!checkPlan) { onDone([], []); return; }
-      dailyHook = function (attempts) { onDone(attempts, weakSlots(attempts)); };
+      dailyHook = function (attempts) { onDone(attempts, weakSlots()); };
       runPlan(checkPlan);
     }
     renderRetentionReview();
@@ -1849,10 +1849,12 @@
       });
     }).filter(function (plan) { return plan && plan.slots.length; });
     if (!parts.length) return null;
-    var slots = [];
+    var slots = [], states = skillStates();
     parts.forEach(function (plan) {
       plan.slots.forEach(function (slot) {
-        slots.push(Object.assign({}, slot, { id: 'check-slot-' + (slots.length + 1), position: slots.length + 1 }));
+        var tierId = states[slot.skillId] ? states[slot.skillId].tier : slot.tierId;
+        slots.push(Object.assign({}, slot, { id: 'check-slot-' + (slots.length + 1), position: slots.length + 1,
+          tierId: tierId, difficultyBand: 'tier:' + tierId }));
       });
     });
     return Object.assign({}, parts[0], { id: 'math-check-' + Date.now().toString(36), sessionLength: slots.length, slots: slots });
@@ -1864,30 +1866,18 @@
       drill: { skills: [], weights: {}, kind: 'standard', before: {} }, adaptivePlan: plan });
   }
 
-  /* The skills to train next: ones you missed, and ones you got right but slowly.
-     Slow means the middle (median) correct answer took over 1.2 times the target time, so one pause does not count. Up to six skills;
-     two places are kept for slow ones so that misses cannot crowd them out. */
-  var SLOW_RATIO = 1.2;
-  function weakSlots(attempts) {
-    var bySkill = Object.create(null), allowance = (DIFFS[prefs.diff] || DIFFS.normal).target;
-    attempts.forEach(function (a, i) {
-      var slot = checkPlan.slots[i];
-      if (!slot) return;
-      var row = bySkill[slot.skillId] || (bySkill[slot.skillId] = { slot: slot, missed: 0, ratios: [], ratio: 0 });
-      if (a.result !== 'correct') { row.missed++; return; }
-      row.ratios.push(a.time / (a.target * allowance));
-      row.ratio = median(row.ratios);
-    });
-    var rows = Object.keys(bySkill).map(function (id) { return bySkill[id]; });
-    var missed = rows.filter(function (row) { return row.missed; })
-      .sort(function (x, y) { return y.missed - x.missed || y.ratio - x.ratio; });
-    var slow = rows.filter(function (row) { return !row.missed && row.ratio > SLOW_RATIO; })
-      .sort(function (x, y) { return y.ratio - x.ratio; });
-    var pick = missed.slice(0, 4).concat(slow.slice(0, 2));
-    pick = pick.concat(missed.slice(4), slow.slice(2)).slice(0, 6);
-    if (!pick.length) pick = rows.sort(function (x, y) { return y.ratio - x.ratio; }).slice(0, 3);
-    return pick.map(function (row) {
-      return Object.assign({}, row.slot, { why: row.missed ? 'missed' : (row.ratio > SLOW_RATIO ? 'slow' : 'slowest') });
+  /* each skill's level and recent form, from the saved history (see levels.js) */
+  function skillStates() {
+    return window.MathLevels.evaluate(load(KEY_ATT, []), E.TIERS.map(function (tier) { return tier.id; }), prefs.tier);
+  }
+
+  /* slots for the weak skills, each at that skill's own level. Today's answers are already saved. */
+  function weakSlots() {
+    return window.MathLevels.weakest(skillStates(), 6).map(function (weak) {
+      var base = checkPlan.slots.filter(function (slot) { return slot.skillId === weak.skillId; })[0] ||
+        Object.assign({}, checkPlan.slots[0], { excludeFamilyIds: [], excludeQuestionFingerprints: [] });
+      return Object.assign({}, base, { skillId: weak.skillId, tierId: weak.tier,
+        difficultyBand: 'tier:' + weak.tier, why: weak.why, level: weak.level + 1 });
     });
   }
 
@@ -1904,7 +1894,7 @@
   }
 
   window.MathGame = {
-    startSkillCheck: startSkillCheck, startTargeted: startTargeted, renderMenu: renderMenu,
+    startSkillCheck: startSkillCheck, startTargeted: startTargeted, skillStates: skillStates, renderMenu: renderMenu,
     show: show, state: function () { return MathRunState.state(); }, prefs: prefs, MODES: MODES, meta: meta,
     analyse: C.analyse, prescription: C.prescription, buildProfile: buildProfile, DIFFS: DIFFS,
     startRun: startRun, startAssessment:startAssessment, assessmentState:function(){return assessmentState;}, KEYS: S.KEYS, isMastered: isMastered, trickAssessmentValid: trickAssessmentValid

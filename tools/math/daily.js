@@ -46,7 +46,7 @@
   }
 
   function begin() {
-    session = { drill: todaysDrill(history().length), check: '', targeted: '', misses: [] };
+    session = { drill: todaysDrill(history().length), check: '', targeted: '', misses: [], before: G.skillStates() };
     document.body.classList.add('is-daily');
     G.startSkillCheck(afterCheck);
   }
@@ -63,7 +63,7 @@
   function skillNames(slots) {
     return slots.map(function (slot) {
       var skill = window.MathSkillTaxonomy.getSkill(slot.skillId);
-      return (skill ? skill.label : slot.skillId) + (slot.why ? ' (' + slot.why + ')' : '');
+      return (skill ? skill.label : slot.skillId) + (slot.why ? ' (' + slot.why + ', level ' + slot.level + ')' : '');
     }).join(', ');
   }
 
@@ -93,6 +93,17 @@
     Q.start(d.id, { seconds: d.seconds, count: d.count, onDone: report });
   }
 
+  /* "Division 3 → 4" for every skill whose level changed today */
+  function levelMoves() {
+    var after = G.skillStates();
+    return Object.keys(after).filter(function (id) {
+      return session.before[id] && session.before[id].level !== after[id].level;
+    }).map(function (id) {
+      var skill = window.MathSkillTaxonomy.getSkill(id);
+      return (skill ? skill.label : id) + ' ' + (session.before[id].level + 1) + ' → ' + (after[id].level + 1);
+    }).join(', ');
+  }
+
   function report(result) {
     var rows = history(), d = session.drill;
     var same = rows.filter(function (r) { return r.mode === d.id && r.seconds === d.seconds; });
@@ -105,6 +116,7 @@
     var misses = session.misses.concat(result.misses);
     screen('Training done', d.name + ': score ' + result.score,
       change + ' Skill check: ' + session.check + '.' + (session.targeted ? ' Targeted practice: ' + session.targeted + '.' : '') +
+      (levelMoves() ? ' Levels changed: ' + levelMoves() + '.' : '') +
       (misses.length ? ' Look over what you missed:' : ' Nothing missed.'),
       'Done', home, false);
     misses.forEach(function (m) {
