@@ -328,7 +328,13 @@ export const MODULES = [
     "title": "Symmetry",
     "level": 3,
     "stars": 2,
-    "learn": [],
+    "learn": [
+     [
+      "Symmetry, from zero",
+      "index.html?lesson=6#quant-interview-prep",
+      "Limitless lesson"
+     ]
+    ],
     "solve": [
      [
       "Drunk Passenger",
