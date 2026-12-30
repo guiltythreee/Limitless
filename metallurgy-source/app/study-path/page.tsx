@@ -41,7 +41,7 @@ const UNITS: StudyUnit[] = [
     resources: [
       { title: "Materials Science and Engineering", provider: "NPTEL · IIT Roorkee", format: "Video course", href: "https://nptel.ac.in/courses/113107078", coverage: "Crystal structures, Miller indices, defects, diffusion, phase diagrams, mechanical properties and strengthening." },
       { title: "Structure of Materials", provider: "NPTEL · IIT Kanpur", format: "Video course", href: "https://nptel.ac.in/courses/113104014", coverage: "45 lectures on crystal geometry, symmetry, lattices, defects, diffusion, phase diagrams and transformations." },
-      { title: "Defects in Crystalline Solids", provider: "NPTEL course archive", format: "Reference", href: "https://nptel.ac.in/courses?all=1&discipline=113", coverage: "Use the Metallurgy catalogue to locate the current Defects in Crystalline Solids offering; course availability can vary by term." },
+      { title: "Defects in Crystals", provider: "University of Kiel · Prof. Helmut Föll", format: "Reference", href: "https://www.tf.uni-kiel.de/matwis/amat/def_en/overview_main.html", coverage: "Open lecture text on point defects, dislocations, stacking faults, grain boundaries, defect interactions and experimental observation." },
     ],
     prerequisites: "Basic atomic structure, vectors and elementary mechanics.",
     lesson: {
@@ -167,7 +167,7 @@ const UNITS: StudyUnit[] = [
     ],
     resources: [
       { title: "Materials Science and Engineering", provider: "NPTEL · IIT Roorkee", format: "Video course", href: "https://nptel.ac.in/courses/113107078", coverage: "Mechanical properties, elastic/plastic deformation, engineering and true stress–strain, strengthening, fracture and fatigue." },
-      { title: "Mechanical Behaviour of Materials (Part I)", provider: "NPTEL · IISc Bangalore", format: "Video course", href: "https://nptel.ac.in/courses?all=1&discipline=113", coverage: "Find the course in the Metallurgy catalogue for deeper treatment of mechanical response; offerings may change." },
+      { title: "Mechanical Behaviour of Materials (Part I)", provider: "NPTEL · IIT Kanpur", format: "Video course", href: "https://nptel.ac.in/courses/113104104", coverage: "45 lectures on stress tensors, Mohr's circle, tensile testing, plasticity, dislocations, strength, fracture, fatigue and creep." },
     ],
     prerequisites: "Stress and strain, crystal defects, dislocation motion and elementary mechanics.",
     lesson: {
@@ -211,7 +211,6 @@ const UNITS: StudyUnit[] = [
     resources: [
       { title: "Principles of Extractive Metallurgy", provider: "NPTEL · IIT Kharagpur", format: "Video course", href: "https://nptel.ac.in/courses/113105441", coverage: "Mineral processing, extraction and refining taught through unit processes and flowsheet reasoning." },
       { title: "Ironmaking and Steelmaking", provider: "NPTEL · IIT Kharagpur", format: "Video course", href: "https://nptel.ac.in/courses/113105098", coverage: "60 archived lessons on ironmaking, steelmaking and process fundamentals." },
-      { title: "Materials and Energy Balance in Metallurgical Processes", provider: "NPTEL catalogue", format: "Reference", href: "https://nptel.ac.in/courses?all=1&discipline=113", coverage: "Find current materials/heat/energy-balance offerings for quantitative process calculations." },
     ],
     prerequisites: "Gibbs energy, reaction equilibrium, phase diagrams, heat/mass transfer and basic fluid mechanics.",
     lesson: {
@@ -256,7 +255,8 @@ const UNITS: StudyUnit[] = [
       { label: "ImageJ / Fiji learning resources", href: "https://imagej.github.io/learn/", kind: "external" }
     ],
     resources: [
-      { title: "Materials Science and Engineering", provider: "NPTEL · IIT Roorkee", format: "Video course", href: "https://nptel.ac.in/courses/113107078", coverage: "Optical microscopy, metallography, quantitative microstructure, X-ray diffraction and materials classes." },
+      { title: "Crystal Symmetry, X-Ray Diffraction and Physical Properties", provider: "NPTEL · IIT Kanpur", format: "Video course", href: "https://nptel.ac.in/courses/113104634", coverage: "Crystallographic symmetry, diffraction fundamentals and structure-property interpretation." },
+      { title: "Advanced Characterization Techniques", provider: "NPTEL · IIT Kanpur", format: "Lecture notes", href: "https://archive.nptel.ac.in/content/syllabus_pdf/113104004.pdf", coverage: "Syllabus and topic map for advanced diffraction, XPS/AES/SIMS, TEM/EBSD/AFM and spectroscopy." },
       { title: "Corrosion – Part I", provider: "NPTEL · IIT Kanpur", format: "Video course", href: "https://nptel.ac.in/courses/113104082", coverage: "Electrochemical thermodynamics and kinetics, corrosion forms, mixed-potential theory and protection." },
       { title: "Aqueous Corrosion and Its Control", provider: "NPTEL · IIT Bombay", format: "Video course", href: "https://nptel.ac.in/courses/113101098", coverage: "Electrochemical principles, metallurgical factors and industrial corrosion control." },
     ],
