@@ -507,7 +507,13 @@ export const MODULES = [
       "Ferguson, UCLA"
      ]
     ],
-    "solve": []
+    "solve": [
+     [
+      "Exercises in Ferguson's Game Theory (solutions included)",
+      "https://www.math.ucla.edu/~tom/Game_Theory/Contents.html",
+      "Ferguson, UCLA"
+     ]
+    ]
    }
   ]
  },
@@ -1314,20 +1320,6 @@ export const MODULES = [
       "Tit for Tat",
       "https://www.janestreet.com/puzzles/tit-for-tat-index/",
       "Jane Street · monthly puzzle"
-     ]
-    ]
-   },
-   {
-    "id": "other",
-    "title": "Other problems",
-    "level": 3,
-    "stars": 1,
-    "learn": [],
-    "solve": [
-     [
-      "Exercises in Ferguson's Game Theory (solutions included)",
-      "https://www.math.ucla.edu/~tom/Game_Theory/Contents.html",
-      "Ferguson, UCLA"
      ],
      [
       "Current monthly puzzle",

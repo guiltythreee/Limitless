@@ -295,7 +295,7 @@ body.quant-page :is(
 #quant-home [hidden] { display: none !important; }
 
 #quant-home { max-width: 46rem; margin: 0 auto; }
-#quant-today h1 { font-size: 1.8rem; margin: .2rem 0 .8rem; color: var(--text); text-shadow: none; letter-spacing: normal; }
+#quant-today h1 { font-size: 1.8rem; margin: .2rem 0 .8rem; color: var(--text); animation: none; text-shadow: none; letter-spacing: normal; }
 .quant-next { font-size: 1.15rem; }
 .quant-start, .quant-second { display: inline-block; padding: .65rem 1.1rem; border: 1px solid var(--gold); border-radius: .5rem; margin: 0 .5rem .5rem 0; text-decoration: none; }
 .quant-start { background: var(--gold); color: var(--panel); font-weight: 600; }

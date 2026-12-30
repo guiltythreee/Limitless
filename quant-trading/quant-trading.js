@@ -9,6 +9,7 @@ import { CHAPTERS } from "./library-manifest.mjs";
 import { groupQuantMathReferences } from "./math-links.mjs";
 import { PLAN_KEY, completedSteps, nextStep } from "./jane-street-plan.mjs";
 import { mountTopicList } from "./topic-list-view.js";
+import { TOPICS } from "./practice-list.mjs";
 const $ = (id) => document.getElementById(id);
 const nav = $("topic-navigation"), search = $("topic-search"), home = $("quant-home"), stageDetail = $("stage-detail"), detail = $("topic-detail");
 const sidebar = document.querySelector(".quant-sidebar"), shell = document.querySelector(".quant-shell");
@@ -270,6 +271,8 @@ function searchLibrary(query){
         if(lesson.title.toLowerCase().includes(term)) matches.push([topic.title+" · "+lesson.title,"?lesson="+index+"#"+topic.id]);
       });
     }
+    for(const topic of TOPICS) for(const [title,href,source] of [...topic.learn,...topic.solve])
+      if((topic.title+" "+title).toLowerCase().includes(term)&&!matches.some((match)=>match[1]===href)) matches.push([topic.title+" · "+title+" ("+source+")",href]);
     for(const chapter of CHAPTERS) if(chapter.title.toLowerCase().includes(term)) matches.push(["Textbook · "+chapter.title,"reader.html?doc="+chapter.path]);
   }
   list.replaceChildren(...matches.slice(0,30).map(([label,href])=>{
