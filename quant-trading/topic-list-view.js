@@ -6,15 +6,18 @@ const el = (tag, text, className) => { const node = document.createElement(tag);
 const remember = () => { try { window.sessionStorage.setItem("limitless.plan.active", "1"); } catch { /* the back button still works */ } };
 
 // `now` (optional) receives the current topic; `next` receives its name.
-export function mountTopicList(mount, { progress, count, now, next, plan = false }) {
-  let state = readProgress(storage), failed = !state.ok, shownTopic;
+// Other study sections pass their own modules and tick store; the defaults are the quant path.
+export function mountTopicList(mount, { progress, count, now, next, plan = false, modules: list = MODULES, store = { read: () => readProgress(storage), set: (id, on) => setTick(storage, id, on) } }) {
+  const core = list === MODULES ? CORE : list.filter((module) => !module.extra).flatMap((module) => module.topics);
+  const firstOpen = (done) => (list === MODULES ? currentTopic(done) : core.find((topic) => topicStatus(topic, done) !== "done") ?? null);
+  let state = store.read(), failed = !state.ok, shownTopic;
   const filters = { level: "all", stars: "all", status: "all" };
   const rows = [], modules = [], boxes = [], nowBoxes = [];
 
   function tick(id, label, registry) {
     const box = el("input"); box.type = "checkbox"; box.setAttribute("aria-label", label);
     box.addEventListener("change", () => {
-      if (!setTick(storage, id, box.checked)) failed = true;
+      if (!store.set(id, box.checked)) failed = true;
       reload();
     });
     registry.push({ box, id });
@@ -50,14 +53,14 @@ export function mountTopicList(mount, { progress, count, now, next, plan = false
     shownTopic = topic;
     nowBoxes.length = 0;
     if (!topic) { now.replaceChildren(el("p", "Every topic is finished. Keep doing timed sets until your interview.")); return; }
-    now.replaceChildren(el("h2", `Now: ${CORE.indexOf(topic) + 1}. ${topic.title}`), body(topic, nowBoxes));
+    now.replaceChildren(el("h2", `Now: ${core.indexOf(topic) + 1}. ${topic.title}`), body(topic, nowBoxes));
   }
   function refresh() {
     const { done, locked } = state;
-    const current = currentTopic(done);
-    const finished = CORE.filter((topic) => topicStatus(topic, done) === "done").length;
-    progress.max = CORE.length; progress.value = finished;
-    count.textContent = `${finished}/${CORE.length} topics finished${failed ? " · not saved: this browser is blocking storage" : ""}`;
+    const current = firstOpen(done);
+    const finished = core.filter((topic) => topicStatus(topic, done) === "done").length;
+    progress.max = core.length; progress.value = finished;
+    count.textContent = `${finished}/${core.length} topics finished${failed ? " · not saved: this browser is blocking storage" : ""}`;
     if (next) next.textContent = current ? `Now: ${current.title}` : "Every topic is finished.";
     drawNow(current);
     for (const { box, id } of [...boxes, ...nowBoxes]) { box.checked = done.has(id); box.disabled = locked.has(id); box.title = locked.has(id) ? "Recorded by the course itself" : ""; }
@@ -75,7 +78,7 @@ export function mountTopicList(mount, { progress, count, now, next, plan = false
       tally.textContent = `${module.topics.filter((topic) => topicStatus(topic, done) === "done").length}/${module.topics.length}`;
     }
   }
-  function reload() { state = readProgress(storage); refresh(); }
+  function reload() { state = store.read(); refresh(); }
   function select(label, name, options) {
     const wrap = el("label", label), box = el("select");
     for (const [value, text] of options) { const option = el("option", text); option.value = value; box.append(option); }
@@ -90,9 +93,9 @@ export function mountTopicList(mount, { progress, count, now, next, plan = false
     select("Importance", "stars", [["all", "All"], ["3", "★★★"], ["2", "★★☆"], ["1", "★☆☆"]]),
     select("Status", "status", [["all", "All"], ["new", "Not started"], ["started", "Started"], ["done", "Finished"]]),
   );
-  const open = currentTopic(state.done);
+  const open = firstOpen(state.done);
   let number = 0;
-  const sections = MODULES.map((module) => {
+  const sections = list.map((module) => {
     const section = el("details", undefined, "qt-module");
     section.open = module.topics.includes(open);
     const heading = el("summary"), tally = el("span");

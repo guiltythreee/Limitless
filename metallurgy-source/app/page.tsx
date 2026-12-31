@@ -127,6 +127,13 @@ export default function Landing() {
             ))}
           </div>
 
+          {/* a plain static page, so a normal anchor */}
+          <a href="/metallurgy/topics/index.html" className="semester-year semester-planner-link">
+            <span className="semester-year-number">★</span>
+            <span className="semester-year-copy"><strong>Topic list</strong><small>One topic at a time, best links first</small></span>
+            <span className="semester-year-arrow">→</span>
+          </a>
+
           <Link href="/study-path/" className="semester-year semester-planner-link">
             <span className="semester-year-number">M</span>
             <span className="semester-year-copy"><strong>Study path</strong><small>Core materials engineering sequence</small></span>
