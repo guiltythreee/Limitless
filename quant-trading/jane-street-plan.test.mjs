@@ -8,9 +8,9 @@ import { lessons } from "../probability-source/app/content/index.ts";
 const memory = (seed = {}) => ({ data: { ...seed }, getItem(k) { return k in this.data ? this.data[k] : null; }, setItem(k, v) { this.data[k] = String(v); } });
 
 // Nothing from the earlier plan is left off the path, and every link leads to something.
-const read = new Set(CORE.flatMap((topic) => topic.learn.map((entry) => entry[1])));
+const read = new Set(CORE.flatMap((topic) => [...topic.learn, ...(topic.backup ?? [])].map((entry) => entry[1])));
 for (const step of STEPS) assert.ok(read.has(step.href), `not on the path: ${step.title}`);
-for (const href of [...read, ...CORE.flatMap((topic) => topic.solve.map((entry) => entry[1]))]) {
+for (const href of [...read, ...CORE.flatMap((topic) => [...topic.solve, ...(topic.backup ?? [])].map((entry) => entry[1]))]) {
   let match;
   if ((match = href.match(/probability\/\?lesson=([\w-]+)/))) assert.ok(lessons.some((l) => l.id === match[1]), href);
   if ((match = href.match(/^index\.html\?lesson=(\d+)#([\w-]+)/))) assert.ok(QUANT_CURRICULUM[match[2]]?.lessons[Number(match[1])], href);
@@ -23,6 +23,11 @@ setTick(store, "t:" + CORE[0].id, true);
 assert.equal(currentTopic(readProgress(store).done).id, CORE[1].id, "finishing a topic moves to the next");
 for (const entry of CORE[1].learn) setTick(store, readId(entry), true);
 assert.equal(topicStatus(CORE[1], readProgress(store).done), "done");
+
+// Outside material comes first; reading the Limitless backup instead still finishes the reading.
+for (const topic of CORE) assert.ok((topic.backup ?? []).every((entry) => !entry[1].startsWith("https://")), topic.id);
+const withBackup = CORE.find((topic) => topic.id === "symmetry");
+assert.equal(topicStatus(withBackup, new Set([...withBackup.backup.map((e) => "r:" + e[1]), ...withBackup.solve.map(solveId)])), "done");
 
 // Earlier records still count.
 const counting = CORE.find((topic) => topic.id === "counting");

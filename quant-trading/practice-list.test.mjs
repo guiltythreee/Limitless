@@ -3,12 +3,12 @@ import { existsSync } from "node:fs";
 import { LEVELS, TOPICS, carryOver, problemId } from "./practice-list.mjs";
 
 assert.equal(new Set(TOPICS.map((topic) => topic.id)).size, TOPICS.length, "topic ids are unique");
-const problems = TOPICS.flatMap((topic) => topic.solve);
+const problems = TOPICS.flatMap((topic) => [...topic.solve, ...(topic.backup ?? []).filter((e) => e[1].startsWith("interview.html"))]);
 assert.equal(new Set(problems.map(problemId)).size, problems.length, "each problem is listed once");
 for (const topic of TOPICS) {
   assert.ok(topic.level >= 1 && topic.level <= LEVELS.length && topic.stars >= 1 && topic.stars <= 3, topic.id);
   assert.ok(topic.learn.length || topic.solve.length, topic.id);
-  for (const [title, href, source] of [...topic.learn, ...topic.solve]) {
+  for (const [title, href, source] of [...topic.learn, ...topic.solve, ...(topic.backup ?? [])]) {
     assert.ok(title && source, `${topic.id}: ${href}`);
     if (href.startsWith("https://")) continue;
     const path = href.split(/[?#]/)[0];

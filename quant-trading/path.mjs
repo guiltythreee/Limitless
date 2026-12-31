@@ -10,10 +10,14 @@ export const CORE = MODULES.filter((module) => !module.extra).flatMap((module) =
 export const readId = (entry) => "r:" + entry[1];
 export const solveId = (entry) => "p:" + entry[1];
 export const topicItems = (topic) => [...topic.learn.map(readId), ...topic.solve.map(solveId)];
+// Backup is Limitless's own material: optional, but reading it instead still counts.
+export const backupId = (entry) => (entry[1].startsWith("interview.html") ? solveId(entry) : readId(entry));
 export function topicStatus(topic, done) {
-  const items = topicItems(topic);
-  if (done.has("t:" + topic.id) || items.every((id) => done.has(id))) return "done";
-  return items.some((id) => done.has(id)) ? "started" : "new";
+  const has = (id) => done.has(id), backup = (topic.backup ?? []).map(backupId);
+  const read = topic.learn.map(readId), solve = topic.solve.map(solveId);
+  const readDone = read.every(has) || (backup.length > 0 && backup.every(has));
+  if (has("t:" + topic.id) || (readDone && solve.every(has))) return "done";
+  return [...read, ...solve, ...backup].some(has) ? "started" : "new";
 }
 export const currentTopic = (done) => CORE.find((topic) => topicStatus(topic, done) !== "done") ?? null;
 

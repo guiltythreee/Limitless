@@ -12,17 +12,19 @@ export const MODULES = [
     "stars": 3,
     "learn": [
      [
-      "A method for quant questions",
-      "index.html?lesson=0#quant-interview-prep",
-      "Limitless lesson"
-     ],
-     [
       "Trading interviews",
       "https://www.janestreet.com/trading-interviews/",
       "Jane Street"
      ]
     ],
-    "solve": []
+    "solve": [],
+    "backup": [
+     [
+      "A method for quant questions",
+      "index.html?lesson=0#quant-interview-prep",
+      "Limitless lesson"
+     ]
+    ]
    },
    {
     "id": "mental-maths",
@@ -31,12 +33,19 @@ export const MODULES = [
     "stars": 3,
     "learn": [
      [
+      "Arithmetic speed game",
+      "https://arithmetic.zetamac.com/",
+      "Zetamac"
+     ]
+    ],
+    "solve": [],
+    "backup": [
+     [
       "Mental maths trainer",
       "../tools/math/",
       "Limitless"
      ]
-    ],
-    "solve": []
+    ]
    }
   ]
  },
@@ -50,9 +59,14 @@ export const MODULES = [
     "stars": 3,
     "learn": [
      [
-      "Multiplication rule and permutations",
-      "../probability/?lesson=counting#study",
-      "Limitless lesson"
+      "Lecture 1: sample spaces and counting",
+      "https://www.youtube.com/watch?v=KbB0FjPg0mw",
+      "Harvard Stat 110 video"
+     ],
+     [
+      "Lecture 2: story proofs and counting",
+      "https://www.youtube.com/watch?v=FJd_1H3rZGg",
+      "Harvard Stat 110 video"
      ],
      [
       "Grinstead and Snell, chapter 3",
@@ -66,6 +80,13 @@ export const MODULES = [
       "https://brainstellar.com/puzzles/easy/11",
       "Brainstellar · easy"
      ]
+    ],
+    "backup": [
+     [
+      "Multiplication rule and permutations",
+      "../probability/?lesson=counting#study",
+      "Limitless lesson"
+     ]
     ]
    },
    {
@@ -74,6 +95,25 @@ export const MODULES = [
     "level": 2,
     "stars": 3,
     "learn": [
+     [
+      "Mathematics for Computer Science: counting units",
+      "https://ocw.mit.edu/courses/6-042j-mathematics-for-computer-science-spring-2015/",
+      "MIT OpenCourseWare"
+     ],
+     [
+      "Lecture 3: birthday problem, inclusion-exclusion",
+      "https://www.youtube.com/watch?v=LZ5Wergp_PA",
+      "Harvard Stat 110 video"
+     ]
+    ],
+    "solve": [
+     [
+      "Practice set 1: counting and story proofs",
+      "https://stat110.hsites.harvard.edu/sites/g/files/omnuum10111/files/stat110/files/strategic_practice_and_homework_1.pdf",
+      "Harvard Stat 110 · with solutions"
+     ]
+    ],
+    "backup": [
      [
       "Combinations and binomial coefficients",
       "../probability/?lesson=combinations#study",
@@ -89,13 +129,6 @@ export const MODULES = [
       "../probability/?lesson=advanced-counting#study",
       "Probability"
      ]
-    ],
-    "solve": [
-     [
-      "Practice set 1: counting and story proofs",
-      "https://stat110.hsites.harvard.edu/sites/g/files/omnuum10111/files/stat110/files/strategic_practice_and_homework_1.pdf",
-      "Harvard Stat 110 · with solutions"
-     ]
     ]
    }
   ]
@@ -109,6 +142,30 @@ export const MODULES = [
     "level": 1,
     "stars": 3,
     "learn": [
+     [
+      "Lecture 1: sample spaces and counting",
+      "https://www.youtube.com/watch?v=KbB0FjPg0mw",
+      "Harvard Stat 110 video"
+     ],
+     [
+      "Lecture 3: birthday problem, inclusion-exclusion",
+      "https://www.youtube.com/watch?v=LZ5Wergp_PA",
+      "Harvard Stat 110 video"
+     ],
+     [
+      "Introduction to Probability (free book)",
+      "https://probabilitybook.net",
+      "Blitzstein and Hwang"
+     ]
+    ],
+    "solve": [
+     [
+      "Daughter or Son",
+      "https://brainstellar.com/puzzles/easy/25",
+      "Brainstellar · easy"
+     ]
+    ],
+    "backup": [
      [
       "Sample spaces and events",
       "../probability/?lesson=sample-space#study",
@@ -124,13 +181,6 @@ export const MODULES = [
       "../probability/?lesson=probability-counting#study",
       "Probability"
      ]
-    ],
-    "solve": [
-     [
-      "Daughter or Son",
-      "https://brainstellar.com/puzzles/easy/25",
-      "Brainstellar · easy"
-     ]
     ]
    },
    {
@@ -140,9 +190,14 @@ export const MODULES = [
     "stars": 3,
     "learn": [
      [
-      "Conditional probability",
-      "../probability/?lesson=conditional#study",
-      "Limitless lesson"
+      "Lecture 4: independence, conditional probability, Bayes",
+      "https://www.youtube.com/watch?v=P7NE4WF8j-Q",
+      "Harvard Stat 110 video"
+     ],
+     [
+      "Lecture 6: Monty Hall, Simpson's paradox",
+      "https://www.youtube.com/watch?v=fDcjhAKuhqQ",
+      "Harvard Stat 110 video"
      ],
      [
       "Grinstead and Snell, chapter 4",
@@ -161,6 +216,13 @@ export const MODULES = [
       "https://stat110.hsites.harvard.edu/sites/g/files/omnuum10111/files/stat110/files/strategic_practice_and_homework_2.pdf",
       "Harvard Stat 110 · with solutions"
      ]
+    ],
+    "backup": [
+     [
+      "Conditional probability",
+      "../probability/?lesson=conditional#study",
+      "Limitless lesson"
+     ]
     ]
    },
    {
@@ -170,9 +232,9 @@ export const MODULES = [
     "stars": 2,
     "learn": [
      [
-      "Independence",
-      "../probability/?lesson=conditional-independence#study",
-      "Limitless lesson"
+      "Lecture 5: total probability, conditional independence",
+      "https://www.youtube.com/watch?v=JzDvVgNDxo8",
+      "Harvard Stat 110 video"
      ]
     ],
     "solve": [
@@ -180,6 +242,13 @@ export const MODULES = [
       "UnBiased Coin",
       "https://brainstellar.com/puzzles/easy/19",
       "Brainstellar · easy"
+     ]
+    ],
+    "backup": [
+     [
+      "Independence",
+      "../probability/?lesson=conditional-independence#study",
+      "Limitless lesson"
      ]
     ]
    },
@@ -189,6 +258,25 @@ export const MODULES = [
     "level": 2,
     "stars": 3,
     "learn": [
+     [
+      "Lecture 4: independence, conditional probability, Bayes",
+      "https://www.youtube.com/watch?v=P7NE4WF8j-Q",
+      "Harvard Stat 110 video"
+     ],
+     [
+      "Lecture 5: total probability, conditional independence",
+      "https://www.youtube.com/watch?v=JzDvVgNDxo8",
+      "Harvard Stat 110 video"
+     ]
+    ],
+    "solve": [
+     [
+      "Guess the Toss",
+      "https://brainstellar.com/puzzles/medium/108",
+      "Brainstellar · medium"
+     ]
+    ],
+    "backup": [
      [
       "Total probability",
       "../probability/?lesson=total-probability#study",
@@ -204,13 +292,6 @@ export const MODULES = [
       "index.html?lesson=1#quant-interview-prep",
       "Interview practice"
      ]
-    ],
-    "solve": [
-     [
-      "Guess the Toss",
-      "https://brainstellar.com/puzzles/medium/108",
-      "Brainstellar · medium"
-     ]
     ]
    }
   ]
@@ -225,9 +306,14 @@ export const MODULES = [
     "stars": 3,
     "learn": [
      [
-      "Random variables and expectation",
-      "../probability/?lesson=random-variables#study",
-      "Limitless lesson"
+      "Lecture 8: random variables and their distributions",
+      "https://www.youtube.com/watch?v=k2BB0p8byGA",
+      "Harvard Stat 110 video"
+     ],
+     [
+      "Lecture 9: expected value, linearity, symmetry",
+      "https://www.youtube.com/watch?v=LX2q356N2rU",
+      "Harvard Stat 110 video"
      ],
      [
       "Grinstead and Snell, chapter 6",
@@ -251,6 +337,13 @@ export const MODULES = [
       "https://brainstellar.com/puzzles/easy/24",
       "Brainstellar · easy"
      ]
+    ],
+    "backup": [
+     [
+      "Random variables and expectation",
+      "../probability/?lesson=random-variables#study",
+      "Limitless lesson"
+     ]
     ]
    },
    {
@@ -259,6 +352,25 @@ export const MODULES = [
     "level": 3,
     "stars": 3,
     "learn": [
+     [
+      "Lecture 9: expected value, linearity, symmetry",
+      "https://www.youtube.com/watch?v=LX2q356N2rU",
+      "Harvard Stat 110 video"
+     ],
+     [
+      "Lecture 10: linearity, St. Petersburg paradox",
+      "https://www.youtube.com/watch?v=P1fSFvhPf7Q",
+      "Harvard Stat 110 video"
+     ]
+    ],
+    "solve": [
+     [
+      "Practice set 4: expectation and indicators",
+      "https://stat110.hsites.harvard.edu/sites/g/files/omnuum10111/files/stat110/files/strategic_practice_and_homework_4.pdf",
+      "Harvard Stat 110 · with solutions"
+     ]
+    ],
+    "backup": [
      [
       "Indicators, expectation and variance",
       "../probability/?lesson=expectation-variance#study",
@@ -269,13 +381,6 @@ export const MODULES = [
       "../probability/?lesson=occupancy-coupon#study",
       "Probability"
      ]
-    ],
-    "solve": [
-     [
-      "Practice set 4: expectation and indicators",
-      "https://stat110.hsites.harvard.edu/sites/g/files/omnuum10111/files/stat110/files/strategic_practice_and_homework_4.pdf",
-      "Harvard Stat 110 · with solutions"
-     ]
     ]
    },
    {
@@ -285,9 +390,14 @@ export const MODULES = [
     "stars": 2,
     "learn": [
      [
-      "Discrete distributions",
-      "../probability/?lesson=discrete-distributions#study",
-      "Probability"
+      "Lecture 11: Poisson distribution",
+      "https://www.youtube.com/watch?v=TD1N4hxqMzY",
+      "Harvard Stat 110 video"
+     ],
+     [
+      "Lecture 12: continuous variables and variance",
+      "https://www.youtube.com/watch?v=Tci---bVs60",
+      "Harvard Stat 110 video"
      ]
     ],
     "solve": [
@@ -301,6 +411,13 @@ export const MODULES = [
       "interview.html?problem=heads-variance",
       "Limitless"
      ]
+    ],
+    "backup": [
+     [
+      "Discrete distributions",
+      "../probability/?lesson=discrete-distributions#study",
+      "Probability"
+     ]
     ]
    },
    {
@@ -310,9 +427,9 @@ export const MODULES = [
     "stars": 3,
     "learn": [
      [
-      "Conditional expectation",
-      "../probability/?lesson=conditional-expectation#study",
-      "Probability"
+      "Lecture 27: conditional expectation",
+      "https://www.youtube.com/watch?v=gjBvCiRt8QA",
+      "Harvard Stat 110 video"
      ]
     ],
     "solve": [
@@ -320,6 +437,13 @@ export const MODULES = [
       "A die, then coins",
       "interview.html?problem=die-then-coins",
       "Limitless"
+     ]
+    ],
+    "backup": [
+     [
+      "Conditional expectation",
+      "../probability/?lesson=conditional-expectation#study",
+      "Probability"
      ]
     ]
    },
@@ -330,9 +454,9 @@ export const MODULES = [
     "stars": 2,
     "learn": [
      [
-      "Symmetry, from zero",
-      "index.html?lesson=6#quant-interview-prep",
-      "Limitless lesson"
+      "Lecture 9: expected value, linearity, symmetry",
+      "https://www.youtube.com/watch?v=LX2q356N2rU",
+      "Harvard Stat 110 video"
      ]
     ],
     "solve": [
@@ -351,6 +475,13 @@ export const MODULES = [
       "https://brainstellar.com/puzzles/easy/12",
       "Brainstellar · easy"
      ]
+    ],
+    "backup": [
+     [
+      "Symmetry, from zero",
+      "index.html?lesson=6#quant-interview-prep",
+      "Limitless lesson"
+     ]
     ]
    },
    {
@@ -360,9 +491,9 @@ export const MODULES = [
     "stars": 3,
     "learn": [
      [
-      "Random walks and hitting problems",
-      "../probability/?lesson=gamblers-ruin#study",
-      "Limitless lesson"
+      "Lecture 7: gambler's ruin and first-step analysis",
+      "https://www.youtube.com/watch?v=PNrqCdslGi4",
+      "Harvard Stat 110 video"
      ]
     ],
     "solve": [
@@ -381,6 +512,13 @@ export const MODULES = [
       "https://brainstellar.com/puzzles/medium/103",
       "Brainstellar · medium"
      ]
+    ],
+    "backup": [
+     [
+      "Random walks and hitting problems",
+      "../probability/?lesson=gamblers-ruin#study",
+      "Limitless lesson"
+     ]
     ]
    },
    {
@@ -393,7 +531,16 @@ export const MODULES = [
       "Optimal Stopping, chapters 1 and 2",
       "https://www.math.ucla.edu/~tom/Stopping/Contents.html",
       "Ferguson, UCLA"
-     ],
+     ]
+    ],
+    "solve": [
+     [
+      "Second Chance",
+      "https://brainstellar.com/puzzles/medium/114",
+      "Brainstellar · medium"
+     ]
+    ],
+    "backup": [
      [
       "Interview drill: expected value and risk",
       "index.html?lesson=2#quant-interview-prep",
@@ -403,13 +550,6 @@ export const MODULES = [
       "Decisions and utility",
       "../game-theory/#topic-decisions-and-utility",
       "Game theory"
-     ]
-    ],
-    "solve": [
-     [
-      "Second Chance",
-      "https://brainstellar.com/puzzles/medium/114",
-      "Brainstellar · medium"
      ]
     ]
    }
@@ -425,19 +565,14 @@ export const MODULES = [
     "stars": 2,
     "learn": [
      [
-      "Random walks and gambler's ruin",
-      "index.html?lesson=0#stochastic-processes",
-      "Limitless lesson"
+      "Lecture 7: gambler's ruin and first-step analysis",
+      "https://www.youtube.com/watch?v=PNrqCdslGi4",
+      "Harvard Stat 110 video"
      ],
      [
       "Grinstead and Snell, chapter 12",
       "https://math.dartmouth.edu/~prob/prob/prob.pdf",
       "Free book"
-     ],
-     [
-      "Martingales and stopping times",
-      "index.html?lesson=2#stochastic-processes",
-      "Stochastic processes"
      ]
     ],
     "solve": [
@@ -456,6 +591,18 @@ export const MODULES = [
       "https://brainstellar.com/puzzles/hard/215",
       "Brainstellar · hard"
      ]
+    ],
+    "backup": [
+     [
+      "Random walks and gambler's ruin",
+      "index.html?lesson=0#stochastic-processes",
+      "Limitless lesson"
+     ],
+     [
+      "Martingales and stopping times",
+      "index.html?lesson=2#stochastic-processes",
+      "Stochastic processes"
+     ]
     ]
    },
    {
@@ -465,9 +612,14 @@ export const MODULES = [
     "stars": 2,
     "learn": [
      [
-      "Markov chains",
-      "index.html?lesson=1#stochastic-processes",
-      "Limitless lesson"
+      "Lecture 31: Markov chains",
+      "https://www.youtube.com/watch?v=8AJPs3gvNlY",
+      "Harvard Stat 110 video"
+     ],
+     [
+      "Lecture 32: Markov chains, continued",
+      "https://www.youtube.com/watch?v=aBGOyZv2pZE",
+      "Harvard Stat 110 video"
      ],
      [
       "Grinstead and Snell, chapter 11",
@@ -480,6 +632,13 @@ export const MODULES = [
       "One Hundred Solved Exercises in Stochastic Processes",
       "https://www.stat.berkeley.edu/~aldous/150/takis_exercises.pdf",
       "Konstantopoulos, hosted at Berkeley"
+     ]
+    ],
+    "backup": [
+     [
+      "Markov chains",
+      "index.html?lesson=1#stochastic-processes",
+      "Limitless lesson"
      ],
      [
       "Long-run sunny days",
@@ -500,14 +659,14 @@ export const MODULES = [
     "stars": 1,
     "learn": [
      [
-      "Continuous random variables",
-      "../probability/?lesson=continuous-rv#study",
-      "Limitless lesson"
+      "Lecture 16: exponential distribution",
+      "https://www.youtube.com/watch?v=bM6nFDjvEns",
+      "Harvard Stat 110 video"
      ],
      [
-      "Joint distributions and covariance",
-      "../probability/?lesson=joint-distributions#study",
-      "Probability"
+      "Lecture 19: joint and conditional distributions",
+      "https://www.youtube.com/watch?v=J70dP_AECzQ",
+      "Harvard Stat 110 video"
      ]
     ],
     "solve": [
@@ -530,6 +689,18 @@ export const MODULES = [
       "Enclosing The Center",
       "https://brainstellar.com/puzzles/hard/211",
       "Brainstellar · hard"
+     ]
+    ],
+    "backup": [
+     [
+      "Continuous random variables",
+      "../probability/?lesson=continuous-rv#study",
+      "Limitless lesson"
+     ],
+     [
+      "Joint distributions and covariance",
+      "../probability/?lesson=joint-distributions#study",
+      "Probability"
      ],
      [
       "Two uniforms, small sum",
@@ -545,9 +716,9 @@ export const MODULES = [
     "stars": 2,
     "learn": [
      [
-      "Order statistics",
-      "../probability/?lesson=order-statistics#study",
-      "Limitless lesson"
+      "Lecture 25: order statistics, conditional expectation",
+      "https://www.youtube.com/watch?v=2LR5JYbhyjg",
+      "Harvard Stat 110 video"
      ]
     ],
     "solve": [
@@ -555,6 +726,13 @@ export const MODULES = [
       "Practice set 9: order statistics, conditional expectation",
       "https://stat110.hsites.harvard.edu/sites/g/files/omnuum10111/files/stat110/files/strategic_practice_and_homework_9.pdf",
       "Harvard Stat 110 · with solutions"
+     ]
+    ],
+    "backup": [
+     [
+      "Order statistics",
+      "../probability/?lesson=order-statistics#study",
+      "Limitless lesson"
      ]
     ]
    }
@@ -570,6 +748,25 @@ export const MODULES = [
     "stars": 3,
     "learn": [
      [
+      "Probability and markets guide",
+      "https://www.janestreet.com/probability-markets/",
+      "Jane Street"
+     ]
+    ],
+    "solve": [
+     [
+      "Figgie, Jane Street's trading game",
+      "https://www.figgie.com/",
+      "Jane Street"
+     ],
+     [
+      "Trade or Tighten (free to start, needs sign-up)",
+      "https://traderprep.org/exercises/trade-or-tighten",
+      "TraderPrep"
+     ]
+    ],
+    "backup": [
+     [
       "Quotes, spread and edge",
       "index.html?lesson=0#market-making",
       "Limitless lesson"
@@ -579,13 +776,6 @@ export const MODULES = [
       "index.html?lesson=1#market-making",
       "Limitless lesson"
      ],
-     [
-      "Probability and markets guide",
-      "https://www.janestreet.com/probability-markets/",
-      "Jane Street"
-     ]
-    ],
-    "solve": [
      [
       "Profit from one sale",
       "interview.html?problem=quote-profit",
@@ -605,6 +795,20 @@ export const MODULES = [
     "stars": 3,
     "learn": [
      [
+      "Lectures 23 and 24: asymmetric information, winner's curse",
+      "https://oyc.yale.edu/economics/econ-159",
+      "Yale, Ben Polak"
+     ]
+    ],
+    "solve": [
+     [
+      "Single Bid",
+      "https://brainstellar.com/puzzles/medium/1004",
+      "Brainstellar · medium"
+     ]
+    ],
+    "backup": [
+     [
       "A trade is information",
       "index.html?lesson=2#market-making",
       "Limitless lesson"
@@ -618,13 +822,6 @@ export const MODULES = [
       "Incomplete information",
       "../game-theory/#topic-incomplete-information-and-adverse-selection",
       "Game theory"
-     ]
-    ],
-    "solve": [
-     [
-      "Single Bid",
-      "https://brainstellar.com/puzzles/medium/1004",
-      "Brainstellar · medium"
      ]
     ]
    },
@@ -652,6 +849,13 @@ export const MODULES = [
     ],
     "solve": [
      [
+      "Market-making games (free account for some)",
+      "https://marketmakinggames.com/",
+      "Trading Interview"
+     ]
+    ],
+    "backup": [
+     [
       "Risk of a position",
       "interview.html?problem=long-risk",
       "Limitless"
@@ -670,11 +874,6 @@ export const MODULES = [
     "stars": 2,
     "learn": [
      [
-      "Discrete Kelly",
-      "index.html?lesson=0#position-sizing-kelly",
-      "Limitless lesson"
-     ],
-     [
       "The Kelly Criterion",
       "https://crypto.stanford.edu/~blynn/pr/kelly.html",
       "Ben Lynn, Stanford"
@@ -686,6 +885,13 @@ export const MODULES = [
       "interview.html?problem=kelly-odds",
       "Limitless"
      ]
+    ],
+    "backup": [
+     [
+      "Discrete Kelly",
+      "index.html?lesson=0#position-sizing-kelly",
+      "Limitless lesson"
+     ]
     ]
    },
    {
@@ -695,14 +901,28 @@ export const MODULES = [
     "stars": 2,
     "learn": [
      [
-      "Game theory course",
-      "../game-theory/",
-      "Limitless"
+      "Lectures 1 to 10: strategies, Nash equilibrium, mixed strategies",
+      "https://oyc.yale.edu/economics/econ-159",
+      "Yale, Ben Polak"
      ],
      [
       "Game Theory, parts I to III",
       "https://www.math.ucla.edu/~tom/Game_Theory/Contents.html",
       "Ferguson, UCLA"
+     ]
+    ],
+    "solve": [
+     [
+      "Exercises in Ferguson's Game Theory (solutions included)",
+      "https://www.math.ucla.edu/~tom/Game_Theory/Contents.html",
+      "Ferguson, UCLA"
+     ]
+    ],
+    "backup": [
+     [
+      "Game theory course",
+      "../game-theory/",
+      "Limitless"
      ],
      [
       "Mixed strategies",
@@ -713,13 +933,6 @@ export const MODULES = [
       "Auctions and the winner's curse",
       "../game-theory/#topic-auctions-and-winners-curse",
       "Game theory"
-     ]
-    ],
-    "solve": [
-     [
-      "Exercises in Ferguson's Game Theory (solutions included)",
-      "https://www.math.ucla.edu/~tom/Game_Theory/Contents.html",
-      "Ferguson, UCLA"
      ],
      [
       "Unequal matching pennies",
@@ -740,6 +953,20 @@ export const MODULES = [
     "stars": 3,
     "learn": [
      [
+      "Street-Fighting Mathematics (course and free book)",
+      "https://ocw.mit.edu/courses/18-098-street-fighting-mathematics-january-iap-2008/",
+      "MIT OpenCourseWare"
+     ]
+    ],
+    "solve": [
+     [
+      "Fermi problems",
+      "https://sense-sensibility-science.berkeley.edu/topic/15",
+      "Sense and Sensibility and Science, Berkeley"
+     ]
+    ],
+    "backup": [
+     [
       "Breaking an estimate into parts",
       "../guesstimation/#topic-decomposition",
       "Guesstimation"
@@ -753,13 +980,6 @@ export const MODULES = [
       "Estimating under uncertainty",
       "../guesstimation/#topic-estimation-under-uncertainty",
       "Guesstimation"
-     ]
-    ],
-    "solve": [
-     [
-      "Fermi problems",
-      "https://sense-sensibility-science.berkeley.edu/topic/15",
-      "Sense and Sensibility and Science, Berkeley"
      ],
      [
       "Market sizing practice",
@@ -780,6 +1000,20 @@ export const MODULES = [
     "stars": 1,
     "learn": [
      [
+      "Learn Python",
+      "https://www.kaggle.com/learn/python",
+      "Kaggle"
+     ]
+    ],
+    "solve": [
+     [
+      "Coding practice",
+      "../codeforces-red/",
+      "Limitless"
+     ]
+    ],
+    "backup": [
+     [
       "Python as a research tool",
       "index.html?lesson=0#python",
       "Python"
@@ -799,13 +1033,6 @@ export const MODULES = [
       "index.html?lesson=4#quant-interview-prep",
       "Interview practice"
      ]
-    ],
-    "solve": [
-     [
-      "Coding practice",
-      "../codeforces-red/",
-      "Limitless"
-     ]
     ]
    },
    {
@@ -814,6 +1041,14 @@ export const MODULES = [
     "level": 3,
     "stars": 2,
     "learn": [
+     [
+      "OpenIntro Statistics (free book)",
+      "https://www.openintro.org/book/os/",
+      "OpenIntro"
+     ]
+    ],
+    "solve": [],
+    "backup": [
      [
       "Estimation and sampling uncertainty",
       "index.html?lesson=1#statistics",
@@ -834,8 +1069,7 @@ export const MODULES = [
       "index.html?lesson=4#statistics",
       "Statistics"
      ]
-    ],
-    "solve": []
+    ]
    }
   ]
  },
