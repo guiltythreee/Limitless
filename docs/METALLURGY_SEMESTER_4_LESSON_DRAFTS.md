@@ -136,13 +136,13 @@ Intermediate phases are distinct from terminal solid solutions. Intermetallic co
 
 At fixed temperature and pressure, the stable equilibrium state is the state that minimises total Gibbs free energy subject to the overall composition constraint. If a homogeneous liquid has higher Gibbs energy than a mixture of solid and liquid at the same overall composition, the mixture is thermodynamically favoured.
 
-For two phases to coexist in equilibrium, the chemical potential of each component must be equal between the phases. For component A, for example, `μ_A^α = μ_A^β`. This equality is the thermodynamic meaning behind a tie line and the common-tangent construction on Gibbs-energy curves. The phase diagram is a map of stable phase assemblages as temperature and composition vary; it is not a map of transformation rates.
+For two phases to coexist in equilibrium, the chemical potential of each component must be equal between the phases. For component A, for example, $\mu _A^\alpha = \mu _A^\beta$. This equality is the thermodynamic meaning behind a tie line and the common-tangent construction on Gibbs-energy curves. The phase diagram is a map of stable phase assemblages as temperature and composition vary; it is not a map of transformation rates.
 
 ### 1.3 Gibbs phase rule
 
-For a non-reacting system, the Gibbs phase rule is `F = C − P + 2`, where `F` is degrees of freedom, `C` is number of components and `P` is number of phases. If pressure is fixed, the condensed phase rule is often written `F = C − P + 1`. This reduction is appropriate for most condensed alloy diagrams because pressure effects are negligible and pressure is effectively fixed.
+For a non-reacting system, the Gibbs phase rule is $F = C - P + 2$, where $F$ is degrees of freedom, $C$ is number of components and $P$ is number of phases. If pressure is fixed, the condensed phase rule is often written $F = C - P + 1$. This reduction is appropriate for most condensed alloy diagrams because pressure effects are negligible and pressure is effectively fixed.
 
-For a binary system at fixed pressure, one phase gives `F = 2`: temperature and composition can vary independently. Two phases give `F = 1`: once temperature is chosen within the two-phase field, the compositions of the coexisting phases are fixed by the tie-line endpoints, while the overall phase amounts can vary. At an invariant three-phase equilibrium, `F = 0`: the temperature and phase compositions are fixed at the invariant point.
+For a binary system at fixed pressure, one phase gives $F = 2$: temperature and composition can vary independently. Two phases give $F = 1$: once temperature is chosen within the two-phase field, the compositions of the coexisting phases are fixed by the tie-line endpoints, while the overall phase amounts can vary. At an invariant three-phase equilibrium, $F = 0$: the temperature and phase compositions are fixed at the invariant point.
 
 ### 1.4 What a phase diagram can and cannot tell you
 
@@ -152,52 +152,52 @@ A cast alloy may show coring because solid-state diffusion is too slow to homoge
 
 ### Formula sheet
 
-- General phase rule: `F = C − P + 2`.
-- Fixed-pressure condensed phase rule: `F = C − P + 1`.
-- Atomic-size mismatch screening: `δ_r=|r_A-r_B|/r_A×100%` (state the chosen solvent radius `r_A`).
+- General phase rule: $F = C - P + 2$.
+- Fixed-pressure condensed phase rule: $F = C - P + 1$.
+- Atomic-size mismatch screening: $\delta _r=\frac{|r_A-r_B|}{r_A}\times 100\%$ (state the chosen solvent radius $r_A$).
 - Hume–Rothery rules are empirical solid-solubility guidelines, not sufficient conditions.
-- Binary lever rule in `α + L`: `f_α = (C_L − C_0)/(C_L − C_α)`; `f_L = (C_0 − C_α)/(C_L − C_α)`.
+- Binary lever rule in $\alpha + L$: $f_\alpha = \frac{C_L - C_0}{C_L - C_\alpha }$; $f_L = \frac{C_0 - C_\alpha }{C_L - C_\alpha }$.
 
 ### Worked example 1 — Degrees of freedom
 
 **Problem.** Find the degrees of freedom for (a) one phase in a binary alloy at fixed pressure, (b) two phases in a binary alloy at fixed pressure, and (c) three phases in a binary alloy at fixed pressure.
 
-**Solution.** Use `F = C − P + 1`, with `C = 2`.
+**Solution.** Use $F = C - P + 1$, with $C = 2$.
 
-- (a) `F = 2 − 1 + 1 = 2`.
-- (b) `F = 2 − 2 + 1 = 1`.
-- (c) `F = 2 − 3 + 1 = 0`.
+- (a) $F = 2 - 1 + 1 = 2$.
+- (b) $F = 2 - 2 + 1 = 1$.
+- (c) $F = 2 - 3 + 1 = 0$.
 
 The three-phase equilibrium is invariant at fixed pressure: no intensive variable can be changed independently while maintaining all three phases in equilibrium.
 
 ### Worked example 2 — Lever rule in a binary two-phase field
 
-**Problem.** At a selected temperature, an alloy of overall composition `C₀ = 40 wt% B` lies in an `α + L` field. The tie-line endpoints are `C_α = 20 wt% B` and `C_L = 60 wt% B`. Find the mass fractions of α and liquid.
+**Problem.** At a selected temperature, an alloy of overall composition $C_0 = 40\,\mathrm{wt\%}\,\mathrm{B}$ lies in an $\alpha + L$ field. The tie-line endpoints are $C_\alpha = 20\,\mathrm{wt\%}\,\mathrm{B}$ and $C_L = 60\,\mathrm{wt\%}\,\mathrm{B}$. Find the mass fractions of α and liquid.
 
 **Solution.**
 
-`f_α = (C_L − C₀)/(C_L − C_α) = (60 − 40)/(60 − 20) = 0.50`.
+$f_\alpha = \frac{C_L - C_0}{C_L - C_\alpha } = \frac{60 - 40}{60 - 20} = 0.50$.
 
-`f_L = (C₀ − C_α)/(C_L − C_α) = (40 − 20)/(60 − 20) = 0.50`.
+$f_L = \frac{C_0 - C_\alpha }{C_L - C_\alpha } = \frac{40 - 20}{60 - 20} = 0.50$.
 
 The fractions sum to unity. On a 100 kg basis, the equilibrium mixture contains 50 kg α and 50 kg liquid.
 
 ### Solved practice
 
 1. **A pure metal has one phase. Find F at fixed pressure.**  
-   `C = 1, P = 1`; therefore `F = 1 − 1 + 1 = 1`.
+   $C = 1, P = 1$; therefore $F = 1 - 1 + 1 = 1$.
 
 2. **A binary alloy has two phases at fixed pressure. Find F.**  
-   `F = 2 − 2 + 1 = 1`.
+   $F = 2 - 2 + 1 = 1$.
 
 3. **A binary alloy has three phases at fixed pressure. Find F.**  
-   `F = 2 − 3 + 1 = 0`; it is invariant.
+   $F = 2 - 3 + 1 = 0$; it is invariant.
 
 4. **Explain why 15 wt% B is not necessarily 15 at.% B.**  
    Weight fraction depends on component masses; atomic fraction depends on number of atoms. Convert using atomic masses before changing basis.
 
-5. **For `C₀=30`, `C_α=10`, and `C_L=50 wt% B`, find `f_α`.**  
-   `f_α=(50−30)/(50−10)=0.50`.
+5. **For $C_0=30$, $C_\alpha =10$, and $C_L=50\,\mathrm{wt\%}\,\mathrm{B}$, find $f_\alpha$.**  
+   $f_\alpha =\frac{50-30}{50-10}=0.50$.
 
 6. **State one prediction a phase diagram cannot make by itself.**  
    It cannot determine transformation time or final grain morphology; those require kinetic and microstructural information.

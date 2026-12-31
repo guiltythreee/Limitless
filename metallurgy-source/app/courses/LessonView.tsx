@@ -75,7 +75,7 @@ export default function LessonView({ lesson }: { lesson: Lesson }) {
 /* Some relations are written as sentences, or as `code` parts joined by words. Typesetting those
    as one equation runs the words together, so they are shown as text instead. */
 function isWritten(expr: string) {
-  if (expr.includes("`")) return true;
+  if (expr.includes("`") || expr.includes("$")) return true;
   return !expr.includes("\\") && /[A-Za-z]{3,}[\s-]+[A-Za-z]{2,}/.test(expr);
 }
 

@@ -53,7 +53,7 @@ function parseTranche(markdown) {
           const name = colon > 0 ? raw.slice(0, colon).trim() : "Relation " + (formulas.length + 1);
           const exprRaw = (colon > 0 ? raw.slice(colon + 1) : raw).trim();
           // unwrap only a single code span; "`a`; then `b`" must keep its backticks
-          const expr = /^`[^`]*`$/.test(exprRaw) ? exprRaw.slice(1, -1) : exprRaw;
+          const expr = /^(`[^`]*`|\$[^$]*\$)$/.test(exprRaw) ? exprRaw.slice(1, -1) : exprRaw;
           if (expr) formulas.push({ name, expr });
         }
       }

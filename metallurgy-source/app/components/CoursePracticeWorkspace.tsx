@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { mdToHtml } from "../lib/md";
+import { mdInline, mdToHtml } from "../lib/md";
 
 export type CoursePracticeItem = {
   id: string;
@@ -165,7 +165,7 @@ export default function CoursePracticeWorkspace({
           <section className={"course-mcq-feedback " + (selectedIndex === current.correctIndex ? "is-correct" : "is-incorrect")} aria-live="polite">
             <h3>{selectedIndex === current.correctIndex ? "Correct" : "Not quite"}</h3>
             {selectedIndex !== current.correctIndex ? (
-              <p><strong>Correct answer:</strong> {current.options[current.correctIndex]}</p>
+              <p><strong>Correct answer:</strong> <span dangerouslySetInnerHTML={{ __html: mdInline(current.options[current.correctIndex]) }} /></p>
             ) : null}
             <h4>Explanation</h4>
             <div dangerouslySetInnerHTML={{ __html: mdToHtml(current.solution) }} />

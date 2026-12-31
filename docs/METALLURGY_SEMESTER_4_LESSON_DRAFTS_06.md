@@ -141,37 +141,37 @@ A calculation should not be presented as experimental proof. Databases may diffe
 
 ### Formula sheet
 
-- Fixed-pressure phase rule: `F=C-P+1`.
-- Lever rule in a two-phase field: `f_α=(C_β-C₀)/(C_β-C_α)`.
-- Overall composition balance: `C₀=Σ_i f_i C_i`.
+- Fixed-pressure phase rule: $F=C-P+1$.
+- Lever rule in a two-phase field: $f_\alpha =\frac{C_\beta -C_0}{C_\beta -C_\alpha }$.
+- Overall composition balance: $C_0=\sum _i f_i C_i$.
 - Thermal arrest: a temperature-time feature associated with latent heat or a transformation.
 - CALPHAD: Gibbs-energy-based thermodynamic assessment and equilibrium calculation.
 - Phase-diagram validation: compare calculations with experimental thermal, diffraction, microscopy and composition evidence.
 
 ### Worked example 1 — Primary silicon fraction in a hypereutectic Al–Si alloy
 
-**Problem.** For an illustrative binary Al–Si diagram, take eutectic composition `C_e=12.6 wt% Si`, primary silicon composition `C_{Si}=100 wt% Si`, and an alloy composition `C₀=18.0 wt% Si`. Estimate the primary silicon fraction immediately before the eutectic reaction.
+**Problem.** For an illustrative binary Al–Si diagram, take eutectic composition $C_e=12.6\,\mathrm{wt\%}\,\mathrm{Si}$, primary silicon composition $C_{\mathrm{Si}}=100\,\mathrm{wt\%}\,\mathrm{Si}$, and an alloy composition $C_0=18.0\,\mathrm{wt\%}\,\mathrm{Si}$. Estimate the primary silicon fraction immediately before the eutectic reaction.
 
 **Solution.**
 
-The alloy is hypereutectic because `C₀>C_e`. Just above the eutectic temperature, the phases are liquid and primary silicon. The lever rule gives
-`f_{Si,primary}=(C₀-C_e)/(C_{Si}-C_e)`.
+The alloy is hypereutectic because $C_0>C_e$. Just above the eutectic temperature, the phases are liquid and primary silicon. The lever rule gives
+$f_{\mathrm{Si},\text{primary}}=\frac{C_0-C_e}{C_{\mathrm{Si}}-C_e}$.
 
-`f_{Si,primary}=(18.0-12.6)/(100-12.6)=5.4/87.4=0.0618`.
+$f_{\mathrm{Si},\text{primary}}=\frac{18.0-12.6}{100-12.6}=\frac{5.4}{87.4}=0.0618$.
 
-The primary silicon fraction is approximately `6.18 wt%`. The remaining liquid fraction is approximately `93.82 wt%` and becomes the eutectic microconstituent under the equilibrium assumption.
+The primary silicon fraction is approximately $6.18\,\mathrm{wt\%}$. The remaining liquid fraction is approximately $93.82\,\mathrm{wt\%}$ and becomes the eutectic microconstituent under the equilibrium assumption.
 
 ### Worked example 2 — Check a binary lever-rule balance
 
-**Problem.** In a two-phase field, an alloy has `C₀=40 wt% B`; phase compositions are `C_α=20 wt% B` and `C_β=80 wt% B`. Verify the lever-rule fractions using the composition balance.
+**Problem.** In a two-phase field, an alloy has $C_0=40\,\mathrm{wt\%}\,\mathrm{B}$; phase compositions are $C_\alpha =20\,\mathrm{wt\%}\,\mathrm{B}$ and $C_\beta =80\,\mathrm{wt\%}\,\mathrm{B}$. Verify the lever-rule fractions using the composition balance.
 
 **Solution.**
 
-`f_α=(80-40)/(80-20)=0.667`; `f_β=0.333`.
+$f_\alpha =\frac{80-40}{80-20}=0.667$; $f_\beta =0.333$.
 
 Reconstruct the bulk composition:
-`C_{calc}=0.667(20)+0.333(80)`
-`≈13.34+26.64=39.98 wt% B≈40 wt% B`.
+$C_{\text{calc}}=0.667(20)+0.333(80)$
+$\approx 13.34+26.64=39.98\,\mathrm{wt\%}\,\mathrm{B}\approx 40\,\mathrm{wt\%}\,\mathrm{B}$.
 
 The small difference is rounding. The reconstructed composition confirms the mass balance.
 
