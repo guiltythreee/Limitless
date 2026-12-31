@@ -3,7 +3,8 @@
   "html": {
     "defaultCategory": "Limitless",
     "excludePaths": [
-      "tools/typing/bookkeys-legacy.html"
+      "tools/typing/bookkeys-legacy.html",
+      "metallurgy-source/public/topics/index.html"
     ],
     "categoryRules": [
       {

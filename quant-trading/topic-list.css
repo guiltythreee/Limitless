@@ -29,3 +29,4 @@
 #progress { width: 100%; }
 .qt-backup { margin-top: .6rem; font-size: .9rem; }
 .qt-backup > summary { cursor: pointer; color: var(--muted); }
+.qt-module > summary span:last-child { white-space: nowrap; }
