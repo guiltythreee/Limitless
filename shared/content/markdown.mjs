@@ -85,8 +85,7 @@ export function createMarkdown({ texToHtml, basePath = "" }) {
           // Local course figures. External image URLs and arbitrary paths are deliberately not rendered.
           const image = t.match(/^!\[([^\]]*)\]\((\/data\/[a-z0-9-]+\/figures\/[a-z0-9._/-]+\.(?:svg|png|jpe?g|webp))\)$/i);
           if (image && !image[2].split("/").includes("..")) {
-              const basePath = basePath;
-              const src = escAttr(basePath + image[2]);
+              const src = escAttr((typeof basePath === "function" ? basePath() : basePath) + image[2]);
               const alt = escAttr(image[1]);
               out.push(`<figure class="md-figure"><img src="${src}" alt="${alt}" loading="lazy" decoding="async"><figcaption>${alt}</figcaption></figure>`);
               i++;
