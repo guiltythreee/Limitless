@@ -16,59 +16,84 @@ const T = {
   thermo: course("Thermodynamics of Materials (lecture notes)", "https://ocw.mit.edu/courses/3-020-thermodynamics-of-materials-spring-2021/lists/lecture-notes/", "MIT OpenCourseWare"),
   kinetics: nptel("Thermodynamics and Kinetics of Materials (course)", "https://onlinecourses.nptel.ac.in/noc23_mm48/preview"),
   physmet: nptel("Principles of Physical Metallurgy (course outline)", "https://archive.nptel.ac.in/content/syllabus_pdf/113105023.pdf"),
+  nonferrousCourse: nptel("Non-ferrous Extractive Metallurgy (course)", "https://nptel.ac.in/courses/113105021"),
   polymer: nptel("Science and Technology of Polymers (course)", "https://nptel.ac.in/courses/113105028"),
   strength: nptel("Strength of Materials (course)", "https://nptel.ac.in/courses/112107146"),
 };
 
-// [title, difficulty 1-5, weight 1-3, outside reading]
+// [title, difficulty 1-5, weight 1-3, outside reading, id number]
+// Semester 4 follows the department's course plans and the 2024 and 2025 question papers:
+// weight 3 = must do (asked in both years, or a large part of an end-semester paper).
+// An id number is permanent because ticks are saved against it; new topics take the next one.
 const COURSES = [
   ["Semester 4 · MT251 Transport Phenomena", "mt251", "/metallurgy/semester-four/mt251/", [
-    ["Fluxes and conservation balances", 3, 3, [T.transport]],
-    ["Momentum transport and laminar flow", 4, 3, [T.transport]],
-    ["Friction losses and packed beds", 4, 2, [T.transport]],
-    ["Heat transport", 3, 3, [T.transport, tlp("thermal_electrical", "Thermal and electrical conductivity")]],
-    ["Mass transport and diffusion", 3, 3, [T.transport, tlp("diffusion", "Diffusion")]],
-    ["Coupled transport in casting", 4, 2, [tlp("casting", "Casting"), T.transport]],
+    ["Fluids, Newton's law of viscosity and fluxes", 3, 2, [T.transport], 1],
+    ["Laminar flow: films, pipes and spheres", 4, 3, [T.transport], 2],
+    ["Friction factor, packed beds and fluidized beds", 4, 3, [T.transport], 3],
+    ["Bernoulli's equation: Pitot tubes, ladles and pumps", 3, 3, [T.transport], 7],
+    ["Compressible flow, nozzles and vacuum pumps", 4, 3, [T.transport], 8],
+    ["Steady heat conduction and critical insulation thickness", 3, 3, [T.transport, tlp("thermal_electrical", "Thermal and electrical conductivity")], 4],
+    ["Unsteady conduction: lumped, semi-infinite and finite difference", 4, 3, [T.transport], 9],
+    ["Convection and heat exchangers", 4, 3, [T.transport], 10],
+    ["Radiation, view factors and shields", 4, 3, [T.transport], 11],
+    ["Solidification heat transfer and Chvorinov's rule", 4, 3, [tlp("casting", "Casting"), T.transport], 6],
+    ["Dimensionless numbers and similarity criteria", 3, 3, [T.transport], 12],
+    ["Diffusion: steady and unsteady (Fick's laws)", 3, 3, [T.transport, tlp("diffusion", "Diffusion")], 5],
+    ["Mass transfer coefficients and their models", 4, 3, [T.transport], 13],
   ]],
   ["Semester 4 · MT252 Phase Diagrams", "mt252", "/metallurgy/semester-four/mt252/", [
-    ["Phase rule and equilibrium", 2, 3, [tlp("phase-diagrams", "Phase diagrams and solidification"), T.phase]],
-    ["Isomorphous systems and the lever rule", 2, 3, [tlp("phase-diagrams", "Phase diagrams and solidification"), tlp("solid-solutions", "Solid solutions")]],
-    ["Invariant reactions and microstructure", 3, 3, [T.phase, tlp("phase-diagrams", "Phase diagrams and solidification")]],
-    ["Non-equilibrium solidification", 4, 3, [tlp("solidification_alloys", "Solidification of alloys")]],
-    ["Ternary phase diagrams", 4, 2, [tlp("phase3_diagrams", "Ternary phase diagrams")]],
-    ["Engineering alloy systems", 3, 2, [tlp("steel", "Production and recycling of steel"), T.phase]],
+    ["Solid solutions, Hume-Rothery rules and ordering", 2, 3, [tlp("solid-solutions", "Solid solutions"), T.phase], 7],
+    ["Phase rule, equilibrium and one-component diagrams", 2, 3, [tlp("phase-diagrams", "Phase diagrams and solidification"), T.phase], 1],
+    ["Isomorphous systems, lever rule and cooling curves", 2, 3, [tlp("phase-diagrams", "Phase diagrams and solidification"), tlp("solid-solutions", "Solid solutions")], 2],
+    ["Eutectic systems: freezing, microstructure and modification", 3, 3, [tlp("phase-diagrams", "Phase diagrams and solidification"), T.phase], 8],
+    ["Peritectic, monotectic and eutectoid reactions", 3, 3, [T.phase, tlp("phase-diagrams", "Phase diagrams and solidification")], 3],
+    ["Non-equilibrium solidification and coring", 4, 2, [tlp("solidification_alloys", "Solidification of alloys")], 4],
+    ["Ternary diagrams: Gibbs triangle, tie triangles and freezing", 4, 3, [tlp("phase3_diagrams", "Ternary phase diagrams")], 5],
+    ["Ternary isothermal sections and liquidus projections", 4, 3, [tlp("phase3_diagrams", "Ternary phase diagrams")], 9],
+    ["Ternary four-phase (invariant) reactions", 5, 2, [tlp("phase3_diagrams", "Ternary phase diagrams")], 10],
+    ["Iron-carbon and other engineering alloys", 3, 2, [tlp("steel", "Production and recycling of steel"), T.phase], 6],
   ]],
   ["Semester 4 · MT253 Extractive Metallurgy", "mt253", "/metallurgy/semester-four/mt253/", [
-    ["Ores, routes and material balances", 2, 3, [T.extract]],
-    ["Size reduction and beneficiation", 2, 2, [T.extract]],
-    ["Roasting, calcination and smelting", 3, 3, [T.extract, tlp("ellingham_diagrams", "Ellingham diagrams")]],
-    ["Aluminium and copper extraction", 3, 3, [T.nonferrous, T.extract]],
-    ["Hydrometallurgy and electrowinning", 3, 3, [tlp("pourbaix", "Nernst equation and Pourbaix diagrams"), T.extract]],
-    ["Nickel and sustainable flowsheets", 3, 2, [T.nonferrous, tlp("recycling-metals", "Recycling of metals")]],
+    ["Ores, routes and charge calculations", 2, 3, [T.extract], 1],
+    ["Size reduction and beneficiation", 2, 2, [T.extract], 2],
+    ["Roasting, smelting, converting and predominance diagrams", 3, 3, [T.extract, tlp("ellingham_diagrams", "Ellingham diagrams")], 3],
+    ["Leaching, electrowinning and molten salt electrolysis", 3, 3, [tlp("pourbaix", "Nernst equation and Pourbaix diagrams"), T.extract], 5],
+    ["Aluminium and copper extraction", 3, 3, [T.nonferrousCourse, T.extract], 4],
+    ["Magnesium extraction", 3, 3, [T.nonferrousCourse, T.nonferrous], 7],
+    ["Lead and zinc extraction, including the ISP furnace", 3, 3, [T.nonferrousCourse, T.nonferrous], 8],
+    ["Refining of crude metals", 3, 3, [T.nonferrousCourse, T.extract], 9],
+    ["Nickel, energy use and sustainable flowsheets", 3, 3, [T.nonferrous, tlp("recycling-metals", "Recycling of metals")], 6],
   ]],
   ["Semester 4 · MT254 XRD and Electron Microscopy", "mt254", "/metallurgy/semester-four/mt254/", [
-    ["Lattice planes and reciprocal space", 3, 3, [tlp("miller_indices", "Lattice planes and Miller indices"), tlp("reciprocal_lattice", "Reciprocal space")]],
-    ["X-rays, Bragg law and powder geometry", 3, 3, [tlp("xray-diffraction-2", "X-ray diffraction techniques"), T.character]],
-    ["Indexing and lattice parameters", 4, 3, [tlp("xray-diffraction-2", "X-ray diffraction techniques"), T.character]],
-    ["Peak broadening, texture and stress", 4, 2, [tlp("crystallographic_texture", "Crystallographic texture"), T.character]],
-    ["Scanning electron microscopy", 3, 3, [T.character]],
-    ["Transmission electron microscopy", 5, 3, [tlp("tem", "Transmission electron microscopy"), tlp("diffraction-patterns", "Indexing electron diffraction patterns")]],
+    ["X-ray production, spectra, absorption and filters", 3, 3, [tlp("xray-diffraction-2", "X-ray diffraction techniques"), T.character], 7],
+    ["Lattice planes, d-spacing and reciprocal space", 3, 3, [tlp("miller_indices", "Lattice planes and Miller indices"), tlp("reciprocal_lattice", "Reciprocal space")], 1],
+    ["Bragg's law and powder diffraction", 3, 3, [tlp("xray-diffraction-2", "X-ray diffraction techniques"), T.character], 2],
+    ["Structure factor and peak intensity", 4, 3, [tlp("xray-diffraction-2", "X-ray diffraction techniques"), T.character], 8],
+    ["Indexing patterns and lattice parameters", 4, 3, [tlp("xray-diffraction-2", "X-ray diffraction techniques"), T.character], 3],
+    ["Peak broadening, grain size, texture and stress", 4, 3, [tlp("crystallographic_texture", "Crystallographic texture"), T.character], 4],
+    ["Identifying phases and measuring how much of each", 3, 3, [T.character], 9],
+    ["Scanning electron microscopy", 3, 3, [T.character], 5],
+    ["Transmission electron microscopy", 5, 2, [tlp("tem", "Transmission electron microscopy"), tlp("diffraction-patterns", "Indexing electron diffraction patterns")], 6],
   ]],
   ["Semester 4 · MT255 Instrumental Analysis", "mt255", "/metallurgy/semester-four/mt255/", [
-    ["Calibration and measurement quality", 2, 3, [T.techniques]],
-    ["Thermal analysis: TGA, DTA, DSC", 3, 3, [T.techniques]],
-    ["IR and UV-visible spectroscopy", 3, 2, [tlp("spectroscopy", "Spectroscopy"), T.techniques]],
-    ["Atomic absorption spectroscopy", 2, 2, [T.techniques]],
-    ["Surface analysis: XPS, AFM, STM", 3, 2, [tlp("afm", "Atomic force microscopy"), T.techniques]],
-    ["Choosing a method and uncertainty", 3, 2, [T.techniques]],
+    ["Thermal analysis: TGA and DSC", 3, 3, [T.techniques], 2],
+    ["FTIR and UV-visible spectroscopy", 3, 3, [tlp("spectroscopy", "Spectroscopy"), T.techniques], 3],
+    ["Dynamic mechanical analysis (DMA)", 3, 3, [course("Dynamic mechanical analysis", "https://chem.libretexts.org/Bookshelves/Analytical_Chemistry/Physical_Methods_in_Chemistry_and_Nano_Science_(Barron)/02%3A_Physical_and_Thermal_Analysis/2.10%3A_Dynamic_Mechanical_Analysis", "LibreTexts"), course("Basics of DMA", "https://wiki.anton-paar.com/en/basics-of-dynamic-mechanical-analysis-dma/", "Anton Paar")], 7],
+    ["Surface analysis: AFM, STM and XPS", 3, 3, [tlp("afm", "Atomic force microscopy"), T.techniques], 5],
+    ["Polymer blends and proteins: combining TGA, DSC and FTIR", 4, 3, [T.techniques, T.polymer], 8],
+    ["Calibration and measurement quality", 2, 1, [T.techniques], 1],
+    ["Atomic absorption spectroscopy", 2, 1, [T.techniques], 4],
+    ["Choosing a method and uncertainty", 3, 1, [T.techniques], 6],
   ]],
   ["Semester 4 · MT256 Measurements and Control", "mt256", "/metallurgy/semester-four/mt256/", [
-    ["Measurement chains and uncertainty", 2, 3, [T.mechMeasure]],
-    ["Pressure and flow", 3, 2, [T.mechMeasure]],
-    ["Temperature and strain", 3, 3, [T.mechMeasure]],
-    ["Force, torque and load cells", 3, 2, [T.mechMeasure, T.instrument]],
-    ["Feedback control", 4, 3, [T.control]],
-    ["Instrumentation and control loops", 4, 2, [T.control, T.instrument]],
+    ["Accuracy, precision, calibration and statistics", 2, 3, [T.mechMeasure], 1],
+    ["Time response of instruments and time constant", 3, 2, [T.mechMeasure, T.instrument], 7],
+    ["Pressure gauges (Bourdon, McLeod) and flow", 3, 3, [T.mechMeasure], 2],
+    ["Temperature (thermocouple, pyrometer) and strain", 3, 3, [T.mechMeasure], 3],
+    ["Force, torque and load cells", 3, 2, [T.mechMeasure, T.instrument], 4],
+    ["Feedback control: open loop, closed loop, ON-OFF and proportional", 4, 3, [T.control], 5],
+    ["Instrumentation and control loops", 4, 1, [T.control, T.instrument], 6],
+    ["Mechanical and electrical analogies", 3, 2, [T.control, T.instrument], 8],
   ]],
   ["Semester 3 · MT201 Thermodynamics", "mt201", "/metallurgy/mt201/", [
     ["Systems, temperature and the first law", 2, 3, [T.thermo]],
@@ -107,10 +132,17 @@ const COURSES = [
   ]],
 ];
 
+// Topics with a matching lesson on the Limitless course page (#code-number).
+const LESSONS = { mt251: 6, mt252: 6, mt253: 6, mt254: 6, mt255: 6, mt256: 6 };
+
 export const MODULES = COURSES.map(([title, code, href, topics]) => ({
   title,
-  topics: topics.map(([name, level, stars, learn], index) => ({
-    id: `${code}-${index + 1}`, title: name, level, stars, learn, solve: [],
-    backup: [[`${code.toUpperCase()} on Limitless: ${name}`, `${href}#${code}-${index + 1}`, "Limitless"]],
-  })),
+  topics: topics.map(([name, level, stars, learn, number], index) => {
+    const n = number ?? index + 1;
+    return {
+      id: `${code}-${n}`, title: name, level, stars, learn, solve: [],
+      must: code in LESSONS && stars === 3,
+      backup: n <= (LESSONS[code] ?? Infinity) ? [[`${code.toUpperCase()} on Limitless: ${name}`, `${href}#${code}-${n}`, "Limitless"]] : undefined,
+    };
+  }),
 }));
