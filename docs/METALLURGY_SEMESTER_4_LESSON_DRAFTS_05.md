@@ -143,7 +143,7 @@ A carburising process is limited by carbon transfer from a gas to a steel surfac
 ### 5.1 A ternary composition is a point in a triangle
 
 A ternary system has three components, conventionally labelled A, B and C. At fixed pressure, a composition can be represented by a point inside an equilateral composition triangle. The three component fractions sum to one:
-`x_A+x_B+x_C=1`.
+$x_A+x_B+x_C=1$.
 Each vertex represents 100% of one component; each side represents a binary subsystem where the opposite component is zero. Read the axis direction carefully: parallel lines to one side represent a constant fraction of the component at the opposite vertex.
 
 A ternary diagram may show an isothermal section, a vertical section, a liquidus projection or a set of phase fields. These are different views of a three-dimensional composition–temperature space. A tie line is used in a two-phase field; a tie triangle connects the equilibrium compositions of three coexisting phases in a three-phase field.
@@ -151,20 +151,20 @@ A ternary diagram may show an isothermal section, a vertical section, a liquidus
 ### 5.2 Phase rule and invariant equilibria in ternary systems
 
 For a condensed ternary system at fixed pressure, the Gibbs phase rule is
-`F=C-P+1=4-P`.
+$F=C-P+1=4-P$.
 A single phase has three degrees of freedom; two phases have two; three phases have one. Four phases coexist invariantly at fixed pressure and therefore have zero degrees of freedom. This is the ternary analogue of the binary phase-rule reasoning, with one additional component.
 
 A ternary isothermal section fixes temperature and displays phase fields and tie lines/triangles at that temperature. A vertical section fixes a composition path and varies temperature. An isopleth is a vertical section along a specified composition path, commonly a fixed ratio of two components while the third component and temperature vary. A liquidus projection maps the temperature at which liquid first begins to solidify across the composition triangle. Do not treat a liquidus projection as a complete set of phase fractions: it indicates primary crystallisation fields and invariant features, while detailed phase fractions require suitable sections and tie relationships.
 
-Ternary invariant reactions involve four coexisting phases at fixed pressure because `F=4-P`; when `P=4`, `F=0`. A ternary eutectic can be written `L → α+β+γ`, while a ternary peritectic may involve liquid and two solids forming a different solid assemblage. The exact reaction and invariant temperature/compositions must be read from the assessed diagram; do not infer them from a liquidus projection alone. A reaction path through a ternary system can cross binary boundary reactions as well as genuinely ternary invariant reactions.
+Ternary invariant reactions involve four coexisting phases at fixed pressure because $F=4-P$; when $P=4$, $F=0$. A ternary eutectic can be written $L \to \alpha +\beta +\gamma$, while a ternary peritectic may involve liquid and two solids forming a different solid assemblage. The exact reaction and invariant temperature/compositions must be read from the assessed diagram; do not infer them from a liquidus projection alone. A reaction path through a ternary system can cross binary boundary reactions as well as genuinely ternary invariant reactions.
 
 ### 5.3 Tie triangles and phase-fraction calculation
 
 In a three-phase field, the bulk composition lies inside a tie triangle whose vertices are the equilibrium compositions of the three phases. The phase fractions are found by solving three component mass balances plus the condition that fractions sum to one. In geometric terms, each fraction is proportional to the area of the subtriangle opposite the corresponding phase vertex. The algebraic mass-balance method is safer when numerical coordinates are supplied.
 
 For phases α, β and γ:
-`x_{A,0}=f_αx_{A,α}+f_βx_{A,β}+f_γx_{A,γ}`,
-with equivalent balances for B and C and `f_α+f_β+f_γ=1`. The fractions are mass or mole fractions according to the composition basis of the diagram. Never combine mass-percent coordinates with mole fractions in one balance.
+$x_{A,0}=f_\alpha x_{A,\alpha }+f_\beta x_{A,\beta }+f_\gamma x_{A,\gamma }$,
+with equivalent balances for B and C and $f_\alpha +f_\beta +f_\gamma =1$. The fractions are mass or mole fractions according to the composition basis of the diagram. Never combine mass-percent coordinates with mole fractions in one balance.
 
 ### 5.4 Reading ternary diagrams for alloy design
 
@@ -174,14 +174,14 @@ Commercial alloys often contain more than three elements. A ternary diagram is t
 
 ### Formula sheet
 
-- Ternary composition: `x_A+x_B+x_C=1`.
-- Fixed-pressure ternary phase rule: `F=4-P`.
-- Three-phase balances: `x_{i,0}=Σ_j f_jx_{i,j}` for each component `i`.
-- Phase-fraction closure: `Σ_j f_j=1`.
+- Ternary composition: $x_A+x_B+x_C=1$.
+- Fixed-pressure ternary phase rule: $F=4-P$.
+- Three-phase balances: $x_{i,0}=\sum _j f_jx_{i,j}$ for each component $i$.
+- Phase-fraction closure: $\sum _j f_j=1$.
 - Tie-triangle geometry: each phase fraction is the opposite subtriangle area divided by the tie-triangle area (on a consistent composition plot).
 - Liquidus projection: identifies primary solidification fields; it is not by itself a complete phase-fraction map.
 - Isopleth: vertical section along a specified composition path, often with a fixed ratio of two components.
-- Ternary invariant: four phases coexist at fixed pressure (`F=4-P=0`); e.g. `L→α+β+γ` for a ternary eutectic.
+- Ternary invariant: four phases coexist at fixed pressure ($F=4-P=0$); e.g. $L\to \alpha +\beta +\gamma$ for a ternary eutectic.
 
 ### Worked example 1 — Solve phase fractions in a ternary tie triangle
 
@@ -189,15 +189,15 @@ Commercial alloys often contain more than three elements. A ternary diagram is t
 
 **Solution.**
 
-Let the fractions be `f_α`, `f_β` and `f_γ`. They sum to one. The A and B balances are:
-`0.80f_α+0.10f_β+0.10f_γ=0.30`,
-`0.10f_α+0.80f_β+0.10f_γ=0.30`.
+Let the fractions be $f_\alpha$, $f_\beta$ and $f_\gamma$. They sum to one. The A and B balances are:
+$0.80f_\alpha +0.10f_\beta +0.10f_\gamma =0.30$,
+$0.10f_\alpha +0.80f_\beta +0.10f_\gamma =0.30$.
 
-Subtracting gives `f_α=f_β=x`. Using `f_γ=1-2x` in the A balance:
-`0.80x+0.10x+0.10(1-2x)=0.30`,
-`0.70x=0.20`, so `x=0.2857`.
+Subtracting gives $f_\alpha =f_\beta =x$. Using $f_\gamma =1-2x$ in the A balance:
+$0.80x+0.10x+0.10(1-2x)=0.30$,
+$0.70x=0.20$, so $x=0.2857$.
 
-Therefore `f_α=0.2857`, `f_β=0.2857`, and `f_γ=0.4286`. The C balance gives `0.10(0.2857+0.2857)+0.80(0.4286)=0.4000`, confirming the result.
+Therefore $f_\alpha =0.2857$, $f_\beta =0.2857$, and $f_\gamma =0.4286$. The C balance gives $0.10(0.2857+0.2857)+0.80(0.4286)=0.4000$, confirming the result.
 
 ### Worked example 2 — Degrees of freedom in a ternary equilibrium
 
@@ -205,17 +205,17 @@ Therefore `f_α=0.2857`, `f_β=0.2857`, and `f_γ=0.4286`. The C balance gives `
 
 **Solution.**
 
-`F=C-P+1=3-3+1=1`.
+$F=C-P+1=3-3+1=1$.
 
 One independent intensive variable remains. If temperature is fixed by the selected isothermal section, the remaining equilibrium compositions are constrained by the phase relations represented in that section.
 
 ### Solved practice
 
 1. **A ternary alloy contains 25 mol% A and 35 mol% B. Find mol% C.**  
-   `x_C=100-25-35=40 mol%`.
+   $x_C=100-25-35=40\,\mathrm{mol\%}$.
 
-2. **How many components and phases give `F=1` for a fixed-pressure ternary system?**  
-   With `C=3`, `F=4-P=1`, so `P=3` phases.
+2. **How many components and phases give $F=1$ for a fixed-pressure ternary system?**  
+   With $C=3$, $F=4-P=1$, so $P=3$ phases.
 
 3. **What does a point on the AB side of a ternary composition triangle represent?**  
    A composition with zero C; it belongs to the binary AB subsystem.

@@ -137,6 +137,14 @@ This checkpoint records an intermediate state. The production publication addend
 
 ---
 
+# Current work — 31 December 2026 (one content format and search)
+
+Branch `feat/content-format` (includes #1696). Goal: theory, practice, exercises and tests in all study sections use Markdown with LaTeX maths, with search.
+
+Done: converter shared at `shared/content/markdown.mjs`; MT252 maths in LaTeX; Pagefind search for MT252 (`metallurgy-source/scripts/build-search-index.mjs`).
+Remaining, one PR each: MT251, MT253-MT256; other Metallurgy courses; Linear Algebra, Logical Reasoning, Probability (`app/lib/rich.tsx`); Statistics; Calculus, Combinatorics, Guesstimation; other sections not yet surveyed.
+Not verified: Cloudflare production; no independent review.
+
 # Current work — 30 December 2026 (Maths Trainer levels and lessons)
 
 Branch `feat/math-levels` (includes #1690): each skill has its own level that moves automatically (`levels.js`), weak spots come from saved history, every screening skill has a worked method (`teaching-content.js`), and up to three short lessons run before targeted practice. Checked: Playwright 5/5 locally; lesson test checks every worked equation; maths Node tests pass except the pre-existing closure test. Not merged, not verified on Cloudflare, no independent review.
@@ -4134,3 +4142,7 @@ Branch `claude/probability-chapter-1`. All 15 sequence 09 lessons gained an open
 - PR #1394 is superseded and remains Draft only as historical source. Its unique Guesstimation/Game Theory work is in #1436; do not merge the stale branch. The correctness handoff is preserved in `docs/MATHEMATICS_CORRECTNESS_HANDOFF_2026-12-24.md`.
 - Passing CI is not independent academic certification. A separate subject-matter review/cold-solving pass remains outstanding.
 - Remaining Mathematics work: Logical Reasoning and Combinatorics coverage gaps, plus Guesstimation method-evidence gaps. Keep these separate from the completed scoring/Jensen corrections.
+
+# Current work — 30 December 2026 (academic content typography)
+
+Branch `feat/academic-content-typography-20261230`, based on main `13ef687249725174c6b3b6ed2238f57134bd6e76`. Added mandatory `docs/ACADEMIC_CONTENT_TYPOGRAPHY_STANDARD.md` and linked it from `AGENTS.md`, `docs/GUIDELINES.md`, and the visual-development guidance. The shared Studies reading token now uses a system serif stack while UI chrome remains sans-serif; Metallurgy's existing `.prose` lesson reader receives a scoped serif-reading treatment, with its blue engineering identity and existing KaTeX renderer preserved. No hosted font or new dependency. This is a typography/content-layer change, not a blanket reskin. PR/CI and rendered two-theme/mobile review remain pending; no merge or deployment has been performed.

@@ -198,12 +198,12 @@ The lever rule immediately above the eutectic temperature gives the primary-soli
 
 ### 4.2 Eutectoid steels and proeutectoid phases
 
-In the metastable Fe–Fe₃C diagram, the eutectoid reaction is approximately `γ → α+Fe₃C` near `0.76 wt% C` and `727 °C`. A hypoeutectoid steel contains less carbon than the eutectoid composition. On slow cooling, proeutectoid ferrite forms before the remaining austenite transforms to pearlite. A hypereutectoid steel contains more carbon; proeutectoid cementite forms before the remaining austenite becomes pearlite.
+In the metastable Fe–Fe₃C diagram, the eutectoid reaction is approximately $\gamma \to \alpha +\mathrm{Fe_3C}$ near $0.76\,\mathrm{wt\%}\,\mathrm{C}$ and $727\,^{\circ}\mathrm{C}$. A hypoeutectoid steel contains less carbon than the eutectoid composition. On slow cooling, proeutectoid ferrite forms before the remaining austenite transforms to pearlite. A hypereutectoid steel contains more carbon; proeutectoid cementite forms before the remaining austenite becomes pearlite.
 
 For a hypoeutectoid steel, the lever rule just above the eutectoid temperature estimates
-`f_{α,pro}=(C_e-C_0)/(C_e-C_{α,e})`.
+$f_{\alpha ,\text{pro}}=\frac{C_e-C_0}{C_e-C_{\alpha ,e}}$.
 The remaining austenite fraction becomes pearlite. For a hypereutectoid steel,
-`f_{Fe₃C,pro}=(C_0-C_e)/(C_{Fe₃C}-C_e)`.
+$f_{\mathrm{Fe_3C},\text{pro}}=\frac{C_0-C_e}{C_{\mathrm{Fe_3C}}-C_e}$.
 These are equilibrium estimates using the metastable diagram. They do not predict pearlite spacing, hardness or transformation kinetics.
 
 ### 4.3 Cooling rate, metastability and diffusion limits
@@ -214,41 +214,41 @@ Coring occurs when a solid solution forms with a composition gradient because th
 
 ### 4.4 Miscibility gaps, spinodal decomposition and order–disorder
 
-A miscibility gap is a composition/temperature region where one homogeneous solution is unstable or metastable relative to two phases of different compositions. The common-tangent construction on Gibbs-energy curves identifies equilibrium phase compositions. Inside the spinodal region, the curvature of the free-energy curve with composition is negative (`∂²G/∂x²<0`), so small composition fluctuations lower the free energy and can grow spontaneously by spinodal decomposition.
+A miscibility gap is a composition/temperature region where one homogeneous solution is unstable or metastable relative to two phases of different compositions. The common-tangent construction on Gibbs-energy curves identifies equilibrium phase compositions. Inside the spinodal region, the curvature of the free-energy curve with composition is negative ($\frac{\partial ^2G}{\partial x^2}<0$), so small composition fluctuations lower the free energy and can grow spontaneously by spinodal decomposition.
 
 Between the binodal and spinodal boundaries, a homogeneous solution is metastable: a finite nucleation barrier must be overcome before decomposition proceeds. Order–disorder transformations involve atoms changing from a random distribution to preferred sublattice arrangements. These transformations alter the ordered state and may produce superlattice diffraction reflections. A phase diagram gives equilibrium boundaries, while the observed ordering and decomposition also depend on time, temperature and diffusion.
 
 ### Formula sheet
 
-- Hypoeutectic primary α: `f_{α,primary}=(C_e-C_0)/(C_e-C_{α,e})`.
-- Hypoeutectic eutectic microconstituent: `f_{eutectic}=1-f_{α,primary}`.
-- Hypereutectic primary β: `f_{β,primary}=(C_0-C_e)/(C_{β,e}-C_e)`.
-- Hypoeutectoid proeutectoid ferrite: `f_{α,pro}=(C_e-C_0)/(C_e-C_{α,e})`.
-- Hypereutectoid proeutectoid cementite: `f_{Fe₃C,pro}=(C_0-C_e)/(C_{Fe₃C}-C_e)`.
-- Spinodal condition for a binary solution: `∂²G/∂x²<0`.
+- Hypoeutectic primary α: $f_{\alpha ,\text{primary}}=\frac{C_e-C_0}{C_e-C_{\alpha ,e}}$.
+- Hypoeutectic eutectic microconstituent: $f_{\text{eutectic}}=1-f_{\alpha ,\text{primary}}$.
+- Hypereutectic primary β: $f_{\beta ,\text{primary}}=\frac{C_0-C_e}{C_{\beta ,e}-C_e}$.
+- Hypoeutectoid proeutectoid ferrite: $f_{\alpha ,\text{pro}}=\frac{C_e-C_0}{C_e-C_{\alpha ,e}}$.
+- Hypereutectoid proeutectoid cementite: $f_{\mathrm{Fe_3C},\text{pro}}=\frac{C_0-C_e}{C_{\mathrm{Fe_3C}}-C_e}$.
+- Spinodal condition for a binary solution: $\frac{\partial ^2G}{\partial x^2}<0$.
 
 ### Worked example 1 — Proeutectoid ferrite and pearlite in a steel
 
-**Problem.** A slowly cooled hypoeutectoid steel contains `0.40 wt% C`. Use `C_e=0.76 wt% C` and ferrite composition at the eutectoid temperature `C_{α,e}=0.022 wt% C`. Estimate the proeutectoid ferrite fraction and the pearlite fraction.
+**Problem.** A slowly cooled hypoeutectoid steel contains $0.40\,\mathrm{wt\%}\,\mathrm{C}$. Use $C_e=0.76\,\mathrm{wt\%}\,\mathrm{C}$ and ferrite composition at the eutectoid temperature $C_{\alpha ,e}=0.022\,\mathrm{wt\%}\,\mathrm{C}$. Estimate the proeutectoid ferrite fraction and the pearlite fraction.
 
 **Solution.**
 
 The proeutectoid ferrite fraction just above the eutectoid temperature is
-`f_{α,pro}=(0.76-0.40)/(0.76-0.022)=0.36/0.738=0.488`.
+$f_{\alpha ,\text{pro}}=\frac{0.76-0.40}{0.76-0.022}=\frac{0.36}{0.738}=0.488$.
 
 The remaining austenite fraction is
-`f_γ=1-0.488=0.512`.
-On equilibrium completion of the eutectoid reaction, this remaining fraction becomes pearlite. Thus the estimated microconstituent fractions are approximately `48.8 wt%` proeutectoid ferrite and `51.2 wt%` pearlite. This does not mean pearlite is a single phase.
+$f_\gamma =1-0.488=0.512$.
+On equilibrium completion of the eutectoid reaction, this remaining fraction becomes pearlite. Thus the estimated microconstituent fractions are approximately $48.8\,\mathrm{wt\%}$ proeutectoid ferrite and $51.2\,\mathrm{wt\%}$ pearlite. This does not mean pearlite is a single phase.
 
 ### Worked example 2 — Proeutectoid cementite in a hypereutectoid steel
 
-**Problem.** A slowly cooled hypereutectoid steel contains `1.20 wt% C`. Use `C_e=0.76 wt% C` and cementite composition `C_{Fe₃C}=6.70 wt% C`. Estimate proeutectoid cementite and pearlite fractions.
+**Problem.** A slowly cooled hypereutectoid steel contains $1.20\,\mathrm{wt\%}\,\mathrm{C}$. Use $C_e=0.76\,\mathrm{wt\%}\,\mathrm{C}$ and cementite composition $C_{\mathrm{Fe_3C}}=6.70\,\mathrm{wt\%}\,\mathrm{C}$. Estimate proeutectoid cementite and pearlite fractions.
 
 **Solution.**
 
-`f_{Fe₃C,pro}=(1.20-0.76)/(6.70-0.76)=0.44/5.94=0.0741`.
+$f_{\mathrm{Fe_3C},\text{pro}}=\frac{1.20-0.76}{6.70-0.76}=\frac{0.44}{5.94}=0.0741$.
 
-The remaining austenite fraction is `1-0.0741=0.9259`, which transforms to pearlite under the stated equilibrium cooling assumption. Therefore the estimates are `7.41 wt%` proeutectoid cementite and `92.59 wt%` pearlite.
+The remaining austenite fraction is $1-0.0741=0.9259$, which transforms to pearlite under the stated equilibrium cooling assumption. Therefore the estimates are $7.41\,\mathrm{wt\%}$ proeutectoid cementite and $92.59\,\mathrm{wt\%}$ pearlite.
 
 ### Solved practice
 
@@ -261,7 +261,7 @@ The remaining austenite fraction is `1-0.0741=0.9259`, which transforms to pearl
 3. **Why does rapid cooling promote coring?**  
    The solidification front advances before diffusion can homogenise solute through the solid, leaving a composition gradient.
 
-4. **A homogeneous solution has `∂²G/∂x²<0`. What region does this indicate?**  
+4. **A homogeneous solution has $\frac{\partial ^2G}{\partial x^2}<0$. What region does this indicate?**  
    It indicates the spinodal region, where infinitesimal composition fluctuations can lower free energy.
 
 5. **Why can a quenched alloy contain phases not predicted by an equilibrium cooling path?**  

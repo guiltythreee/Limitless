@@ -12,7 +12,7 @@
 
 The repository owner does not have a GitHub Copilot subscription or access to Copilot CLI / Copilot Actions inference. Never design, add, merge, dispatch, or depend on Copilot-powered workflows, tokens, secrets, permissions, or paid Copilot capabilities. Do not ask the owner to purchase or configure Copilot. Use deterministic checks and preserve human review for subjective decisions. Verify any other paid-service dependency with the owner before adopting it.
 
-Before changing study interfaces or learner-facing copy, apply the [Learner experience rulebook](docs/LEARNER_EXPERIENCE_RULEBOOK.md). Keep planning and coverage evidence in developer materials. Review the rendered first-use and returning-learner paths.
+Before changing study interfaces or learner-facing copy, apply the [Learner experience rulebook](docs/LEARNER_EXPERIENCE_RULEBOOK.md) and [Academic Content Typography Standard](docs/ACADEMIC_CONTENT_TYPOGRAPHY_STANDARD.md). Keep planning and coverage evidence in developer materials. Review the rendered first-use and returning-learner paths. The typography standard is mandatory for all new and revised learner-facing theory, explanations, examples and solutions.
 
 **Finding a rule:** [docs/GUIDELINES.md](docs/GUIDELINES.md) maps every standard by task and lists which rules are machine-checked.
 

@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import SiteHeader from "../platform/SiteHeader";
+import LessonSearch from "./LessonSearch";
 import LessonView from "../courses/LessonView";
 import CoursePracticeWorkspace, { type CoursePracticeItem } from "./CoursePracticeWorkspace";
 import type { CourseContentIndex } from "../courses/content-index";
@@ -21,6 +22,9 @@ export default function SemesterFourCourseClient({ courseCode }: { courseCode: s
 
   useEffect(() => {
     setTheme(loadTheme());
+    // search results link to a lesson as ?lesson=l2
+    const wanted = new URLSearchParams(window.location.search).get("lesson");
+    if (wanted && /^l\d+$/.test(wanted)) setActiveTopic(wanted);
   }, []);
 
   const index = useMemo<CourseContentIndex>(() => ({
@@ -95,6 +99,7 @@ export default function SemesterFourCourseClient({ courseCode }: { courseCode: s
             <span className="semester-brand-mark">⚗</span>
             <div><strong>{course.code}</strong><small>Semester 4 · {course.credits} credits</small></div>
           </div>
+          {course.code === "MT252" && <LessonSearch courseCode={course.code} />}
           <div className="semester-sidebar-label">LESSONS</div>
           <nav className="semester-course-list">
             {course.topics.map((topic, index) => (

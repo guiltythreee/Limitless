@@ -20,7 +20,8 @@ This page is a map, not a second rulebook. If it disagrees with a linked documen
 | Quant Trading and interview-preparation applications | [Mathematics Content Standard](MATHEMATICS_CONTENT_STANDARD.md), [Quant Authoring Rulebook](QUANT_AUTHORING_RULEBOOK.md) |
 | Questions and answer keys | [Question Authoring Standard](../QUESTION_AUTHORING_STANDARD.md) |
 | Where content belongs | [Content Placement](CONTENT_PLACEMENT.md), [Academic Classification Policy](ACADEMIC_CLASSIFICATION_POLICY.md) |
-| Study screens or learner-facing text | [Learner Experience Rulebook](LEARNER_EXPERIENCE_RULEBOOK.md), [Studies Visual System](STUDIES_VISUAL_SYSTEM.md) |
+| Study screens or learner-facing text | [Learner Experience Rulebook](LEARNER_EXPERIENCE_RULEBOOK.md), [Studies Visual System](STUDIES_VISUAL_SYSTEM.md), [Academic Content Typography](ACADEMIC_CONTENT_TYPOGRAPHY_STANDARD.md) |
+| Theory, explanations, worked examples and solutions | [Academic Content Typography](ACADEMIC_CONTENT_TYPOGRAPHY_STANDARD.md) |
 | Site-wide visual systems, theme tokens and accessibility | [Visual Development Standard](VISUAL_DEVELOPMENT_STANDARD.md) |
 | Navigation, course registration, shared features | [Consistency](CONSISTENCY.md), [Parity matrix](PARITY.md) (generated) |
 | Content pipeline and search index | [Content Engine](CONTENT_ENGINE.md) |

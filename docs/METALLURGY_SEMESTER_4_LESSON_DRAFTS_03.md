@@ -143,10 +143,10 @@ A packed-bed filter shows a higher pressure drop than predicted at the same meas
 ### 3.1 What makes a reaction invariant?
 
 A binary phase diagram describes equilibrium among phases as temperature and composition vary at fixed pressure. At an invariant reaction, three phases coexist at a particular temperature and composition. The Gibbs phase rule for a condensed binary system at fixed pressure is
-`F = C - P + 1 = 2 - P + 1 = 3-P`.
-For three phases, `F=0`: temperature and phase compositions are fixed at equilibrium. This is why a three-phase reaction occurs at a horizontal isotherm in a conventional binary diagram.
+$F = C - P + 1 = 2 - P + 1 = 3-P$.
+For three phases, $F=0$: temperature and phase compositions are fixed at equilibrium. This is why a three-phase reaction occurs at a horizontal isotherm in a conventional binary diagram.
 
-An invariant reaction is written with the phases on the two sides of the reaction. The notation is not merely a label: it records which phase disappears and which phases form. A eutectic reaction is `L → α + β`; a peritectic reaction is `L + α → β`; and a eutectoid reaction is `γ → α + β`. Monotectic and syntectic reactions involve liquid phases and have different reactant/product arrangements. Read the arrows before predicting a microstructure.
+An invariant reaction is written with the phases on the two sides of the reaction. The notation is not merely a label: it records which phase disappears and which phases form. A eutectic reaction is $L \to \alpha + \beta$; a peritectic reaction is $L + \alpha \to \beta$; and a eutectoid reaction is $\gamma \to \alpha + \beta$. Monotectic and syntectic reactions involve liquid phases and have different reactant/product arrangements. Read the arrows before predicting a microstructure.
 
 ### 3.2 Eutectic and eutectoid transformations
 
@@ -158,67 +158,67 @@ A eutectoid reaction has the same phase-count structure but occurs entirely in t
 
 A peritectic reaction occurs when liquid and one solid phase react to form a different solid phase. Because the product layer can separate the reactants, diffusion through that layer may limit completion in practical cooling. The equilibrium diagram predicts the reaction; kinetics determine how fully it proceeds in a real casting.
 
-A monotectic reaction has one liquid transforming into another liquid plus a solid, commonly written `L₁ → L₂ + α`. Liquid immiscibility is central to this reaction. A syntectic reaction combines two liquids to form one solid, `L₁ + L₂ → α`. These reactions are less common in introductory alloy examples than eutectic and peritectic reactions, but their notation and phase relationships must be recognised. The exact reaction direction is determined by the diagram and cooling/heating path.
+A monotectic reaction has one liquid transforming into another liquid plus a solid, commonly written $L_1 \to L_2 + \alpha$. Liquid immiscibility is central to this reaction. A syntectic reaction combines two liquids to form one solid, $L_1 + L_2 \to \alpha$. These reactions are less common in introductory alloy examples than eutectic and peritectic reactions, but their notation and phase relationships must be recognised. The exact reaction direction is determined by the diagram and cooling/heating path.
 
 A binary diagram can contain more than one invariant point. An intermediate compound may split the composition range into two subsidiary diagrams, so each side can contain its own eutectic or peritectic reaction; additional liquid immiscibility can introduce monotectic features. Read every invariant isotherm from its phase fields and reaction direction rather than assuming a diagram has only one eutectic. The order in which invariant reactions are encountered depends on the alloy composition and thermal path.
 
 ### 3.4 Tie lines, phase fractions and microconstituents
 
-At a temperature inside a two-phase field, a horizontal tie line gives the equilibrium composition of each phase at its boundary. The lever rule follows from conservation of total composition. For an `α+β` field with bulk composition `C₀`, phase compositions `C_α` and `C_β`, and mass fractions `f_α`, `f_β`:
-`f_α=(C_β-C₀)/(C_β-C_α)` and `f_β=(C₀-C_α)/(C_β-C_α)`.
+At a temperature inside a two-phase field, a horizontal tie line gives the equilibrium composition of each phase at its boundary. The lever rule follows from conservation of total composition. For an $\alpha +\beta$ field with bulk composition $C_0$, phase compositions $C_\alpha$ and $C_\beta$, and mass fractions $f_\alpha$, $f_\beta$:
+$f_\alpha =\frac{C_\beta -C_0}{C_\beta -C_\alpha }$ and $f_\beta =\frac{C_0-C_\alpha }{C_\beta -C_\alpha }$.
 The fractions must sum to one. These are phase fractions at the selected temperature, not necessarily the fractions of named microconstituents formed earlier during cooling.
 
 For a hypoeutectic alloy, primary α forms before the eutectic temperature; the remaining liquid then forms the eutectic microconstituent. The fraction of eutectic microconstituent just below the eutectic temperature equals the liquid fraction just above it. A corresponding distinction applies to hypereutectic alloys. Always specify whether the question asks for phase fraction, primary constituent fraction or eutectic microconstituent fraction.
 
 ### Formula sheet
 
-- Fixed-pressure condensed binary phase rule: `F=C-P+1=3-P`.
-- Eutectic: `L → α+β`.
-- Peritectic: `L+α → β`.
-- Eutectoid: `γ → α+β`.
-- Monotectic: `L₁ → L₂+α`.
-- Syntectic: `L₁+L₂ → α`.
-- Lever rule: `f_α=(C_β-C₀)/(C_β-C_α)`; `f_β=(C₀-C_α)/(C_β-C_α)`.
+- Fixed-pressure condensed binary phase rule: $F=C-P+1=3-P$.
+- Eutectic: $L \to \alpha +\beta$.
+- Peritectic: $L+\alpha \to \beta$.
+- Eutectoid: $\gamma \to \alpha +\beta$.
+- Monotectic: $L_1 \to L_2+\alpha$.
+- Syntectic: $L_1+L_2 \to \alpha$.
+- Lever rule: $f_\alpha =\frac{C_\beta -C_0}{C_\beta -C_\alpha }$; $f_\beta =\frac{C_0-C_\alpha }{C_\beta -C_\alpha }$.
 
 ### Worked example 1 — Phase fractions in a eutectic two-solid field
 
-**Problem.** Just below the eutectic temperature, an alloy has overall composition `C₀=40 wt% B`. The equilibrium compositions of α and β at that temperature are `C_α=20 wt% B` and `C_β=80 wt% B`. Find the mass fractions of α and β.
+**Problem.** Just below the eutectic temperature, an alloy has overall composition $C_0=40\,\mathrm{wt\%}\,\mathrm{B}$. The equilibrium compositions of α and β at that temperature are $C_\alpha =20\,\mathrm{wt\%}\,\mathrm{B}$ and $C_\beta =80\,\mathrm{wt\%}\,\mathrm{B}$. Find the mass fractions of α and β.
 
 **Solution.**
 
-`f_α=(80-40)/(80-20)=40/60=0.667`.
+$f_\alpha =\frac{80-40}{80-20}=\frac{40}{60}=0.667$.
 
-`f_β=(40-20)/(80-20)=20/60=0.333`.
+$f_\beta =\frac{40-20}{80-20}=\frac{20}{60}=0.333$.
 
-The sum is `1.000`, satisfying the mass-fraction balance. The result gives phase fractions, not automatically the eutectic microconstituent fraction if primary solid formed before the eutectic reaction.
+The sum is $1.000$, satisfying the mass-fraction balance. The result gives phase fractions, not automatically the eutectic microconstituent fraction if primary solid formed before the eutectic reaction.
 
 ### Worked example 2 — Primary solid and eutectic microconstituent
 
-**Problem.** A hypoeutectic alloy has `C₀=40 wt% B`. At the eutectic temperature, the α composition is `18 wt% B` and the eutectic liquid composition is `61 wt% B`. Estimate the primary α fraction formed before the eutectic reaction and the eutectic microconstituent fraction formed from the remaining liquid.
+**Problem.** A hypoeutectic alloy has $C_0=40\,\mathrm{wt\%}\,\mathrm{B}$. At the eutectic temperature, the α composition is $18\,\mathrm{wt\%}\,\mathrm{B}$ and the eutectic liquid composition is $61\,\mathrm{wt\%}\,\mathrm{B}$. Estimate the primary α fraction formed before the eutectic reaction and the eutectic microconstituent fraction formed from the remaining liquid.
 
 **Solution.**
 
-Immediately above the eutectic temperature, the system is `α+L`. The lever rule gives the primary α fraction:
-`f_{α,primary}=(61-40)/(61-18)=21/43=0.488`.
+Immediately above the eutectic temperature, the system is $\alpha +L$. The lever rule gives the primary α fraction:
+$f_{\alpha ,\text{primary}}=\frac{61-40}{61-18}=\frac{21}{43}=0.488$.
 
 The liquid fraction is
-`f_L=(40-18)/(61-18)=22/43=0.512`.
+$f_L=\frac{40-18}{61-18}=\frac{22}{43}=0.512$.
 
-At the eutectic temperature, that remaining liquid transforms into the eutectic microconstituent. Therefore the eutectic microconstituent fraction is approximately `0.512` by mass, assuming equilibrium immediately before the reaction and no material loss.
+At the eutectic temperature, that remaining liquid transforms into the eutectic microconstituent. Therefore the eutectic microconstituent fraction is approximately $0.512$ by mass, assuming equilibrium immediately before the reaction and no material loss.
 
 ### Solved practice
 
 1. **For a condensed binary system at fixed pressure, find F when two phases coexist.**  
-   `F=3-2=1`; one independent intensive variable remains.
+   $F=3-2=1$; one independent intensive variable remains.
 
 2. **Write the eutectoid reaction in phase notation.**  
-   `γ → α+β`.
+   $\gamma \to \alpha +\beta$.
 
-3. **An alloy has `C₀=30`, `C_α=10` and `C_β=70 wt% B`. Find `f_α`.**  
-   `f_α=(70-30)/(70-10)=40/60=0.667`.
+3. **An alloy has $C_0=30$, $C_\alpha =10$ and $C_\beta =70\,\mathrm{wt\%}\,\mathrm{B}$. Find $f_\alpha$.**  
+   $f_\alpha =\frac{70-30}{70-10}=\frac{40}{60}=0.667$.
 
-4. **For the same alloy, find `f_β`.**  
-   `f_β=(30-10)/(70-10)=20/60=0.333`; the fractions sum to one.
+4. **For the same alloy, find $f_\beta$.**  
+   $f_\beta =\frac{30-10}{70-10}=\frac{20}{60}=0.333$; the fractions sum to one.
 
 5. **Why is pearlite a microconstituent rather than a phase?**  
    It contains two distinct phases, ferrite and cementite, arranged in a characteristic morphology.

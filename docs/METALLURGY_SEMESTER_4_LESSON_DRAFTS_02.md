@@ -114,9 +114,9 @@ A pipe-flow problem gives a pressure drop, diameter and fluid viscosity. List th
 
 ### 2.1 The liquidus, solidus and phase fields
 
-An isomorphous binary system has complete liquid and solid solubility over the composition range. Its equilibrium diagram contains a liquid field above the liquidus, a single solid-solution field below the solidus, and a two-phase `L + α` region between them. The liquidus is the temperature at which the first solid forms on cooling; the solidus is the temperature at which the last liquid disappears.
+An isomorphous binary system has complete liquid and solid solubility over the composition range. Its equilibrium diagram contains a liquid field above the liquidus, a single solid-solution field below the solidus, and a two-phase $L + \alpha$ region between them. The liquidus is the temperature at which the first solid forms on cooling; the solidus is the temperature at which the last liquid disappears.
 
-A binary system containing an intermediate compound has a different topology. A line compound `A_mB_n` is often drawn as a near-vertical phase boundary at its stoichiometric composition; a phase with a finite homogeneity range occupies a narrow composition interval. If the compound melts without changing composition, melting is congruent and a liquidus maximum may occur at the compound composition. If it decomposes into another solid plus liquid on heating, the melting is incongruent and is associated with a peritectic relation. An intermediate compound can divide a binary diagram into two subsidiary composition ranges, each with its own invariant reactions. Do not treat every intermediate phase as a pure line compound.
+A binary system containing an intermediate compound has a different topology. A line compound $\mathrm{A}_m\mathrm{B}_n$ is often drawn as a near-vertical phase boundary at its stoichiometric composition; a phase with a finite homogeneity range occupies a narrow composition interval. If the compound melts without changing composition, melting is congruent and a liquidus maximum may occur at the compound composition. If it decomposes into another solid plus liquid on heating, the melting is incongruent and is associated with a peritectic relation. An intermediate compound can divide a binary diagram into two subsidiary composition ranges, each with its own invariant reactions. Do not treat every intermediate phase as a pure line compound.
 
 At a temperature inside the two-phase field, draw a horizontal tie line. Its intersections with the liquidus and solidus give the equilibrium compositions of liquid and solid, respectively. These endpoint compositions are not generally equal to the overall alloy composition. The overall composition determines the relative amounts of phases through the lever rule.
 
@@ -128,13 +128,13 @@ This path is a sequence of equilibrium states. In a real casting, the temperatur
 
 ### 2.3 Lever rule as a mass balance
 
-The lever rule is a phase-fraction balance. In an `α + L` region, let the overall composition be `C₀`, the solid composition be `C_α`, and the liquid composition be `C_L`, all on the same composition basis. The phase fractions satisfy:
+The lever rule is a phase-fraction balance. In an $\alpha + L$ region, let the overall composition be $C_0$, the solid composition be $C_\alpha$, and the liquid composition be $C_L$, all on the same composition basis. The phase fractions satisfy:
 
-`f_α + f_L = 1`
+$f_\alpha + f_L = 1$
 
-`C₀ = f_α C_α + f_L C_L`
+$C_0 = f_\alpha C_\alpha + f_L C_L$
 
-Solving these two equations gives `f_α=(C_L−C₀)/(C_L−C_α)` and `f_L=(C₀−C_α)/(C_L−C_α)`. The fraction opposite a phase endpoint uses the opposite segment of the tie line. This is the same mass-balance logic as a two-stream mixing problem.
+Solving these two equations gives $f_\alpha =\frac{C_L-C_0}{C_L-C_\alpha }$ and $f_L=\frac{C_0-C_\alpha }{C_L-C_\alpha }$. The fraction opposite a phase endpoint uses the opposite segment of the tie line. This is the same mass-balance logic as a two-stream mixing problem.
 
 ### 2.4 Coring and homogenisation
 
@@ -146,19 +146,19 @@ A miscibility gap is another departure from complete solid solubility: a single 
 
 ### Formula sheet
 
-- Lever rule: `f_α=(C_L−C₀)/(C_L−C_α)`.
-- Lever rule: `f_L=(C₀−C_α)/(C_L−C_α)`.
-- Phase-fraction closure: `f_α+f_L=1`.
+- Lever rule: $f_\alpha =\frac{C_L-C_0}{C_L-C_\alpha }$.
+- Lever rule: $f_L=\frac{C_0-C_\alpha }{C_L-C_\alpha }$.
+- Phase-fraction closure: $f_\alpha +f_L=1$.
 
 ### Worked example 1 — Phase fractions in an isomorphous alloy
 
-**Problem.** At a particular temperature, a binary alloy lies in the `α + L` region. The overall composition is `C₀=35 wt% B`; tie-line endpoints are `C_α=25 wt% B` and `C_L=55 wt% B`. Find the equilibrium mass fractions.
+**Problem.** At a particular temperature, a binary alloy lies in the $\alpha + L$ region. The overall composition is $C_0=35\,\mathrm{wt\%}\,\mathrm{B}$; tie-line endpoints are $C_\alpha =25\,\mathrm{wt\%}\,\mathrm{B}$ and $C_L=55\,\mathrm{wt\%}\,\mathrm{B}$. Find the equilibrium mass fractions.
 
 **Solution.**
 
-`f_α=(55−35)/(55−25)=20/30=0.667`.
+$f_\alpha =\frac{55-35}{55-25}=\frac{20}{30}=0.667$.
 
-`f_L=(35−25)/(55−25)=10/30=0.333`.
+$f_L=\frac{35-25}{55-25}=\frac{10}{30}=0.333$.
 
 The fractions sum to one. On a 30 kg basis, this corresponds to 20 kg solid and 10 kg liquid.
 
@@ -168,22 +168,22 @@ The fractions sum to one. On a 30 kg basis, this corresponds to 20 kg solid and 
 
 **Solution.**
 
-B in α: `40×0.20=8 kg`.  
-B in liquid: `60×0.50=30 kg`.  
-Total B: `38 kg` in 100 kg alloy.
+B in α: $40\times 0.20=8\,\mathrm{kg}$.  
+B in liquid: $60\times 0.50=30\,\mathrm{kg}$.  
+Total B: $38\,\mathrm{kg}$ in 100 kg alloy.
 
-Therefore `C₀=38 wt% B`. The calculation checks the lever rule from the phase amounts rather than the tie-line distances.
+Therefore $C_0=38\,\mathrm{wt\%}\,\mathrm{B}$. The calculation checks the lever rule from the phase amounts rather than the tie-line distances.
 
 ### Solved practice
 
-1. **For `C₀=30`, `C_α=10`, `C_L=50 wt% B`, find `f_α`.**  
-   `f_α=(50−30)/(50−10)=0.50`.
+1. **For $C_0=30$, $C_\alpha =10$, $C_L=50\,\mathrm{wt\%}\,\mathrm{B}$, find $f_\alpha$.**  
+   $f_\alpha =\frac{50-30}{50-10}=0.50$.
 
-2. **For the same alloy, find `f_L`.**  
-   `f_L=(30−10)/(50−10)=0.50`.
+2. **For the same alloy, find $f_L$.**  
+   $f_L=\frac{30-10}{50-10}=0.50$.
 
-3. **If `f_α=0.75` and total mass is 80 kg, find α mass.**  
-   `m_α=0.75×80=60 kg`.
+3. **If $f_\alpha =0.75$ and total mass is 80 kg, find α mass.**  
+   $m_\alpha =0.75\times 80=60\,\mathrm{kg}$.
 
 4. **An alloy is above its liquidus. What phases are present in an equilibrium isomorphous diagram?**  
    Liquid only.
@@ -196,7 +196,7 @@ Therefore `C₀=38 wt% B`. The calculation checks the lever rule from the phase 
 
 ### Checkpoint
 
-A student uses the overall alloy composition as the composition of both coexisting phases inside an `α + L` field. Explain the error and describe how a tie line corrects it.
+A student uses the overall alloy composition as the composition of both coexisting phases inside an $\alpha + L$ field. Explain the error and describe how a tie line corrects it.
 
 ---
 

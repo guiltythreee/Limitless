@@ -21,7 +21,7 @@ All Limitless **Studies & Disciplines** should share one visual language: a futu
 - **Hierarchy:** clear hero identity, compact uppercase technical labels, strong section headings, readable body copy, and predictable navigation.
 - **Panels:** dark glass surfaces, thin neon edge lines, soft depth, restrained glow. Glow communicates focus or hierarchy; it must not obscure text.
 - **Interactive states:** visible hover, active, selected, disabled and keyboard-focus states. Use cyan as the primary interaction signal and magenta/violet as secondary accents.
-- **Typography:** modern sans-serif for interface and body copy; display type may vary by discipline, but formulas and long-form content must prioritise legibility.
+- **Typography:** modern sans-serif for interface chrome, navigation, controls and metadata. Long-form theory, explanations, worked examples and solutions use the system serif reading stack defined in `docs/ACADEMIC_CONTENT_TYPOGRAPHY_STANDARD.md`; formulas continue through the existing mathematical renderer. Display type may vary by discipline, but all reading content must prioritise legibility.
 - **Subject identity:** use icons, diagrams, data visualisations and accent details that fit the discipline. Do not make every section look like a reskin of the same subject.
 - **Responsive layout:** design mobile-first; preserve navigation, topic search, tables, equations and controls without horizontal page overflow.
 - **Motion:** short, purposeful transitions only. Respect `prefers-reduced-motion`; never use flashing, strobing or high-frequency effects.

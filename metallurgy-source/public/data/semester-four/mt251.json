@@ -258,7 +258,7 @@
       },
       {
         "name": "Vacuum throughput",
-        "expr": "Q_th=pS`; conductance: `C=Q_th/(p_1−p_2)"
+        "expr": "`Q_th=pS`; conductance: `C=Q_th/(p_1−p_2)`"
       },
       {
         "name": "Tube-bank maximum velocity",
@@ -286,7 +286,7 @@
       },
       {
         "name": "Isentropic critical pressure ratio",
-        "expr": "p*/p_0=[2/(γ+1)]^{γ/(γ−1)}`; throat temperature: `T*/T_0=2/(γ+1)"
+        "expr": "`p*/p_0=[2/(γ+1)]^{γ/(γ−1)}`; throat temperature: `T*/T_0=2/(γ+1)`"
       },
       {
         "name": "Choked ideal-gas nozzle mass flow",
@@ -442,7 +442,7 @@
       },
       {
         "name": "Critical insulation radius, cylinder",
-        "expr": "r_c=k_ins/h`; sphere: `r_c=2k_ins/h"
+        "expr": "`r_c=k_ins/h`; sphere: `r_c=2k_ins/h`"
       },
       {
         "name": "Semi-infinite solid surface-step solution",
@@ -466,7 +466,7 @@
       },
       {
         "name": "Multipass shell-and-tube correction",
-        "expr": "ΔT_actual=F_TΔT_lm`; for a 1–2 exchanger, `R=(T_h,in-T_h,out)/(T_c,out-T_c,in)` and `P=(T_c,out-T_c,in)/(T_h,in-T_c,in)"
+        "expr": "`ΔT_actual=F_TΔT_lm`; for a 1–2 exchanger, `R=(T_h,in-T_h,out)/(T_c,out-T_c,in)` and `P=(T_c,out-T_c,in)/(T_h,in-T_c,in)`"
       },
       {
         "name": "Required outside heat-transfer area",
@@ -474,7 +474,7 @@
       },
       {
         "name": "Tube-side velocity and Reynolds number",
-        "expr": "u_t=ṁ_t/[ρ_tN_parallel(πd_i²/4)]`; `Re_t=ρ_tu_td_i/μ_t"
+        "expr": "`u_t=ṁ_t/[ρ_tN_parallel(πd_i²/4)]`; `Re_t=ρ_tu_td_i/μ_t`"
       },
       {
         "name": "Tube-side Darcy–Weisbach pressure drop",
@@ -482,7 +482,7 @@
       },
       {
         "name": "Kern shell-side preliminary geometry",
-        "expr": "A_s≈D_sB(P_t-d_o)/P_t`; triangular-pitch equivalent diameter: `D_e≈1.10(P_t²-0.917d_o²)/d_o"
+        "expr": "`A_s≈D_sB(P_t-d_o)/P_t`; triangular-pitch equivalent diameter: `D_e≈1.10(P_t²-0.917d_o²)/d_o`"
       },
       {
         "name": "Simplified Kern shell-side heat-transfer estimate",
@@ -625,7 +625,7 @@
       },
       {
         "name": "Overall stage efficiency (preliminary count)",
-        "expr": "E_o=N_ideal/N_actual`; `N_actual≈ceil(N_ideal/E_o)"
+        "expr": "`E_o=N_ideal/N_actual`; `N_actual≈ceil(N_ideal/E_o)`"
       }
     ],
     "memorise": [],
@@ -708,11 +708,11 @@
     "formulas": [
       {
         "name": "Relation 1",
-        "expr": "Re=ρuL/μ`; `Pr=μc_p/k`; `Nu=hL/k"
+        "expr": "`Re=ρuL/μ`; `Pr=μc_p/k`; `Nu=hL/k`"
       },
       {
         "name": "Relation 2",
-        "expr": "Sc=μ/(ρD)`; `Sh=k_cL/D"
+        "expr": "`Sc=μ/(ρD)`; `Sh=k_cL/D`"
       },
       {
         "name": "Partition coefficient",
