@@ -326,7 +326,7 @@
       },
       {
         "name": "ISP oxide reduction (simplified)",
-        "expr": "ZnO+C→Zn(g)+CO`; `PbO+C→Pb(l)+CO"
+        "expr": "`ZnO+C→Zn(g)+CO`; `PbO+C→Pb(l)+CO`"
       },
       {
         "name": "Lead oxide reduction",
