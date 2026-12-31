@@ -137,6 +137,14 @@ This checkpoint records an intermediate state. The production publication addend
 
 ---
 
+# Current work — 31 December 2026 (one content format and search)
+
+Branch `feat/content-format` (includes #1696). Goal: theory, practice, exercises and tests in all study sections use Markdown with LaTeX maths, with search.
+
+Done: converter shared at `shared/content/markdown.mjs`; MT252 maths in LaTeX; Pagefind search for MT252 (`metallurgy-source/scripts/build-search-index.mjs`).
+Remaining, one PR each: MT251, MT253-MT256; other Metallurgy courses; Linear Algebra, Logical Reasoning, Probability (`app/lib/rich.tsx`); Statistics; Calculus, Combinatorics, Guesstimation; other sections not yet surveyed.
+Not verified: Cloudflare production; no independent review.
+
 # Current work — 30 December 2026 (Maths Trainer levels and lessons)
 
 Branch `feat/math-levels` (includes #1690): each skill has its own level that moves automatically (`levels.js`), weak spots come from saved history, every screening skill has a worked method (`teaching-content.js`), and up to three short lessons run before targeted practice. Checked: Playwright 5/5 locally; lesson test checks every worked equation; maths Node tests pass except the pre-existing closure test. Not merged, not verified on Cloudflare, no independent review.

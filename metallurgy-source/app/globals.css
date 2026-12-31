@@ -1093,3 +1093,13 @@ li { margin: 0.22rem 0; }
   .course-practice-count { text-align: left; }
   .course-mcq-option { padding: .7rem; }
 }
+
+/* Lesson search (Pagefind) */
+.lesson-search { margin: 0 0 1rem; }
+.lesson-search input { width: 100%; padding: .6rem .75rem; border-radius: 10px; border: 1px solid var(--line); background: transparent; color: var(--paper); font: inherit; font-size: .9rem; }
+.lesson-search ul { list-style: none; margin: .5rem 0 0; padding: 0; max-height: 50vh; overflow: auto; }
+.lesson-search li a { display: block; padding: .6rem .5rem; border-bottom: 1px solid var(--panel-line); color: var(--soft); text-decoration: none; font-size: .8rem; line-height: 1.45; }
+.lesson-search li a strong { display: block; color: var(--paper); }
+.lesson-search li a:hover, .lesson-search li a:focus-visible { background: rgba(127, 127, 127, .12); }
+.lesson-search mark { background: none; color: var(--gold); font-weight: 700; }
+.lesson-search p, .lesson-search-empty { color: var(--dim); font-size: .8rem; padding: .4rem 0; }
