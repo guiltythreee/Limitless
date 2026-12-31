@@ -40,7 +40,7 @@
       },
       {
         "name": "Binary lever rule in `α + L`",
-        "expr": "f_α = (C_L − C_0)/(C_L − C_α)`; `f_L = (C_0 − C_α)/(C_L − C_α)"
+        "expr": "`f_α = (C_L − C_0)/(C_L − C_α)`; `f_L = (C_0 − C_α)/(C_L − C_α)`"
       }
     ],
     "memorise": [],
@@ -225,7 +225,7 @@
       },
       {
         "name": "Lever rule",
-        "expr": "f_α=(C_β-C₀)/(C_β-C_α)`; `f_β=(C₀-C_α)/(C_β-C_α)"
+        "expr": "`f_α=(C_β-C₀)/(C_β-C_α)`; `f_β=(C₀-C_α)/(C_β-C_α)`"
       }
     ],
     "memorise": [],
@@ -405,7 +405,7 @@
       },
       {
         "name": "Three-phase balances",
-        "expr": "x_{i,0}=Σ_j f_jx_{i,j}` for each component `i"
+        "expr": "`x_{i,0}=Σ_j f_jx_{i,j}` for each component `i`"
       },
       {
         "name": "Phase-fraction closure",
