@@ -32,7 +32,7 @@
       },
       {
         "name": "Least-squares intercept",
-        "expr": "b=ȳ−mx̄`; residual: `e_i=y_i−(mx_i+b)"
+        "expr": "`b=ȳ−mx̄`; residual: `e_i=y_i−(mx_i+b)`"
       },
       {
         "name": "Sensitivity",
@@ -48,7 +48,7 @@
       },
       {
         "name": "Underdamped percent overshoot",
-        "expr": "M_p=100 exp[−πζ/√(1−ζ²)]` for `0<ζ<1"
+        "expr": "`M_p=100 exp[−πζ/√(1−ζ²)]` for `0<ζ<1`"
       },
       {
         "name": "Approximate 2% settling time",
