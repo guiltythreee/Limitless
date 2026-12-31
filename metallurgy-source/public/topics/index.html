@@ -7,11 +7,27 @@
   <link rel="stylesheet" href="/theme.css">
   <link rel="stylesheet" href="/quant-trading/jane-street.css">
   <link rel="stylesheet" href="/quant-trading/topic-list.css">
-  <style>h1 { animation: none; text-shadow: none; color: var(--text); letter-spacing: normal; }</style>
+  <style>h1 { animation: none; text-shadow: none; color: var(--text); letter-spacing: normal; }
+    .topic-nav { display: flex; flex-wrap: wrap; gap: .4rem 1.2rem; max-width: 54rem; margin: 0 auto; padding: .8rem 1rem 0; font-size: .85rem; }
+    .topic-nav nav { display: flex; flex-wrap: wrap; gap: .4rem .9rem; }</style>
 </head>
 <body>
+  <header class="topic-nav">
+    <a href="/metallurgy/">← Metallurgy</a>
+    <nav aria-label="Global navigation">
+      <!-- site-nav:start -->
+      <a href="../../">Home</a>
+      <a href="../../#continue-learning" aria-current="page">Study</a>
+      <a href="../../downloads/">Downloads</a>
+      <a href="../../tools/typing/">Bookkeys</a>
+      <a href="../../tools/lectern/">Lectern</a>
+      <a href="../../competition/">Competition</a>
+      <a href="../../codeforces-red/">Competitive Programming</a>
+      <a href="../../meta/">Progression</a>
+      <!-- site-nav:end -->
+    </nav>
+  </header>
   <main>
-    <p><a href="/metallurgy/">← Metallurgy</a></p>
     <h1>Metallurgy Topic List</h1>
     <p>One topic at a time. Outside material first; Limitless is the backup.</p>
     <p id="status" role="status">Loading…</p>
