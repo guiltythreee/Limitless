@@ -7,7 +7,7 @@ const remember = () => { try { window.sessionStorage.setItem("limitless.plan.act
 
 // `now` (optional) receives the current topic; `next` receives its name.
 // Other study sections pass their own modules and tick store; the defaults are the quant path.
-export function mountTopicList(mount, { progress, count, now, next, plan = false, modules: list = MODULES, store = { read: () => readProgress(storage), set: (id, on) => setTick(storage, id, on) } }) {
+export function mountTopicList(mount, { progress, count, now, next, plan = false, mustOnly = false, modules: list = MODULES, store = { read: () => readProgress(storage), set: (id, on) => setTick(storage, id, on) } }) {
   const core = list === MODULES ? CORE : list.filter((module) => !module.extra).flatMap((module) => module.topics);
   const firstOpen = (done) => (list === MODULES ? currentTopic(done) : core.find((topic) => topicStatus(topic, done) !== "done") ?? null);
   let state = store.read(), failed = !state.ok, shownTopic;
@@ -70,7 +70,7 @@ export function mountTopicList(mount, { progress, count, now, next, plan = false
       node.classList.toggle("is-now", topic === current);
       solved.textContent = status === "done" ? "✓" : `${[...topic.learn.map(readId), ...topic.solve.map(solveId)].filter((id) => done.has(id)).length}/${topic.learn.length + topic.solve.length}`;
       node.hidden = (filters.level !== "all" && topic.level !== Number(filters.level))
-        || (filters.stars !== "all" && topic.stars !== Number(filters.stars))
+        || (filters.stars !== "all" && (mustOnly ? !topic.must : topic.stars !== Number(filters.stars)))
         || (filters.status !== "all" && status !== filters.status);
     }
     for (const { module, node, tally } of modules) {
@@ -90,7 +90,7 @@ export function mountTopicList(mount, { progress, count, now, next, plan = false
   const bar = el("div", undefined, "qt-filters");
   bar.append(
     select("Difficulty", "level", [["all", "All"], ...LEVELS.map((name, index) => [String(index + 1), name])]),
-    select("Importance", "stars", [["all", "All"], ["3", "★★★"], ["2", "★★☆"], ["1", "★☆☆"]]),
+    select("Importance", "stars", mustOnly ? [["all", "All"], ["must", "★ Must do"]] : [["all", "All"], ["3", "★★★"], ["2", "★★☆"], ["1", "★☆☆"]]),
     select("Status", "status", [["all", "All"], ["new", "Not started"], ["started", "Started"], ["done", "Finished"]]),
   );
   const open = firstOpen(state.done);
@@ -101,12 +101,13 @@ export function mountTopicList(mount, { progress, count, now, next, plan = false
     const heading = el("summary"), tally = el("span");
     heading.append(el("span", `${module.title} (${module.topics.length})`), tally);
     const head = el("div", undefined, "qt-head");
-    head.append(...["#", "Topic", "Difficulty", "Weight", "Done"].map((text) => el("span", text)));
+    head.append(...["#", "Topic", "Difficulty", mustOnly ? "Must" : "Weight", "Done"].map((text) => el("span", text)));
     section.append(heading, head);
     for (const topic of module.topics) {
       number += 1;
       const node = el("details", undefined, "qt-topic"), summary = el("summary"), solved = el("span", "", "qt-solved");
-      const stars = el("span", "★".repeat(topic.stars) + "☆".repeat(3 - topic.stars));
+      const stars = el("span", mustOnly ? (topic.must ? "★" : "") : "★".repeat(topic.stars) + "☆".repeat(3 - topic.stars));
+      if (mustOnly && topic.must) stars.setAttribute("aria-label", "Must do");
       summary.append(el("span", String(number)), el("span", topic.title, "qt-name"), el("span", LEVELS[topic.level - 1]), stars, solved);
       node.append(summary, body(topic, boxes));
       section.append(node);
