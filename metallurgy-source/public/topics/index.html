@@ -29,13 +29,13 @@
   </header>
   <main>
     <h1>Metallurgy Topic List</h1>
-    <p>One topic at a time. Outside material first; Limitless is the backup.</p>
+    <p>One topic at a time. <strong>★ Must do</strong> topics carry the exam. Outside material first; Limitless is the backup.</p>
     <p id="status" role="status">Loading…</p>
     <progress id="progress" value="0" max="1" aria-label="Topics finished"></progress>
     <section id="today" class="js-task" aria-live="polite"></section>
     <h2>All topics</h2>
     <div id="route"></div>
-    <p><small>Semester 4 follows the provisional 2025 NITK curriculum; it is not the plan for students admitted from 2026–27. Difficulty, weight and the choice of links are Limitless's judgement.</small></p>
+    <p><small>Semester 4 topics and stars follow the department's course plans (MT251, MT252) and the 2024 and 2025 question papers; your instructor may change them. It is not the plan for students admitted from 2026–27. Difficulty and the choice of links are Limitless's judgement.</small></p>
   </main>
   <script type="module">
     import { mountTopicList } from "/quant-trading/topic-list-view.js";
@@ -43,7 +43,7 @@
     import { createStore } from "./store.mjs";
     const $ = (id) => document.getElementById(id);
     const storage = { getItem: (key) => window.localStorage.getItem(key), setItem: (key, value) => window.localStorage.setItem(key, value) };
-    mountTopicList($("route"), { progress: $("progress"), count: $("status"), now: $("today"), modules: MODULES, store: createStore(storage) });
+    mountTopicList($("route"), { progress: $("progress"), count: $("status"), now: $("today"), modules: MODULES, mustOnly: true, store: createStore(storage) });
   </script>
 </body>
 </html>
