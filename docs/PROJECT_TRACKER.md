@@ -137,6 +137,10 @@ This checkpoint records an intermediate state. The production publication addend
 
 ---
 
+# Current work — Metallurgy lesson reading width (2027-01-01)
+
+User reported lessons sitting in a narrow strip. `.prose` is widened from about 672px to 1160px, matching the lesson heading and navigation. Built and browser-checked at 390, 1245 and 1920px with no sideways overflow. Awaiting approval before merge.
+
 # Current work — 1 January 2027 (Semester 4 in the shared content format)
 
 Branch `feat/content-format-semester4`. MT251 and MT253-MT256 maths is now LaTeX (lessons, formula cards, practice options); search covers all six Semester 4 courses. MT252 shipped in #1700.
