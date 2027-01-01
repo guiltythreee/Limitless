@@ -99,7 +99,7 @@ export default function SemesterFourCourseClient({ courseCode }: { courseCode: s
             <span className="semester-brand-mark">⚗</span>
             <div><strong>{course.code}</strong><small>Semester 4 · {course.credits} credits</small></div>
           </div>
-          {course.code === "MT252" && <LessonSearch courseCode={course.code} />}
+          <LessonSearch courseCode={course.code} />
           <div className="semester-sidebar-label">LESSONS</div>
           <nav className="semester-course-list">
             {course.topics.map((topic, index) => (

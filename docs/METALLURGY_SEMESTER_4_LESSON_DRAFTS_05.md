@@ -13,94 +13,94 @@
 ### 5.1 Diffusion is driven by a concentration gradient
 
 Mass transfer moves a chemical species from one location to another. Diffusion is molecular transport caused by random molecular motion in the presence of a concentration or chemical-potential gradient. For a dilute species in a simple one-dimensional system, Fick's first law is
-`J_A=-D_{AB}(dC_A/dx)`,
-where `J_A` is molar or mass flux (depending on the concentration basis), `D_{AB}` is the diffusion coefficient and `C_A` is the corresponding concentration. The negative sign indicates transport down the concentration gradient.
+$J_{A}=-D_{\mathrm{AB}}\left(\frac{d C_{A}}{d x}\right)$,
+where $J_{A}$ is molar or mass flux (depending on the concentration basis), $D_{\mathrm{AB}}$ is the diffusion coefficient and $C_{A}$ is the corresponding concentration. The negative sign indicates transport down the concentration gradient.
 
-The concentration basis must be consistent. If `C_A` is in `kg m⁻³` and `D` in `m² s⁻¹`, the flux is in `kg m⁻² s⁻¹`. If concentration is in `mol m⁻³`, the flux is molar. Do not combine a mass concentration with a molar diffusion coefficient without converting the basis.
+The concentration basis must be consistent. If $C_{A}$ is in $\mathrm{kg}\,\mathrm{m}^{-3}$ and $D$ in $m^{2}\,\mathrm{s}^{-1}$, the flux is in $\mathrm{kg}\,\mathrm{m}^{-2}\,\mathrm{s}^{-1}$. If concentration is in $\mathrm{mol}\,\mathrm{m}^{-3}$, the flux is molar. Do not combine a mass concentration with a molar diffusion coefficient without converting the basis.
 
 ### 5.2 Steady and transient diffusion
 
-For steady diffusion through a planar layer of thickness `L`, constant diffusivity and fixed surface concentrations, integration gives
-`J_A=D_{AB}(C_{A,1}-C_{A,2})/L`.
+For steady diffusion through a planar layer of thickness $L$, constant diffusivity and fixed surface concentrations, integration gives
+$J_{A}=\frac{D_{\mathrm{AB}}(C_{A,1}-C_{A,2})}{L}$.
 The flux is uniform through the layer if there is no generation or accumulation. This model is useful for diffusion through a stagnant film or a thin solid layer, but it assumes a constant diffusion coefficient and a simple geometry.
 
 For unsteady diffusion in a stationary medium with constant diffusivity and no reaction, Fick's second law is
-`∂C_A/∂t=D_{AB}∂²C_A/∂x²`.
-A characteristic diffusion distance scales as `ℓ≈√(D t)`. This scaling is not an exact concentration profile; it estimates how far diffusion can act over a given time. In alloys, diffusivity depends strongly on temperature and may depend on composition and phase.
+$\frac{\partial C_{A}}{\partial t}=\frac{D_{\mathrm{AB}}\partial^{2}C_{A}}{\partial x^{2}}$.
+A characteristic diffusion distance scales as $ℓ\approx\sqrt{Dt}$. This scaling is not an exact concentration profile; it estimates how far diffusion can act over a given time. In alloys, diffusivity depends strongly on temperature and may depend on composition and phase.
 
 ### 5.3 Convective mass transfer and boundary layers
 
 Bulk fluid motion carries species by convection, while molecular diffusion transports species across thin boundary layers next to surfaces. A common engineering expression is
-`N_A=k_c(C_{A,s}-C_{A,b})`,
-where `k_c` is a mass-transfer coefficient, `C_{A,s}` is interfacial concentration and `C_{A,b}` is bulk concentration. The coefficient depends on geometry, flow regime and fluid properties; it is not a universal material constant.
+$N_{A}=k_{c}(C_{A,s}-C_{A,b})$,
+where $k_{c}$ is a mass-transfer coefficient, $C_{A,s}$ is interfacial concentration and $C_{A,b}$ is bulk concentration. The coefficient depends on geometry, flow regime and fluid properties; it is not a universal material constant.
 
 Dimensionless correlations often express the Sherwood number as a function of Reynolds and Schmidt numbers:
-`Sh=k_c L_c/D_{AB}`, `Sc=μ/(ρD_{AB})`.
+$\mathrm{Sh}=k_{c}\frac{L_{c}}{D_{\mathrm{AB}}}$, $\mathrm{Sc}=\frac{\mu}{\rho D_{\mathrm{AB}}}$.
 The Sherwood number is the mass-transfer analogue of the Nusselt number. Correlations must be selected for the correct geometry and flow regime. A mass-transfer resistance may be controlled by the fluid film, the solid, or both; changing agitation can reduce a liquid-film resistance but cannot eliminate slow diffusion inside a solid particle.
 
 ### 5.4 Metallurgical applications and coupled transport
 
 Diffusion controls processes such as carburising, decarburising, homogenisation, oxidation, reduction and solute redistribution during solidification. A diffusion calculation should identify the species, phase, temperature, boundary condition, diffusion distance and time. The diffusion coefficient can vary by orders of magnitude with temperature, so quoting a value without its temperature and phase is incomplete.
 
-When a species diffuses through a moving mixture, total molar flux includes both molecular diffusion and bulk motion. For a binary mixture, `N_A=J_A+y_A(N_A+N_B)`; equimolar counterdiffusion has `N_A+N_B=0`, while diffusion of A through stagnant B has `N_B=0` and a non-zero bulk-flow contribution. The driving force for a finite concentration change may be expressed using a logarithmic mean concentration difference, `ΔC_lm=(ΔC_1−ΔC_2)/ln(ΔC_1/ΔC_2)`, when the end differences are positive and the chosen film model justifies it.
+When a species diffuses through a moving mixture, total molar flux includes both molecular diffusion and bulk motion. For a binary mixture, $N_{A}=J_{A}+y_{A}(N_{A}+N_{B})$; equimolar counterdiffusion has $N_{A}+N_{B}=0$, while diffusion of A through stagnant B has $N_{B}=0$ and a non-zero bulk-flow contribution. The driving force for a finite concentration change may be expressed using a logarithmic mean concentration difference, $\Delta C_{\mathrm{lm}}=\frac{\Delta C_{1}-\Delta C_{2}}{\ln\left(\frac{\Delta C_{1}}{\Delta C_{2}}\right)}$, when the end differences are positive and the chosen film model justifies it.
 
-In very small pores, the molecular mean free path can become comparable to pore radius and molecule–wall collisions dominate. This is Knudsen diffusion. For a cylindrical pore of radius `r_p`, `D_K=(2/3)r_p√(8RT/(πM_A))`; when molecular and Knudsen resistances act in series, a common Bosanquet approximation is `1/D_eff=1/D_AB+1/D_K`. Use consistent SI units and distinguish pore diffusivity from effective diffusivity in a tortuous porous solid.
+In very small pores, the molecular mean free path can become comparable to pore radius and molecule–wall collisions dominate. This is Knudsen diffusion. For a cylindrical pore of radius $r_{p}$, $D_{K}=\left(\frac{2}{3}\right)r_{p}\sqrt{\frac{8R T}{\pi M_{A}}}$; when molecular and Knudsen resistances act in series, a common Bosanquet approximation is $\frac{1}{D_{\mathrm{eff}}}=\frac{1}{D_{\mathrm{AB}}}+\frac{1}{D_{K}}$. Use consistent SI units and distinguish pore diffusivity from effective diffusivity in a tortuous porous solid.
 
-Many metallurgical separations are staged. In a counter-current cascade for leaching or extraction, fresh solvent contacts the most depleted solid/raffinate while the richest feed contacts the most loaded solvent, maintaining a driving force along the equipment. An ideal-stage calculation combines an equilibrium relation with an operating line; the number of theoretical stages is found by stepping between the two relations (the graphical McCabe–Thiele construction for suitable systems). Real stages have finite efficiency, so theoretical stage count is not automatically the number of physical vessels. For a first screening estimate, an overall stage efficiency `E_o=N_ideal/N_actual` gives `N_actual≈ceil(N_ideal/E_o)`. This ratio assumes a representative overall efficiency and is only a preliminary count: individual stage efficiencies vary with flow rate, phase dispersion, contact area, mixing, residence time and hydraulic regime. A final contactor design requires equipment-specific efficiency data or a validated mass-transfer model.
+Many metallurgical separations are staged. In a counter-current cascade for leaching or extraction, fresh solvent contacts the most depleted solid/raffinate while the richest feed contacts the most loaded solvent, maintaining a driving force along the equipment. An ideal-stage calculation combines an equilibrium relation with an operating line; the number of theoretical stages is found by stepping between the two relations (the graphical McCabe–Thiele construction for suitable systems). Real stages have finite efficiency, so theoretical stage count is not automatically the number of physical vessels. For a first screening estimate, an overall stage efficiency $E_{o}=\frac{N_{\mathrm{ideal}}}{N_{\mathrm{actual}}}$ gives $N_{\mathrm{actual}}\approx\operatorname{ceil}\left(\frac{N_{\mathrm{ideal}}}{E_{o}}\right)$. This ratio assumes a representative overall efficiency and is only a preliminary count: individual stage efficiencies vary with flow rate, phase dispersion, contact area, mixing, residence time and hydraulic regime. A final contactor design requires equipment-specific efficiency data or a validated mass-transfer model.
 
 At a gas–liquid or liquid–solid interface, chemical reaction and transport may occur in series. A reaction can be fast while the overall rate is limited by transport to the interface; alternatively, slow surface kinetics may dominate. In casting, solute is redistributed by both diffusion and fluid flow. The appropriate model depends on whether the liquid is mixed, whether the solid can back-diffuse, and how quickly the interface advances.
 
 ### Formula sheet
 
-- Fick's first law: `J_A=-D_{AB}(dC_A/dx)`.
-- Steady planar diffusion: `J_A=D_{AB}(C_{A,1}-C_{A,2})/L`.
-- Fick's second law: `∂C_A/∂t=D_{AB}∂²C_A/∂x²`.
-- Diffusion length scale: `ℓ≈√(D t)`.
-- Convective mass transfer: `N_A=k_c(C_{A,s}-C_{A,b})`.
-- Sherwood number: `Sh=k_cL_c/D_{AB}`.
-- Schmidt number: `Sc=μ/(ρD_{AB})`.
-- Binary total molar flux: `N_A=J_A+y_A(N_A+N_B)`.
-- Logarithmic mean concentration difference: `ΔC_lm=(ΔC_1−ΔC_2)/ln(ΔC_1/ΔC_2)`.
-- Knudsen diffusivity: `D_K=(2/3)r_p√(8RT/(πM_A))`.
-- Bosanquet approximation: `1/D_eff=1/D_AB+1/D_K`.
-- Kremser relation for ideal counter-current extraction stages with linear equilibrium: `x_N/x₀=(E−1)/(E^{N+1}−1)=1/(1+E+⋯+E^N)`, where E=mV/L.
-- Counter-current extraction operating line: y_{n+1}=(L/V)(x_n−x_N).
-- Overall stage efficiency (preliminary count): `E_o=N_ideal/N_actual`; `N_actual≈ceil(N_ideal/E_o)`.
+- Fick's first law: $J_{A}=-D_{\mathrm{AB}}\left(\frac{d C_{A}}{d x}\right)$.
+- Steady planar diffusion: $J_{A}=\frac{D_{\mathrm{AB}}(C_{A,1}-C_{A,2})}{L}$.
+- Fick's second law: $\frac{\partial C_{A}}{\partial t}=\frac{D_{\mathrm{AB}}\partial^{2}C_{A}}{\partial x^{2}}$.
+- Diffusion length scale: $ℓ\approx\sqrt{Dt}$.
+- Convective mass transfer: $N_{A}=k_{c}(C_{A,s}-C_{A,b})$.
+- Sherwood number: $\mathrm{Sh}=\frac{k_{c}L_{c}}{D_{\mathrm{AB}}}$.
+- Schmidt number: $\mathrm{Sc}=\frac{\mu}{\rho D_{\mathrm{AB}}}$.
+- Binary total molar flux: $N_{A}=J_{A}+y_{A}(N_{A}+N_{B})$.
+- Logarithmic mean concentration difference: $\Delta C_{\mathrm{lm}}=\frac{\Delta C_{1}-\Delta C_{2}}{\ln\left(\frac{\Delta C_{1}}{\Delta C_{2}}\right)}$.
+- Knudsen diffusivity: $D_{K}=\left(\frac{2}{3}\right)r_{p}\sqrt{\frac{8R T}{\pi M_{A}}}$.
+- Bosanquet approximation: $\frac{1}{D_{\mathrm{eff}}}=\frac{1}{D_{\mathrm{AB}}}+\frac{1}{D_{K}}$.
+- Kremser relation for ideal counter-current extraction stages with linear equilibrium: $\frac{x_{N}}{x_{0}}=\frac{E-1}{E^{N+1}-1}=\frac{1}{1+E+\cdots+E^{N}}$, where $E=\frac{m V}{L}$.
+- Counter-current extraction operating line: $y_{n+1}=\left(\frac{L}{V}\right)(x_{n}-x_{N})$.
+- Overall stage efficiency (preliminary count): $E_{o}=\frac{N_{\mathrm{ideal}}}{N_{\mathrm{actual}}}$; $N_{\mathrm{actual}}\approx\operatorname{ceil}\left(\frac{N_{\mathrm{ideal}}}{E_{o}}\right)$.
 
 ### Worked example 1 — Steady diffusion through a solid layer
 
-**Problem.** Carbon diffuses through a planar solid layer of thickness `L=1.0 mm`. At the stated temperature, take `D=2.0×10⁻¹¹ m² s⁻¹`. The carbon mass concentration decreases from `1.0 kg m⁻³` to `0.20 kg m⁻³` across the layer. Estimate the steady mass flux.
+**Problem.** Carbon diffuses through a planar solid layer of thickness $L=1.0\,\mathrm{mm}$. At the stated temperature, take $D=2.0\times10^{-11}\,\mathrm{m}^{2}\,\mathrm{s}^{-1}$. The carbon mass concentration decreases from $1.0\,\mathrm{kg}\,\mathrm{m}^{-3}$ to $0.20\,\mathrm{kg}\,\mathrm{m}^{-3}$ across the layer. Estimate the steady mass flux.
 
 **Solution.**
 
-Convert thickness: `L=1.0×10⁻³ m`. The concentration difference is `0.80 kg m⁻³`.
+Convert thickness: $L=1.0\times10^{-3}\,\mathrm{m}$. The concentration difference is $0.80\,\mathrm{kg}\,\mathrm{m}^{-3}$.
 
-`J=DΔC/L=(2.0×10⁻¹¹)(0.80)/(1.0×10⁻³)`.
+$J=\frac{D\Delta C}{L}=\frac{(2.0\times10^{-11})(0.80)}{1.0\times10^{-3}}$.
 
-`J=1.6×10⁻⁸ kg m⁻² s⁻¹`.
+$J=1.6\times10^{-8}\,\mathrm{kg}\,\mathrm{m}^{-2}\,\mathrm{s}^{-1}$.
 
 The result assumes steady one-dimensional diffusion, constant diffusivity and no reaction or accumulation within the layer.
 
 ### Worked example 2 — Minimum ideal stages in counter-current solvent extraction
 
-**Problem.** A dilute solute is extracted from a metallurgical aqueous feed into an immiscible solvent in an ideal counter-current cascade. Assume a linear equilibrium relation `y*=mx`, constant carrier and solvent flow rates, negligible mutual solubility, dilute solute and no reaction. The extraction factor is `E=mV/L=2.0`. The feed concentration is `x₀=10.0 kg m⁻³`; fresh solvent enters solute-free. Determine the minimum number of ideal stages required to reduce the raffinate concentration to at most `1.0 kg m⁻³`.
+**Problem.** A dilute solute is extracted from a metallurgical aqueous feed into an immiscible solvent in an ideal counter-current cascade. Assume a linear equilibrium relation $y^{\ast}=m x$, constant carrier and solvent flow rates, negligible mutual solubility, dilute solute and no reaction. The extraction factor is $E=\frac{m V}{L}=2.0$. The feed concentration is $x_{0}=10.0\,\mathrm{kg}\,\mathrm{m}^{-3}$; fresh solvent enters solute-free. Determine the minimum number of ideal stages required to reduce the raffinate concentration to at most $1.0\,\mathrm{kg}\,\mathrm{m}^{-3}$.
 
 **Solution.**
 
 For the stated ideal-stage assumptions, the Kremser relation is
-`x_N/x₀=(E−1)/(E^{N+1}−1)=1/(1+E+⋯+E^N)`.
+$\frac{x_{N}}{x_{0}}=\frac{E-1}{E^{N+1}-1}=\frac{1}{1+E+\cdots+E^{N}}$.
 
-The target ratio is `x_N/x₀≤1.0/10.0=0.10`.
+The target ratio is $\frac{x_{N}}{x_{0}}\le\frac{1.0}{10.0}=0.10$.
 
 For two stages,
-`x₂/x₀=1/(1+2+2²)=1/7=0.1429`, so `x₂=1.429 kg m⁻³`. Two stages do not meet the target.
+$\frac{x_{2}}{x_{0}}=\frac{1}{1+2+2^{2}}=\frac{1}{7}=0.1429$, so $x_{2}=1.429\,\mathrm{kg}\,\mathrm{m}^{-3}$. Two stages do not meet the target.
 
 For three stages,
-`x₃/x₀=1/(1+2+2²+2³)=1/15=0.0667`, so `x₃=0.667 kg m⁻³`. Three stages meet the target.
+$\frac{x_{3}}{x_{0}}=\frac{1}{1+2+2^{2}+2^{3}}=\frac{1}{15}=0.0667$, so $x_{3}=0.667\,\mathrm{kg}\,\mathrm{m}^{-3}$. Three stages meet the target.
 
 The minimum is therefore **three ideal equilibrium stages**. A real plant may require more physical stages because stage efficiency is below 100%; the Kremser result is not a direct vessel count without an efficiency/design allowance.
 
-**Graphical McCabe–Thiele construction.** Take `m=0.50`, so `L/V=m/E=0.25`. For the three-stage result `x₃=0.667 kg m⁻³`, the operating line is `y_{n+1}=0.25(x_n−0.667)`; the equilibrium line is `y_n=0.50x_n`. Start at the feed point `x₀=10.0` on the operating line, move horizontally to the equilibrium line, then vertically to the operating line. Repeat until the fresh-solvent boundary `y₄=0` is reached.
+**Graphical McCabe–Thiele construction.** Take $m=0.50$, so $\frac{L}{V}=\frac{m}{E}=0.25$. For the three-stage result $x_{3}=0.667\,\mathrm{kg}\,\mathrm{m}^{-3}$, the operating line is $y_{n+1}=0.25(x_{n}-0.667)$; the equilibrium line is $y_{n}=0.50x_{n}$. Start at the feed point $x_{0}=10.0$ on the operating line, move horizontally to the equilibrium line, then vertically to the operating line. Repeat until the fresh-solvent boundary $y_{4}=0$ is reached.
 
 | Stage | Entering raffinate xₙ₋₁ (kg m⁻³) | Equilibrium extract yₙ (kg m⁻³) | Leaving raffinate xₙ (kg m⁻³) | Next extract yₙ₊₁ (kg m⁻³) |
 |---:|---:|---:|---:|---:|
@@ -108,27 +108,27 @@ The minimum is therefore **three ideal equilibrium stages**. A real plant may re
 | 2 | 4.667 | 1.000 | 2.000 | 0.333 |
 | 3 | 2.000 | 0.333 | 0.667 | 0.000 |
 
-The three horizontal/vertical steps are the three ideal stages. Plot `y=0.50x` and `y=0.25(x−0.667)` on the same `x-y` axes; the table supplies the coordinates for the staircase. The graphical construction and Kremser result agree.
+The three horizontal/vertical steps are the three ideal stages. Plot $y=0.50x$ and $y=0.25(x-0.667)$ on the same $x-y$ axes; the table supplies the coordinates for the staircase. The graphical construction and Kremser result agree.
 
 ### Solved practice
 
-1. **A species has `D=1.0×10⁻⁹ m² s⁻¹` and concentration gradient `dC/dx=200 mol m⁻⁴`. Find the magnitude of molar flux.**  
-   `|J|=D|dC/dx|=2.0×10⁻⁷ mol m⁻² s⁻¹`.
+1. **A species has $D=1.0\times10^{-9}\,\mathrm{m}^{2}\,\mathrm{s}^{-1}$ and concentration gradient $\frac{d C}{d x}=200\,\mathrm{mol}\,\mathrm{m}^{-4}$. Find the magnitude of molar flux.**  
+   $\vert J\vert =\frac{D\vert d C}{d x\vert }=2.0\times10^{-7}\,\mathrm{mol}\,\mathrm{m}^{-2}\,\mathrm{s}^{-1}$.
 
 2. **What is the direction of diffusive flux when concentration increases with x?**  
    The flux is in the negative x direction because of the negative sign in Fick's first law.
 
 3. **A diffusion layer thickness doubles while D and concentration difference remain fixed. What happens to steady flux?**  
-   It halves because `J∝1/L`.
+   It halves because $J\propto\frac{1}{L}$.
 
 4. **If diffusivity increases by a factor of four at fixed time, how does the characteristic diffusion distance change?**  
-   It doubles because `ℓ∝√D`.
+   It doubles because $ℓ\propto\sqrt{D}$.
 
-5. **For a counter-current extraction cascade with `E=2.0`, fresh solute-free solvent, a linear equilibrium relation and a target `x_N/x₀≤0.10`, determine the minimum ideal stages. If the estimated overall stage efficiency is `E_o=0.70`, estimate the preliminary number of physical stages.**  
-   Two ideal stages give `x₂/x₀=1/7=0.1429`, which fails. Three give `x₃/x₀=1/15=0.0667`, which meets the target, so `N_ideal=3`. The preliminary physical count is `N_actual≈ceil(3/0.70)=ceil(4.286)=5 stages`. This is a screening estimate only; verify the efficiency at the design loading and with the selected contactor, since individual stage efficiencies and hydraulic limits are not uniform.
+5. **For a counter-current extraction cascade with $E=2.0$, fresh solute-free solvent, a linear equilibrium relation and a target $\frac{x_{N}}{x_{0}}\le0.10$, determine the minimum ideal stages. If the estimated overall stage efficiency is $E_{o}=0.70$, estimate the preliminary number of physical stages.**  
+   Two ideal stages give $\frac{x_{2}}{x_{0}}=\frac{1}{7}=0.1429$, which fails. Three give $\frac{x_{3}}{x_{0}}=\frac{1}{15}=0.0667$, which meets the target, so $N_{\mathrm{ideal}}=3$. The preliminary physical count is $N_{\mathrm{actual}}\approx\operatorname{ceil}\left(\frac{3}{0.70}\right)=\operatorname{ceil}(4.286)=5\ \text{stages}$. This is a screening estimate only; verify the efficiency at the design loading and with the selected contactor, since individual stage efficiencies and hydraulic limits are not uniform.
 
-6. **Estimate Knudsen diffusivity for a gas of molar mass `0.028 kg mol⁻¹` in a pore of radius `1.0 μm` at `1000 K`. Use `R=8.314 J mol⁻¹ K⁻¹`.**  
-   `D_K=(2/3)(1.0×10⁻⁶)√[8(8.314)(1000)/(π×0.028)]≈5.8×10⁻⁴ m² s⁻¹`. This is a pore-scale estimate; tortuosity and porosity affect effective diffusivity.
+6. **Estimate Knudsen diffusivity for a gas of molar mass $0.028\,\mathrm{kg}\,\mathrm{mol}^{-1}$ in a pore of radius $1.0\,\mathrm{\mu m}$ at $1000\,\mathrm{K}$. Use $R=8.314\,\mathrm{J}\,\mathrm{mol}^{-1}\,\mathrm{K}^{-1}$.**  
+   $D_{K}=\left(\frac{2}{3}\right)(1.0\times10^{-6})\sqrt{\frac{8(8.314)(1000)}{\pi\times0.028}}\approx5.8\times10^{-4}\,\mathrm{m}^{2}\,\mathrm{s}^{-1}$. This is a pore-scale estimate; tortuosity and porosity affect effective diffusivity.
 
 ### Checkpoint
 
@@ -243,22 +243,22 @@ A ternary alloy lies inside a three-phase tie triangle. Explain how you would ob
 
 Hydrometallurgy extracts metals through aqueous chemistry. Leaching contacts an ore, concentrate or intermediate solid with a solution that dissolves the target species. The leachant may be acidic, alkaline, oxidising or complexing, depending on the metal and mineral. The process must balance chemical driving force with selectivity, reagent consumption, kinetics, temperature, particle size and downstream solution treatment.
 
-A leach recovery is the fraction of metal in the feed that enters the leach solution or recovered product, depending on the stated boundary. If the feed contains `m_f` metal and a fraction `R` is extracted, then `m_{leached}=Rm_f`. Distinguish extraction from final plant recovery: metal may be lost in residue, purification, solvent extraction, precipitation or electrowinning.
+A leach recovery is the fraction of metal in the feed that enters the leach solution or recovered product, depending on the stated boundary. If the feed contains $m_{f}$ metal and a fraction $R$ is extracted, then $m_{\mathrm{leached}}=R m_{f}$. Distinguish extraction from final plant recovery: metal may be lost in residue, purification, solvent extraction, precipitation or electrowinning.
 
 ### 5.2 Solution purification and separation
 
 The pregnant leach solution (PLS) may contain target metal plus dissolved impurities. Purification can use precipitation, cementation, solvent extraction or ion exchange. Cementation uses a more reactive metal to displace a less reactive metal from solution; solvent extraction transfers a selected species between aqueous and organic phases; ion exchange uses selective binding sites in a resin.
 
-Zinc hydrometallurgy provides an important by-product example. Cadmium can dissolve alongside zinc during leaching and become enriched in purification residues or controlled bleed streams. Zinc-dust cementation can recover cadmium from a suitable solution; the idealised displacement is `Cd²⁺+Zn→Cd+Zn²⁺`. The recovered cadmium-bearing material still requires separation and refining. Recovery depends on solution composition, acidity, oxidation state, zinc-dust dosage, residence time and competing ions; do not infer a quantitative cadmium yield from the displacement equation alone. The residue/bleed stream and recovered cadmium must both appear in the metal balance.
+Zinc hydrometallurgy provides an important by-product example. Cadmium can dissolve alongside zinc during leaching and become enriched in purification residues or controlled bleed streams. Zinc-dust cementation can recover cadmium from a suitable solution; the idealised displacement is $\mathrm{Cd}^{2+}+\mathrm{Zn}\to\mathrm{Cd}+\mathrm{Zn}^{2+}$. The recovered cadmium-bearing material still requires separation and refining. Recovery depends on solution composition, acidity, oxidation state, zinc-dust dosage, residence time and competing ions; do not infer a quantitative cadmium yield from the displacement equation alone. The residue/bleed stream and recovered cadmium must both appear in the metal balance.
 
 The separation factor and selectivity matter because an impurity that follows the target can contaminate the final product or interfere with electrolysis. Reagent recycle and aqueous/organic phase separation are important process operations. A flowsheet should identify the aqueous stream, organic stream, loaded/stripped phases, residues and recycle loops rather than treating purification as a black box.
 
 ### 5.3 Electrowinning and electrorefining
 
-Electrowinning deposits metal from a purified solution using an applied electrical current. Electrorefining dissolves an impure anode and deposits purer metal at the cathode. Both depend on electrode reactions, current density, electrolyte composition, mass transfer, overpotential and current efficiency. Faraday's law connects charge to the theoretical amount of metal deposited. In copper electrorefining, fire-refined impure copper is the soluble anode and a starter sheet or permanent cathode receives copper from an acidified `CuSO₄–H₂SO₄–H₂O` electrolyte. The half-reactions are `Cu(s)→Cu²⁺+2e⁻` at the anode and `Cu²⁺+2e⁻→Cu(s)` at the cathode. Less-noble impurities such as Fe and Ni can dissolve and build up in the electrolyte; a controlled bleed/purification circuit limits their accumulation. Noble or poorly soluble constituents such as Ag and Au, together with other insoluble phases, can report to anode slime, which is processed as a secondary resource. Do not assign all anode impurities to slime: impurity deportment depends on composition, potential, electrolyte chemistry and operating conditions. In electrowinning, by contrast, metal is deposited from a purified leach solution using an insoluble or otherwise non-dissolving anode.
+Electrowinning deposits metal from a purified solution using an applied electrical current. Electrorefining dissolves an impure anode and deposits purer metal at the cathode. Both depend on electrode reactions, current density, electrolyte composition, mass transfer, overpotential and current efficiency. Faraday's law connects charge to the theoretical amount of metal deposited. In copper electrorefining, fire-refined impure copper is the soluble anode and a starter sheet or permanent cathode receives copper from an acidified $\mathrm{CuSO}_{4}\text{–}\mathrm{H}_{2}\mathrm{SO}_{4}\text{–}\mathrm{H}_{2}O$ electrolyte. The half-reactions are $\mathrm{Cu}(s)\to\mathrm{Cu}^{2+}+2e^{-}$ at the anode and $\mathrm{Cu}^{2+}+2e^{-}\to\mathrm{Cu}(s)$ at the cathode. Less-noble impurities such as Fe and Ni can dissolve and build up in the electrolyte; a controlled bleed/purification circuit limits their accumulation. Noble or poorly soluble constituents such as Ag and Au, together with other insoluble phases, can report to anode slime, which is processed as a secondary resource. Do not assign all anode impurities to slime: impurity deportment depends on composition, potential, electrolyte chemistry and operating conditions. In electrowinning, by contrast, metal is deposited from a purified leach solution using an insoluble or otherwise non-dissolving anode.
 
-For a metal ion `M^{z+}`, the cathode reaction is `M^{z+}+ze⁻→M`. The actual deposited mass is
-`m=ηMIt/(zF)`.
+For a metal ion $M^{z+}$, the cathode reaction is $M^{z+}+z e^{-}\to M$. The actual deposited mass is
+$m=\frac{\eta M I t}{z F}$.
 Current efficiency is reduced by side reactions, incomplete current use and operating losses. The cell voltage and energy consumption require an electrical balance beyond Faraday's mass calculation.
 
 **Copper electrorefining references:** [*Extractive Metallurgy of Copper*, §1.3.5](https://www.sciencedirect.com/book/9780128218754/extractive-metallurgy-of-copper); [Aalto University, *Copper Electrorefining*](https://aaltodoc.aalto.fi/bitstreams/2730dc7d-4cc2-4694-8f94-6b920be0db05/download), for anode/cathode reactions, acidified sulfate electrolyte and impurity deportment; and the [U.S. EPA primary copper refining process document](https://nepis.epa.gov/Exe/ZyPURL.cgi?Dockey=P100Q76G.TXT), for electrolyte bleed and slime/by-product streams.
@@ -271,59 +271,59 @@ Water balance, reagent recycle, impurity build-up, residue stability and effluen
 
 ### Formula sheet
 
-- Leach extraction: `m_{leached}=R_Lm_{metal,feed}`.
-- Solution concentration: `C=m_{solute}/V_{solution}`.
-- Overall sequential recovery: `R_{overall}=R_1R_2…R_n` when stage boundaries are consistent.
-- Cathode reaction: `M^{z+}+ze⁻→M`.
-- Faraday's law: `m=ηMIt/(zF)`.
-- Charge: `Q=It`.
-- Cadmium cementation by zinc: `Cd²⁺+Zn→Cd+Zn²⁺`.
-- Copper electrorefining anode reaction: `Cu(s)→Cu²⁺+2e⁻`.
-- Copper electrorefining cathode reaction: `Cu²⁺+2e⁻→Cu(s)`.
-- Copper cathode mass from Faraday's law: `m_Cu=ηM_CuIt/(2F)`.
-- Anode-slime by-product recovery: `m_{Ag,slime}=R_{Ag,slime}w_{Ag}m_{anode}` (and analogously for Au).
+- Leach extraction: $m_{\mathrm{leached}}=R_{L}m_{\mathrm{metal},\ \text{feed}}$.
+- Solution concentration: $C=\frac{m_{\mathrm{solute}}}{V_{\mathrm{solution}}}$.
+- Overall sequential recovery: $R_{\mathrm{overall}}=R_{1}R_{2}\dots R_{n}$ when stage boundaries are consistent.
+- Cathode reaction: $M^{z+}+z e^{-}\to M$.
+- Faraday's law: $m=\frac{\eta M I t}{z F}$.
+- Charge: $Q=I t$.
+- Cadmium cementation by zinc: $\mathrm{Cd}^{2+}+\mathrm{Zn}\to\mathrm{Cd}+\mathrm{Zn}^{2+}$.
+- Copper electrorefining anode reaction: $\mathrm{Cu}(s)\to\mathrm{Cu}^{2+}+2e^{-}$.
+- Copper electrorefining cathode reaction: $\mathrm{Cu}^{2+}+2e^{-}\to\mathrm{Cu}(s)$.
+- Copper cathode mass from Faraday's law: $m_{\mathrm{Cu}}=\frac{\eta M_{\mathrm{CuIt}}}{2F}$.
+- Anode-slime by-product recovery: $m_{\mathrm{Ag},\mathrm{slime}}=R_{\mathrm{Ag},\mathrm{slime}}w_{\mathrm{Ag}}m_{\mathrm{anode}}$ (and analogously for Au).
 
 ### Worked example 1 — Copper leach and pregnant-solution concentration
 
-**Problem.** An ore feed of `1000 kg` contains `2.0 wt%` copper. The leach extracts `85%` of the copper into `10.0 m³` of solution. Estimate copper mass leached and solution concentration in `g L⁻¹`.
+**Problem.** An ore feed of $1000\,\mathrm{kg}$ contains $2.0\,\mathrm{wt\%}$ copper. The leach extracts $85\%$ of the copper into $10.0\,\mathrm{m}^{3}$ of solution. Estimate copper mass leached and solution concentration in $\mathrm{g}\,\mathrm{L}^{-1}$.
 
 **Solution.**
 
-Copper in feed is `1000×0.020=20.0 kg`. Leached copper is
-`m_{leached}=0.85×20.0=17.0 kg`.
+Copper in feed is $1000\times0.020=20.0\,\mathrm{kg}$. Leached copper is
+$m_{\mathrm{leached}}=0.85\times20.0=17.0\,\mathrm{kg}$.
 
-Solution volume is `10.0 m³=10,000 L`. Therefore
-`C=17.0 kg/10,000 L=0.00170 kg L⁻¹=1.70 g L⁻¹`.
+Solution volume is $10.0\,\mathrm{m}^{3}=10{,}000\,\mathrm{L}$. Therefore
+$C=17.0\,\mathrm{kg}/10{,}000\,\mathrm{L}=0.00170\,\mathrm{kg}\,\mathrm{L}^{-1}=1.70\,\mathrm{g}\,\mathrm{L}^{-1}$.
 
 The calculation assumes the leached copper is uniformly distributed in the stated solution volume and ignores entrained solution in residue.
 
 ### Worked example 2 — Copper electrowinning by Faraday's law
 
-**Problem.** A copper electrowinning cell operates at `I=500 A` for `4.0 h`. Use current efficiency `η=0.95`, copper molar mass `M=63.546 g mol⁻¹`, `z=2` and `F=96485 C mol⁻¹`. Estimate deposited copper mass.
+**Problem.** A copper electrowinning cell operates at $I=500\,\mathrm{A}$ for $4.0\,\mathrm{h}$. Use current efficiency $\eta=0.95$, copper molar mass $M=63.546\,\mathrm{g}\,\mathrm{mol}^{-1}$, $z=2$ and $F=96485\,\mathrm{C}\,\mathrm{mol}^{-1}$. Estimate deposited copper mass.
 
 **Solution.**
 
-Convert time: `t=4.0×3600=14,400 s`.
+Convert time: $t=4.0\times3600=14{,}400\,\mathrm{s}$.
 
-`m=ηMIt/(zF)`
-`=0.95×63.546×500×14,400/(2×96,485) g`
-`≈2252 g=2.25 kg`.
+$m=\frac{\eta M I t}{z F}$
+$=0.95\times63.546\times500\times\frac{14{,}400}{2\times96{,}485}g$
+$\approx2252\,\mathrm{g}=2.25\,\mathrm{kg}$.
 
 The result estimates deposited mass. It does not calculate energy use because cell voltage and electrical losses were not supplied.
 
 ### Solved practice
 
-1. **An ore contains `50 kg` of target metal and leach extraction is `80%`. Find metal entering solution.**  
-   `m=0.80×50=40 kg`.
+1. **An ore contains $50\,\mathrm{kg}$ of target metal and leach extraction is $80\%$. Find metal entering solution.**  
+   $m=0.80\times50=40\,\mathrm{kg}$.
 
-2. **A `2.0 m³` solution contains `6.0 kg` dissolved metal. Find concentration in `g L⁻¹`.**  
-   `6.0 kg/2000 L=0.0030 kg L⁻¹=3.0 g L⁻¹`.
+2. **A $2.0\,\mathrm{m}^{3}$ solution contains $6.0\,\mathrm{kg}$ dissolved metal. Find concentration in $\mathrm{g}\,\mathrm{L}^{-1}$.**  
+   $6.0\,\mathrm{kg}/2000\,\mathrm{L}=0.0030\,\mathrm{kg}\,\mathrm{L}^{-1}=3.0\,\mathrm{g}\,\mathrm{L}^{-1}$.
 
 3. **Leach extraction is 90% and downstream recovery is 95%. Find overall recovery.**  
-   `R=0.90×0.95=0.855=85.5%`.
+   $R=0.90\times0.95=0.855=85.5\%$.
 
-4. **A copper refinery treats a `500 kg` fire-refined anode containing `98.0 wt% Cu`, `0.20 wt% Ag` and `0.10 wt% Au`. A cell operates at `I=15.0 kA` for `t=24.0 h` with copper current efficiency `η=95%`. Use `M_Cu=63.546 g mol⁻¹`, `F=96485 C mol⁻¹` and the cathode reaction `Cu²⁺+2e⁻→Cu`. For this material-balance exercise, assume `95%` of the anode Ag and `98%` of the anode Au report to collected anode slime. Calculate cathode copper deposited, Ag and Au in the anode feed, Ag and Au recovered to slime, and copper in the anode feed not represented by cathode product during this operating period. Explain why this is electrorefining, not electrowinning.**  
-   Copper in the anode feed is `0.980×500=490 kg`. Faraday's law gives `m_Cu=ηM_CuIt/(2F)=0.95(0.063546)(15,000)(24×3600)/(2×96,485)=405.4 kg` deposited at the cathode. The anode contains `0.0020×500=1.00 kg Ag` and `0.0010×500=0.500 kg Au`; the stipulated slime recoveries are `0.95×1.00=0.950 kg Ag` and `0.98×0.500=0.490 kg Au`. The copper inventory not represented by cathode product in this time window is `490−405.4=84.6 kg`. Do not assign all of this difference to slime: copper may remain in the anode butt, slime, electrolyte or bleed/recycle streams, and the stated data do not close those individual streams. This is electrorefining because an impure copper anode dissolves and copper deposits on a cathode; electrowinning instead deposits copper from a purified leach solution using a non-dissolving anode.
+4. **A copper refinery treats a $500\,\mathrm{kg}$ fire-refined anode containing $98.0\,\mathrm{wt\%}\,\mathrm{Cu}$, $0.20\,\mathrm{wt\%}\,\mathrm{Ag}$ and $0.10\,\mathrm{wt\%}\,\mathrm{Au}$. A cell operates at $I=15.0\,\mathrm{kA}$ for $t=24.0\,\mathrm{h}$ with copper current efficiency $\eta=95\%$. Use $M_{\mathrm{Cu}}=63.546\,\mathrm{g}\,\mathrm{mol}^{-1}$, $F=96485\,\mathrm{C}\,\mathrm{mol}^{-1}$ and the cathode reaction $\mathrm{Cu}^{2+}+2e^{-}\to\mathrm{Cu}$. For this material-balance exercise, assume $95\%$ of the anode Ag and $98\%$ of the anode Au report to collected anode slime. Calculate cathode copper deposited, Ag and Au in the anode feed, Ag and Au recovered to slime, and copper in the anode feed not represented by cathode product during this operating period. Explain why this is electrorefining, not electrowinning.**  
+   Copper in the anode feed is $0.980\times500=490\,\mathrm{kg}$. Faraday's law gives $m_{\mathrm{Cu}}=\frac{\eta M_{\mathrm{CuIt}}}{2F}=\frac{0.95(0.063546)(15{,}000)(24\times3600)}{2\times96{,}485}=405.4\,\mathrm{kg}$ deposited at the cathode. The anode contains $0.0020\times500=1.00\,\mathrm{kg}\,\mathrm{Ag}$ and $0.0010\times500=0.500\,\mathrm{kg}\,\mathrm{Au}$; the stipulated slime recoveries are $0.95\times1.00=0.950\,\mathrm{kg}\,\mathrm{Ag}$ and $0.98\times0.500=0.490\,\mathrm{kg}\,\mathrm{Au}$. The copper inventory not represented by cathode product in this time window is $490-405.4=84.6\,\mathrm{kg}$. Do not assign all of this difference to slime: copper may remain in the anode butt, slime, electrolyte or bleed/recycle streams, and the stated data do not close those individual streams. This is electrorefining because an impure copper anode dissolves and copper deposits on a cathode; electrowinning instead deposits copper from a purified leach solution using a non-dissolving anode.
 
 5. **Why is purification required before electrowinning?**  
    Dissolved impurities can co-deposit, contaminate cathode metal or interfere with electrolyte and electrode behaviour.
@@ -371,8 +371,8 @@ Electron optics controls probe formation and image resolution. The electron gun 
 
 ### Formula sheet
 
-- Magnification: `M=image size/specimen size`.
-- Approximate relativistic electron wavelength: `λ(Å)≈12.27/√[V(1+0.978×10⁻⁶V)]`, with accelerating voltage `V` in volts.
+- Magnification: $M=\frac{\text{image size}}{\text{specimen size}}$.
+- Approximate relativistic electron wavelength: $\lambda(\text{Å})\approx\frac{12.27}{\sqrt{V(1+0.978\times10^{-6}V)}}$, with accelerating voltage $V$ in volts.
 - Secondary electrons: near-surface topographic contrast.
 - Backscattered electrons: atomic-number/compositional contrast plus topographic/channeling effects.
 - EDS: energy-dispersive characteristic X-ray spectrum.
@@ -382,28 +382,28 @@ Electron optics controls probe formation and image resolution. The electron gun 
 
 ### Worked example 1 — Calculate SEM magnification
 
-**Problem.** A feature that is `10 μm` wide on the specimen is displayed as `50 mm` wide on the image. Find the magnification.
+**Problem.** A feature that is $10\,\mathrm{\mu m}$ wide on the specimen is displayed as $50\,\mathrm{mm}$ wide on the image. Find the magnification.
 
 **Solution.**
 
-Convert the displayed size to micrometres: `50 mm=50,000 μm`.
+Convert the displayed size to micrometres: $50\,\mathrm{mm}=50{,}000\,\mathrm{\mu m}$.
 
-`M=50,000/10=5000`.
+$M=\frac{50{,}000}{10}=5000$.
 
-The image magnification is `5000×`. This does not establish that the feature edges are resolved; resolution must be assessed separately.
+The image magnification is $5000\times$. This does not establish that the feature edges are resolved; resolution must be assessed separately.
 
 ### Worked example 2 — Electron wavelength at 20 kV
 
-**Problem.** Estimate the relativistic electron wavelength for an SEM accelerating voltage of `20 kV` using `λ(Å)≈12.27/√[V(1+0.978×10⁻⁶V)]`.
+**Problem.** Estimate the relativistic electron wavelength for an SEM accelerating voltage of $20\,\mathrm{kV}$ using $\lambda(\text{Å})\approx\frac{12.27}{\sqrt{V(1+0.978\times10^{-6}V)}}$.
 
 **Solution.**
 
-`V=20,000 V`.
+$V=20{,}000\,\mathrm{V}$.
 
-The correction factor is `1+0.978×10⁻⁶×20,000=1.01956`.
+The correction factor is $1+0.978\times10^{-6}\times20{,}000=1.01956$.
 
-`λ=12.27/√(20,000×1.01956)`
-`=12.27/√20,391.2≈12.27/142.8≈0.0859 Å`.
+$\lambda=\frac{12.27}{\sqrt{20{,}000\times1.01956}}$
+$=\frac{12.27}{\sqrt{20{,}391.2}}\approx\frac{12.27}{142.8}\approx0.0859\,\text{Å}$.
 
 This is the electron de Broglie wavelength, not the practical SEM image resolution. Probe size and specimen interactions also matter.
 
@@ -415,8 +415,8 @@ This is the electron de Broglie wavelength, not the practical SEM image resoluti
 2. **Which signal often gives atomic-number contrast between phases?**  
    Backscattered electrons, subject to topography and channeling effects.
 
-3. **A specimen feature is `5 μm` and the displayed width is `25 mm`. Find magnification.**  
-   `25 mm=25,000 μm`; `M=25,000/5=5000×`.
+3. **A specimen feature is $5\,\mathrm{\mu m}$ and the displayed width is $25\,\mathrm{mm}$. Find magnification.**  
+   $25\,\mathrm{mm}=25{,}000\,\mathrm{\mu m}$; $M=\frac{25{,}000}{5}=5000\times$.
 
 4. **Why can higher accelerating voltage worsen spatial localisation in EDS?**  
    It can enlarge the electron interaction volume, so characteristic X-rays may originate from a larger region.
@@ -440,7 +440,7 @@ A polished multiphase alloy is examined by SEM. Choose a detector for (a) surfac
 ### 5.1 Surface chemistry is not the same as bulk composition
 
 Surface-sensitive methods are used when the outermost atomic layers differ from the bulk because of oxidation, segregation, contamination, coatings or treatment. X-ray photoelectron spectroscopy (XPS) irradiates a surface with X-rays and measures the kinetic energy of emitted photoelectrons. The binding energy is obtained from the photon energy, measured kinetic energy and instrument work function:
-`E_B=hν-E_K-φ`.
+$E_{B}=h\nu-E_{K}-\varphi$.
 Element-specific binding energies and chemical shifts help identify elements and chemical states.
 
 XPS is surface-sensitive because photoelectrons lose energy as they travel through matter. The sampling depth is typically only a few nanometres, depending on kinetic energy and material. Surface contamination, charging and sample transfer can change the measured spectrum. Sputter depth profiling can reveal composition versus depth but may alter chemistry, preferentially sputter elements or mix interfaces.
@@ -448,10 +448,10 @@ XPS is surface-sensitive because photoelectrons lose energy as they travel throu
 ### 5.2 XPS quantification and chemical-state interpretation
 
 A survey spectrum identifies elements; high-resolution spectra examine selected core levels and chemical states. Peak areas are corrected using relative sensitivity factors to estimate atomic fractions. A simplified expression is
-`x_i=(I_i/S_i)/Σ_j(I_j/S_j)`,
-where `I_i` is a background-corrected peak area and `S_i` is a sensitivity factor. The result is semi-quantitative unless acquisition, background, transmission and matrix effects are controlled.
+$x_{i}=\frac{\frac{I_{i}}{S_{i}}}{\sum_{j}\left(\frac{I_{j}}{S_{j}}\right)}$,
+where $I_{i}$ is a background-corrected peak area and $S_{i}$ is a sensitivity factor. The result is semi-quantitative unless acquisition, background, transmission and matrix effects are controlled.
 
-Chemical shifts arise because local bonding changes the electron binding energy. Peak fitting must use physically defensible line shapes, backgrounds, spin-orbit constraints and charge referencing. Do not assign a chemical state from a small energy difference without considering calibration, charging and known reference behaviour. A survey spectrum establishes which elements are detected; it does not determine their chemical states. For a high-resolution fit, report the background model, line shape, energy reference, fitted component positions, widths and areas, and apply spin-orbit splitting/area constraints where the level requires them. Do not add components solely to improve the residual or invent a fit from a list of peak positions. The common hydrocarbon C 1s reference near `284.8 eV` is conditional: use it only when the adventitious-carbon component is credible and the sample is not differentially charging. For insulating or multiphase surfaces, a single carbon shift may not correct every region. Cross-check every assigned core level against the survey spectrum and reference data; do not fit an element that the survey does not support.
+Chemical shifts arise because local bonding changes the electron binding energy. Peak fitting must use physically defensible line shapes, backgrounds, spin-orbit constraints and charge referencing. Do not assign a chemical state from a small energy difference without considering calibration, charging and known reference behaviour. A survey spectrum establishes which elements are detected; it does not determine their chemical states. For a high-resolution fit, report the background model, line shape, energy reference, fitted component positions, widths and areas, and apply spin-orbit splitting/area constraints where the level requires them. Do not add components solely to improve the residual or invent a fit from a list of peak positions. The common hydrocarbon C 1s reference near $284.8\,\mathrm{eV}$ is conditional: use it only when the adventitious-carbon component is credible and the sample is not differentially charging. For insulating or multiphase surfaces, a single carbon shift may not correct every region. Cross-check every assigned core level against the survey spectrum and reference data; do not fit an element that the survey does not support.
 
 **XPS references:** [NIST X-ray Photoelectron Spectroscopy Database (SRD 20)](https://srdata.nist.gov/xps/DataDef), for binding-energy data, calibration and data-quality fields; and the Caltech Materials & Molecular Research Center [practical guides to XPS charge referencing](https://mmrc.caltech.edu/XPS%20Info/Practical%20Guides%20to%20XPS/XPS%20guide%20charge%20neutralization.pdf) and [curve fitting](https://mmrc.caltech.edu/XPS%20Info/Practical%20Guides%20to%20XPS/XPS%20guide%20%20Curve%20fitting.pdf).
 
@@ -459,7 +459,7 @@ Chemical shifts arise because local bonding changes the electron binding energy.
 
 Atomic force microscopy (AFM) uses a sharp tip on a cantilever to measure forces between the tip and surface. The cantilever deflection or oscillation response is converted into a surface-height map. AFM can examine conductive and insulating surfaces and can operate in contact, tapping or non-contact modes. Tip shape, force setpoint, feedback bandwidth, vibration and surface contamination affect the result.
 
-AFM height is not a perfect copy of the surface: a finite-radius or contaminated tip broadens narrow features (tip convolution), while excessive force can deform a soft specimen. Calibrate the vertical and lateral axes with traceable step-height and pitch standards; verify the tip condition before and after a measurement when feature size is critical. Scan size, pixel density, scan rate, feedback gains, setpoint, flattening and filtering all affect the reported roughness. Report the raw or minimally processed image, scan dimensions, pixel spacing, tip/mode, calibration and processing steps. Common roughness statistics include arithmetic mean height `Ra` and root-mean-square height `Rq`; state the evaluation area and filtering convention because values are scale-dependent. For a one-dimensional, leveled profile with corrected heights `z_i`, `Ra=(1/N)Σ|z_i−z̄|` and `Rq=√[(1/N)Σ(z_i−z̄)²]`. If a certified vertical step `h_std` is measured as `h_meas`, a linear height-axis correction is `C_z=h_std/h_meas`; apply it to the measured height deviations before calculating the profile parameters. These are profile parameters under ISO 21920-2; for an areal height map, report the corresponding `Sa` and `Sq` parameters under ISO 25178-2. Do not compare profile and areal roughness values as if they were identical.
+AFM height is not a perfect copy of the surface: a finite-radius or contaminated tip broadens narrow features (tip convolution), while excessive force can deform a soft specimen. Calibrate the vertical and lateral axes with traceable step-height and pitch standards; verify the tip condition before and after a measurement when feature size is critical. Scan size, pixel density, scan rate, feedback gains, setpoint, flattening and filtering all affect the reported roughness. Report the raw or minimally processed image, scan dimensions, pixel spacing, tip/mode, calibration and processing steps. Common roughness statistics include arithmetic mean height $\mathrm{Ra}$ and root-mean-square height $\mathrm{Rq}$; state the evaluation area and filtering convention because values are scale-dependent. For a one-dimensional, leveled profile with corrected heights $z_{i}$, $\mathrm{Ra}=\left(\frac{1}{N}\right)\sum\vert z_{i}-\bar{z}\vert $ and $\mathrm{Rq}=\sqrt{\left(\frac{1}{N}\right)\sum(z_{i}-\bar{z})^{2}}$. If a certified vertical step $h_{\mathrm{std}}$ is measured as $h_{\mathrm{meas}}$, a linear height-axis correction is $C_{z}=\frac{h_{\mathrm{std}}}{h_{\mathrm{meas}}}$; apply it to the measured height deviations before calculating the profile parameters. These are profile parameters under ISO 21920-2; for an areal height map, report the corresponding $\mathrm{Sa}$ and $\mathrm{Sq}$ parameters under ISO 25178-2. Do not compare profile and areal roughness values as if they were identical.
 
 Scanning tunnelling microscopy (STM) measures tunnelling current between a conductive tip and a conductive or semiconducting surface separated by a very small gap. The current depends strongly on tip–sample separation and electronic structure. STM can achieve atomic-scale contrast under suitable conditions, but it is not a general-purpose method for insulating specimens. The image reflects electronic density as well as geometric topography.
 
@@ -477,46 +477,46 @@ Surface preparation is critical. Cleaning can remove contamination but also remo
 
 ### Formula sheet
 
-- XPS binding energy: `E_B=hν-E_K-φ`.
-- Simplified sensitivity-corrected atomic fraction: `x_i=(I_i/S_i)/Σ_j(I_j/S_j)`.
-- Survey atomic ratio for a selected pair: `r_{O/Al}=x_O/x_Al` (a trend indicator, not an oxide stoichiometry by itself).
+- XPS binding energy: $E_{B}=h\nu-E_{K}-\varphi$.
+- Simplified sensitivity-corrected atomic fraction: $x_{i}=\frac{\frac{I_{i}}{S_{i}}}{\sum_{j}\left(\frac{I_{j}}{S_{j}}\right)}$.
+- Survey atomic ratio for a selected pair: $r_{O/\mathrm{Al}}=\frac{x_{O}}{x_{\mathrm{Al}}}$ (a trend indicator, not an oxide stoichiometry by itself).
 - AFM: cantilever response is calibrated to infer surface height.
-- AFM vertical-axis correction: `C_z=h_std/h_meas`.
-- Profile arithmetic mean roughness: `Ra=(1/N)Σ|z_i−z̄|`.
-- Profile root-mean-square roughness: `Rq=√[(1/N)Σ(z_i−z̄)²]`.
+- AFM vertical-axis correction: $C_{z}=\frac{h_{\mathrm{std}}}{h_{\mathrm{meas}}}$.
+- Profile arithmetic mean roughness: $\mathrm{Ra}=\left(\frac{1}{N}\right)\sum\vert z_{i}-\bar{z}\vert $.
+- Profile root-mean-square roughness: $\mathrm{Rq}=\sqrt{\left(\frac{1}{N}\right)\sum(z_{i}-\bar{z})^{2}}$.
 - STM: tunnelling current depends strongly on tip–sample separation and electronic structure.
 - Surface sensitivity: photoelectron escape depth limits the XPS sampling depth.
 
 ### Worked example 1 — XPS photoelectron binding energy
 
-**Problem.** An XPS instrument uses photons of energy `hν=1486.6 eV`. A photoelectron is measured with kinetic energy `E_K=1200.0 eV`, and the work-function term is `φ=4.5 eV`. Calculate binding energy.
+**Problem.** An XPS instrument uses photons of energy $h\nu=1486.6\,\mathrm{eV}$. A photoelectron is measured with kinetic energy $E_{K}=1200.0\,\mathrm{eV}$, and the work-function term is $\varphi=4.5\,\mathrm{eV}$. Calculate binding energy.
 
 **Solution.**
 
-`E_B=hν-E_K-φ`.
+$E_{B}=h\nu-E_{K}-\varphi$.
 
-`E_B=1486.6-1200.0-4.5=282.1 eV`.
+$E_{B}=1486.6-1200.0-4.5=282.1\,\mathrm{eV}$.
 
 The result is referenced to the stated energy calibration and work-function convention. Chemical-state assignment requires comparison with appropriate reference data and charging correction.
 
 ### Worked example 2 — Sensitivity-corrected atomic fractions
 
-**Problem.** Two elements A and B have corrected peak areas `I_A=600` and `I_B=400`, with sensitivity factors `S_A=2.0` and `S_B=1.0`. Estimate their normalised atomic fractions.
+**Problem.** Two elements A and B have corrected peak areas $I_{A}=600$ and $I_{B}=400$, with sensitivity factors $S_{A}=2.0$ and $S_{B}=1.0$. Estimate their normalised atomic fractions.
 
 **Solution.**
 
-Corrected signals are `I_A/S_A=600/2=300` and `I_B/S_B=400/1=400`.
+Corrected signals are $\frac{I_{A}}{S_{A}}=\frac{600}{2}=300$ and $\frac{I_{B}}{S_{B}}=\frac{400}{1}=400$.
 
-Total corrected signal is `700`.
+Total corrected signal is $700$.
 
-`x_A=300/700=0.429` and `x_B=400/700=0.571`.
+$x_{A}=\frac{300}{700}=0.429$ and $x_{B}=\frac{400}{700}=0.571$.
 
-Thus the estimated surface composition is `42.9 at.% A` and `57.1 at.% B` for this two-element illustration. A real quantification includes all detected elements and validated sensitivity factors.
+Thus the estimated surface composition is $42.9\,\mathrm{at.\%}\,\mathrm{A}$ and $57.1\,\mathrm{at.\%}B$ for this two-element illustration. A real quantification includes all detected elements and validated sensitivity factors.
 
 ### Solved practice
 
-1. **XPS uses a photon energy of `1000 eV`, kinetic energy `700 eV` and work function `4 eV`. Find binding energy.**  
-   `E_B=1000-700-4=296 eV`.
+1. **XPS uses a photon energy of $1000\,\mathrm{eV}$, kinetic energy $700\,\mathrm{eV}$ and work function $4\,\mathrm{eV}$. Find binding energy.**  
+   $E_{B}=1000-700-4=296\,\mathrm{eV}$.
 
 2. **Why is XPS surface-sensitive?**  
    Photoelectrons lose energy through inelastic scattering; only electrons escaping from a shallow depth contribute to sharp photoelectron peaks.
@@ -524,14 +524,14 @@ Thus the estimated surface composition is `42.9 at.% A` and `57.1 at.% B` for th
 3. **Which method can measure topography on an insulating polished surface: AFM or STM?**  
    AFM; STM requires a suitable conductive or semiconducting surface.
 
-4. **An AFM vertical step standard has certified height `h_std=100.0 nm` and is measured as `h_meas=98.0 nm`. A leveled one-dimensional profile, measured relative to its mean plane before correction, has eight equally spaced heights `z_i=[−1.0, 0.0, 1.0, 2.0, 1.0, 0.0, −1.0, −2.0] nm`. Assuming a linear vertical scale and negligible calibration uncertainty, calculate the correction factor, uncorrected `Ra` and `Rq`, and corrected `Ra` and `Rq`. State two remaining measurement limitations.**  
-   The vertical correction factor is `C_z=h_std/h_meas=100.0/98.0=1.0204`. The profile mean is `z̄=0`. Thus `Ra=(1/8)(1+0+1+2+1+0+1+2)=1.000 nm`; `Rq=√[(1/8)(1+0+1+4+1+0+1+4)]=√1.5=1.225 nm`. Correcting the height scale gives `Ra_corr=C_zRa=1.020 nm` and `Rq_corr=C_zRq=1.250 nm`. This does not remove tip convolution or force-induced specimen deformation; filtering/evaluation length and lateral calibration must also be reported. These are line-profile `Ra/Rq` values, not areal `Sa/Sq` values.
+4. **An AFM vertical step standard has certified height $h_{\mathrm{std}}=100.0\,\mathrm{nm}$ and is measured as $h_{\mathrm{meas}}=98.0\,\mathrm{nm}$. A leveled one-dimensional profile, measured relative to its mean plane before correction, has eight equally spaced heights $z_{i}=[-1.0,0.0,1.0,2.0,1.0,0.0,-1.0,-2.0]\,\mathrm{nm}$. Assuming a linear vertical scale and negligible calibration uncertainty, calculate the correction factor, uncorrected $\mathrm{Ra}$ and $\mathrm{Rq}$, and corrected $\mathrm{Ra}$ and $\mathrm{Rq}$. State two remaining measurement limitations.**  
+   The vertical correction factor is $C_{z}=\frac{h_{\mathrm{std}}}{h_{\mathrm{meas}}}=\frac{100.0}{98.0}=1.0204$. The profile mean is $\bar{z}=0$. Thus $\mathrm{Ra}=\left(\frac{1}{8}\right)(1+0+1+2+1+0+1+2)=1.000\,\mathrm{nm}$; $\mathrm{Rq}=\sqrt{\left(\frac{1}{8}\right)(1+0+1+4+1+0+1+4)}=\sqrt{1.5}=1.225\,\mathrm{nm}$. Correcting the height scale gives $\mathrm{Ra}_{\mathrm{corr}}=C_{z}\mathrm{Ra}=1.020\,\mathrm{nm}$ and $\mathrm{Rq}_{\mathrm{corr}}=C_{z}\mathrm{Rq}=1.250\,\mathrm{nm}$. This does not remove tip convolution or force-induced specimen deformation; filtering/evaluation length and lateral calibration must also be reported. These are line-profile $\frac{\mathrm{Ra}}{\mathrm{Rq}}$ values, not areal $\frac{\mathrm{Sa}}{\mathrm{Sq}}$ values.
 
 5. **Why can sputter cleaning change an XPS chemical-state result?**  
    Ion bombardment can reduce oxides, preferentially remove elements, create defects or mix layers.
 
-6. **Use the synthetic MT255-P5 XPS survey data. The cleaned surface has `66 at.% Al`, `24 at.% O` and `10 at.% C`; the oxidised surface has `48 at.% Al`, `45 at.% O` and `7 at.% C`. The corresponding high-resolution peak-position cues are Al 2p `74.2 eV`, O 1s `531.0 eV` and C 1s `284.8 eV`. Calculate `O/Al` for both surfaces and the multiplicative increase. State whether the oxidised surface can be called stoichiometric `Al₂O₃` from these data, whether a Fe 2p component is justified, and what additional information is needed for a defensible high-resolution fit.**  
-   Cleaned surface: `r_{O/Al}=24/66=0.364`. Oxidised surface: `r_{O/Al}=45/48=0.9375≈0.938`. The ratio increases by `0.9375/0.3636≈2.58` times. This supports an oxygen-enrichment trend, but the survey ratio is not the `O/Al=3/2=1.50` stoichiometry of pure `Al₂O₃`; do not claim a single stoichiometric phase from it. The C 1s peak is consistent with the carbon detected in both surveys, while no Fe is present in either survey, so an Fe 2p fit component is not justified. The three supplied binding-energy cues are not spectra and cannot determine component areas or oxidation-state fractions. A defensible fit requires the raw high-resolution spectra, energy calibration/charge-reference justification, background model, line shape, FWHM, physically constrained components and reference data. Treat C 1s at `284.8 eV` as a conditional charge reference, not an automatic correction for differential charging.
+6. **Use the synthetic MT255-P5 XPS survey data. The cleaned surface has $66\,\mathrm{at.\%}\,\mathrm{Al}$, $24\,\mathrm{at.\%}O$ and $10\,\mathrm{at.\%}\,\mathrm{C}$; the oxidised surface has $48\,\mathrm{at.\%}\,\mathrm{Al}$, $45\,\mathrm{at.\%}O$ and $7\,\mathrm{at.\%}\,\mathrm{C}$. The corresponding high-resolution peak-position cues are Al 2p $74.2\,\mathrm{eV}$, O 1s $531.0\,\mathrm{eV}$ and C 1s $284.8\,\mathrm{eV}$. Calculate $\frac{O}{\mathrm{Al}}$ for both surfaces and the multiplicative increase. State whether the oxidised surface can be called stoichiometric $\mathrm{Al}_{2}O_{3}$ from these data, whether a Fe 2p component is justified, and what additional information is needed for a defensible high-resolution fit.**  
+   Cleaned surface: $r_{O/\mathrm{Al}}=\frac{24}{66}=0.364$. Oxidised surface: $r_{O/\mathrm{Al}}=\frac{45}{48}=0.9375\approx0.938$. The ratio increases by $\frac{0.9375}{0.3636}\approx2.58$ times. This supports an oxygen-enrichment trend, but the survey ratio is not the $\frac{O}{\mathrm{Al}}=\frac{3}{2}=1.50$ stoichiometry of pure $\mathrm{Al}_{2}O_{3}$; do not claim a single stoichiometric phase from it. The C 1s peak is consistent with the carbon detected in both surveys, while no Fe is present in either survey, so an Fe 2p fit component is not justified. The three supplied binding-energy cues are not spectra and cannot determine component areas or oxidation-state fractions. A defensible fit requires the raw high-resolution spectra, energy calibration/charge-reference justification, background model, line shape, FWHM, physically constrained components and reference data. Treat C 1s at $284.8\,\mathrm{eV}$ as a conditional charge reference, not an automatic correction for differential charging.
 
 ### Checkpoint
 
@@ -547,14 +547,14 @@ A heat-treated alloy has a suspected surface oxide and nanoscale roughness. Sele
 
 An open-loop system applies a control action without measuring the resulting process output. It is simple but cannot automatically correct disturbances or model error. A closed-loop system measures the process variable, compares it with a setpoint and uses the error to determine a control action. The sensor, transmitter, controller and final control element form a feedback loop.
 
-Define the setpoint `r(t)`, measured process variable `y_m(t)`, error `e(t)=r(t)-y_m(t)` and manipulated variable `u(t)`. The controller changes `u` to reduce error. In a furnace, the process variable may be temperature and the manipulated variable may be fuel flow or electrical power. A measurement bias can make the controller regulate the wrong temperature even when the control algorithm is functioning correctly.
+Define the setpoint $r(t)$, measured process variable $y_{m}(t)$, error $e(t)=r(t)-y_{m}(t)$ and manipulated variable $u(t)$. The controller changes $u$ to reduce error. In a furnace, the process variable may be temperature and the manipulated variable may be fuel flow or electrical power. A measurement bias can make the controller regulate the wrong temperature even when the control algorithm is functioning correctly.
 
 ### 5.2 First-order process and sensor response
 
 Many simple process and sensor responses can be approximated by a first-order model:
-`τ(dy/dt)+y=K u`,
-where `τ` is the time constant and `K` is steady-state gain. For a step input from zero to `u_0`, the response is
-`y(t)=Ku_0[1-exp(-t/τ)]`.
+$\tau\left(\frac{d y}{d t}\right)+y=Ku$,
+where $\tau$ is the time constant and $K$ is steady-state gain. For a step input from zero to $u_{0}$, the response is
+$y(t)=K u_{0}\left[1-\exp\left(-\frac{t}{\tau}\right)\right]$.
 After one time constant, the response reaches approximately 63.2% of its final change. After about five time constants, it is close to 99.3% of the final value.
 
 A time constant is not the same as a pure transport delay. A thermocouple sheath, furnace wall and molten bath may each contribute dynamics. Combining slow elements can make the loop sluggish and may increase overshoot if the controller is tuned aggressively. Identify the dominant time scales before selecting controller settings.
@@ -562,7 +562,7 @@ A time constant is not the same as a pure transport delay. A thermocouple sheath
 ### 5.3 Proportional, integral and derivative action
 
 A proportional controller changes output in proportion to current error:
-`u_P=K_P e`.
+$u_{P}=K_{P}e$.
 Increasing proportional gain generally speeds response and reduces steady-state error, but excessive gain can cause oscillation or instability. Integral action accumulates error over time and can remove steady-state offset, but it can also cause overshoot and wind-up when the actuator saturates.
 
 Derivative action responds to the rate of change of error and can add damping in some systems. It is sensitive to measurement noise, so practical controllers often filter the derivative term. A PID controller combines proportional, integral and derivative actions, but not every process needs all three. Controller structure and tuning must match the process dynamics and actuator constraints.
@@ -579,50 +579,50 @@ A servomechanism is a closed-loop system that controls a mechanical position, sp
 
 ### Formula sheet
 
-- Control error: `e(t)=r(t)-y_m(t)`.
-- First-order model: `τ(dy/dt)+y=Ku`.
-- Step response: `y(t)=Ku_0[1-exp(-t/τ)]`.
-- One time constant: `y(τ)=0.632Ku_0`.
-- Proportional action: `u_P=K_Pe`.
-- Integral action: `u_I=K_I∫e(t)dt`.
-- Derivative action: `u_D=K_D(de/dt)` (often filtered in practice).
+- Control error: $e(t)=r(t)-y_{m}(t)$.
+- First-order model: $\tau\left(\frac{d y}{d t}\right)+y=K u$.
+- Step response: $y(t)=K u_{0}\left[1-\exp\left(-\frac{t}{\tau}\right)\right]$.
+- One time constant: $y(\tau)=0.632K u_{0}$.
+- Proportional action: $u_{P}=K_{\mathrm{Pe}}$.
+- Integral action: $u_{I}=K_{I}\int e(t)d t$.
+- Derivative action: $u_{D}=K_{D}\left(\frac{d e}{d t}\right)$ (often filtered in practice).
 
 ### Worked example 1 — First-order sensor response after one time constant
 
-**Problem.** A temperature sensor has a first-order time constant of `τ=20 s`. A step change in the measured environment produces a final sensor change of `100 °C`. Estimate the sensor change after `20 s`.
+**Problem.** A temperature sensor has a first-order time constant of $\tau=20\,\mathrm{s}$. A step change in the measured environment produces a final sensor change of $100\,{}^{\circ}\mathrm{C}$. Estimate the sensor change after $20\,\mathrm{s}$.
 
 **Solution.**
 
-At `t=τ`,
-`y(τ)=100[1-exp(-1)]`.
+At $t=\tau$,
+$y(\tau)=100[1-\exp(-1)]$.
 
-Since `exp(-1)=0.3679`,
-`y(τ)=100(0.6321)=63.2 °C`.
+Since $\exp(-1)=0.3679$,
+$y(\tau)=100(0.6321)=63.2\,{}^{\circ}\mathrm{C}$.
 
 The sensor has completed about 63.2% of the total change after one time constant. This model excludes additional transport delay and higher-order dynamics.
 
 ### Worked example 2 — Proportional controller output change
 
-**Problem.** A proportional temperature controller has gain `K_P=2.0 % output per °C`. The setpoint is `750 °C` and the measured temperature is `745 °C`. Find the proportional output change relative to the zero-error condition.
+**Problem.** A proportional temperature controller has gain $K_{P}=2.0\%\ \text{output per}\ {}^{\circ}\mathrm{C}$. The setpoint is $750\,{}^{\circ}\mathrm{C}$ and the measured temperature is $745\,{}^{\circ}\mathrm{C}$. Find the proportional output change relative to the zero-error condition.
 
 **Solution.**
 
-Error is `e=750-745=5 °C`.
+Error is $e=750-745=5\,{}^{\circ}\mathrm{C}$.
 
-`Δu_P=K_Pe=2.0×5=10%`.
+$\Delta u_{P}=K_{\mathrm{Pe}}=2.0\times5=10\%$.
 
 The controller output increases by 10 percentage points for the stated positive error and direct-action convention. The actual actuator output is limited by its configured minimum and maximum.
 
 ### Solved practice
 
-1. **A setpoint is `900 °C` and the measured temperature is `890 °C`. Find control error.**  
-   `e=900-890=10 °C`.
+1. **A setpoint is $900\,{}^{\circ}\mathrm{C}$ and the measured temperature is $890\,{}^{\circ}\mathrm{C}$. Find control error.**  
+   $e=900-890=10\,{}^{\circ}\mathrm{C}$.
 
 2. **What fraction of a first-order step change is completed after one time constant?**  
-   `1-e⁻¹≈0.632`, or 63.2%.
+   $1-e^{-1}\approx0.632$, or 63.2%.
 
-3. **A first-order sensor has `τ=5 s`. Approximately how long does it take to reach 99% of a step change?**  
-   About five time constants: `25 s` (approximately 99.3%).
+3. **A first-order sensor has $\tau=5\,\mathrm{s}$. Approximately how long does it take to reach 99% of a step change?**  
+   About five time constants: $25\,\mathrm{s}$ (approximately 99.3%).
 
 4. **Which controller action can remove steady-state offset for a constant disturbance?**  
    Integral action, provided the loop is stable and the actuator is not persistently saturated.
@@ -641,10 +641,10 @@ Draw a closed-loop furnace-temperature controller and label setpoint, measured v
 
 ## Tranche 5 numerical and dimensional audit
 
-- MT251 steady diffusion: `J=1.6×10⁻⁸ kg m⁻² s⁻¹`; diffusion length `0.60 mm`.
-- MT252 ternary tie triangle: `f_α=0.2857`, `f_β=0.2857`, `f_γ=0.4286`; component balances close.
-- MT253 copper leach: `17.0 kg` Cu in solution at `1.70 g L⁻¹`; electrowinning estimate `2.25 kg Cu`.
-- MT254 SEM: magnification `5000×`; 20 kV electron wavelength `0.0859 Å`.
-- MT255 XPS: binding energy `282.1 eV`; sensitivity-corrected composition `42.9 at.% A`, `57.1 at.% B`.
-- MT256 first-order response after one time constant `63.2 °C`; proportional output change `10 percentage points`.
+- MT251 steady diffusion: $J=1.6\times10^{-8}\,\mathrm{kg}\,\mathrm{m}^{-2}\,\mathrm{s}^{-1}$; diffusion length $0.60\,\mathrm{mm}$.
+- MT252 ternary tie triangle: $f_{\alpha}=0.2857$, $f_{\beta}=0.2857$, $f_{\gamma}=0.4286$; component balances close.
+- MT253 copper leach: $17.0\,\mathrm{kg}$ Cu in solution at $1.70\,\mathrm{g}\,\mathrm{L}^{-1}$; electrowinning estimate $2.25\,\mathrm{kg}\,\mathrm{Cu}$.
+- MT254 SEM: magnification $5000\times$; 20 kV electron wavelength $0.0859\,\text{Å}$.
+- MT255 XPS: binding energy $282.1\,\mathrm{eV}$; sensitivity-corrected composition $42.9\,\mathrm{at.\%}\,\mathrm{A}$, $57.1\,\mathrm{at.\%}B$.
+- MT256 first-order response after one time constant $63.2\,{}^{\circ}\mathrm{C}$; proportional output change $10\ \text{percentage points}$.
 

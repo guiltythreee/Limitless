@@ -14,8 +14,8 @@
 
 Transport correlations are often expressed using dimensionless groups so that results from one geometry or scale can inform another. The Reynolds number compares inertia with viscosity; Prandtl number compares momentum and thermal diffusivities; Nusselt number compares convective with conductive heat transfer; Schmidt number compares momentum with mass diffusivity; and Sherwood number compares convective mass transfer with molecular diffusion.
 
-`Re=ρuL/μ`, `Pr=μc_p/k`, `Nu=hL/k`, `Sc=μ/(ρD)`, `Sh=k_cL/D`.
-A correlation may have the form `Nu=C Re^m Pr^n` or `Sh=C Re^m Sc^n`. The constants and exponents depend on geometry, boundary conditions and flow regime. Do not transfer a correlation from a flat plate to a packed bed without evidence that its assumptions apply.
+$\mathrm{Re}=\frac{\rho u L}{\mu}$, $\mathrm{Pr}=\frac{\mu c_{p}}{k}$, $\mathrm{Nu}=\frac{h L}{k}$, $\mathrm{Sc}=\frac{\mu}{\rho D}$, $\mathrm{Sh}=\frac{k_{c}L}{D}$.
+A correlation may have the form $\mathrm{Nu}=C\mathrm{Re}^{m}\mathrm{Pr}^{n}$ or $\mathrm{Sh}=C\mathrm{Re}^{m}\mathrm{Sc}^{n}$. The constants and exponents depend on geometry, boundary conditions and flow regime. Do not transfer a correlation from a flat plate to a packed bed without evidence that its assumptions apply.
 
 ### 6.2 Heat and mass transfer can be coupled
 
@@ -23,17 +23,17 @@ In metallurgical processes, temperature changes material properties and reaction
 
 A useful first model separates the dominant mechanisms and adds complexity only when measurements require it. For example, estimate a thermal time scale and a diffusion time scale, then compare them with the process residence time. If diffusion is slow relative to interface motion, solute gradients and microsegregation are likely. If fluid mixing is strong, bulk-liquid composition may be more uniform, but a boundary layer can remain near the interface.
 
-Ladle teeming is a useful coupled-flow application. For a large open bath discharging through a nozzle, with atmospheric pressure at the free surface and outlet and negligible free-surface velocity, a first estimate is the Torricelli relation with a discharge coefficient: `Q=C_dA_n√(2gh)`, where `h` is the vertical head from the free surface to the nozzle axis and `A_n=πd_n²/4`. The molten-metal mass flow is `ṁ=ρ_mQ`. If the bath has constant horizontal area `A_ladle`, the volume balance is `A_ladle dh/dt=-Q`; with constant `C_d` and density, integration from `h_i` to `h_f` gives `t=2A_ladle(√h_i-√h_f)/(C_dA_n√(2g))`. This is a screening model, not a ladle-flow simulation. Real teeming can involve nozzle erosion/clogging, slag entrainment, vortexing, changing discharge coefficient, thermal losses and nonuniform bath geometry; use measured or validated `C_d` and process limits for equipment design.
+Ladle teeming is a useful coupled-flow application. For a large open bath discharging through a nozzle, with atmospheric pressure at the free surface and outlet and negligible free-surface velocity, a first estimate is the Torricelli relation with a discharge coefficient: $Q=C_{d}A_{n}\sqrt{2g h}$, where $h$ is the vertical head from the free surface to the nozzle axis and $A_{n}=\frac{\pi d_{n}^{2}}{4}$. The molten-metal mass flow is $\dot{m}=\rho_{m}Q$. If the bath has constant horizontal area $A_{\mathrm{ladle}}$, the volume balance is $A_{\mathrm{ladle}}\frac{d h}{d t}=-Q$; with constant $C_{d}$ and density, integration from $h_{i}$ to $h_{f}$ gives $t=\frac{2A_{\mathrm{ladle}}(\sqrt{h_{i}}-\sqrt{h_{f}})}{C_{d}A_{n}\sqrt{2g}}$. This is a screening model, not a ladle-flow simulation. Real teeming can involve nozzle erosion/clogging, slag entrainment, vortexing, changing discharge coefficient, thermal losses and nonuniform bath geometry; use measured or validated $C_{d}$ and process limits for equipment design.
 
 **Reference for the ladle-flow screening relation:** NPTEL, [*Flow Through Orifices and Mouthpieces*, Lecture 16](https://archive.nptel.ac.in/content/storage2/courses/112104118/lecture-16/16-4_flow_orifices-mouthpieces.htm), for Bernoulli/Torricelli discharge and the coefficient of discharge. The ladle calculation is an application of that idealised orifice model, not a validated metallurgical ladle design.
 
 ### 6.3 Solidification and solute redistribution
 
-At a planar solid/liquid interface, the partition coefficient is often defined as `k_p=C_s^*/C_l^*`, the ratio of equilibrium solid and liquid compositions at the interface. When `k_p<1`, the growing solid rejects solute into the liquid; when `k_p>1`, the solid preferentially incorporates it. The liquid composition ahead of the interface can therefore change as solidification proceeds.
+At a planar solid/liquid interface, the partition coefficient is often defined as $k_{p}=\frac{C_{s}^{\ast}}{C_{l}^{\ast}}$, the ratio of equilibrium solid and liquid compositions at the interface. When $k_{p}<1$, the growing solid rejects solute into the liquid; when $k_{p}>1$, the solid preferentially incorporates it. The liquid composition ahead of the interface can therefore change as solidification proceeds.
 
 The Scheil model is a limiting approximation for microsegregation: complete mixing in the liquid, no diffusion in the solid and local equilibrium at the interface. It predicts
-`C_l=C_0(1-f_s)^{k_p-1}`,
-where `f_s` is solid fraction. The model is not a universal casting law. Solid-state back-diffusion, liquid mixing, dendrite geometry, non-constant partition coefficient and finite interface kinetics can change the result.
+$C_{l}=C_{0}(1-f_{s})^{k_{p}-1}$,
+where $f_{s}$ is solid fraction. The model is not a universal casting law. Solid-state back-diffusion, liquid mixing, dendrite geometry, non-constant partition coefficient and finite interface kinetics can change the result.
 
 ### 6.4 Model validation and engineering judgement
 
@@ -43,67 +43,67 @@ For a casting or furnace model, report the geometry, material properties, initia
 
 ### Formula sheet
 
-- `Re=ρuL/μ`; `Pr=μc_p/k`; `Nu=hL/k`.
-- `Sc=μ/(ρD)`; `Sh=k_cL/D`.
-- Partition coefficient: `k_p=C_s^*/C_l^*`.
-- Scheil relation: `C_l=C_0(1-f_s)^{k_p-1}` under its limiting assumptions.
-- Sensible heat: `Q=m c_p ΔT`.
-- Latent heat: `Q_latent=m L_f`.
-- Diffusion time scale: `t_D≈L_c²/D`.
-- Ladle discharge flow rate: `Q=C_dA_n√(2gh)`.
-- Ladle teeming mass flow rate: `ṁ=ρ_mQ`.
-- Constant-area ladle drain time: `t=2A_ladle(√h_i-√h_f)/(C_dA_n√(2g))`.
+- $\mathrm{Re}=\frac{\rho u L}{\mu}$; $\mathrm{Pr}=\frac{\mu c_{p}}{k}$; $\mathrm{Nu}=\frac{h L}{k}$.
+- $\mathrm{Sc}=\frac{\mu}{\rho D}$; $\mathrm{Sh}=\frac{k_{c}L}{D}$.
+- Partition coefficient: $k_{p}=\frac{C_{s}^{\ast}}{C_{l}^{\ast}}$.
+- Scheil relation: $C_{l}=C_{0}(1-f_{s})^{k_{p}-1}$ under its limiting assumptions.
+- Sensible heat: $Q=mc_{p}\Delta T$.
+- Latent heat: $Q_{\mathrm{latent}}=mL_{f}$.
+- Diffusion time scale: $t_{D}\approx\frac{L_{c}^{2}}{D}$.
+- Ladle discharge flow rate: $Q=C_{d}A_{n}\sqrt{2g h}$.
+- Ladle teeming mass flow rate: $\dot{m}=\rho_{m}Q$.
+- Constant-area ladle drain time: $t=\frac{2A_{\mathrm{ladle}}(\sqrt{h_{i}}-\sqrt{h_{f}})}{C_{d}A_{n}\sqrt{2g}}$.
 
 ### Worked example 1 — Solute enrichment during Scheil solidification
 
-**Problem.** An alloy begins with liquid solute concentration `C₀=1.0 wt%`. Take partition coefficient `k_p=0.30` and assume the Scheil model. Estimate the liquid concentration when `f_s=0.80`.
+**Problem.** An alloy begins with liquid solute concentration $C_{0}=1.0\,\mathrm{wt\%}$. Take partition coefficient $k_{p}=0.30$ and assume the Scheil model. Estimate the liquid concentration when $f_{s}=0.80$.
 
 **Solution.**
 
-The remaining liquid fraction is `1-f_s=0.20`.
+The remaining liquid fraction is $1-f_{s}=0.20$.
 
-`C_l=C_0(1-f_s)^{k_p-1}=1.0(0.20)^{-0.70}`.
+$C_{l}=C_{0}(1-f_{s})^{k_{p}-1}=1.0(0.20)^{-0.70}$.
 
-`0.20^{-0.70}=3.085`, so
-`C_l≈3.09 wt%`.
+$0.20^{-0.70}=3.085$, so
+$C_{l}\approx3.09\,\mathrm{wt\%}$.
 
 This is the liquid composition predicted by the ideal Scheil assumptions. It is not the average composition of the whole casting and should not be extrapolated to the final instant of solidification without considering terminal phases and model limitations.
 
 ### Worked example 2 — Compare thermal and diffusion time scales
 
-**Problem.** A characteristic casting length is `L_c=2.0 mm`. Take thermal diffusivity `α_t=5.0×10⁻⁶ m² s⁻¹` and solute diffusivity `D=1.0×10⁻⁹ m² s⁻¹`. Estimate thermal and solute diffusion time scales over this length.
+**Problem.** A characteristic casting length is $L_{c}=2.0\,\mathrm{mm}$. Take thermal diffusivity $\alpha_{t}=5.0\times10^{-6}\,\mathrm{m}^{2}\,\mathrm{s}^{-1}$ and solute diffusivity $D=1.0\times10^{-9}\,\mathrm{m}^{2}\,\mathrm{s}^{-1}$. Estimate thermal and solute diffusion time scales over this length.
 
 **Solution.**
 
-Convert length: `L_c=2.0×10⁻³ m`, so `L_c²=4.0×10⁻⁶ m²`.
+Convert length: $L_{c}=2.0\times10^{-3}\,\mathrm{m}$, so $L_{c}^{2}=4.0\times10^{-6}\,\mathrm{m}^{2}$.
 
 Thermal time:
-`t_T≈L_c²/α_t=4.0×10⁻⁶/(5.0×10⁻⁶)=0.80 s`.
+$t_{T}\approx\frac{L_{c}^{2}}{\alpha_{t}}=4.0\times\frac{10^{-6}}{5.0\times10^{-6}}=0.80\,\mathrm{s}$.
 
 Solute diffusion time:
-`t_D≈L_c²/D=4.0×10⁻⁶/(1.0×10⁻⁹)=4000 s`.
+$t_{D}\approx\frac{L_{c}^{2}}{D}=4.0\times\frac{10^{-6}}{1.0\times10^{-9}}=4000\,\mathrm{s}$.
 
 The solute diffusion time is much longer than the thermal diffusion time for these illustrative values. This supports the possibility of solute gradients during rapid solidification; it is not a complete casting simulation.
 
 ### Solved practice
 
-1. **A fluid has `ρ=1000 kg m⁻³`, `u=0.5 m s⁻¹`, `L=0.02 m` and `μ=0.001 Pa s`. Find Re.**  
-   `Re=1000×0.5×0.02/0.001=10,000`.
+1. **A fluid has $\rho=1000\,\mathrm{kg}\,\mathrm{m}^{-3}$, $u=0.5\,\mathrm{m}\,\mathrm{s}^{-1}$, $L=0.02\,\mathrm{m}$ and $\mu=0.001\,\mathrm{Pa}\,\mathrm{s}$. Find Re.**  
+   $\mathrm{Re}=1000\times0.5\times\frac{0.02}{0.001}=10{,}000$.
 
-2. **A material has `μ=0.002 Pa s`, `c_p=800 J kg⁻¹ K⁻¹` and `k=20 W m⁻¹ K⁻¹`. Find Pr.**  
-   `Pr=μc_p/k=0.002×800/20=0.080`.
+2. **A material has $\mu=0.002\,\mathrm{Pa}\,\mathrm{s}$, $c_{p}=800\,\mathrm{J}\,\mathrm{kg}^{-1}\,\mathrm{K}^{-1}$ and $k=20\,\mathrm{W}\,\mathrm{m}^{-1}\,\mathrm{K}^{-1}$. Find Pr.**  
+   $\mathrm{Pr}=\frac{\mu c_{p}}{k}=0.002\times\frac{800}{20}=0.080$.
 
-3. **If `k_p=1`, what does the partition-coefficient definition imply at the interface?**  
-   `C_s^*=C_l^*`; there is no equilibrium composition partitioning at the interface.
+3. **If $k_{p}=1$, what does the partition-coefficient definition imply at the interface?**  
+   $C_{s}^{\ast}=C_{l}^{\ast}$; there is no equilibrium composition partitioning at the interface.
 
-4. **Under the Scheil assumptions, why does the liquid solute concentration rise when `k_p<1`?**  
+4. **Under the Scheil assumptions, why does the liquid solute concentration rise when $k_{p}<1$?**  
    The solid incorporates less solute than the adjacent liquid, rejecting solute into the shrinking liquid fraction.
 
 5. **Why is the Scheil model not a complete description of a real casting?**  
    It neglects solid-state diffusion and assumes complete liquid mixing and local interfacial equilibrium; real castings may violate all three.
 
-6. **A ladle containing molten steel of density `ρ_m=7000 kg m⁻³` has a constant horizontal bath area `A_ladle=1.20 m²`. It drains through a circular nozzle of diameter `d_n=50 mm` with discharge coefficient `C_d=0.80`. The head above the nozzle axis falls from `h_i=1.50 m` to `h_f=0.30 m`. Assuming an open discharge, negligible free-surface velocity, constant density and constant `C_d`, calculate the initial volumetric flow rate, initial mass flow rate and time to reach the final head. Use `g=9.81 m s⁻²`.**  
-   Nozzle area: `A_n=πd_n²/4=π(0.050)²/4=1.963×10⁻³ m²`. Initial ideal velocity is `√(2gh_i)=√(2×9.81×1.50)=5.425 m s⁻¹`; the discharge-coefficient estimate is `v=C_d√(2gh_i)=4.340 m s⁻¹`. Thus `Q_i=C_dA_n√(2gh_i)=8.52×10⁻³ m³ s⁻¹` and `ṁ_i=ρ_mQ_i=7000(8.52×10⁻³)=59.7 kg s⁻¹`. For the falling head, `t=2A_ladle(√h_i−√h_f)/(C_dA_n√(2g))=233.5 s=3.89 min`. This idealised drain time excludes changes in `C_d`, nozzle blockage/erosion, slag entrainment, vortexing, temperature-dependent properties and nonuniform bath geometry; it is not a plant teeming schedule.
+6. **A ladle containing molten steel of density $\rho_{m}=7000\,\mathrm{kg}\,\mathrm{m}^{-3}$ has a constant horizontal bath area $A_{\mathrm{ladle}}=1.20\,\mathrm{m}^{2}$. It drains through a circular nozzle of diameter $d_{n}=50\,\mathrm{mm}$ with discharge coefficient $C_{d}=0.80$. The head above the nozzle axis falls from $h_{i}=1.50\,\mathrm{m}$ to $h_{f}=0.30\,\mathrm{m}$. Assuming an open discharge, negligible free-surface velocity, constant density and constant $C_{d}$, calculate the initial volumetric flow rate, initial mass flow rate and time to reach the final head. Use $g=9.81\,\mathrm{m}\,\mathrm{s}^{-2}$.**  
+   Nozzle area: $A_{n}=\frac{\pi d_{n}^{2}}{4}=\frac{\pi(0.050)^{2}}{4}=1.963\times10^{-3}\,\mathrm{m}^{2}$. Initial ideal velocity is $\sqrt{2g h_{i}}=\sqrt{2\times9.81\times1.50}=5.425\,\mathrm{m}\,\mathrm{s}^{-1}$; the discharge-coefficient estimate is $v=C_{d}\sqrt{2g h_{i}}=4.340\,\mathrm{m}\,\mathrm{s}^{-1}$. Thus $Q_{i}=C_{d}A_{n}\sqrt{2g h_{i}}=8.52\times10^{-3}\,\mathrm{m}^{3}\,\mathrm{s}^{-1}$ and $\dot{m}_{i}=\rho_{m}Q_{i}=7000(8.52\times10^{-3})=59.7\,\mathrm{kg}\,\mathrm{s}^{-1}$. For the falling head, $t=\frac{2A_{\mathrm{ladle}}(\sqrt{h_{i}}-\sqrt{h_{f}})}{C_{d}A_{n}\sqrt{2g}}=233.5\,\mathrm{s}=3.89\,\mathrm{min}$. This idealised drain time excludes changes in $C_{d}$, nozzle blockage/erosion, slag entrainment, vortexing, temperature-dependent properties and nonuniform bath geometry; it is not a plant teeming schedule.
 
 ### Checkpoint
 
@@ -215,7 +215,7 @@ A route cannot be selected from nickel grade alone. Mineral association, moistur
 
 After extraction, crude metal or intermediate products may require refining to remove iron, sulfur, copper, cobalt and other impurities. Refining can involve oxidation, reduction, leaching, precipitation, solvent extraction, electrorefining or carbonyl chemistry depending on the route. By-product recovery can improve resource efficiency but adds process complexity and impurity-control requirements.
 
-Nickel carbonyl refining (the Mond process) uses the reversible formation of volatile nickel tetracarbonyl: `Ni+4CO⇌Ni(CO)₄`. Under controlled conditions, impure nickel reacts with carbon monoxide to form the volatile carbonyl; the carbonyl is separated from less volatile impurities and decomposed at a higher temperature to deposit high-purity nickel and release CO for recycle. Nickel carbonyl is acutely toxic, so this is an enclosed industrial refining process, not a laboratory demonstration. The operating window, gas purification, containment and carbon-monoxide recycle are integral to the process rather than optional safety notes.
+Nickel carbonyl refining (the Mond process) uses the reversible formation of volatile nickel tetracarbonyl: $\mathrm{Ni}+4\mathrm{CO}\rightleftharpoons\mathrm{Ni}(\mathrm{CO})_{4}$. Under controlled conditions, impure nickel reacts with carbon monoxide to form the volatile carbonyl; the carbonyl is separated from less volatile impurities and decomposed at a higher temperature to deposit high-purity nickel and release CO for recycle. Nickel carbonyl is acutely toxic, so this is an enclosed industrial refining process, not a laboratory demonstration. The operating window, gas purification, containment and carbon-monoxide recycle are integral to the process rather than optional safety notes.
 
 In electrolytic nickel refining, impure nickel is the soluble anode and high-purity nickel is deposited at the cathode from a controlled electrolyte. Less-noble impurities may remain in solution while noble or insoluble constituents report to anode slime; electrolyte composition, current density and impurity build-up determine cathode quality and current efficiency. This is distinct from electrowinning nickel from a purified leach solution: the feed to the cell and the role of the anode differ. Track nickel in anode, cathode, electrolyte, slime and bleed streams.
 
@@ -231,84 +231,84 @@ Useful indicators include energy per unit metal, water withdrawal and consumptio
 
 A defensible process calculation follows a fixed sequence. First choose a basis (for example, 1,000 kg of dry concentrate) and state whether the assay is on a dry or as-received basis. Convert each assayed component to mass and then to amount of substance using its molar mass. Write and balance every independent reaction before calculating reagent demand or product yield. Keep the reaction coefficients as mole ratios; they are not mass ratios.
 
-For a reaction with coefficients `ν_i`, the reaction extent allowed by a reactant is `n_i/ν_i`. The smallest value identifies the limiting reactant for the stated reaction set. Calculate the theoretical reagent requirement and theoretical product from the balanced equation, then apply conversion, selectivity, recovery or current efficiency at the stage where each is defined. Do not multiply an overall recovery by a conversion that already includes the same loss. If a reagent is supplied in excess, report the basis explicitly:
-`% excess = 100(n_{supplied}−n_{stoichiometric})/n_{stoichiometric}`.
+For a reaction with coefficients $\nu_{i}$, the reaction extent allowed by a reactant is $\frac{n_{i}}{\nu_{i}}$. The smallest value identifies the limiting reactant for the stated reaction set. Calculate the theoretical reagent requirement and theoretical product from the balanced equation, then apply conversion, selectivity, recovery or current efficiency at the stage where each is defined. Do not multiply an overall recovery by a conversion that already includes the same loss. If a reagent is supplied in excess, report the basis explicitly:
+$\%\ \text{excess}\ =\frac{100(n_{\text{supplied}}-n_{\text{stoichiometric}})}{n_{\text{stoichiometric}}}$.
 For gases, convert mole fractions to mole flows before calculating mass; an air mass fraction must not be substituted for a mole fraction.
 
 A multi-component feed may undergo several simultaneous reactions. Calculate each reaction's oxygen or reductant demand separately, sum the demands, and then account for the products and unreacted excess reagent. In a roast, the calcine, sulphur-bearing off-gas, excess oxygen and nitrogen must all be included. In a leach, the residue and solution streams must both be included. In an electrolytic step, charge determines the theoretical metal deposition, but current efficiency and side reactions determine the actual amount.
 
-Close both total-mass and valuable-element balances. For a steady, non-accumulating system, `Σm_{in}=Σm_{out}`; for a component, sum that element across every product, residue, gas, recycle and purge stream. A useful mass-balance closure diagnostic is `closure(%)=100Σm_{out}/Σm_{in}`. A result that does not close is not repaired by silently assigning the difference to an unspecified loss: identify the missing stream, inconsistent basis, unbalanced reaction, moisture term or rounding effect.
+Close both total-mass and valuable-element balances. For a steady, non-accumulating system, $\sum m_{\mathrm{in}}=\sum m_{\mathrm{out}}$; for a component, sum that element across every product, residue, gas, recycle and purge stream. A useful mass-balance closure diagnostic is $\text{closure}\ (\%)=\frac{100\sum m_{\mathrm{out}}}{\sum m_{\mathrm{in}}}$. A result that does not close is not repaired by silently assigning the difference to an unspecified loss: identify the missing stream, inconsistent basis, unbalanced reaction, moisture term or rounding effect.
 
 A defensible flowsheet then identifies recycle streams, purge streams, waste treatment and off-gas capture. Sensitivity analysis can show whether grade, recovery, reagent consumption, energy price or by-product credit dominates the decision. Optimisation is constrained: maximising extraction may increase reagent use or impurity dissolution; maximising throughput may reduce residence time and recovery. Engineering judgement balances recovery, cost, product quality, safety and environmental performance.
 
 ### Formula sheet
 
-- Metal in feed: `m_M=m_{feed}w_M`.
-- Stage recovery: `R_i=m_{M,out,i}/m_{M,in,i}`.
-- Overall recovery: `R_{overall}=Π_i R_i` when stages are sequential and consistently defined.
-- Moles from mass: `n=m/M`.
+- Metal in feed: $m_{M}=m_{\text{feed}}w_{M}$.
+- Stage recovery: $R_{i}=\frac{m_{M,\mathrm{out},i}}{m_{M,\mathrm{in},i}}$.
+- Overall recovery: $R_{\mathrm{overall}}=\prod_{i}R_{i}$ when stages are sequential and consistently defined.
+- Moles from mass: $n=\frac{m}{M}$.
 
 When mass is in kg and molar mass is in kg kmol⁻¹, the amount is in kmol.
-- Stoichiometric reagent demand: `n_{B,stoich}=n_A(ν_B/ν_A)`.
-- Limiting-reagent extent: `ξ_{max}=min(n_i/ν_i)` over reactants.
-- Percentage excess reagent: `100(n_{supplied}−n_{stoichiometric})/n_{stoichiometric}`.
-- Theoretical product: `n_{P,theoretical}=n_A(ν_P/ν_A)` for a single limiting reactant.
-- Mass-balance closure: `closure(%)=100Σm_{out}/Σm_{in}`.
-- Energy intensity: `E_s=E_{process}/m_{metal,product}`.
-- Reagent intensity: `r=m_{reagent}/m_{metal,product}`.
-- Mass-balance closure: `closure(%)=100×(inputs accounted for)/(total inputs)`.
-- Nickel carbonyl formation: `Ni+4CO⇌Ni(CO)₄`.
+- Stoichiometric reagent demand: $n_{B,\mathrm{stoich}}=n_{A}\left(\frac{\nu_{B}}{\nu_{A}}\right)$.
+- Limiting-reagent extent: $\xi_{\mathrm{max}}=\min\left(\frac{n_{i}}{\nu_{i}}\right)$ over reactants.
+- Percentage excess reagent: $\frac{100(n_{\text{supplied}}-n_{\text{stoichiometric}})}{n_{\text{stoichiometric}}}$.
+- Theoretical product: $n_{P,\mathrm{theoretical}}=n_{A}\left(\frac{\nu_{P}}{\nu_{A}}\right)$ for a single limiting reactant.
+- Mass-balance closure: $\text{closure}\ (\%)=\frac{100\sum m_{\mathrm{out}}}{\sum m_{\mathrm{in}}}$.
+- Energy intensity: $E_{s}=\frac{E_{\mathrm{process}}}{m_{\mathrm{metal},\ \text{product}}}$.
+- Reagent intensity: $r=\frac{m_{\mathrm{reagent}}}{m_{\mathrm{metal},\ \text{product}}}$.
+- Mass-balance closure: $\text{closure}\ (\%)=100\times\frac{\text{inputs accounted for}}{\text{total inputs}}$.
+- Nickel carbonyl formation: $\mathrm{Ni}+4\mathrm{CO}\rightleftharpoons\mathrm{Ni}(\mathrm{CO})_{4}$.
 
 ### Worked example 1 — Overall nickel recovery through sequential stages
 
-**Problem.** A simplified nickel flowsheet has three sequential stages: beneficiation recovery `R_1=90%`, extraction recovery `R_2=92%` of nickel entering that stage, and refining recovery `R_3=98%`. Estimate overall recovery from ore feed to refined product.
+**Problem.** A simplified nickel flowsheet has three sequential stages: beneficiation recovery $R_{1}=90\%$, extraction recovery $R_{2}=92\%$ of nickel entering that stage, and refining recovery $R_{3}=98\%$. Estimate overall recovery from ore feed to refined product.
 
 **Solution.**
 
 Convert each recovery to a fraction:
-`R_{overall}=0.90×0.92×0.98`.
+$R_{\mathrm{overall}}=0.90\times0.92\times0.98$.
 
-`R_{overall}=0.81144=81.1%`.
+$R_{\mathrm{overall}}=0.81144=81.1\%$.
 
 The overall recovery is lower than each individual stage recovery because losses compound. The result assumes that each stage recovery is defined on the nickel entering that stage and that no recycle changes the boundary.
 
 ### Worked example 2 — Multi-component sulphide roasting balance
 
-**Problem.** A dry concentrate contains `1000 kg`: `80 wt%` ZnS, `10 wt%` FeS₂ and `10 wt%` inert gangue. Assume complete roasting by
+**Problem.** A dry concentrate contains $1000\,\mathrm{kg}$: $80\,\mathrm{wt\%}$ ZnS, $10\,\mathrm{wt\%}$ FeS₂ and $10\,\mathrm{wt\%}$ inert gangue. Assume complete roasting by
 
-`2ZnS+3O₂→2ZnO+2SO₂`
+$2\mathrm{ZnS}+3\mathrm{O}_{2}\to2\mathrm{ZnO}+2\mathrm{SO}_{2}$
 
 and
 
-`4FeS₂+11O₂→2Fe₂O₃+8SO₂`.
+$4\mathrm{FeS}_{2}+11\mathrm{O}_{2}\to2\mathrm{Fe}_{2}\mathrm{O}_{3}+8\mathrm{SO}_{2}$.
 
-Assume all ZnS becomes ZnO, all FeS₂ becomes Fe₂O₃, all sulphur leaves as SO₂, no SO₃ or sulphate forms, and the inert gangue remains in the calcine. Dry air contains `21 mol%` O₂ and `79 mol%` N₂. Supply `20%` excess air relative to the stoichiometric oxygen requirement. Calculate the theoretical oxygen demand, dry-air mass, calcine, SO₂ and excess oxygen, then check the total mass balance. Use molar masses in `kg kmol⁻¹`: ZnS 97.44, ZnO 81.38, FeS₂ 119.965, Fe₂O₃ 159.69, SO₂ 64.06, O₂ 32.00 and N₂ 28.014.
+Assume all ZnS becomes ZnO, all FeS₂ becomes Fe₂O₃, all sulphur leaves as SO₂, no SO₃ or sulphate forms, and the inert gangue remains in the calcine. Dry air contains $21\,\mathrm{mol\%}$ O₂ and $79\,\mathrm{mol\%}$ N₂. Supply $20\%$ excess air relative to the stoichiometric oxygen requirement. Calculate the theoretical oxygen demand, dry-air mass, calcine, SO₂ and excess oxygen, then check the total mass balance. Use molar masses in $\mathrm{kg}\,\mathrm{kmol}^{-1}$: ZnS 97.44, ZnO 81.38, FeS₂ 119.965, Fe₂O₃ 159.69, SO₂ 64.06, O₂ 32.00 and N₂ 28.014.
 
 **Solution.**
 
-1. Feed basis: ZnS = `800 kg`, FeS₂ = `100 kg`, inert = `100 kg`.
-2. Amounts: `n_{ZnS}=800/97.44=8.2102 kmol`; `n_{FeS₂}=100/119.965=0.8336 kmol`.
-3. Oxygen for ZnS: `1.5×8.2102=12.3153 kmol O₂`. Oxygen for FeS₂: `(11/4)×0.8336=2.2923 kmol O₂`. Total theoretical oxygen = `14.6076 kmol = 467.44 kg`.
-4. With 20% excess, oxygen supplied = `1.20×14.6076=17.5291 kmol = 560.93 kg`. Nitrogen supplied = `17.5291×(79/21)=65.9429 kmol = 1847.32 kg`. Total dry air = `2408.26 kg`.
-5. Calcine products: ZnO = `8.2102×81.38=668.14 kg`; Fe₂O₃ = `(0.8336/2)×159.69=66.56 kg`; inert = `100.00 kg`. Total calcine = `834.70 kg`.
-6. Sulphur dioxide = `(8.2102+2×0.8336)×64.06=632.74 kg`. Excess oxygen in the off-gas = `(17.5291−14.6076)×32.00=93.49 kg`. Nitrogen in the off-gas = `1847.32 kg`.
-7. Inputs = concentrate `1000.00 kg` + dry air `2408.26 kg` = `3408.26 kg`. Outputs = calcine `834.70 kg` + SO₂ `632.74 kg` + excess O₂ `93.49 kg` + N₂ `1847.32 kg` = `3408.25 kg` using displayed rounded values. Before rounding, both sides are `3408.2567 kg`; closure is `100.00%`.
+1. Feed basis: ZnS = $800\,\mathrm{kg}$, FeS₂ = $100\,\mathrm{kg}$, inert = $100\,\mathrm{kg}$.
+2. Amounts: $n_{\mathrm{ZnS}}=\frac{800}{97.44}=8.2102\,\mathrm{kmol}$; $n_{\mathrm{FeS}_{2}}=\frac{100}{119.965}=0.8336\,\mathrm{kmol}$.
+3. Oxygen for ZnS: $1.5\times8.2102=12.3153\,\mathrm{kmol}\,\mathrm{O}_{2}$. Oxygen for FeS₂: $\left(\frac{11}{4}\right)\times0.8336=2.2923\,\mathrm{kmol}\,\mathrm{O}_{2}$. Total theoretical oxygen = $14.6076\,\mathrm{kmol}=467.44\,\mathrm{kg}$.
+4. With 20% excess, oxygen supplied = $1.20\times14.6076=17.5291\,\mathrm{kmol}=560.93\,\mathrm{kg}$. Nitrogen supplied = $17.5291\times\left(\frac{79}{21}\right)=65.9429\,\mathrm{kmol}=1847.32\,\mathrm{kg}$. Total dry air = $2408.26\,\mathrm{kg}$.
+5. Calcine products: ZnO = $8.2102\times81.38=668.14\,\mathrm{kg}$; Fe₂O₃ = $\left(\frac{0.8336}{2}\right)\times159.69=66.56\,\mathrm{kg}$; inert = $100.00\,\mathrm{kg}$. Total calcine = $834.70\,\mathrm{kg}$.
+6. Sulphur dioxide = $(8.2102+2\times0.8336)\times64.06=632.74\,\mathrm{kg}$. Excess oxygen in the off-gas = $(17.5291-14.6076)\times32.00=93.49\,\mathrm{kg}$. Nitrogen in the off-gas = $1847.32\,\mathrm{kg}$.
+7. Inputs = concentrate $1000.00\,\mathrm{kg}$ + dry air $2408.26\,\mathrm{kg}$ = $3408.26\,\mathrm{kg}$. Outputs = calcine $834.70\,\mathrm{kg}$ + SO₂ $632.74\,\mathrm{kg}$ + excess O₂ $93.49\,\mathrm{kg}$ + N₂ $1847.32\,\mathrm{kg}$ = $3408.25\,\mathrm{kg}$ using displayed rounded values. Before rounding, both sides are $3408.2567\,\mathrm{kg}$; closure is $100.00\%$.
 
-The small `0.01 kg` displayed difference is rounding, not an unassigned process loss. The example is a simplified teaching balance: real concentrates contain additional sulphides and gangue, and industrial roasters may form minor sulphate/SO₃ or carry dust into the gas-cleaning circuit.
+The small $0.01\,\mathrm{kg}$ displayed difference is rounding, not an unassigned process loss. The example is a simplified teaching balance: real concentrates contain additional sulphides and gangue, and industrial roasters may form minor sulphate/SO₃ or carry dust into the gas-cleaning circuit.
 
 ### Solved practice
 
 1. **Why do nickel sulfide and laterite ores often use different extraction routes?**  
    Their mineralogy, iron/magnesium content, moisture and beneficiation behaviour differ, changing the suitable reaction and separation sequence.
 
-2. **For `2ZnS+3O₂→2ZnO+2SO₂`, how many kmol of O₂ are required for `250 kg` pure ZnS? Use `M_{ZnS}=97.44 kg kmol⁻¹`.**  
-   `n_{ZnS}=250/97.44=2.5657 kmol`; `n_{O₂}=1.5×2.5657=3.8485 kmol`.
+2. **For $2\mathrm{ZnS}+3\mathrm{O}_{2}\to2\mathrm{ZnO}+2\mathrm{SO}_{2}$, how many kmol of O₂ are required for $250\,\mathrm{kg}$ pure ZnS? Use $M_{\mathrm{ZnS}}=97.44\,\mathrm{kg}\,\mathrm{kmol}^{-1}$.**  
+   $n_{\mathrm{ZnS}}=\frac{250}{97.44}=2.5657\,\mathrm{kmol}$; $n_{\mathrm{O}_{2}}=1.5\times2.5657=3.8485\,\mathrm{kmol}$.
 
-3. **A roast requires `100 kmol` O₂ stoichiometrically and receives `115 kmol`. Find percentage excess oxygen.**  
-   `% excess=100(115−100)/100=15%`.
+3. **A roast requires $100\,\mathrm{kmol}$ O₂ stoichiometrically and receives $115\,\mathrm{kmol}$. Find percentage excess oxygen.**  
+   $\%\ \text{excess}\ =\frac{100(115-100)}{100}=15\%$.
 
-4. **A feed contains `100 kmol` ZnS and `120 kmol` O₂. For `2ZnS+3O₂→2ZnO+2SO₂`, identify the limiting reactant and maximum ZnO formed.**  
-   `100 kmol` ZnS requires `150 kmol` O₂, so O₂ is limiting. It reacts with `(2/3)×120=80 kmol` ZnS and forms `80 kmol ZnO`; `20 kmol ZnS` remains.
+4. **A feed contains $100\,\mathrm{kmol}$ ZnS and $120\,\mathrm{kmol}$ O₂. For $2\mathrm{ZnS}+3\mathrm{O}_{2}\to2\mathrm{ZnO}+2\mathrm{SO}_{2}$, identify the limiting reactant and maximum ZnO formed.**  
+   $100\,\mathrm{kmol}$ ZnS requires $150\,\mathrm{kmol}$ O₂, so O₂ is limiting. It reacts with $\left(\frac{2}{3}\right)\times120=80\,\mathrm{kmol}$ ZnS and forms $80\,\mathrm{kmol}\,\mathrm{ZnO}$; $20\,\mathrm{kmol}\,\mathrm{ZnS}$ remains.
 
 5. **Why must a roast balance include nitrogen as well as excess oxygen in the off-gas?**  
    Nitrogen enters with air and leaves the process; omitting it prevents total-mass closure even though it does not react.
@@ -334,17 +334,17 @@ TEM can resolve nanoscale and atomic-scale structural features under suitable co
 
 In conventional TEM, the objective lens forms a real-space image in its image plane and a diffraction pattern in its back focal plane. The intermediate/projector lens system selects which plane is projected to the viewing screen or camera: image mode projects the image plane, while diffraction mode projects the back focal plane. A selected-area aperture in the image plane limits the specimen region contributing to SAED; an objective aperture in the back focal plane selects transmitted or diffracted beams for bright-field or dark-field imaging.
 
-Diffraction contrast is orientation-sensitive. Local strain, dislocations, interfaces and bend contours change how regions satisfy the Bragg condition, so contrast can change when the specimen is tilted or the selected reflection changes. Under simplified two-beam conditions, the criterion `g·b=0` is commonly used as an invisibility condition for a dislocation, but it is not a universal guarantee of zero contrast; line direction, residual excitation and dynamical effects also matter. Do not interpret diffraction contrast as a direct map of composition.
+Diffraction contrast is orientation-sensitive. Local strain, dislocations, interfaces and bend contours change how regions satisfy the Bragg condition, so contrast can change when the specimen is tilted or the selected reflection changes. Under simplified two-beam conditions, the criterion $g\cdot b=0$ is commonly used as an invisibility condition for a dislocation, but it is not a universal guarantee of zero contrast; line direction, residual excitation and dynamical effects also matter. Do not interpret diffraction contrast as a direct map of composition.
 
 ### 6.2 Electron diffraction and reciprocal space
 
 Electrons have wave character and can diffract from crystal lattices. The selected-area electron diffraction (SAED) pattern records reciprocal-lattice information from a selected region. Spot patterns are associated with single-crystal or strongly oriented regions; rings can arise from many randomly oriented crystallites. The geometry of the pattern can reveal crystal symmetry, lattice spacings and orientation relationships.
 
-For a calibrated camera length `L_c` and camera constant `K_c=L_cλ`, the product of ring/spot radius `R` and real-space spacing `d` is approximately constant:
-`Rd=L_cλ=K_c`.
+For a calibrated camera length $L_{c}$ and camera constant $K_{c}=L_{c}\lambda$, the product of ring/spot radius $R$ and real-space spacing $d$ is approximately constant:
+$\mathrm{Rd}=L_{c}\lambda=K_{c}$.
 The exact convention depends on the microscope calibration and diffraction geometry. Use a calibration standard and report the camera length and accelerating voltage.
 
-**SAED references:** [ISO 25498:2025](https://www.iso.org/standard/87733.html), the current standard for selected-area electron-diffraction acquisition, indexing and camera-constant calibration; [*Electron Diffraction of 3D Molecular Crystals*, Chemical Reviews (2022)](https://pubs.acs.org/doi/full/10.1021/acs.chemrev.1c00879), for the relativistically corrected electron wavelength; and [*Materials Characterization*, §3.28](https://www.saetw.org/ebooks/phychem/409.pdf), for the small-angle derivation of `Rd≈L_cλ`.
+**SAED references:** [ISO 25498:2025](https://www.iso.org/standard/87733.html), the current standard for selected-area electron-diffraction acquisition, indexing and camera-constant calibration; [*Electron Diffraction of 3D Molecular Crystals*, Chemical Reviews (2022)](https://pubs.acs.org/doi/full/10.1021/acs.chemrev.1c00879), for the relativistically corrected electron wavelength; and [*Materials Characterization*, §3.28](https://www.saetw.org/ebooks/phychem/409.pdf), for the small-angle derivation of $\mathrm{Rd}\approx L_{c}\lambda$.
 
 ### 6.3 Specimen preparation and analytical modes
 
@@ -364,8 +364,8 @@ For method selection, use XRD for representative crystalline phase/lattice infor
 
 ### Formula sheet
 
-- Relativistic electron wavelength: `λ=h/√[2m_e eV(1+eV/(2m_ec²))]` (with `V` in volts).
-- Electron diffraction camera relation: `Rd≈L_cλ=K_c` (for a calibrated geometry).
+- Relativistic electron wavelength: $\lambda=\frac{h}{\sqrt{2m_{e}e V\left(1+\frac{e V}{2m_{\mathrm{ec}}^{2}}\right)}}$ (with $V$ in volts).
+- Electron diffraction camera relation: $\mathrm{Rd}\approx L_{c}\lambda=K_{c}$ (for a calibrated geometry).
 - Bright-field imaging: transmitted beam selected.
 - Dark-field imaging: selected diffracted beam selected.
 - SAED: local reciprocal-lattice pattern from a selected area.
@@ -379,13 +379,13 @@ For method selection, use XRD for representative crystalline phase/lattice infor
 
 ### Worked example 1 — Relativistic SAED calibration and BCC indexing
 
-**Problem.** A candidate BCC Fe-rich region is examined in a TEM at accelerating voltage `V=200 kV` and calibrated camera length `L_c=1.00 m`. Use the relativistic electron wavelength `λ=2.51 pm`. Two SAED ring radii measured from the transmitted-beam centre are `R_1=12.4 mm` and `R_2=17.5 mm`. Calculate both d-spacings, test whether their ratio is consistent with the first two allowed BCC reflections `(110)` and `(200)`, and estimate the cubic lattice parameter from each ring.
+**Problem.** A candidate BCC Fe-rich region is examined in a TEM at accelerating voltage $V=200\,\mathrm{kV}$ and calibrated camera length $L_{c}=1.00\,\mathrm{m}$. Use the relativistic electron wavelength $\lambda=2.51\,\mathrm{pm}$. Two SAED ring radii measured from the transmitted-beam centre are $R_{1}=12.4\,\mathrm{mm}$ and $R_{2}=17.5\,\mathrm{mm}$. Calculate both d-spacings, test whether their ratio is consistent with the first two allowed BCC reflections $(110)$ and $(200)$, and estimate the cubic lattice parameter from each ring.
 
 **Solution.**
 
-Convert to SI units: `λ=2.51×10⁻¹² m`, `R_1=0.0124 m` and `R_2=0.0175 m`. The camera constant is `K_c=L_cλ=(1.00)(2.51×10⁻¹²)=2.51×10⁻¹² m²`. From `R_id_i=K_c`, `d_1=2.51×10⁻¹²/0.0124=2.024×10⁻¹⁰ m=0.2024 nm` and `d_2=2.51×10⁻¹²/0.0175=1.434×10⁻¹⁰ m=0.1434 nm`.
+Convert to SI units: $\lambda=2.51\times10^{-12}\,\mathrm{m}$, $R_{1}=0.0124\,\mathrm{m}$ and $R_{2}=0.0175\,\mathrm{m}$. The camera constant is $K_{c}=L_{c}\lambda=(1.00)(2.51\times10^{-12})=2.51\times10^{-12}\,\mathrm{m}^{2}$. From $R_{i}d_{i}=K_{c}$, $d_{1}=2.51\times\frac{10^{-12}}{0.0124}=2.024\times10^{-10}\,\mathrm{m}=0.2024\,\mathrm{nm}$ and $d_{2}=2.51\times\frac{10^{-12}}{0.0175}=1.434\times10^{-10}\,\mathrm{m}=0.1434\,\mathrm{nm}$.
 
-The measured ratio is `d_1/d_2=0.2024/0.1434=1.411`, close to `√2=1.414`. For BCC `(110)`, `d_110=a/√2`, giving `a_110=√2d_1=0.2862 nm`. For `(200)`, `d_200=a/2`, giving `a_200=2d_2=0.2868 nm`. The mean estimate is `a≈0.2865 nm`; the two estimates differ by about 0.2%, consistent with the rounded ring radii and wavelength. This supports, but does not by itself prove, the BCC indexing: verify additional reflections/zone-axis geometry and compare with composition or an independent phase measurement.
+The measured ratio is $\frac{d_{1}}{d_{2}}=\frac{0.2024}{0.1434}=1.411$, close to $\sqrt{2}=1.414$. For BCC $(110)$, $d_{110}=\frac{a}{\sqrt{2}}$, giving $a_{110}=\sqrt{2}d_{1}=0.2862\,\mathrm{nm}$. For $(200)$, $d_{200}=\frac{a}{2}$, giving $a_{200}=2d_{2}=0.2868\,\mathrm{nm}$. The mean estimate is $a\approx0.2865\,\mathrm{nm}$; the two estimates differ by about 0.2%, consistent with the rounded ring radii and wavelength. This supports, but does not by itself prove, the BCC indexing: verify additional reflections/zone-axis geometry and compare with composition or an independent phase measurement.
 
 ### Worked example 2 — Compare the sampled information volume
 
@@ -407,8 +407,8 @@ The methods are selected by the physical question and sampling volume. A complem
 2. **What does a ring pattern in SAED often indicate?**  
    Many crystallites with different orientations, as in a polycrystalline or nanocrystalline region.
 
-3. **A calibrated camera constant is `10 mm Å` and spot radius is `5 mm`. Find d-spacing.**  
-   `d=10/5=2.0 Å`.
+3. **A calibrated camera constant is $10\,\mathrm{mm}\,\text{Å}$ and spot radius is $5\,\mathrm{mm}$. Find d-spacing.**  
+   $d=\frac{10}{5}=2.0\,\text{Å}$.
 
 4. **Which TEM imaging mode selects a diffracted beam?**  
    Dark-field imaging.
@@ -459,40 +459,40 @@ A reverse-engineering report should state the candidate material family, the evi
 
 ### Formula sheet
 
-- Calibration residual: `r_i=y_i-y_{fit,i}`.
-- Mean of repeated measurements: `x̄=(1/n)Σx_i`.
-- Sample standard deviation: `s=√[Σ(x_i-x̄)²/(n-1)]`.
-- Relative standard uncertainty: `u_r=u_c/x̄`.
-- Combined uncertainty for independent inputs: `u_c=√(Σu_i²)`.
+- Calibration residual: $r_{i}=y_{i}-y_{\mathrm{fit},i}$.
+- Mean of repeated measurements: $\bar{x}=\left(\frac{1}{n}\right)\sum x_{i}$.
+- Sample standard deviation: $s=\sqrt{\frac{\sum(x_{i}-\bar{x})^{2}}{n-1}}$.
+- Relative standard uncertainty: $u_{r}=\frac{u_{c}}{\bar{x}}$.
+- Combined uncertainty for independent inputs: $u_{c}=\sqrt{\sum u_{i}^{2}}$.
 - Thermal method: TGA (mass), DTA (temperature difference), DSC (heat flow), DMTA (mechanical response).
 - Method choice: match measurand, range, matrix, resolution, uncertainty and sample preparation.
 
 ### Worked example 1 — Mean and repeatability from replicate analysis
 
-**Problem.** Five replicate measurements of an element concentration give `9.8, 10.1, 10.0, 9.9 and 10.2 mg L⁻¹`. Calculate the mean and sample standard deviation.
+**Problem.** Five replicate measurements of an element concentration give $9.8,10.1,10.0,9.9\ \text{and}\ 10.2\,\mathrm{mg}\,\mathrm{L}^{-1}$. Calculate the mean and sample standard deviation.
 
 **Solution.**
 
 Mean:
-`x̄=(9.8+10.1+10.0+9.9+10.2)/5=50.0/5=10.0 mg L⁻¹`.
+$\bar{x}=\frac{9.8+10.1+10.0+9.9+10.2}{5}=\frac{50.0}{5}=10.0\,\mathrm{mg}\,\mathrm{L}^{-1}$.
 
-Squared deviations are `0.04, 0.01, 0, 0.01, 0.04`; their sum is `0.10 (mg L⁻¹)²`.
+Squared deviations are $0.04,0.01,0,0.01,0.04$; their sum is $0.10(\mathrm{mg}\,\mathrm{L}^{-1})^{2}$.
 
-`s=√[0.10/(5-1)]=√0.025=0.158 mg L⁻¹`.
+$s=\sqrt{\frac{0.10}{5-1}}=\sqrt{0.025}=0.158\,\mathrm{mg}\,\mathrm{L}^{-1}$.
 
 The standard deviation describes repeatability of these five measurements; it does not include calibration bias or sample-preparation uncertainty.
 
 ### Worked example 2 — Combine independent standard uncertainties
 
-**Problem.** A reported concentration has independent standard uncertainty contributions of `0.10 mg L⁻¹` from repeatability, `0.12 mg L⁻¹` from calibration and `0.05 mg L⁻¹` from dilution. Find the combined standard uncertainty.
+**Problem.** A reported concentration has independent standard uncertainty contributions of $0.10\,\mathrm{mg}\,\mathrm{L}^{-1}$ from repeatability, $0.12\,\mathrm{mg}\,\mathrm{L}^{-1}$ from calibration and $0.05\,\mathrm{mg}\,\mathrm{L}^{-1}$ from dilution. Find the combined standard uncertainty.
 
 **Solution.**
 
-`u_c=√(0.10²+0.12²+0.05²)`.
+$u_{c}=\sqrt{0.10^{2}+0.12^{2}+0.05^{2}}$.
 
-`u_c=√(0.0100+0.0144+0.0025)=√0.0269`.
+$u_{c}=\sqrt{0.0100+0.0144+0.0025}=\sqrt{0.0269}$.
 
-`u_c=0.164 mg L⁻¹`.
+$u_{c}=0.164\,\mathrm{mg}\,\mathrm{L}^{-1}$.
 
 The root-sum-square combination assumes the contributions are independent and expressed as standard uncertainties. Correlated contributions require covariance terms.
 
@@ -504,8 +504,8 @@ The root-sum-square combination assumes the contributions are independent and ex
 2. **Which quantity does DSC measure?**  
    Differential heat flow between sample and reference under the programmed conditions.
 
-3. **A method gives three independent standard uncertainty contributions of `0.3, 0.4 and 0.0 mg L⁻¹`. Find combined uncertainty.**  
-   `u_c=√(0.3²+0.4²)=0.5 mg L⁻¹`.
+3. **A method gives three independent standard uncertainty contributions of $0.3,0.4\ \text{and}\ 0.0\,\mathrm{mg}\,\mathrm{L}^{-1}$. Find combined uncertainty.**  
+   $u_{c}=\sqrt{0.3^{2}+0.4^{2}}=0.5\,\mathrm{mg}\,\mathrm{L}^{-1}$.
 
 4. **Why are check standards measured during a long analytical sequence?**  
    They monitor drift and help detect changes in calibration or instrument response.
@@ -530,7 +530,7 @@ A single alloy specimen must be assessed for bulk elemental composition, surface
 
 A process-control loop links the physical process to a sensor, transmitter, controller and final control element. The sensor responds to the measurand; the transmitter conditions and scales the signal; the controller compares the measured variable with the setpoint; and the actuator changes the manipulated variable. The process responds, and the sensor closes the loop.
 
-A process instrumentation diagram (P&ID) records equipment, instruments, signal connections, control valves and process lines using standardised symbols. Read the instrument tag by identifying the measured variable and function letters (for example, `TT` for a temperature transmitter, `TIC` for a temperature-indicating controller and `TAH` for a temperature alarm-high), then trace the process connection, instrument bubble, signal line, controller and final element. Distinguish process piping from pneumatic/electrical signal lines and identify whether a signal is measured, transmitted, controlled or alarmed. The diagram should distinguish measured variables, control functions, alarms, interlocks and shutdown devices. A controller is not a substitute for independent safety protection. Alarm and interlock setpoints require process hazard and engineering review.
+A process instrumentation diagram (P&ID) records equipment, instruments, signal connections, control valves and process lines using standardised symbols. Read the instrument tag by identifying the measured variable and function letters (for example, $\mathrm{TT}$ for a temperature transmitter, $\mathrm{TIC}$ for a temperature-indicating controller and $\mathrm{TAH}$ for a temperature alarm-high), then trace the process connection, instrument bubble, signal line, controller and final element. Distinguish process piping from pneumatic/electrical signal lines and identify whether a signal is measured, transmitted, controlled or alarmed. The diagram should distinguish measured variables, control functions, alarms, interlocks and shutdown devices. A controller is not a substitute for independent safety protection. Alarm and interlock setpoints require process hazard and engineering review.
 
 ### 6.2 Loop dynamics and tuning evidence
 
@@ -573,30 +573,30 @@ Any virtual model is for learning and preliminary design. State assumptions, val
 
 ### Formula sheet
 
-- Loop error: `e(t)=SP-PV(t)`.
-- First-order process: `τ(dy/dt)+y=Ku`.
-- Steady-state gain: `K=ΔPV/ΔMV` for a suitable step test.
-- Settling-time estimate for a first-order element: about `4τ` for 98% and `5τ` for 99.3%.
-- Controller output: `u=u_0+K_Pe+K_I∫e dt+K_D(de/dt)` (ideal PID form; practical implementations add limits/filters).
+- Loop error: $e(t)=\mathrm{SP}-\mathrm{PV}(t)$.
+- First-order process: $\tau\left(\frac{d y}{d t}\right)+y=K u$.
+- Steady-state gain: $K=\frac{\Delta\mathrm{PV}}{\Delta\mathrm{MV}}$ for a suitable step test.
+- Settling-time estimate for a first-order element: about $4\tau$ for 98% and $5\tau$ for 99.3%.
+- Controller output: $u=u_{0}+K_{\mathrm{Pe}}+K_{I}\int ed t+K_{D}\left(\frac{d e}{d t}\right)$ (ideal PID form; practical implementations add limits/filters).
 - Loop verification: calibration, loop check, functional test and process validation are distinct checks.
 
 ### Worked example 1 — Estimate process gain from a step test
 
-**Problem.** A furnace fuel-valve command is increased by `5 percentage points`. After the transient settles, furnace temperature increases by `20 °C`. Estimate the steady-state process gain in `°C per percentage point`.
+**Problem.** A furnace fuel-valve command is increased by $5\ \text{percentage points}$. After the transient settles, furnace temperature increases by $20\,{}^{\circ}\mathrm{C}$. Estimate the steady-state process gain in ${}^{\circ}\mathrm{C}\ \text{per percentage point}$.
 
 **Solution.**
 
-`K=ΔPV/ΔMV=20/5=4.0 °C per percentage point`.
+$K=\frac{\Delta\mathrm{PV}}{\Delta\mathrm{MV}}=\frac{20}{5}=4.0\,{}^{\circ}\mathrm{C}\ \text{per percentage point}$.
 
 This is a local gain estimate around the tested operating point. A nonlinear furnace may have a different gain at another load or temperature.
 
 ### Worked example 2 — Estimate settling time from a first-order time constant
 
-**Problem.** A simplified temperature-measurement/control element has time constant `τ=30 s`. Estimate the time required to reach approximately 98% of a step response using the `4τ` rule.
+**Problem.** A simplified temperature-measurement/control element has time constant $\tau=30\,\mathrm{s}$. Estimate the time required to reach approximately 98% of a step response using the $4\tau$ rule.
 
 **Solution.**
 
-`t_s≈4τ=4×30=120 s`.
+$t_{s}\approx4\tau=4\times30=120\,\mathrm{s}$.
 
 The estimate applies to a first-order response without significant dead time or interacting dynamics. A measured loop response may settle more slowly.
 
@@ -606,10 +606,10 @@ The estimate applies to a first-order response without significant dead time or 
    Sensor, transmitter/signal conditioning, controller and final control element (actuator).
 
 2. **A step test changes manipulated variable by 2 units and steady process variable by 10 units. Find process gain.**  
-   `K=10/2=5` process-variable units per manipulated-variable unit.
+   $K=\frac{10}{2}=5$ process-variable units per manipulated-variable unit.
 
-3. **A first-order element has `τ=15 s`. Estimate 99.3% response time.**  
-   `5τ=75 s`.
+3. **A first-order element has $\tau=15\,\mathrm{s}$. Estimate 99.3% response time.**  
+   $5\tau=75\,\mathrm{s}$.
 
 4. **Why should an alarm not be treated as an automatic safety interlock?**  
    An alarm relies on detection and operator action; an interlock is a defined protective function with separate design and validation requirements.
@@ -628,10 +628,10 @@ Prepare a loop-verification plan for a furnace temperature controller. Include s
 
 ## Tranche 6 numerical and dimensional audit
 
-- MT251 Scheil example: `C_l=3.09 wt%`; thermal and solute diffusion time scales `0.80 s` and `4000 s`.
-- MT252 Al–Si example: primary silicon fraction `0.0618` (6.18 wt%); remaining liquid/eutectic microconstituent `0.9382`.
-- MT253 sequential recovery: `0.90×0.92×0.98=81.1%`; energy intensity `9.0 GJ t⁻¹`.
-- MT254 calibrated TEM diffraction: `d=2.0 Å`; method-selection example maps SEM, TEM and XRD to the correct measurands.
-- MT255 replicate analysis: mean `10.0 mg L⁻¹`, sample standard deviation `0.158 mg L⁻¹`; combined uncertainty `0.164 mg L⁻¹`.
-- MT256 process gain `4.0 °C per percentage point`; first-order settling estimate `120 s`.
+- MT251 Scheil example: $C_{l}=3.09\,\mathrm{wt\%}$; thermal and solute diffusion time scales $0.80\,\mathrm{s}$ and $4000\,\mathrm{s}$.
+- MT252 Al–Si example: primary silicon fraction $0.0618$ (6.18 wt%); remaining liquid/eutectic microconstituent $0.9382$.
+- MT253 sequential recovery: $0.90\times0.92\times0.98=81.1\%$; energy intensity $9.0\,\mathrm{GJ}\,\mathrm{t}^{-1}$.
+- MT254 calibrated TEM diffraction: $d=2.0\,\text{Å}$; method-selection example maps SEM, TEM and XRD to the correct measurands.
+- MT255 replicate analysis: mean $10.0\,\mathrm{mg}\,\mathrm{L}^{-1}$, sample standard deviation $0.158\,\mathrm{mg}\,\mathrm{L}^{-1}$; combined uncertainty $0.164\,\mathrm{mg}\,\mathrm{L}^{-1}$.
+- MT256 process gain $4.0\,{}^{\circ}\mathrm{C}\ \text{per percentage point}$; first-order settling estimate $120\,\mathrm{s}$.
 
