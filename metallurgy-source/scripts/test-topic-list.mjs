@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { PAPERS } from "../public/topics/papers.mjs";
 import { MODULES } from "../public/topics/data.mjs";
 import { KEY, createStore } from "../public/topics/store.mjs";
 
@@ -13,6 +14,15 @@ for (const topic of topics) {
 assert.match(topics.find((t) => t.id === "mt251-4").title, /heat conduction/);
 assert.match(topics.find((t) => t.id === "mt255-2").title, /TGA/);
 assert.ok(topics.some((t) => t.must) && topics.every((t) => !t.must || t.id.startsWith("mt25")));
+// Every paper points at real topics, and anything asked in two or more years is a must-do.
+for (const [code, list] of Object.entries(PAPERS)) {
+  for (const paper of list) for (const n of paper[4]) assert.ok(topics.some((t) => t.id === `${code}-${n}`), `${code} ${paper[0]} ${n}`);
+  for (const topic of topics.filter((t) => t.id.startsWith(code + "-"))) {
+    const n = Number(topic.id.split("-")[1]);
+    const years = new Set(list.filter((p) => p[2] && p[4].includes(n)).map((p) => p[2]));
+    if (years.size >= 2) assert.ok(topic.must, `${topic.id} asked in ${[...years]}`);
+  }
+}
 const data = { [KEY]: "{oops" };
 const store = createStore({ getItem: (k) => data[k] ?? null, setItem: (k, v) => { data[k] = v; } });
 assert.equal(store.set("t:x", true), false);

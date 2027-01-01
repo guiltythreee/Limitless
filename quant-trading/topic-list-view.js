@@ -34,6 +34,16 @@ export function mountTopicList(mount, { progress, count, now, next, plan = false
     }
     return [el("h3", heading), list];
   }
+  function papers(entries) {
+    const list = el("ul", undefined, "qt-papers");
+    for (const [title, href] of entries) {
+      const item = el("li"), link = el("a", title);
+      link.href = href; link.target = "_blank"; link.rel = "noopener";
+      item.append(link);
+      list.append(item);
+    }
+    return list;
+  }
   function body(topic, registry) {
     const node = el("div", undefined, "qt-body");
     if (topic.learn.length) node.append(...links("1. Read", topic.learn, readId, "Read", registry));
@@ -43,6 +53,7 @@ export function mountTopicList(mount, { progress, count, now, next, plan = false
       more.append(el("summary", "Backup on Limitless"), ...links("If the links above are not enough", topic.backup, backupId, "Done", registry));
       node.append(more);
     }
+    if (topic.asked?.length) node.append(el("h3", "Asked in (open the paper)"), papers(topic.asked));
     const skip = el("label", undefined, "qt-skip");
     skip.append(tick("t:" + topic.id, `Finished: ${topic.title}`, registry), "I have finished this topic");
     node.append(skip);
@@ -102,13 +113,21 @@ export function mountTopicList(mount, { progress, count, now, next, plan = false
     heading.append(el("span", `${module.title} (${module.topics.length})`), tally);
     const head = el("div", undefined, "qt-head");
     head.append(...["#", "Topic", "Difficulty", mustOnly ? "Must" : "Weight", "Done"].map((text) => el("span", text)));
-    section.append(heading, head);
+    section.append(heading);
+    if (module.papers?.length) {
+      const all = el("details", undefined, "qt-backup");
+      all.append(el("summary", "All question papers (Google Drive)"), papers(module.papers));
+      section.append(all);
+    }
+    section.append(head);
     for (const topic of module.topics) {
       number += 1;
       const node = el("details", undefined, "qt-topic"), summary = el("summary"), solved = el("span", "", "qt-solved");
       const stars = el("span", mustOnly ? (topic.must ? "★" : "") : "★".repeat(topic.stars) + "☆".repeat(3 - topic.stars));
       if (mustOnly && topic.must) stars.setAttribute("aria-label", "Must do");
-      summary.append(el("span", String(number)), el("span", topic.title, "qt-name"), el("span", LEVELS[topic.level - 1]), stars, solved);
+      const name = el("span", topic.title, "qt-name");
+      if (topic.asked?.length) name.append(el("small", topic.asked.map(([title]) => title.replace(/ \(.*\)/, "")).join(" · "), "qt-asked"));
+      summary.append(el("span", String(number)), name, el("span", LEVELS[topic.level - 1]), stars, solved);
       node.append(summary, body(topic, boxes));
       section.append(node);
       rows.push({ topic, node, solved });

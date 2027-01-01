@@ -1,4 +1,6 @@
 // Metallurgy topics in study order. Outside material comes first; Limitless is the backup.
+import { EXTRA, PAPERS, driveLink } from "./papers.mjs";
+
 const tlp = (slug, title) => [title, `https://www.doitpoms.ac.uk/tlplib/${slug}/index.php`, "DoITPoMS, Cambridge"];
 const nptel = (title, href) => [title, href, "NPTEL"];
 const course = (title, href, source) => [title, href, source];
@@ -23,11 +25,11 @@ const T = {
 
 // [title, difficulty 1-5, weight 1-3, outside reading, id number]
 // Semester 4 follows the department's course plans and the 2024 and 2025 question papers:
-// weight 3 = must do (asked in both years, or a large part of an end-semester paper).
+// weight 3 = must do (asked in two or more years, or a large part of an end-semester paper).
 // An id number is permanent because ticks are saved against it; new topics take the next one.
 const COURSES = [
   ["Semester 4 · MT251 Transport Phenomena", "mt251", "/metallurgy/semester-four/mt251/", [
-    ["Fluids, Newton's law of viscosity and fluxes", 3, 2, [T.transport], 1],
+    ["Fluids, Newton's law of viscosity and fluxes", 3, 3, [T.transport], 1],
     ["Laminar flow: films, pipes and spheres", 4, 3, [T.transport], 2],
     ["Friction factor, packed beds and fluidized beds", 4, 3, [T.transport], 3],
     ["Bernoulli's equation: Pitot tubes, ladles and pumps", 3, 3, [T.transport], 7],
@@ -47,15 +49,15 @@ const COURSES = [
     ["Isomorphous systems, lever rule and cooling curves", 2, 3, [tlp("phase-diagrams", "Phase diagrams and solidification"), tlp("solid-solutions", "Solid solutions")], 2],
     ["Eutectic systems: freezing, microstructure and modification", 3, 3, [tlp("phase-diagrams", "Phase diagrams and solidification"), T.phase], 8],
     ["Peritectic, monotectic and eutectoid reactions", 3, 3, [T.phase, tlp("phase-diagrams", "Phase diagrams and solidification")], 3],
-    ["Non-equilibrium solidification and coring", 4, 2, [tlp("solidification_alloys", "Solidification of alloys")], 4],
+    ["Non-equilibrium solidification and coring", 4, 3, [tlp("solidification_alloys", "Solidification of alloys")], 4],
     ["Ternary diagrams: Gibbs triangle, tie triangles and freezing", 4, 3, [tlp("phase3_diagrams", "Ternary phase diagrams")], 5],
     ["Ternary isothermal sections and liquidus projections", 4, 3, [tlp("phase3_diagrams", "Ternary phase diagrams")], 9],
-    ["Ternary four-phase (invariant) reactions", 5, 2, [tlp("phase3_diagrams", "Ternary phase diagrams")], 10],
+    ["Ternary four-phase (invariant) reactions", 5, 3, [tlp("phase3_diagrams", "Ternary phase diagrams")], 10],
     ["Iron-carbon and other engineering alloys", 3, 2, [tlp("steel", "Production and recycling of steel"), T.phase], 6],
   ]],
   ["Semester 4 · MT253 Extractive Metallurgy", "mt253", "/metallurgy/semester-four/mt253/", [
     ["Ores, routes and charge calculations", 2, 3, [T.extract], 1],
-    ["Size reduction and beneficiation", 2, 2, [T.extract], 2],
+    ["Size reduction and beneficiation", 2, 3, [T.extract], 2],
     ["Roasting, smelting, converting and predominance diagrams", 3, 3, [T.extract, tlp("ellingham_diagrams", "Ellingham diagrams")], 3],
     ["Leaching, electrowinning and molten salt electrolysis", 3, 3, [tlp("pourbaix", "Nernst equation and Pourbaix diagrams"), T.extract], 5],
     ["Aluminium and copper extraction", 3, 3, [T.nonferrousCourse, T.extract], 4],
@@ -87,7 +89,7 @@ const COURSES = [
   ]],
   ["Semester 4 · MT256 Measurements and Control", "mt256", "/metallurgy/semester-four/mt256/", [
     ["Accuracy, precision, calibration and statistics", 2, 3, [T.mechMeasure], 1],
-    ["Time response of instruments and time constant", 3, 2, [T.mechMeasure, T.instrument], 7],
+    ["Time response of instruments and time constant", 3, 3, [T.mechMeasure, T.instrument], 7],
     ["Pressure gauges (Bourdon, McLeod) and flow", 3, 3, [T.mechMeasure], 2],
     ["Temperature (thermocouple, pyrometer) and strain", 3, 3, [T.mechMeasure], 3],
     ["Force, torque and load cells", 3, 2, [T.mechMeasure, T.instrument], 4],
@@ -137,11 +139,13 @@ const LESSONS = { mt251: 6, mt252: 6, mt253: 6, mt254: 6, mt255: 6, mt256: 6 };
 
 export const MODULES = COURSES.map(([title, code, href, topics]) => ({
   title,
+  papers: [...(PAPERS[code] ?? []).map(([, label, , id]) => [label, driveLink(id)]), ...(EXTRA[code] ?? []).map(([label, id]) => [label, driveLink(id)])],
   topics: topics.map(([name, level, stars, learn, number], index) => {
     const n = number ?? index + 1;
     return {
       id: `${code}-${n}`, title: name, level, stars, learn, solve: [],
       must: code in LESSONS && stars === 3,
+      asked: (PAPERS[code] ?? []).filter((paper) => paper[4].includes(n)).map(([, label, , id]) => [label, driveLink(id)]),
       backup: n <= (LESSONS[code] ?? Infinity) ? [[`${code.toUpperCase()} on Limitless: ${name}`, `${href}#${code}-${n}`, "Limitless"]] : undefined,
     };
   }),
