@@ -1,7 +1,7 @@
 /** Shared React factory is injected by the consuming subject package. */
 /// <reference path="./jsx.d.ts" />
 /** @jsxRuntime classic */
-/** @jsx h */
+/** @jsx React.createElement */
 
 
 type DayBar = { day: string; label: string; total: number; correct: number };
