@@ -10,103 +10,103 @@
       },
       {
         "heading": "1.2 Static and dynamic characteristics",
-        "body": "Static characteristics describe behaviour when the input is constant or changes slowly: range, span, sensitivity, linearity, hysteresis, repeatability, resolution and drift. Sensitivity is the change in output per change in input. Resolution is the smallest input change that can be distinguished; it is not the same as accuracy.\n\nDynamic characteristics describe response to changing inputs. A zero-order instrument is modelled by `y=Kx` and responds without a dynamic lag in the ideal model. A first-order instrument is often modelled by `τ dy/dt + y = Kx`; its step response reaches 63.2% of the final change after one time constant. A second-order instrument is modelled by `d²y/dt²+2ζω_n(dy/dt)+ω_n²y=Kω_n²x`, where `ω_n` is natural frequency and `ζ` is damping ratio. For `0<ζ<1` the response is underdamped and oscillatory; `ζ=1` is critically damped; `ζ>1` is overdamped. A sensor can be accurate at steady state yet too slow or too oscillatory to capture a rapid process transient.\n\nStandard test inputs reveal different dynamic properties. A step input tests rise time, overshoot and settling; a ramp input tests tracking lag and steady tracking error; an impulse probes transient response; and a sinusoidal input reveals frequency response, phase lag and bandwidth. In practice, test amplitude and duration must remain within the sensor's safe and calibrated range."
+        "body": "Static characteristics describe behaviour when the input is constant or changes slowly: range, span, sensitivity, linearity, hysteresis, repeatability, resolution and drift. Sensitivity is the change in output per change in input. Resolution is the smallest input change that can be distinguished; it is not the same as accuracy.\n\nDynamic characteristics describe response to changing inputs. A zero-order instrument is modelled by $y=K x$ and responds without a dynamic lag in the ideal model. A first-order instrument is often modelled by $\\tau\\frac{d y}{d t}+y=K x$; its step response reaches 63.2% of the final change after one time constant. A second-order instrument is modelled by $\\frac{d^{2}y}{d t^{2}}+2\\zeta\\omega_{n}\\left(\\frac{d y}{d t}\\right)+\\omega_{n}^{2}y=K\\omega_{n}^{2}x$, where $\\omega_{n}$ is natural frequency and $\\zeta$ is damping ratio. For $0<\\zeta<1$ the response is underdamped and oscillatory; $\\zeta=1$ is critically damped; $\\zeta>1$ is overdamped. A sensor can be accurate at steady state yet too slow or too oscillatory to capture a rapid process transient.\n\nStandard test inputs reveal different dynamic properties. A step input tests rise time, overshoot and settling; a ramp input tests tracking lag and steady tracking error; an impulse probes transient response; and a sinusoidal input reveals frequency response, phase lag and bandwidth. In practice, test amplitude and duration must remain within the sensor's safe and calibrated range."
       },
       {
         "heading": "1.3 Error, uncertainty and repeated measurements",
-        "body": "An error is the difference between a measured value and a reference value. In routine work, the true value is not known exactly, so measurement results are reported with an uncertainty that characterises the dispersion of values reasonably attributable to the measurand. Systematic effects include calibration bias and thermal drift; random effects cause scatter between repeated observations. Tolerance is different: it is the permitted range for a product or process characteristic. Measurement uncertainty describes the confidence/dispersion of the reported measurement, while tolerance defines the acceptance limits. A conformity decision should state its decision rule and whether a guard band is used when the uncertainty interval approaches a tolerance limit. For specification limits `L` and `H` and expanded uncertainty `U`, a simple guarded acceptance rule accepts only when `L+U≤y≤H−U`. If the measured value lies inside the nominal tolerance but its uncertainty interval crosses a limit, do not claim demonstrated conformity under that rule; report the decision as indeterminate and apply the agreed risk-based decision procedure.\n\nFor independent standard uncertainties, a simple propagation rule for a result `y=f(x₁,…,xₙ)` is `u_y² ≈ Σ[(∂f/∂xᵢ)uᵢ]²`. This first-order expression assumes small uncertainties and negligible correlations. If inputs are correlated, covariance terms are required. State whether a reported uncertainty is standard uncertainty or an expanded interval with a coverage factor."
+        "body": "An error is the difference between a measured value and a reference value. In routine work, the true value is not known exactly, so measurement results are reported with an uncertainty that characterises the dispersion of values reasonably attributable to the measurand. Systematic effects include calibration bias and thermal drift; random effects cause scatter between repeated observations. Tolerance is different: it is the permitted range for a product or process characteristic. Measurement uncertainty describes the confidence/dispersion of the reported measurement, while tolerance defines the acceptance limits. A conformity decision should state its decision rule and whether a guard band is used when the uncertainty interval approaches a tolerance limit. For specification limits $L$ and $H$ and expanded uncertainty $U$, a simple guarded acceptance rule accepts only when $L+U\\le y\\le H-U$. If the measured value lies inside the nominal tolerance but its uncertainty interval crosses a limit, do not claim demonstrated conformity under that rule; report the decision as indeterminate and apply the agreed risk-based decision procedure.\n\nFor independent standard uncertainties, a simple propagation rule for a result $y=f(x_{1},\\dots,x_{n})$ is $u_{y}^{2}\\approx\\sum\\left[\\left(\\frac{\\partial f}{\\partial x_{i}}\\right)u_{i}\\right]^{2}$. This first-order expression assumes small uncertainties and negligible correlations. If inputs are correlated, covariance terms are required. State whether a reported uncertainty is standard uncertainty or an expanded interval with a coverage factor."
       },
       {
         "heading": "1.4 Calibration line and least squares",
-        "body": "For a linear instrument, calibration data may be modelled as `y = mx + b`. The slope gives sensitivity and the intercept represents offset. Least-squares fitting selects the line that minimises the sum of squared residuals in the dependent variable under the ordinary least-squares assumptions. Inspect residuals rather than relying only on the fitted line or correlation coefficient.\n\nA useful calibration report includes the reference values, instrument indications, fitted model, residuals, range, environmental conditions and uncertainty. For ordinary least squares with one independent variable, `m=Σ[(x_i−x̄)(y_i−ȳ)]/Σ[(x_i−x̄)²]` and `b=ȳ−mx̄`; residuals are `e_i=y_i−(mx_i+b)`. Plot residuals against the reference value and inspect curvature, changing variance and outliers before accepting a straight-line model. Ordinary least squares assumes the reference `x` values are effectively exact relative to the response uncertainty; if both axes have material uncertainty, use an appropriate errors-in-variables method. Do not extrapolate beyond the calibrated range without additional evidence. Recalibration intervals should consider drift, usage, environment and consequences of an incorrect measurement."
+        "body": "For a linear instrument, calibration data may be modelled as $y=m x+b$. The slope gives sensitivity and the intercept represents offset. Least-squares fitting selects the line that minimises the sum of squared residuals in the dependent variable under the ordinary least-squares assumptions. Inspect residuals rather than relying only on the fitted line or correlation coefficient.\n\nA useful calibration report includes the reference values, instrument indications, fitted model, residuals, range, environmental conditions and uncertainty. For ordinary least squares with one independent variable, $m=\\frac{\\sum[(x_{i}-\\bar{x})(y_{i}-\\bar{y})]}{\\sum[(x_{i}-\\bar{x})^{2}]}$ and $b=\\bar{y}-m\\bar{x}$; residuals are $e_{i}=y_{i}-(m x_{i}+b)$. Plot residuals against the reference value and inspect curvature, changing variance and outliers before accepting a straight-line model. Ordinary least squares assumes the reference $x$ values are effectively exact relative to the response uncertainty; if both axes have material uncertainty, use an appropriate errors-in-variables method. Do not extrapolate beyond the calibrated range without additional evidence. Recalibration intervals should consider drift, usage, environment and consequences of an incorrect measurement."
       }
     ],
     "formulas": [
       {
         "name": "Linear calibration",
-        "expr": "y = mx + b"
+        "expr": "y=m x+b"
       },
       {
         "name": "Least-squares slope",
-        "expr": "m=Σ[(x_i−x̄)(y_i−ȳ)]/Σ[(x_i−x̄)²]"
+        "expr": "m=\\frac{\\sum[(x_{i}-\\bar{x})(y_{i}-\\bar{y})]}{\\sum[(x_{i}-\\bar{x})^{2}]}"
       },
       {
         "name": "Least-squares intercept",
-        "expr": "`b=ȳ−mx̄`; residual: `e_i=y_i−(mx_i+b)`"
+        "expr": "$b=\\bar{y}-m\\bar{x}$; residual: $e_{i}=y_{i}-(m x_{i}+b)$"
       },
       {
         "name": "Sensitivity",
-        "expr": "m = Δy/Δx"
+        "expr": "m=\\frac{\\Delta y}{\\Delta x}"
       },
       {
         "name": "First-order step response",
-        "expr": "`y(t)=Kx₀[1−exp(−t/τ)]` for zero initial output"
+        "expr": "$y(t)=K x_{0}\\left[1-\\exp\\left(-\\frac{t}{\\tau}\\right)\\right]$ for zero initial output"
       },
       {
         "name": "Second-order transfer function",
-        "expr": "G(s)=Kω_n²/(s²+2ζω_ns+ω_n²)"
+        "expr": "G(s)=\\frac{K\\omega_{n}^{2}}{s^{2}+2\\zeta\\omega_{\\mathrm{ns}}+\\omega_{n}^{2}}"
       },
       {
         "name": "Underdamped percent overshoot",
-        "expr": "`M_p=100 exp[−πζ/√(1−ζ²)]` for `0<ζ<1`"
+        "expr": "$M_{p}=100\\exp\\left[-\\frac{\\pi\\zeta}{\\sqrt{1-\\zeta^{2}}}\\right]$ for $0<\\zeta<1$"
       },
       {
         "name": "Approximate 2% settling time",
-        "expr": "`t_s≈4/(ζω_n)` for an underdamped second-order response"
+        "expr": "$t_{s}\\approx\\frac{4}{\\zeta\\omega_{n}}$ for an underdamped second-order response"
       },
       {
         "name": "Independent uncertainty propagation",
-        "expr": "u_y² ≈ Σ[(∂f/∂xᵢ)uᵢ]²"
+        "expr": "u_{y}^{2}\\approx\\sum\\left[\\left(\\frac{\\partial f}{\\partial x_{i}}\\right)u_{i}\\right]^{2}"
       },
       {
         "name": "Guard-banded acceptance interval",
-        "expr": "L+U≤y≤H−U"
+        "expr": "L+U\\le y\\le H-U"
       }
     ],
     "memorise": [],
     "examples": [
       {
         "title": "Calibrating a temperature sensor",
-        "problem": "A sensor gives output voltage `0.50 V` at `0 °C` and `2.50 V` at `100 °C`. Assume a linear response. Find the calibration equation and the temperature corresponding to `1.70 V`.",
+        "problem": "A sensor gives output voltage $0.50\\,\\mathrm{V}$ at $0\\,{}^{\\circ}\\mathrm{C}$ and $2.50\\,\\mathrm{V}$ at $100\\,{}^{\\circ}\\mathrm{C}$. Assume a linear response. Find the calibration equation and the temperature corresponding to $1.70\\,\\mathrm{V}$.",
         "steps": [
-          "1. Slope: `m=(2.50−0.50)/(100−0)=0.0200 V °C⁻¹`.\n2. Intercept: `b=0.50 V` at `0 °C`.\n3. Calibration: `V=0.0200T+0.50`.\n4. Rearranging: `T=(V−0.50)/0.0200`.\n5. For `V=1.70 V`: `T=(1.70−0.50)/0.0200=60.0 °C`.",
+          "1. Slope: $m=\\frac{2.50-0.50}{100-0}=0.0200\\,\\mathrm{V}\\,{}^{\\circ}\\mathrm{C}^{-1}$.\n2. Intercept: $b=0.50\\,\\mathrm{V}$ at $0\\,{}^{\\circ}\\mathrm{C}$.\n3. Calibration: $V=0.0200T+0.50$.\n4. Rearranging: $T=\\frac{V-0.50}{0.0200}$.\n5. For $V=1.70\\,\\mathrm{V}$: $T=\\frac{1.70-0.50}{0.0200}=60.0\\,{}^{\\circ}\\mathrm{C}$.",
           "Check: The voltage is 60% of the way between the calibration endpoints, and the inferred temperature is 60% of the 0–100 °C span."
         ]
       },
       {
         "title": "Uncertainty in a pressure difference",
-        "problem": "Two independent pressure readings are `P₁=250.0 kPa` and `P₂=180.0 kPa`. Each has standard uncertainty `u=1.0 kPa`. Find the pressure difference and its combined standard uncertainty.",
+        "problem": "Two independent pressure readings are $P_{1}=250.0\\,\\mathrm{kPa}$ and $P_{2}=180.0\\,\\mathrm{kPa}$. Each has standard uncertainty $u=1.0\\,\\mathrm{kPa}$. Find the pressure difference and its combined standard uncertainty.",
         "steps": [
-          "`ΔP=P₁−P₂=70.0 kPa`.",
-          "For independent readings, `u_{ΔP}=√(u₁²+u₂²)=√(1.0²+1.0²)=1.41 kPa`.",
-          "Report `ΔP = 70.0 kPa` with standard uncertainty `1.4 kPa` (subject to the stated independence and calibration assumptions)."
+          "$\\Delta P=P_{1}-P_{2}=70.0\\,\\mathrm{kPa}$.",
+          "For independent readings, $u_{\\Delta P}=\\sqrt{u_{1}^{2}+u_{2}^{2}}=\\sqrt{1.0^{2}+1.0^{2}}=1.41\\,\\mathrm{kPa}$.",
+          "Report $\\Delta P=70.0\\,\\mathrm{kPa}$ with standard uncertainty $1.4\\,\\mathrm{kPa}$ (subject to the stated independence and calibration assumptions)."
         ]
       }
     ],
     "exercises": [
       {
         "prompt": "An instrument reads from 20 to 120 °C. Find its span.",
-        "solution": "Span = `120−20=100 °C`."
+        "solution": "Span = $120-20=100\\,{}^{\\circ}\\mathrm{C}$."
       },
       {
         "prompt": "Output changes by 0.40 V when input changes by 20 °C. Find sensitivity.",
-        "solution": "`m=0.40/20=0.020 V °C⁻¹`."
+        "solution": "$m=\\frac{0.40}{20}=0.020\\,\\mathrm{V}\\,{}^{\\circ}\\mathrm{C}^{-1}$."
       },
       {
-        "prompt": "A first-order sensor has `τ=5 s`. What fraction of a step change has occurred after 5 s?",
-        "solution": "`1−e⁻¹=0.632`, or approximately 63.2%."
+        "prompt": "A first-order sensor has $\\tau=5\\,\\mathrm{s}$. What fraction of a step change has occurred after 5 s?",
+        "solution": "$1-e^{-1}=0.632$, or approximately 63.2%."
       },
       {
         "prompt": "A shaft has a diameter tolerance of 10.00±0.05 mm. A calibrated measurement is 10.03 mm with expanded uncertainty U=0.03 mm (k=2). Does it pass simple acceptance, and is conformity demonstrated using a guard band of U?",
         "solution": "The nominal tolerance is 9.95–10.05 mm, so 10.03 mm passes simple acceptance. Its uncertainty interval is 10.00–10.06 mm, which crosses the upper limit. The guarded acceptance interval for the measured value is 9.98–10.02 mm; 10.03 mm is outside it. Conformity is therefore **not demonstrated** under this guard-band rule; this is not automatically a declaration that the part is non-conforming."
       },
       {
-        "prompt": "Three calibration pairs are `(0,0.10)`, `(10,1.08)` and `(20,2.12)`. Find the ordinary least-squares slope and intercept.",
-        "solution": "`x̄=10`, `ȳ=1.10`, `m=[(−10)(−1.00)+(10)(1.02)]/[100+100]=0.101`, and `b=1.10−0.101×10=0.090`. The fitted line is `y=0.101x+0.090`; residuals are `+0.010, −0.020, +0.010`."
+        "prompt": "Three calibration pairs are $(0,0.10)$, $(10,1.08)$ and $(20,2.12)$. Find the ordinary least-squares slope and intercept.",
+        "solution": "$\\bar{x}=10$, $\\bar{y}=1.10$, $m=\\frac{(-10)(-1.00)+(10)(1.02)}{100+100}=0.101$, and $b=1.10-0.101\\times10=0.090$. The fitted line is $y=0.101x+0.090$; residuals are $+0.010,-0.020,+0.010$."
       },
       {
-        "prompt": "A second-order instrument has `ζ=0.50` and `ω_n=10 rad s⁻¹`. Estimate percent overshoot and 2% settling time.",
-        "solution": "`M_p=100exp[−π(0.50)/√(1−0.50²)]≈16.3%`; `t_s≈4/(0.50×10)=0.80 s`. These are underdamped approximations."
+        "prompt": "A second-order instrument has $\\zeta=0.50$ and $\\omega_{n}=10\\,\\mathrm{rad}\\,\\mathrm{s}^{-1}$. Estimate percent overshoot and 2% settling time.",
+        "solution": "$M_{p}=100\\exp\\left[-\\frac{\\pi(0.50)}{\\sqrt{1-0.50^{2}}}\\right]\\approx16.3\\%$; $t_{s}\\approx\\frac{4}{0.50\\times10}=0.80\\,\\mathrm{s}$. These are underdamped approximations."
       }
     ],
     "checkpoint": "A temperature sensor has excellent steady-state accuracy but a large time constant. Explain why it may still be unsuitable for controlling a rapidly changing furnace process."
@@ -118,15 +118,15 @@
     "sections": [
       {
         "heading": "2.1 Pressure is force per unit area, but the reference matters",
-        "body": "Pressure is normal force per unit area. Absolute pressure is referenced to a vacuum; gauge pressure is referenced to local atmospheric pressure; differential pressure is the difference between two locations. A process instrument must be selected according to which of these quantities is required.\n\nA liquid-column manometer converts pressure difference into a height difference. For a simple manometer with a single manometric fluid and negligible gas-column density, `ΔP=ρ_m g h`. More complex U-tube arrangements require a hydrostatic pressure balance through each fluid column, with signs determined by moving vertically through the connected columns.\n\nPressure transducers convert pressure into an electrical signal using mechanisms such as strain gauges, capacitive elements or piezoelectric materials. Range, overload capability, static/dynamic response, temperature sensitivity, wetted materials and calibration all matter. A sensor that survives a pressure spike may still be unsuitable for accurate low-pressure measurement."
+        "body": "Pressure is normal force per unit area. Absolute pressure is referenced to a vacuum; gauge pressure is referenced to local atmospheric pressure; differential pressure is the difference between two locations. A process instrument must be selected according to which of these quantities is required.\n\nA liquid-column manometer converts pressure difference into a height difference. For a simple manometer with a single manometric fluid and negligible gas-column density, $\\Delta P=\\rho_{m}gh$. More complex U-tube arrangements require a hydrostatic pressure balance through each fluid column, with signs determined by moving vertically through the connected columns.\n\nPressure transducers convert pressure into an electrical signal using mechanisms such as strain gauges, capacitive elements or piezoelectric materials. Range, overload capability, static/dynamic response, temperature sensitivity, wetted materials and calibration all matter. A sensor that survives a pressure spike may still be unsuitable for accurate low-pressure measurement."
       },
       {
         "heading": "2.2 Differential-pressure flow meters",
-        "body": "An orifice plate and a Venturi meter create a pressure difference by changing flow area. For an incompressible fluid, an ideal energy balance and continuity relation connect the pressure difference to flow rate. A discharge coefficient corrects the ideal prediction for real losses and non-ideal velocity profiles.\n\nFor a Venturi meter, a common incompressible relation is:\n\n`Q = C_d A₂ √[2ΔP/(ρ(1−β⁴))]`\n\nwhere `A₂` is the throat area and `β=D₂/D₁`. The equation assumes appropriate tap locations, a single-phase flow and a calibrated coefficient. Compressible gas flow requires additional corrections. Installation effects, swirl and upstream disturbances can produce significant errors."
+        "body": "An orifice plate and a Venturi meter create a pressure difference by changing flow area. For an incompressible fluid, an ideal energy balance and continuity relation connect the pressure difference to flow rate. A discharge coefficient corrects the ideal prediction for real losses and non-ideal velocity profiles.\n\nFor a Venturi meter, a common incompressible relation is:\n\n$Q=C_{d}A_{2}\\sqrt{\\frac{2\\Delta P}{\\rho(1-\\beta^{4})}}$\n\nwhere $A_{2}$ is the throat area and $\\beta=\\frac{D_{2}}{D_{1}}$. The equation assumes appropriate tap locations, a single-phase flow and a calibrated coefficient. Compressible gas flow requires additional corrections. Installation effects, swirl and upstream disturbances can produce significant errors."
       },
       {
         "heading": "2.3 Pitot tubes and rotameters",
-        "body": "A Pitot-static tube compares stagnation pressure and static pressure. For incompressible flow, the difference is dynamic pressure: `ΔP=½ρu²`. Therefore `u=√(2ΔP/ρ)`. Alignment with the flow is essential; yaw and turbulence can bias the result.\n\nA rotameter is a variable-area flow meter. Fluid flows upward through a tapered tube and lifts a float until drag, buoyancy and weight balance. The float height indicates flow, but the scale depends on fluid density and viscosity. A rotameter calibrated for one gas or liquid cannot be transferred blindly to another fluid.\n\nQuantity/totalising meters measure the accumulated amount passed over time, not just an instantaneous rate. Positive-displacement meters (for example oval-gear, piston or rotary types) trap and count known fluid volumes; they can handle some viscous liquids but introduce moving parts, pressure loss and pulsation, and require compatible seals. Turbine meters infer flow from rotor speed and can provide pulse outputs for a totaliser; they are sensitive to flow profile, viscosity, bearing condition and installation. A totaliser integrates a rate signal, `V=∫Q(t)dt`, so signal scaling and sampling must be checked as well as the primary meter."
+        "body": "A Pitot-static tube compares stagnation pressure and static pressure. For incompressible flow, the difference is dynamic pressure: $\\Delta P=\\tfrac{1}{2}\\rho u^{2}$. Therefore $u=\\sqrt{\\frac{2\\Delta P}{\\rho}}$. Alignment with the flow is essential; yaw and turbulence can bias the result.\n\nA rotameter is a variable-area flow meter. Fluid flows upward through a tapered tube and lifts a float until drag, buoyancy and weight balance. The float height indicates flow, but the scale depends on fluid density and viscosity. A rotameter calibrated for one gas or liquid cannot be transferred blindly to another fluid.\n\nQuantity/totalising meters measure the accumulated amount passed over time, not just an instantaneous rate. Positive-displacement meters (for example oval-gear, piston or rotary types) trap and count known fluid volumes; they can handle some viscous liquids but introduce moving parts, pressure loss and pulsation, and require compatible seals. Turbine meters infer flow from rotor speed and can provide pulse outputs for a totaliser; they are sensitive to flow profile, viscosity, bearing condition and installation. A totaliser integrates a rate signal, $V=\\int Q(t)d t$, so signal scaling and sampling must be checked as well as the primary meter."
       },
       {
         "heading": "2.4 Installation, calibration and uncertainty",
@@ -136,40 +136,40 @@
     "formulas": [
       {
         "name": "Hydrostatic manometer",
-        "expr": "`ΔP=ρ_m g h` (simple single-fluid differential case)"
+        "expr": "$\\Delta P=\\rho_{m}gh$ (simple single-fluid differential case)"
       },
       {
         "name": "Pitot-static velocity",
-        "expr": "u=√(2ΔP/ρ)"
+        "expr": "u=\\sqrt{\\frac{2\\Delta P}{\\rho}}"
       },
       {
         "name": "Venturi flow",
-        "expr": "Q=C_d A₂√[2ΔP/(ρ(1−β⁴))]"
+        "expr": "Q=C_{d}A_{2}\\sqrt{\\frac{2\\Delta P}{\\rho(1-\\beta^{4})}}"
       },
       {
         "name": "Diameter ratio",
-        "expr": "β=D₂/D₁"
+        "expr": "\\beta=\\frac{D_{2}}{D_{1}}"
       },
       {
         "name": "Totalised volume",
-        "expr": "`V=∫Q(t)dt` (or the discrete sum of calibrated flow increments)"
+        "expr": "$V=\\int Q(t)d t$ (or the discrete sum of calibrated flow increments)"
       }
     ],
     "memorise": [],
     "examples": [
       {
         "title": "Pressure difference from a manometer",
-        "problem": "A simple differential manometer contains a liquid of density `1000 kg m⁻³` and shows a level difference of `0.250 m`. Estimate the pressure difference, taking `g=9.81 m s⁻²` and neglecting the density of the gas above the manometer liquid.",
+        "problem": "A simple differential manometer contains a liquid of density $1000\\,\\mathrm{kg}\\,\\mathrm{m}^{-3}$ and shows a level difference of $0.250\\,\\mathrm{m}$. Estimate the pressure difference, taking $g=9.81\\,\\mathrm{m}\\,\\mathrm{s}^{-2}$ and neglecting the density of the gas above the manometer liquid.",
         "steps": [
-          "`ΔP=ρ_mgh=1000×9.81×0.250=2452.5 Pa`.",
-          "Therefore `ΔP≈2.45 kPa`. This is a differential pressure, not an absolute pressure."
+          "$\\Delta P=\\rho_{\\mathrm{mgh}}=1000\\times9.81\\times0.250=2452.5\\,\\mathrm{Pa}$.",
+          "Therefore $\\Delta P\\approx2.45\\,\\mathrm{kPa}$. This is a differential pressure, not an absolute pressure."
         ]
       },
       {
         "title": "Venturi flow rate",
-        "problem": "Water of density `1000 kg m⁻³` flows through a Venturi meter. The throat diameter is `0.050 m`, the diameter ratio is `β=0.50`, differential pressure is `10.0 kPa`, and discharge coefficient is `C_d=0.98`. Estimate the volumetric flow rate.",
+        "problem": "Water of density $1000\\,\\mathrm{kg}\\,\\mathrm{m}^{-3}$ flows through a Venturi meter. The throat diameter is $0.050\\,\\mathrm{m}$, the diameter ratio is $\\beta=0.50$, differential pressure is $10.0\\,\\mathrm{kPa}$, and discharge coefficient is $C_{d}=0.98$. Estimate the volumetric flow rate.",
         "steps": [
-          "1. Throat area: `A₂=π(0.050)²/4=1.963×10⁻³ m²`.\n2. Pressure difference: `ΔP=10,000 Pa`.\n3. Velocity factor: `√[2ΔP/(ρ(1−β⁴))] = √[20,000/(1000(1−0.5⁴))]`.\n4. Since `1−β⁴=0.9375`, the factor is `√21.333=4.619 m s⁻¹`.\n5. Flow rate: `Q=0.98×1.963×10⁻³×4.619=8.89×10⁻³ m³ s⁻¹`.",
+          "1. Throat area: $A_{2}=\\frac{\\pi(0.050)^{2}}{4}=1.963\\times10^{-3}\\,\\mathrm{m}^{2}$.\n2. Pressure difference: $\\Delta P=10{,}000\\,\\mathrm{Pa}$.\n3. Velocity factor: $\\sqrt{\\frac{2\\Delta P}{\\rho(1-\\beta^{4})}}=\\sqrt{\\frac{20{,}000}{1000(1-0.5^{4})}}$.\n4. Since $1-\\beta^{4}=0.9375$, the factor is $\\sqrt{21.333}=4.619\\,\\mathrm{m}\\,\\mathrm{s}^{-1}$.\n5. Flow rate: $Q=0.98\\times1.963\\times10^{-3}\\times4.619=8.89\\times10^{-3}\\,\\mathrm{m}^{3}\\,\\mathrm{s}^{-1}$.",
           "Check: The result is approximately 8.9 L s⁻¹. It is an estimate under the stated incompressible-flow and coefficient assumptions."
         ]
       }
@@ -177,15 +177,15 @@
     "exercises": [
       {
         "prompt": "A manometer fluid has density 800 kg m⁻³ and height difference 0.10 m. Find ΔP.",
-        "solution": "`ΔP=800×9.81×0.10=785 Pa`."
+        "solution": "$\\Delta P=800\\times9.81\\times0.10=785\\,\\mathrm{Pa}$."
       },
       {
-        "prompt": "A Pitot-static probe measures ΔP=500 Pa in a fluid of density 1000 kg m⁻³. Find velocity.",
-        "solution": "`u=√(2×500/1000)=1.00 m s⁻¹`."
+        "prompt": "A Pitot-static probe measures $\\Delta P=500\\,\\mathrm{Pa}$ in a fluid of density $1000\\,\\mathrm{kg}\\,\\mathrm{m}^{-3}$. Find velocity.",
+        "solution": "$u=\\sqrt{2\\times\\frac{500}{1000}}=1.00\\,\\mathrm{m}\\,\\mathrm{s}^{-1}$."
       },
       {
         "prompt": "A Venturi has inlet diameter 0.10 m and throat diameter 0.05 m. Find β.",
-        "solution": "`β=0.05/0.10=0.50`."
+        "solution": "$\\beta=\\frac{0.05}{0.10}=0.50$."
       },
       {
         "prompt": "Why does an orifice plate generally cause more permanent pressure loss than a Venturi meter?",
@@ -209,33 +209,33 @@
     "sections": [
       {
         "heading": "3.1 Temperature is inferred from a calibrated physical response",
-        "body": "Temperature scales must be stated with the measurement. Kelvin and Celsius have equal interval sizes with `T(K)=t(°C)+273.15`; Fahrenheit uses `t(°F)=1.8t(°C)+32`. Temperature differences in kelvin and degrees Celsius have the same numerical magnitude, but absolute-temperature equations require kelvin.\n\nA sensor does not measure temperature in the abstract; it produces a physical response that is related to temperature through a calibration model. Liquid-in-glass thermometers infer temperature from liquid expansion; bimetallic thermometers use differential expansion of bonded metals; filled-system thermometers transmit bulb-fluid expansion through a capillary to a pressure-responsive indicator. Their range, response, installation, mechanical shock, ambient compensation and calibration differ. Thermocouples use the Seebeck effect: a voltage develops around a circuit made from dissimilar conductors when their junctions are at different temperatures. The measured voltage depends on both the measuring and reference junction temperatures, so cold-junction compensation is essential.\n\nFor a limited temperature interval, a thermocouple may be approximated by `E≈S(T_h-T_c)`, where `S` is an average Seebeck coefficient. Real thermocouple response is nonlinear and type-specific; practical instruments use standard reference tables or calibrated polynomial functions. The simple linear approximation is useful for understanding, not for replacing the appropriate calibration. For a local high-temperature check, use the reference function and local Seebeck coefficient rather than extending one average sensitivity across the range. NIST Monograph 175, Table 7.3.3, gives a Type K reference emf of `41.2756 mV` and local Seebeck coefficient `38.981 μV °C⁻¹` at `1000 °C` with a `0 °C` reference junction. A small deviation may be estimated by `ΔT≈ΔE/S(T)`; final calibration should use the NIST ITS-90 reference table/inverse function and the probe's own calibration certificate."
+        "body": "Temperature scales must be stated with the measurement. Kelvin and Celsius have equal interval sizes with $T(K)=t({}^{\\circ}\\mathrm{C})+273.15$; Fahrenheit uses $t({}^{\\circ}\\mathrm{F})=1.8t({}^{\\circ}\\mathrm{C})+32$. Temperature differences in kelvin and degrees Celsius have the same numerical magnitude, but absolute-temperature equations require kelvin.\n\nA sensor does not measure temperature in the abstract; it produces a physical response that is related to temperature through a calibration model. Liquid-in-glass thermometers infer temperature from liquid expansion; bimetallic thermometers use differential expansion of bonded metals; filled-system thermometers transmit bulb-fluid expansion through a capillary to a pressure-responsive indicator. Their range, response, installation, mechanical shock, ambient compensation and calibration differ. Thermocouples use the Seebeck effect: a voltage develops around a circuit made from dissimilar conductors when their junctions are at different temperatures. The measured voltage depends on both the measuring and reference junction temperatures, so cold-junction compensation is essential.\n\nFor a limited temperature interval, a thermocouple may be approximated by $E\\approx S(T_{h}-T_{c})$, where $S$ is an average Seebeck coefficient. Real thermocouple response is nonlinear and type-specific; practical instruments use standard reference tables or calibrated polynomial functions. The simple linear approximation is useful for understanding, not for replacing the appropriate calibration. For a local high-temperature check, use the reference function and local Seebeck coefficient rather than extending one average sensitivity across the range. NIST Monograph 175, Table 7.3.3, gives a Type K reference emf of $41.2756\\,\\mathrm{mV}$ and local Seebeck coefficient $38.981\\,\\mathrm{\\mu V}\\,{}^{\\circ}\\mathrm{C}^{-1}$ at $1000\\,{}^{\\circ}\\mathrm{C}$ with a $0\\,{}^{\\circ}\\mathrm{C}$ reference junction. A small deviation may be estimated by $\\Delta T\\approx\\frac{\\Delta E}{S(T)}$; final calibration should use the NIST ITS-90 reference table/inverse function and the probe's own calibration certificate."
       },
       {
         "heading": "3.2 Resistance thermometers and thermistors",
-        "body": "A resistance temperature detector (RTD) uses the temperature dependence of electrical resistance, commonly in a platinum element. Over a limited range, a first-order approximation is\n`R_T=R_0[1+α(T-T_0)]`,\nwhere `R_0` is resistance at reference temperature `T_0` and `α` is the temperature coefficient. A Pt100 has nominal resistance `100 Ω` at `0 °C`. The linear equation is an approximation; standard RTD calibration curves include additional terms over wider ranges.\n\nThermistors use semiconducting materials and can have a much larger, nonlinear resistance change with temperature. They are sensitive but may have a narrower useful range than industrial thermocouples or RTDs. Sensor selection depends on temperature range, response time, environment, accuracy, drift, mechanical robustness and installation. A furnace sensor also needs suitable protection from oxidation, slag attack, radiation and thermal shock."
+        "body": "A resistance temperature detector (RTD) uses the temperature dependence of electrical resistance, commonly in a platinum element. Over a limited range, a first-order approximation is\n$R_{T}=R_{0}[1+\\alpha(T-T_{0})]$,\nwhere $R_{0}$ is resistance at reference temperature $T_{0}$ and $\\alpha$ is the temperature coefficient. A Pt100 has nominal resistance $100\\Omega$ at $0\\,{}^{\\circ}\\mathrm{C}$. The linear equation is an approximation; standard RTD calibration curves include additional terms over wider ranges.\n\nThermistors use semiconducting materials and can have a much larger, nonlinear resistance change with temperature. They are sensitive but may have a narrower useful range than industrial thermocouples or RTDs. Sensor selection depends on temperature range, response time, environment, accuracy, drift, mechanical robustness and installation. A furnace sensor also needs suitable protection from oxidation, slag attack, radiation and thermal shock."
       },
       {
         "heading": "3.3 Non-contact temperature and measurement installation",
-        "body": "Optical and radiation pyrometers infer temperature from emitted thermal radiation. Their accuracy depends on emissivity, wavelength, optical path, target size, reflected background radiation and calibration. A shiny or changing surface can produce a large error if emissivity is assumed incorrectly. A two-colour pyrometer can reduce some emissivity sensitivity under particular assumptions, but it does not eliminate all optical and surface effects. For a narrow-band monochromatic pyrometer operating in the Wien region, equating the measured radiance of a grey surface to blackbody radiance at brightness temperature `T_b` gives `1/T_b=1/T−(λ/c_2)ln ε_λ`, where `λ` is wavelength, `ε_λ` is spectral emissivity and `c_2=1.4388×10⁻² m K`. For `ε_λ<1`, the brightness temperature is below the actual surface temperature. This correction requires a defensible wavelength-specific emissivity and control of reflected background radiation; it is not a substitute for manufacturer calibration or a full Planck-law calculation outside the Wien approximation.\n\nPyrometric cones, crayons, paints and pellets provide threshold or heatwork indications rather than continuous temperature readings. A pyrometric cone bends or deforms when its calibrated heatwork is reached; heatwork depends on both temperature and time, so cone number is not a unique instantaneous temperature. Temperature-indicating crayons/paints change state or mark at a specified nominal threshold under stated conditions, while pellets may soften or melt. Use the manufacturer's calibration range, atmosphere and heating-rate instructions; surface contact, thermal lag and local gradients limit interpretation.\n\nInstallation can matter as much as sensor choice. A thermocouple inserted too shallowly may measure a stem-conduction-biased temperature; poor contact creates lag; an RTD with unsuitable lead wiring can include lead resistance; and a pyrometer aimed at a reflected hot surface may not measure the target itself. A complete measurement specification states the sensor, range, calibration, mounting, response time, reference junction or wiring arrangement, uncertainty and maintenance interval."
+        "body": "Optical and radiation pyrometers infer temperature from emitted thermal radiation. Their accuracy depends on emissivity, wavelength, optical path, target size, reflected background radiation and calibration. A shiny or changing surface can produce a large error if emissivity is assumed incorrectly. A two-colour pyrometer can reduce some emissivity sensitivity under particular assumptions, but it does not eliminate all optical and surface effects. For a narrow-band monochromatic pyrometer operating in the Wien region, equating the measured radiance of a grey surface to blackbody radiance at brightness temperature $T_{b}$ gives $\\frac{1}{T_{b}}=\\frac{1}{T}-\\left(\\frac{\\lambda}{c_{2}}\\right)\\ln\\varepsilon_{\\lambda}$, where $\\lambda$ is wavelength, $\\varepsilon_{\\lambda}$ is spectral emissivity and $c_{2}=1.4388\\times10^{-2}\\,\\mathrm{m}\\,\\mathrm{K}$. For $\\varepsilon_{\\lambda}<1$, the brightness temperature is below the actual surface temperature. This correction requires a defensible wavelength-specific emissivity and control of reflected background radiation; it is not a substitute for manufacturer calibration or a full Planck-law calculation outside the Wien approximation.\n\nPyrometric cones, crayons, paints and pellets provide threshold or heatwork indications rather than continuous temperature readings. A pyrometric cone bends or deforms when its calibrated heatwork is reached; heatwork depends on both temperature and time, so cone number is not a unique instantaneous temperature. Temperature-indicating crayons/paints change state or mark at a specified nominal threshold under stated conditions, while pellets may soften or melt. Use the manufacturer's calibration range, atmosphere and heating-rate instructions; surface contact, thermal lag and local gradients limit interpretation.\n\nInstallation can matter as much as sensor choice. A thermocouple inserted too shallowly may measure a stem-conduction-biased temperature; poor contact creates lag; an RTD with unsuitable lead wiring can include lead resistance; and a pyrometer aimed at a reflected hot surface may not measure the target itself. A complete measurement specification states the sensor, range, calibration, mounting, response time, reference junction or wiring arrangement, uncertainty and maintenance interval."
       },
       {
         "heading": "3.4 Strain gauges and mechanical measurement",
-        "body": "A resistance strain gauge changes electrical resistance when stretched or compressed. Its gauge factor is\n`GF=(ΔR/R)/ε_s`,\nwhere `ε_s` is mechanical strain. Strain is dimensionless and is often reported in microstrain (`με`), where `1 με=10⁻⁶`. Bonded foil gauges are attached directly to the test surface and measure local surface strain; unbonded wire gauges are tensioned between supports inside a transducer and are commonly used in load-cell/force-sensor assemblies. The bridge circuit converts the small resistance change into a measurable voltage. Temperature compensation, gauge alignment, bonding quality, lead-wire effects and mechanical creep must be controlled.\n\nGauge alloys are selected for gauge factor, temperature coefficient, fatigue life, stability, self-heating and service environment. Constantan and Ni–Cr-based Karma-type alloys are common foil-gauge materials; the exact grade and compensation range must be taken from the manufacturer's data. Do not assume one alloy is suitable for high-temperature service merely because it has a high gauge factor.\n\nA strain gauge measures local strain, not force directly. Force or stress requires a mechanical model and suitable geometry/material properties. A load cell combines an elastic element and strain gauges with a calibration linking bridge output to force. In a hot metallurgical process, sensor placement and thermal protection are critical; a room-temperature calibration may not remain valid under severe thermal gradients."
+        "body": "A resistance strain gauge changes electrical resistance when stretched or compressed. Its gauge factor is\n$\\mathrm{GF}=\\frac{\\frac{\\Delta R}{R}}{\\varepsilon_{s}}$,\nwhere $\\varepsilon_{s}$ is mechanical strain. Strain is dimensionless and is often reported in microstrain ($\\mathrm{\\mu \\varepsilon }$), where $1\\,\\mathrm{\\mu \\varepsilon }=10^{-6}$. Bonded foil gauges are attached directly to the test surface and measure local surface strain; unbonded wire gauges are tensioned between supports inside a transducer and are commonly used in load-cell/force-sensor assemblies. The bridge circuit converts the small resistance change into a measurable voltage. Temperature compensation, gauge alignment, bonding quality, lead-wire effects and mechanical creep must be controlled.\n\nGauge alloys are selected for gauge factor, temperature coefficient, fatigue life, stability, self-heating and service environment. Constantan and Ni–Cr-based Karma-type alloys are common foil-gauge materials; the exact grade and compensation range must be taken from the manufacturer's data. Do not assume one alloy is suitable for high-temperature service merely because it has a high gauge factor.\n\nA strain gauge measures local strain, not force directly. Force or stress requires a mechanical model and suitable geometry/material properties. A load cell combines an elastic element and strain gauges with a calibration linking bridge output to force. In a hot metallurgical process, sensor placement and thermal protection are critical; a room-temperature calibration may not remain valid under severe thermal gradients."
       }
     ],
     "formulas": [
       {
         "name": "Celsius/Kelvin",
-        "expr": "T(K)=t(°C)+273.15"
+        "expr": "T(K)=t({}^{\\circ}\\mathrm{C})+273.15"
       },
       {
         "name": "Celsius/Fahrenheit",
-        "expr": "t(°F)=1.8t(°C)+32"
+        "expr": "t({}^{\\circ}\\mathrm{F})=1.8t({}^{\\circ}\\mathrm{C})+32"
       },
       {
         "name": "Linear thermocouple approximation",
-        "expr": "`E≈S(T_h-T_c)` (local approximation only)"
+        "expr": "$E\\approx S(T_{h}-T_{c})$ (local approximation only)"
       },
       {
         "name": "Local thermocouple temperature error",
@@ -243,23 +243,23 @@
       },
       {
         "name": "First-order RTD model",
-        "expr": "R_T=R_0[1+α(T-T_0)]"
+        "expr": "R_{T}=R_{0}[1+\\alpha(T-T_{0})]"
       },
       {
         "name": "Monochromatic pyrometer, Wien approximation",
-        "expr": "1/T_b=1/T−(λ/c_2)ln ε_λ"
+        "expr": "\\frac{1}{T_{b}}=\\frac{1}{T}-\\left(\\frac{\\lambda}{c_{2}}\\right)\\ln\\varepsilon_{\\lambda}"
       },
       {
         "name": "Gauge factor",
-        "expr": "GF=(ΔR/R)/ε_s"
+        "expr": "\\mathrm{GF}=\\frac{\\frac{\\Delta R}{R}}{\\varepsilon_{s}}"
       },
       {
         "name": "Strain",
-        "expr": "ε_s=ΔL/L"
+        "expr": "\\varepsilon_{s}=\\frac{\\Delta L}{L}"
       },
       {
         "name": "Microstrain",
-        "expr": "1 με=10⁻⁶"
+        "expr": "1\\,\\mathrm{\\mu \\varepsilon }=10^{-6}"
       },
       {
         "name": "Force from a calibrated load cell",
@@ -270,48 +270,48 @@
     "examples": [
       {
         "title": "Pt100 resistance at elevated temperature",
-        "problem": "A Pt100 RTD has `R_0=100.0 Ω` at `0 °C`. Use the first-order coefficient `α=0.00385 °C⁻¹` to estimate resistance at `150 °C`.",
+        "problem": "A Pt100 RTD has $R_{0}=100.0\\Omega$ at $0\\,{}^{\\circ}\\mathrm{C}$. Use the first-order coefficient $\\alpha=0.00385\\,{}^{\\circ}\\mathrm{C}^{-1}$ to estimate resistance at $150\\,{}^{\\circ}\\mathrm{C}$.",
         "steps": [
-          "`R_T=100.0[1+0.00385(150-0)]`.",
-          "`R_T=100.0(1+0.5775)=157.75 Ω`.",
+          "$R_{T}=100.0[1+0.00385(150-0)]$.",
+          "$R_{T}=100.0(1+0.5775)=157.75\\Omega$.",
           "The value is a first-order estimate. A calibrated industrial measurement should use the appropriate RTD standard curve and account for lead-wire configuration."
         ]
       },
       {
         "title": "Strain from a resistance-gauge measurement",
-        "problem": "A strain gauge has gauge factor `GF=2.00`. Under load its resistance changes by `0.16 Ω` from an initial `200 Ω`. Estimate strain in microstrain.",
+        "problem": "A strain gauge has gauge factor $\\mathrm{GF}=2.00$. Under load its resistance changes by $0.16\\Omega$ from an initial $200\\Omega$. Estimate strain in microstrain.",
         "steps": [
-          "`ΔR/R=0.16/200=0.00080`.",
-          "`ε_s=(ΔR/R)/GF=0.00080/2.00=0.00040`.",
-          "In microstrain:\n`ε_s=0.00040×10⁶=400 με`.",
+          "$\\frac{\\Delta R}{R}=\\frac{0.16}{200}=0.00080$.",
+          "$\\varepsilon_{s}=\\frac{\\frac{\\Delta R}{R}}{\\mathrm{GF}}=\\frac{0.00080}{2.00}=0.00040$.",
+          "In microstrain:\n$\\varepsilon_{s}=0.00040\\times10^{6}=400\\,\\mathrm{\\mu \\varepsilon }$.",
           "The sign (tension or compression) requires the direction of resistance change and gauge wiring convention; the calculation above gives the magnitude."
         ]
       }
     ],
     "exercises": [
       {
-        "prompt": "A thermocouple has local average sensitivity `40 μV °C⁻¹` and a junction temperature difference of `250 °C`. Estimate output.",
-        "solution": "`E≈40×250=10,000 μV=10.0 mV`."
+        "prompt": "A thermocouple has local average sensitivity $40\\,\\mathrm{\\mu V}\\,{}^{\\circ}\\mathrm{C}^{-1}$ and a junction temperature difference of $250\\,{}^{\\circ}\\mathrm{C}$. Estimate output.",
+        "solution": "$E\\approx40\\times250=10{,}000\\,\\mathrm{\\mu V}=10.0\\,\\mathrm{mV}$."
       },
       {
-        "prompt": "A Pt100 has `R_0=100 Ω`, `α=0.00385 °C⁻¹`. Estimate resistance at `100 °C` using the linear model.",
-        "solution": "`R=100[1+0.00385×100]=138.5 Ω`."
+        "prompt": "A Pt100 has $R_{0}=100\\Omega$, $\\alpha=0.00385\\,{}^{\\circ}\\mathrm{C}^{-1}$. Estimate resistance at $100\\,{}^{\\circ}\\mathrm{C}$ using the linear model.",
+        "solution": "$R=100[1+0.00385\\times100]=138.5\\Omega$."
       },
       {
         "prompt": "A thermocouple reference junction is not compensated. What error can result?",
         "solution": "The measured voltage reflects the temperature difference between both junctions; interpreting it as a hot-junction voltage relative to 0 °C gives a biased temperature."
       },
       {
-        "prompt": "A gauge with `GF=2` has `ΔR/R=0.0002`. Find strain.",
-        "solution": "`ε_s=0.0002/2=0.0001=100 με`."
+        "prompt": "A gauge with $\\mathrm{GF}=2$ has $\\frac{\\Delta R}{R}=0.0002$. Find strain.",
+        "solution": "$\\varepsilon_{s}=\\frac{0.0002}{2}=0.0001=100\\,\\mathrm{\\mu \\varepsilon }$."
       },
       {
-        "prompt": "A narrow-band pyrometer at `λ=1.00 μm` reports brightness temperature `T_b=1400 K` for a grey surface with spectral emissivity `ε_λ=0.80`. Estimate the actual surface temperature using the Wien approximation and `c_2=1.4388×10⁻² m K`.",
-        "solution": "`1/T=1/T_b+(λ/c_2)ln ε_λ`, so `T=1/[1/1400+(1.00×10⁻⁶/1.4388×10⁻²)ln(0.80)]≈1431 K`. Assuming blackbody emissivity would under-read the surface by about `31 K` in this idealised case; reflected radiation and wavelength-dependent emissivity remain additional uncertainties."
+        "prompt": "A narrow-band pyrometer at $\\lambda=1.00\\,\\mathrm{\\mu m}$ reports brightness temperature $T_{b}=1400\\,\\mathrm{K}$ for a grey surface with spectral emissivity $\\varepsilon_{\\lambda}=0.80$. Estimate the actual surface temperature using the Wien approximation and $c_{2}=1.4388\\times10^{-2}\\,\\mathrm{m}\\,\\mathrm{K}$.",
+        "solution": "$\\frac{1}{T}=\\frac{1}{T_{b}}+\\left(\\frac{\\lambda}{c_{2}}\\right)\\ln\\varepsilon_{\\lambda}$, so $T=\\frac{1}{\\frac{1}{1400}+\\left(1.00\\times\\frac{10^{-6}}{1.4388}\\times10^{-2}\\right)\\ln(0.80)}\\approx1431\\,\\mathrm{K}$. Assuming blackbody emissivity would under-read the surface by about $31\\,\\mathrm{K}$ in this idealised case; reflected radiation and wavelength-dependent emissivity remain additional uncertainties."
       },
       {
-        "prompt": "At `1000 °C`, a Type K thermocouple has NIST reference emf `41.2756 mV` and local Seebeck coefficient `38.981 μV °C⁻¹` (reference junction `0 °C`). A measured emf is `41.2000 mV`. Estimate the local temperature error and indicated temperature. State what is still needed before accepting the probe.",
-        "solution": "`ΔE=41.2000−41.2756=−0.0756 mV=−75.6 μV`. Thus `ΔT≈ΔE/S(T)=−75.6/38.981=−1.94 °C`, so the local estimate is `998.1 °C`. This is a local linearisation; use the NIST inverse reference function for the exact conversion and compare with the probe's calibration certificate and the applicable ASTM E230/E230M tolerance/temperature-limit requirements before accepting it."
+        "prompt": "At $1000\\,{}^{\\circ}\\mathrm{C}$, a Type K thermocouple has NIST reference emf $41.2756\\,\\mathrm{mV}$ and local Seebeck coefficient $38.981\\,\\mathrm{\\mu V}\\,{}^{\\circ}\\mathrm{C}^{-1}$ (reference junction $0\\,{}^{\\circ}\\mathrm{C}$). A measured emf is $41.2000\\,\\mathrm{mV}$. Estimate the local temperature error and indicated temperature. State what is still needed before accepting the probe.",
+        "solution": "$\\Delta E=41.2000-41.2756=-0.0756\\,\\mathrm{mV}=-75.6\\,\\mathrm{\\mu V}$. Thus $\\Delta T\\approx\\frac{\\Delta E}{S(T)}=-\\frac{75.6}{38.981}=-1.94\\,{}^{\\circ}\\mathrm{C}$, so the local estimate is $998.1\\,{}^{\\circ}\\mathrm{C}$. This is a local linearisation; use the NIST inverse reference function for the exact conversion and compare with the probe's calibration certificate and the applicable ASTM E230/E230M tolerance/temperature-limit requirements before accepting it."
       }
     ],
     "checkpoint": "Choose between a thermocouple, Pt100 RTD and optical pyrometer for (a) a protected furnace thermowell, (b) a precision moderate-temperature bath and (c) a rapidly moving hot strip. Defend each choice using range, response, installation and dominant uncertainty. Then explain why a strain gauge on a load cell needs calibration."
@@ -323,11 +323,11 @@
     "sections": [
       {
         "heading": "4.1 Force and torque are inferred through calibrated mechanical elements",
-        "body": "A force transducer converts applied force into a measurable response, commonly strain in an elastic element. A load cell combines a mechanical structure, strain gauges and a bridge circuit. The elastic element deforms within its calibrated range; the bridge converts resistance changes into an electrical output. The output is related to force through a calibration curve, not by treating strain as force directly.\n\nTorque is a turning moment:\n`T=Fr_⊥`,\nwhere `F` is force and `r_⊥` is the perpendicular lever arm. In a shaft, torque produces shear stress and angular twist. A torque transducer may use strain gauges oriented to detect the relevant shear strain. Alignment, mounting, cross-axis sensitivity and temperature affect the result."
+        "body": "A force transducer converts applied force into a measurable response, commonly strain in an elastic element. A load cell combines a mechanical structure, strain gauges and a bridge circuit. The elastic element deforms within its calibrated range; the bridge converts resistance changes into an electrical output. The output is related to force through a calibration curve, not by treating strain as force directly.\n\nTorque is a turning moment:\n$T=F r_{\\perp}$,\nwhere $F$ is force and $r_{\\perp}$ is the perpendicular lever arm. In a shaft, torque produces shear stress and angular twist. A torque transducer may use strain gauges oriented to detect the relevant shear strain. Alignment, mounting, cross-axis sensitivity and temperature affect the result."
       },
       {
         "heading": "4.2 Load-cell calibration and bridge output",
-        "body": "A common load-cell sensitivity is specified in millivolts per volt at rated load. If rated output is `S` mV/V and excitation is `V_ex`, full-scale output is `S V_ex` mV. For a linear calibration, the fraction of full-scale load is approximately measured output divided by full-scale output. This assumes the zero offset has been removed and the sensor is within its calibrated range.\n\nFor example, a load cell rated at `2 mV/V` with `10 V` excitation has a nominal full-scale output of `20 mV`. A measured output of `12 mV` above zero corresponds to 60% of rated load. Real calibration includes zero, span, hysteresis, creep, repeatability and nonlinearity; the simple ratio is a first-order interpretation."
+        "body": "A common load-cell sensitivity is specified in millivolts per volt at rated load. If rated output is $S$ mV/V and excitation is $V_{\\mathrm{ex}}$, full-scale output is $SV_{\\mathrm{ex}}$ mV. For a linear calibration, the fraction of full-scale load is approximately measured output divided by full-scale output. This assumes the zero offset has been removed and the sensor is within its calibrated range.\n\nFor example, a load cell rated at $2\\,\\mathrm{mV}/V$ with $10\\,\\mathrm{V}$ excitation has a nominal full-scale output of $20\\,\\mathrm{mV}$. A measured output of $12\\,\\mathrm{mV}$ above zero corresponds to 60% of rated load. Real calibration includes zero, span, hysteresis, creep, repeatability and nonlinearity; the simple ratio is a first-order interpretation."
       },
       {
         "heading": "4.3 Other process measurements",
@@ -341,15 +341,15 @@
     "formulas": [
       {
         "name": "Torque",
-        "expr": "T=Fr_⊥"
+        "expr": "T=F r_{\\perp}"
       },
       {
         "name": "Density",
-        "expr": "`ρ=m/V`; specific gravity is a dimensionless density ratio at stated reference temperatures"
+        "expr": "$\\rho=\\frac{m}{V}$; specific gravity is a dimensionless density ratio at stated reference temperatures"
       },
       {
         "name": "Relative humidity",
-        "expr": "RH=100 p_v/p_{sat}(T)"
+        "expr": "\\mathrm{RH}=100\\frac{p_{v}}{p_{\\mathrm{sat}}(T)}"
       },
       {
         "name": "Accelerometer output",
@@ -357,62 +357,62 @@
       },
       {
         "name": "Load-cell full-scale output",
-        "expr": "`V_FS=S V_ex` (consistent mV/V and mV units)"
+        "expr": "$V_{\\mathrm{FS}}=SV_{\\mathrm{ex}}$ (consistent mV/V and mV units)"
       },
       {
         "name": "Linear load estimate",
-        "expr": "`F/F_rated≈V_out/V_FS` after zero correction"
+        "expr": "$\\frac{F}{F_{\\mathrm{rated}}}\\approx\\frac{V_{\\mathrm{out}}}{V_{\\mathrm{FS}}}$ after zero correction"
       },
       {
         "name": "Normalised measurement error",
-        "expr": "e=(x_indicated-x_reference)"
+        "expr": "e=(x_{\\mathrm{indicated}}-x_{\\mathrm{reference}})"
       },
       {
         "name": "Relative error",
-        "expr": "e_r=e/x_reference"
+        "expr": "e_{r}=\\frac{e}{x_{\\mathrm{reference}}}"
       },
       {
         "name": "Combined standard uncertainty for independent inputs",
-        "expr": "u_c=√(u_1²+u_2²+…)"
+        "expr": "u_{c}=\\sqrt{u_{1}^{2}+u_{2}^{2}+\\dots}"
       }
     ],
     "memorise": [],
     "examples": [
       {
         "title": "Load from a bridge-type load cell",
-        "problem": "A load cell has rated capacity `5.0 kN` and rated output `2.0 mV/V`. Its excitation is `10.0 V`. After zero correction, the measured output is `12.0 mV`. Estimate the applied load using a linear calibration.",
+        "problem": "A load cell has rated capacity $5.0\\,\\mathrm{kN}$ and rated output $2.0\\,\\mathrm{mV}/V$. Its excitation is $10.0\\,\\mathrm{V}$. After zero correction, the measured output is $12.0\\,\\mathrm{mV}$. Estimate the applied load using a linear calibration.",
         "steps": [
-          "Full-scale output is\n`V_FS=2.0 mV/V×10.0 V=20.0 mV`.",
-          "The fraction of full scale is\n`12.0/20.0=0.60`.",
-          "Applied load is\n`F=0.60×5.0=3.0 kN`.",
+          "Full-scale output is\n$V_{\\mathrm{FS}}=2.0\\,\\mathrm{mV}/V\\times10.0\\,\\mathrm{V}=20.0\\,\\mathrm{mV}$.",
+          "The fraction of full scale is\n$\\frac{12.0}{20.0}=0.60$.",
+          "Applied load is\n$F=0.60\\times5.0=3.0\\,\\mathrm{kN}$.",
           "This is a linear estimate. A traceable calibration certificate is required for a defensible measurement uncertainty."
         ]
       },
       {
         "title": "Torque from a lever arm",
-        "problem": "A force of `50 N` acts perpendicular to a lever arm of `0.40 m`. Find the torque about the pivot.",
+        "problem": "A force of $50\\,\\mathrm{N}$ acts perpendicular to a lever arm of $0.40\\,\\mathrm{m}$. Find the torque about the pivot.",
         "steps": [
-          "`T=Fr_⊥=50×0.40=20 N m`.",
-          "If the force is not perpendicular, use the perpendicular component or `T=rF sinθ`. The sign depends on the chosen rotational convention."
+          "$T=F r_{\\perp}=50\\times0.40=20\\,\\mathrm{N}\\,\\mathrm{m}$.",
+          "If the force is not perpendicular, use the perpendicular component or $T=r F\\sin\\theta$. The sign depends on the chosen rotational convention."
         ]
       }
     ],
     "exercises": [
       {
-        "prompt": "A `3 mV/V` load cell is excited at `5 V`. Find full-scale output.",
-        "solution": "`V_FS=3×5=15 mV`."
+        "prompt": "A $3\\,\\mathrm{mV}/V$ load cell is excited at $5\\,\\mathrm{V}$. Find full-scale output.",
+        "solution": "$V_{\\mathrm{FS}}=3\\times5=15\\,\\mathrm{mV}$."
       },
       {
-        "prompt": "A `10 kN` load cell has `20 mV` full-scale output. A zero-corrected output is `5 mV`. Estimate load.",
-        "solution": "`F=(5/20)×10=2.5 kN`."
+        "prompt": "A $10\\,\\mathrm{kN}$ load cell has $20\\,\\mathrm{mV}$ full-scale output. A zero-corrected output is $5\\,\\mathrm{mV}$. Estimate load.",
+        "solution": "$F=\\left(\\frac{5}{20}\\right)\\times10=2.5\\,\\mathrm{kN}$."
       },
       {
-        "prompt": "A `100 N` force acts perpendicular to a `0.25 m` arm. Find torque.",
-        "solution": "`T=100×0.25=25 N m`."
+        "prompt": "A $100\\,\\mathrm{N}$ force acts perpendicular to a $0.25\\,\\mathrm{m}$ arm. Find torque.",
+        "solution": "$T=100\\times0.25=25\\,\\mathrm{N}\\,\\mathrm{m}$."
       },
       {
-        "prompt": "The same force acts at `30°` to a `0.25 m` arm. Find torque magnitude.",
-        "solution": "`T=rF sinθ=0.25×100×0.5=12.5 N m`."
+        "prompt": "The same force acts at $30^{\\circ}$ to a $0.25\\,\\mathrm{m}$ arm. Find torque magnitude.",
+        "solution": "$T=r F\\sin\\theta=0.25\\times100\\times0.5=12.5\\,\\mathrm{N}\\,\\mathrm{m}$."
       },
       {
         "prompt": "Why should a load cell be zeroed before applying a linear output-to-load ratio?",
@@ -432,15 +432,15 @@
     "sections": [
       {
         "heading": "5.1 Open-loop and closed-loop control",
-        "body": "An open-loop system applies a control action without measuring the resulting process output. It is simple but cannot automatically correct disturbances or model error. A closed-loop system measures the process variable, compares it with a setpoint and uses the error to determine a control action. The sensor, transmitter, controller and final control element form a feedback loop.\n\nDefine the setpoint `r(t)`, measured process variable `y_m(t)`, error `e(t)=r(t)-y_m(t)` and manipulated variable `u(t)`. The controller changes `u` to reduce error. In a furnace, the process variable may be temperature and the manipulated variable may be fuel flow or electrical power. A measurement bias can make the controller regulate the wrong temperature even when the control algorithm is functioning correctly."
+        "body": "An open-loop system applies a control action without measuring the resulting process output. It is simple but cannot automatically correct disturbances or model error. A closed-loop system measures the process variable, compares it with a setpoint and uses the error to determine a control action. The sensor, transmitter, controller and final control element form a feedback loop.\n\nDefine the setpoint $r(t)$, measured process variable $y_{m}(t)$, error $e(t)=r(t)-y_{m}(t)$ and manipulated variable $u(t)$. The controller changes $u$ to reduce error. In a furnace, the process variable may be temperature and the manipulated variable may be fuel flow or electrical power. A measurement bias can make the controller regulate the wrong temperature even when the control algorithm is functioning correctly."
       },
       {
         "heading": "5.2 First-order process and sensor response",
-        "body": "Many simple process and sensor responses can be approximated by a first-order model:\n`τ(dy/dt)+y=K u`,\nwhere `τ` is the time constant and `K` is steady-state gain. For a step input from zero to `u_0`, the response is\n`y(t)=Ku_0[1-exp(-t/τ)]`.\nAfter one time constant, the response reaches approximately 63.2% of its final change. After about five time constants, it is close to 99.3% of the final value.\n\nA time constant is not the same as a pure transport delay. A thermocouple sheath, furnace wall and molten bath may each contribute dynamics. Combining slow elements can make the loop sluggish and may increase overshoot if the controller is tuned aggressively. Identify the dominant time scales before selecting controller settings."
+        "body": "Many simple process and sensor responses can be approximated by a first-order model:\n$\\tau\\left(\\frac{d y}{d t}\\right)+y=Ku$,\nwhere $\\tau$ is the time constant and $K$ is steady-state gain. For a step input from zero to $u_{0}$, the response is\n$y(t)=K u_{0}\\left[1-\\exp\\left(-\\frac{t}{\\tau}\\right)\\right]$.\nAfter one time constant, the response reaches approximately 63.2% of its final change. After about five time constants, it is close to 99.3% of the final value.\n\nA time constant is not the same as a pure transport delay. A thermocouple sheath, furnace wall and molten bath may each contribute dynamics. Combining slow elements can make the loop sluggish and may increase overshoot if the controller is tuned aggressively. Identify the dominant time scales before selecting controller settings."
       },
       {
         "heading": "5.3 Proportional, integral and derivative action",
-        "body": "A proportional controller changes output in proportion to current error:\n`u_P=K_P e`.\nIncreasing proportional gain generally speeds response and reduces steady-state error, but excessive gain can cause oscillation or instability. Integral action accumulates error over time and can remove steady-state offset, but it can also cause overshoot and wind-up when the actuator saturates.\n\nDerivative action responds to the rate of change of error and can add damping in some systems. It is sensitive to measurement noise, so practical controllers often filter the derivative term. A PID controller combines proportional, integral and derivative actions, but not every process needs all three. Controller structure and tuning must match the process dynamics and actuator constraints."
+        "body": "A proportional controller changes output in proportion to current error:\n$u_{P}=K_{P}e$.\nIncreasing proportional gain generally speeds response and reduces steady-state error, but excessive gain can cause oscillation or instability. Integral action accumulates error over time and can remove steady-state offset, but it can also cause overshoot and wind-up when the actuator saturates.\n\nDerivative action responds to the rate of change of error and can add damping in some systems. It is sensitive to measurement noise, so practical controllers often filter the derivative term. A PID controller combines proportional, integral and derivative actions, but not every process needs all three. Controller structure and tuning must match the process dynamics and actuator constraints."
       },
       {
         "heading": "5.4 Stability, saturation and safe instrumentation",
@@ -450,66 +450,66 @@
     "formulas": [
       {
         "name": "Control error",
-        "expr": "e(t)=r(t)-y_m(t)"
+        "expr": "e(t)=r(t)-y_{m}(t)"
       },
       {
         "name": "First-order model",
-        "expr": "τ(dy/dt)+y=Ku"
+        "expr": "\\tau\\left(\\frac{d y}{d t}\\right)+y=K u"
       },
       {
         "name": "Step response",
-        "expr": "y(t)=Ku_0[1-exp(-t/τ)]"
+        "expr": "y(t)=K u_{0}\\left[1-\\exp\\left(-\\frac{t}{\\tau}\\right)\\right]"
       },
       {
         "name": "One time constant",
-        "expr": "y(τ)=0.632Ku_0"
+        "expr": "y(\\tau)=0.632K u_{0}"
       },
       {
         "name": "Proportional action",
-        "expr": "u_P=K_Pe"
+        "expr": "u_{P}=K_{\\mathrm{Pe}}"
       },
       {
         "name": "Integral action",
-        "expr": "u_I=K_I∫e(t)dt"
+        "expr": "u_{I}=K_{I}\\int e(t)d t"
       },
       {
         "name": "Derivative action",
-        "expr": "`u_D=K_D(de/dt)` (often filtered in practice)"
+        "expr": "$u_{D}=K_{D}\\left(\\frac{d e}{d t}\\right)$ (often filtered in practice)"
       }
     ],
     "memorise": [],
     "examples": [
       {
         "title": "First-order sensor response after one time constant",
-        "problem": "A temperature sensor has a first-order time constant of `τ=20 s`. A step change in the measured environment produces a final sensor change of `100 °C`. Estimate the sensor change after `20 s`.",
+        "problem": "A temperature sensor has a first-order time constant of $\\tau=20\\,\\mathrm{s}$. A step change in the measured environment produces a final sensor change of $100\\,{}^{\\circ}\\mathrm{C}$. Estimate the sensor change after $20\\,\\mathrm{s}$.",
         "steps": [
-          "At `t=τ`,\n`y(τ)=100[1-exp(-1)]`.",
-          "Since `exp(-1)=0.3679`,\n`y(τ)=100(0.6321)=63.2 °C`.",
+          "At $t=\\tau$,\n$y(\\tau)=100[1-\\exp(-1)]$.",
+          "Since $\\exp(-1)=0.3679$,\n$y(\\tau)=100(0.6321)=63.2\\,{}^{\\circ}\\mathrm{C}$.",
           "The sensor has completed about 63.2% of the total change after one time constant. This model excludes additional transport delay and higher-order dynamics."
         ]
       },
       {
         "title": "Proportional controller output change",
-        "problem": "A proportional temperature controller has gain `K_P=2.0 % output per °C`. The setpoint is `750 °C` and the measured temperature is `745 °C`. Find the proportional output change relative to the zero-error condition.",
+        "problem": "A proportional temperature controller has gain $K_{P}=2.0\\%\\ \\text{output per}\\ {}^{\\circ}\\mathrm{C}$. The setpoint is $750\\,{}^{\\circ}\\mathrm{C}$ and the measured temperature is $745\\,{}^{\\circ}\\mathrm{C}$. Find the proportional output change relative to the zero-error condition.",
         "steps": [
-          "Error is `e=750-745=5 °C`.",
-          "`Δu_P=K_Pe=2.0×5=10%`.",
+          "Error is $e=750-745=5\\,{}^{\\circ}\\mathrm{C}$.",
+          "$\\Delta u_{P}=K_{\\mathrm{Pe}}=2.0\\times5=10\\%$.",
           "The controller output increases by 10 percentage points for the stated positive error and direct-action convention. The actual actuator output is limited by its configured minimum and maximum."
         ]
       }
     ],
     "exercises": [
       {
-        "prompt": "A setpoint is `900 °C` and the measured temperature is `890 °C`. Find control error.",
-        "solution": "`e=900-890=10 °C`."
+        "prompt": "A setpoint is $900\\,{}^{\\circ}\\mathrm{C}$ and the measured temperature is $890\\,{}^{\\circ}\\mathrm{C}$. Find control error.",
+        "solution": "$e=900-890=10\\,{}^{\\circ}\\mathrm{C}$."
       },
       {
         "prompt": "What fraction of a first-order step change is completed after one time constant?",
-        "solution": "`1-e⁻¹≈0.632`, or 63.2%."
+        "solution": "$1-e^{-1}\\approx0.632$, or 63.2%."
       },
       {
-        "prompt": "A first-order sensor has `τ=5 s`. Approximately how long does it take to reach 99% of a step change?",
-        "solution": "About five time constants: `25 s` (approximately 99.3%)."
+        "prompt": "A first-order sensor has $\\tau=5\\,\\mathrm{s}$. Approximately how long does it take to reach 99% of a step change?",
+        "solution": "About five time constants: $25\\,\\mathrm{s}$ (approximately 99.3%)."
       },
       {
         "prompt": "Which controller action can remove steady-state offset for a constant disturbance?",
@@ -533,7 +533,7 @@
     "sections": [
       {
         "heading": "6.1 The measurement-to-actuation chain",
-        "body": "A process-control loop links the physical process to a sensor, transmitter, controller and final control element. The sensor responds to the measurand; the transmitter conditions and scales the signal; the controller compares the measured variable with the setpoint; and the actuator changes the manipulated variable. The process responds, and the sensor closes the loop.\n\nA process instrumentation diagram (P&ID) records equipment, instruments, signal connections, control valves and process lines using standardised symbols. Read the instrument tag by identifying the measured variable and function letters (for example, `TT` for a temperature transmitter, `TIC` for a temperature-indicating controller and `TAH` for a temperature alarm-high), then trace the process connection, instrument bubble, signal line, controller and final element. Distinguish process piping from pneumatic/electrical signal lines and identify whether a signal is measured, transmitted, controlled or alarmed. The diagram should distinguish measured variables, control functions, alarms, interlocks and shutdown devices. A controller is not a substitute for independent safety protection. Alarm and interlock setpoints require process hazard and engineering review."
+        "body": "A process-control loop links the physical process to a sensor, transmitter, controller and final control element. The sensor responds to the measurand; the transmitter conditions and scales the signal; the controller compares the measured variable with the setpoint; and the actuator changes the manipulated variable. The process responds, and the sensor closes the loop.\n\nA process instrumentation diagram (P&ID) records equipment, instruments, signal connections, control valves and process lines using standardised symbols. Read the instrument tag by identifying the measured variable and function letters (for example, $\\mathrm{TT}$ for a temperature transmitter, $\\mathrm{TIC}$ for a temperature-indicating controller and $\\mathrm{TAH}$ for a temperature alarm-high), then trace the process connection, instrument bubble, signal line, controller and final element. Distinguish process piping from pneumatic/electrical signal lines and identify whether a signal is measured, transmitted, controlled or alarmed. The diagram should distinguish measured variables, control functions, alarms, interlocks and shutdown devices. A controller is not a substitute for independent safety protection. Alarm and interlock setpoints require process hazard and engineering review."
       },
       {
         "heading": "6.2 Loop dynamics and tuning evidence",
@@ -551,23 +551,23 @@
     "formulas": [
       {
         "name": "Loop error",
-        "expr": "e(t)=SP-PV(t)"
+        "expr": "e(t)=\\mathrm{SP}-\\mathrm{PV}(t)"
       },
       {
         "name": "First-order process",
-        "expr": "τ(dy/dt)+y=Ku"
+        "expr": "\\tau\\left(\\frac{d y}{d t}\\right)+y=K u"
       },
       {
         "name": "Steady-state gain",
-        "expr": "`K=ΔPV/ΔMV` for a suitable step test"
+        "expr": "$K=\\frac{\\Delta\\mathrm{PV}}{\\Delta\\mathrm{MV}}$ for a suitable step test"
       },
       {
         "name": "Settling-time estimate for a first-order element",
-        "expr": "about `4τ` for 98% and `5τ` for 99.3%"
+        "expr": "about $4\\tau$ for 98% and $5\\tau$ for 99.3%"
       },
       {
         "name": "Controller output",
-        "expr": "`u=u_0+K_Pe+K_I∫e dt+K_D(de/dt)` (ideal PID form; practical implementations add limits/filters)"
+        "expr": "$u=u_{0}+K_{\\mathrm{Pe}}+K_{I}\\int ed t+K_{D}\\left(\\frac{d e}{d t}\\right)$ (ideal PID form; practical implementations add limits/filters)"
       },
       {
         "name": "Loop verification",
@@ -578,17 +578,17 @@
     "examples": [
       {
         "title": "Estimate process gain from a step test",
-        "problem": "A furnace fuel-valve command is increased by `5 percentage points`. After the transient settles, furnace temperature increases by `20 °C`. Estimate the steady-state process gain in `°C per percentage point`.",
+        "problem": "A furnace fuel-valve command is increased by $5\\ \\text{percentage points}$. After the transient settles, furnace temperature increases by $20\\,{}^{\\circ}\\mathrm{C}$. Estimate the steady-state process gain in ${}^{\\circ}\\mathrm{C}\\ \\text{per percentage point}$.",
         "steps": [
-          "`K=ΔPV/ΔMV=20/5=4.0 °C per percentage point`.",
+          "$K=\\frac{\\Delta\\mathrm{PV}}{\\Delta\\mathrm{MV}}=\\frac{20}{5}=4.0\\,{}^{\\circ}\\mathrm{C}\\ \\text{per percentage point}$.",
           "This is a local gain estimate around the tested operating point. A nonlinear furnace may have a different gain at another load or temperature."
         ]
       },
       {
         "title": "Estimate settling time from a first-order time constant",
-        "problem": "A simplified temperature-measurement/control element has time constant `τ=30 s`. Estimate the time required to reach approximately 98% of a step response using the `4τ` rule.",
+        "problem": "A simplified temperature-measurement/control element has time constant $\\tau=30\\,\\mathrm{s}$. Estimate the time required to reach approximately 98% of a step response using the $4\\tau$ rule.",
         "steps": [
-          "`t_s≈4τ=4×30=120 s`.",
+          "$t_{s}\\approx4\\tau=4\\times30=120\\,\\mathrm{s}$.",
           "The estimate applies to a first-order response without significant dead time or interacting dynamics. A measured loop response may settle more slowly."
         ]
       }
@@ -600,11 +600,11 @@
       },
       {
         "prompt": "A step test changes manipulated variable by 2 units and steady process variable by 10 units. Find process gain.",
-        "solution": "`K=10/2=5` process-variable units per manipulated-variable unit."
+        "solution": "$K=\\frac{10}{2}=5$ process-variable units per manipulated-variable unit."
       },
       {
-        "prompt": "A first-order element has `τ=15 s`. Estimate 99.3% response time.",
-        "solution": "`5τ=75 s`."
+        "prompt": "A first-order element has $\\tau=15\\,\\mathrm{s}$. Estimate 99.3% response time.",
+        "solution": "$5\\tau=75\\,\\mathrm{s}$."
       },
       {
         "prompt": "Why should an alarm not be treated as an automatic safety interlock?",
