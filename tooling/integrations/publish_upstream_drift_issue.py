@@ -12,17 +12,20 @@ TITLE = "Review upstream release drift — manually pinned integrations"
 
 
 def drift_rows(report: dict) -> list[dict]:
-    return [row for row in report.get("results", []) if row.get("status") in {"drift", "needs_review"}]
+    return [row for row in report.get("results", []) if row.get("status") in {"drift", "needs_review", "manual_review"}]
 
 
 def render_drift_rows(report: dict) -> str:
     lines = []
     for row in drift_rows(report):
         sources = ", ".join(source["path"] for source in row.get("version_sources", []))
+        is_manual_review = row.get("status") == "manual_review"
+        latest = row.get("latest_release") or ("Manual review — non-GitHub source" if is_manual_review else "uncomparable")
+        reference_label = "Upstream review" if is_manual_review else "Latest upstream release"
         lines.extend([
             f"### {row['integration_name']} — {row['component']}",
             f"- Current pin: `{row['current_version']}`",
-            f"- Latest upstream release: [{row.get('latest_release', 'uncomparable')}]({row.get('release_url', row['upstream'])})",
+            f"- {reference_label}: [{latest}]({row.get('release_url', row['upstream'])})",
             f"- Version source: {sources}",
             f"- Review note: {row.get('monitoring_note', 'Check compatibility and tests before changing the pin.')}",
             "",
@@ -34,7 +37,7 @@ def build_issue_body(report: dict) -> str:
     return (
         "<!-- upstream-drift-review -->\n"
         "## Review required\n\n"
-        "The weekly upstream monitor found newer or safely uncomparable releases for manually pinned integrations. "
+        "The weekly upstream monitor found newer releases, non-GitHub pins requiring manual review, or versions that could not be compared safely. "
         "This issue creates review work only: **no version pin was changed automatically**.\n\n"
         f"- Commit: `{report.get('commit', 'unknown')}`\n"
         f"- Workflow run: [{report.get('run_id', 'unknown')}]({report.get('run_url', '')})\n"

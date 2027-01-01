@@ -44,7 +44,7 @@ class IntegrationRegistryTests(unittest.TestCase):
         self.assertTrue(all(item["health"]["status"] == "scheduled_pending_first_run" for item in adopted))
 
     def test_every_component_has_an_explicit_update_monitor(self):
-        allowed = {"dependabot", "github_release_watch", "pilot_release_watch"}
+        allowed = {"dependabot", "github_release_watch", "pilot_release_watch", "manual_review_watch"}
         components = [component for item in self.data["integrations"] for component in item["components"]]
         self.assertTrue(components)
         self.assertTrue(all(component.get("update_monitor") in allowed for component in components))
