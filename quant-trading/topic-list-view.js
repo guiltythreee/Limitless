@@ -116,7 +116,7 @@ export function mountTopicList(mount, { progress, count, now, next, plan = false
     section.append(heading);
     if (module.papers?.length) {
       const all = el("details", undefined, "qt-backup");
-      all.append(el("summary", "All question papers (Google Drive)"), papers(module.papers));
+      all.append(el("summary", "All question papers (PDF)"), papers(module.papers));
       section.append(all);
     }
     section.append(head);
