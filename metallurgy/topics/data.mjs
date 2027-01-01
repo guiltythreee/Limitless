@@ -1,5 +1,5 @@
 // Metallurgy topics in study order. Outside material comes first; Limitless is the backup.
-import { EXTRA, PAPERS, driveLink } from "./papers.mjs";
+import { EXTRA, PAPERS, paperLink } from "./papers.mjs";
 
 const tlp = (slug, title) => [title, `https://www.doitpoms.ac.uk/tlplib/${slug}/index.php`, "DoITPoMS, Cambridge"];
 const nptel = (title, href) => [title, href, "NPTEL"];
@@ -75,7 +75,7 @@ const COURSES = [
     ["Peak broadening, grain size, texture and stress", 4, 3, [tlp("crystallographic_texture", "Crystallographic texture"), T.character], 4],
     ["Identifying phases and measuring how much of each", 3, 3, [T.character], 9],
     ["Scanning electron microscopy", 3, 3, [T.character], 5],
-    ["Transmission electron microscopy", 5, 2, [tlp("tem", "Transmission electron microscopy"), tlp("diffraction-patterns", "Indexing electron diffraction patterns")], 6],
+    ["Transmission electron microscopy", 5, 3, [tlp("tem", "Transmission electron microscopy"), tlp("diffraction-patterns", "Indexing electron diffraction patterns")], 6],
   ]],
   ["Semester 4 · MT255 Instrumental Analysis", "mt255", "/metallurgy/semester-four/mt255/", [
     ["Thermal analysis: TGA and DSC", 3, 3, [T.techniques], 2],
@@ -139,13 +139,13 @@ const LESSONS = { mt251: 6, mt252: 6, mt253: 6, mt254: 6, mt255: 6, mt256: 6 };
 
 export const MODULES = COURSES.map(([title, code, href, topics]) => ({
   title,
-  papers: [...(PAPERS[code] ?? []).map(([, label, , id]) => [label, driveLink(id)]), ...(EXTRA[code] ?? []).map(([label, id]) => [label, driveLink(id)])],
+  papers: [...(PAPERS[code] ?? []).map(([, label, , id]) => [label, paperLink(id)]), ...(EXTRA[code] ?? []).map(([label, id]) => [label, paperLink(id)])],
   topics: topics.map(([name, level, stars, learn, number], index) => {
     const n = number ?? index + 1;
     return {
       id: `${code}-${n}`, title: name, level, stars, learn, solve: [],
       must: code in LESSONS && stars === 3,
-      asked: (PAPERS[code] ?? []).filter((paper) => paper[4].includes(n)).map(([, label, , id]) => [label, driveLink(id)]),
+      asked: (PAPERS[code] ?? []).filter((paper) => paper[4].includes(n)).map(([, label, , id]) => [label, paperLink(id)]),
       backup: n <= (LESSONS[code] ?? Infinity) ? [[`${code.toUpperCase()} on Limitless: ${name}`, `${href}#${code}-${n}`, "Limitless"]] : undefined,
     };
   }),
