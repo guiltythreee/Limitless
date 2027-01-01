@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { existsSync } from "node:fs";
 import { PAPERS } from "../public/topics/papers.mjs";
 import { MODULES } from "../public/topics/data.mjs";
 import { KEY, createStore } from "../public/topics/store.mjs";
@@ -21,6 +22,12 @@ for (const [code, list] of Object.entries(PAPERS)) {
     const n = Number(topic.id.split("-")[1]);
     const years = new Set(list.filter((p) => p[2] && p[4].includes(n)).map((p) => p[2]));
     if (years.size >= 2) assert.ok(topic.must, `${topic.id} asked in ${[...years]}`);
+  }
+}
+// Every paper link opens a file that is really in the site.
+for (const module of MODULES) {
+  for (const [label, href] of [...module.papers, ...module.topics.flatMap((t) => t.asked ?? [])]) {
+    assert.ok(existsSync(new URL(`../public/topics/${href}`, import.meta.url)), `${label}: ${href}`);
   }
 }
 const data = { [KEY]: "{oops" };
