@@ -143,7 +143,7 @@ export function createStudiesLanding(
             h("h3", null, pathway.title),
             pathway.description && h("p", null, pathway.description),
             h("span", { className: "studies-landing__meta" },
-              pathway.sequenceLabel ?? (pathway.contentIds.length + " lessons")),
+              pathway.summaryLabel ?? (pathway.contentIds.length + " lessons")),
             h("div", { className: "studies-landing__meta" },
               completedInPathway + " / " + pathway.contentIds.length + " completed" +
               (inProgressInPathway ? " · " + inProgressInPathway + " in progress" : "")),

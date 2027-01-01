@@ -1,5 +1,4 @@
 import type { Lesson } from "./types";
-import { pad2 } from "./types";
 import { rank09 } from "./rank09";
 import { rank08 } from "./rank08";
 import { rank07 } from "./rank07";
@@ -17,7 +16,7 @@ export { coverageAreas } from "./coverage";
 export * from "./types";
 export * from "./backgrounds";
 
-// Teaching order inside each sequence. New lessons must be added here so their position is explicit.
+// Teaching order inside each chapter. New lessons must be added here so their position is explicit.
 const rank09Order = ["vectors-linear-combinations", "linear-systems", "row-reduction-solution-sets"];
 const rank08Order = ["matrix-algebra", "inverses", "lu-elementary"];
 const rank07Order = ["subspaces", "linear-independence", "basis-dimension"];
@@ -36,16 +35,16 @@ const position = (l: Lesson) => {
   return i === -1 ? order.length : i;
 };
 
-// Lessons are listed from sequence 09 down to sequence 00, in teaching order.
+// Lessons are listed in chapter order.
 export const lessons: Lesson[] = [...rank09, ...rank08, ...rank07, ...rank06, ...rank05, ...rank04, ...rank03, ...rank02, ...rank01, ...rank00]
   .sort((a, b) => b.rank - a.rank || position(a) - position(b));
 
-// Chapter number shown in the interface, e.g. "09.1" is the first lesson of sequence 09.
+// Simple chapter-and-lesson label shown in the interface, e.g. "1.1".
 export const unitOf: Record<string, string> = {};
 {
   const seen: Record<number, number> = {};
   for (const l of lessons) {
     seen[l.rank] = (seen[l.rank] ?? 0) + 1;
-    unitOf[l.id] = `${pad2(l.rank)}.${seen[l.rank]}`;
+    unitOf[l.id] = `${10 - l.rank}.${seen[l.rank]}`;
   }
 }

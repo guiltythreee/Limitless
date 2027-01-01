@@ -1,7 +1,7 @@
 "use client";
 
 import { createElement, useEffect, useMemo, useRef, useState, type Dispatch, type SetStateAction } from "react";
-import { lessons, pad2, type Difficulty } from "../content";
+import { lessons, type Difficulty } from "../content";
 import { Explanation, Rich } from "../lib/rich";
 import { allQuestions, correctSet, grade, isMulti, questionByKey, type Q, type Status } from "../lib/questions";
 import { clearDraft, latestByQuestion, recordAttempt, recordTest, saveDraft, toggleBookmark, useStore, type Attempt, type TestRecord, classifyMistake, markMistakeReviewed } from "../lib/store";
@@ -59,7 +59,7 @@ export default function Practice({ lessonId, initialView = "overview", initialDi
     () => allQuestions.filter((q) => (scopeKind === "topic" ? q.lessonId === lessonId : scopeKind === "rank" ? q.rank === lesson.rank : true)),
     [scopeKind, lessonId, lesson.rank],
   );
-  const scopeLabel = scopeKind === "topic" ? lesson.title : scopeKind === "rank" ? `Sequence ${pad2(lesson.rank)}` : "All of probability";
+  const scopeLabel = scopeKind === "topic" ? lesson.title : scopeKind === "rank" ? `Chapter ${10 - lesson.rank}` : "All of probability";
   // Count distinct questions with a saved submitted attempt, not raw retries.
   // This is the learner-visible progress measure for both All Questions and
   // chapter-scoped practice; it deliberately does not mark a lesson complete.
@@ -153,13 +153,13 @@ export default function Practice({ lessonId, initialView = "overview", initialDi
 
         {view === "topics" && (
           <div className="space-y-5" aria-label="Questions by chapter">
-            {[...new Set(lessons.map((item) => item.rank))].sort((a, b) => a - b).map((rank) => {
+            {[...new Set(lessons.map((item) => item.rank))].sort((a, b) => b - a).map((rank) => {
               const chapters = lessons.filter((item) => item.rank === rank);
               const chapterQuestionCount = chapters.reduce((sum, chapter) => sum + allQuestions.filter((question) => question.lessonId === chapter.id).length, 0);
               return (
                 <section key={rank} className="overflow-hidden rounded-xl border border-gold/15 bg-panel/50">
                   <header className="flex flex-wrap items-center justify-between gap-2 border-b border-gold/10 px-4 py-3">
-                    <h3 className="text-sm font-semibold text-parchment">Sequence {pad2(rank)}</h3>
+                    <h3 className="text-sm font-semibold text-parchment">Chapter {10 - rank}</h3>
                     <span className="text-xs text-dim">{chapterQuestionCount} questions</span>
                   </header>
                   <ol className="divide-y divide-gold/10">

@@ -25,7 +25,13 @@ const pathwayCards = probability.filter((node) =>
 );
 assert.equal(pathwayCards.length, 5, "Probability keeps all five curated pathways");
 assert.ok(pathwayCards.every((node) => /^\/probability\/\?pathway=[a-z-]+#study$/.test(node.props.href)), "Each pathway opens its own filtered Probability route under the deployment base path");
-assert.ok(probability.some((node) => node.type === "span" && String(node.children?.[0] ?? "").startsWith("Sequences ")), "Pathway cards show their sequence coverage");
+assert.ok(pathwayCards.every((card) => {
+  const summary = flatten(card).find((node) =>
+    node.type === "span" && node.props.className === "studies-landing__meta" &&
+    typeof node.children?.[0] === "string" && node.children[0].trim().length > 0
+  );
+  return Boolean(summary) && !flatten(card).some((node) => /sequence/i.test(String(node.children?.[0] ?? "")));
+}), "Every pathway card keeps its meaningful coverage summary without sequence terminology");
 assert.ok(probability.some((node) => node.type === "div" && String(node.children?.[0] ?? "").includes("completed")), "Pathway cards show shared completion progress");
 assert.ok(probability.some((node) => node.type === "Link" && node.props.href === "/"));
 

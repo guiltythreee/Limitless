@@ -1,5 +1,4 @@
 import type { Example, Lesson } from "./types";
-import { pad2 } from "./types";
 import { rank09 } from "./rank09";
 import { rank09Extra } from "./rank09-extra";
 import { legacyLessons } from "./legacy";
@@ -30,7 +29,7 @@ export { coverageAreas } from "./coverage";
 export * from "./types";
 export * from "./backgrounds";
 
-// Explicit teaching order for sequences whose source files are assembled from multiple chapters.
+// Explicit teaching order within chapter groups assembled from multiple source files.
 const rank09Order = [
   "sample-space", "events-operations", "set-theory", "mutually-exclusive", "exhaustive-partitions",
   "counting", "combinations", "multinomials",
@@ -69,7 +68,7 @@ for (const part of [problemsA, problemsB, problemsC]) {
   for (const [id, list] of Object.entries(part)) problems[id] = [...(problems[id] ?? []), ...list];
 }
 
-// Adds the textbook theory, the worked problems and the practice questions to each rank 09 lesson.
+// Adds textbook theory, worked problems and practice questions to the first chapter.
 const enrich = (l: Lesson): Lesson => {
   const depth = probabilityDepthAdditions[l.id];
   const source: Lesson = depth ? {
@@ -145,7 +144,7 @@ const withProbabilityPractice = (l: Lesson): Lesson => {
   return additions.length ? { ...l, examples: [...l.examples, ...additions] } : l;
 };
 
-// Lessons are listed from rank 09 down to rank 00, in teaching order.
+// Lessons are listed in chapter order.
 export const lessons: Lesson[] = [...rank09, ...rank09Extra, geometricProbability, borelCantelli, ...legacyLessons, ...pathwayLessons, ...advancedPathwayLessons, ...quantExtensionLessons, ...probabilityPackLessons]
   .map(enrich)
   .map(withProbabilityPractice)
@@ -155,12 +154,12 @@ export const lessons: Lesson[] = [...rank09, ...rank09Extra, geometricProbabilit
   .map(withSampleSpacePractice)
   .sort((a, b) => b.rank - a.rank || position(a) - position(b));
 
-// Chapter number shown in the interface, e.g. "09.1" is the first lesson of rank 09.
+// Simple chapter-and-lesson label shown in the interface, e.g. "1.1".
 export const unitOf: Record<string, string> = {};
 {
   const seen: Record<number, number> = {};
   for (const l of lessons) {
     seen[l.rank] = (seen[l.rank] ?? 0) + 1;
-    unitOf[l.id] = `${pad2(l.rank)}.${seen[l.rank]}`;
+    unitOf[l.id] = `${10 - l.rank}.${seen[l.rank]}`;
   }
 }

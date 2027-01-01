@@ -1,7 +1,7 @@
 "use client";
 
 import { createElement, useEffect, useId, useMemo, useRef, useState, type CSSProperties } from "react";
-import { lessons, pathways, ranks, unitOf, pad2, backgroundStyle, EXPERIMENT_BACKGROUND, type Difficulty } from "./content";
+import { lessons, pathways, unitOf, backgroundStyle, EXPERIMENT_BACKGROUND, type Difficulty } from "./content";
 import { Illustration, Theory } from "./components/Sections";
 import Practice from "./components/Practice";
 import Analysis from "./components/Analysis";
@@ -14,7 +14,6 @@ import { createStudyModeTabs } from "../../shared/studies/StudyModeTabs";
 import { createStudyWorkspaceMenu } from "../../shared/studies/StudyWorkspaceMenu";
 
 // The site is served from /probability/ when published, so image addresses need that prefix (same as backgrounds).
-const rankName = (num: number) => ranks.find((r) => r.num === num)?.name ?? "";
 // Phones and narrow windows: one button that opens the same foldable chapter list.
 function TopicPicker({ activeId, completed, onChoose, title, unit, pathwayId, onPathwayChange }: { activeId: string; completed: string[]; onChoose: (id: string) => void; title: string; unit: string; pathwayId: string; onPathwayChange: (id: string) => void }) {
   const [shown, setShown] = useState(false);
@@ -221,12 +220,12 @@ export default function Home() {
                 <div>
                   <div className="eyebrow mb-3">The Archive</div>
                   <h2 className="serif text-2xl md:text-3xl">Choose a chapter to begin</h2>
-                  <p className="mt-3 text-sm leading-6 text-dim">Open a sequence in the chapters list, then pick a topic.</p>
+                  <p className="mt-3 text-sm leading-6 text-dim">Choose a chapter from the list, then pick a topic.</p>
                 </div>
               </article>
             ) : (
             <article ref={articleRef} className="probability-lesson-panel panel min-w-0 scroll-mt-24 p-5 sm:p-8 md:p-10">
-              <div className="flex flex-wrap items-center gap-2"><span className="eyebrow">Chapter {unitOf[activeLesson.id]}</span><span className="text-faint">·</span><span className="text-xs text-dim">Sequence {pad2(activeLesson.rank)} · {rankName(activeLesson.rank)}</span><span className="text-xs text-dim">{activeLesson.minutes} minute read</span>
+              <div className="flex flex-wrap items-center gap-2"><span className="eyebrow">Chapter {10 - activeLesson.rank}</span><span className="text-xs text-dim">{activeLesson.minutes} minute read</span>
 {activeLesson.body.length > 0 && (
   <button
     type="button"

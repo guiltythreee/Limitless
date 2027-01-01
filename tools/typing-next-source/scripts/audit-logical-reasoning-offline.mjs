@@ -175,10 +175,10 @@ try {
   const other = lessons.find((item) => item.rank !== lessons[0].rank);
   assert.ok(other, "the course must have another chapter to navigate to");
   const courseNavigation = uiPage.locator('nav[data-study-topic-tree="true"]:visible');
-  const otherSequence = courseNavigation.getByRole("button", {
-    name: new RegExp("Sequence\\s+" + String(other.rank).padStart(2, "0")),
+  const otherChapter = courseNavigation.getByRole("button", {
+    name: new RegExp("Chapter\\s+" + String(10 - other.rank) + "\\b"),
   });
-  await otherSequence.click();
+  await otherChapter.click();
   await courseNavigation.getByRole("button", { name: other.title }).click();
   await uiPage.getByRole("heading", { name: other.title, exact: true }).waitFor();
   await uiPage.goto(origin + "/logical-reasoning/");

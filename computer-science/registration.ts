@@ -25,7 +25,7 @@ export const COMPUTER_SCIENCE_STUDIES_REGISTRATION = {
   pathways: [{
     id: "computer-science-entry-path", disciplineId: "computer-science", title: "Computer Science entry path",
     description: "Start with algorithms and programming, then study systems, languages and software engineering.",
-    sequenceLabel: "5 curated starting resources · 5 academic branches",
+    summaryLabel: "5 curated starting resources · 5 academic branches",
     contentIds: ["cs-algorithms-resource", "cs-cpp-resource", "cs-systems-resource", "cs-languages-resource", "cs-reference-resource"],
   }],
   curriculumQualityProfiles: [COMPUTER_SCIENCE_CURRICULUM_QUALITY_PROFILE],
