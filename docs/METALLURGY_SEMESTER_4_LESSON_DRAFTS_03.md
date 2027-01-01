@@ -15,24 +15,24 @@
 The laminar pipe model from Lesson 2 is useful when viscous effects dominate and the flow is fully developed. Many metallurgical systems operate outside that regime: cooling-water lines, gas ducts, slurry circuits, packed columns and porous beds can have substantial inertial effects. An engineering calculation therefore starts by identifying the geometry, fluid properties, characteristic velocity and the physical mechanism that creates resistance.
 
 For a straight, constant-diameter pipe, the Darcy–Weisbach equation expresses the distributed pressure loss as
-`ΔP = f_D (L/D)(ρu²/2)`,
-where `f_D` is the Darcy friction factor, `L` is pipe length, `D` is internal diameter, `ρ` is density and `u` is mean velocity. The factor `ρu²/2` is dynamic pressure. The Darcy factor is not the Fanning factor: for the same flow, `f_D = 4 f_F`. Mixing these conventions creates a factor-of-four error.
+$\Delta P=f_{D}\left(\frac{L}{D}\right)\left(\frac{\rho u^{2}}{2}\right)$,
+where $f_{D}$ is the Darcy friction factor, $L$ is pipe length, $D$ is internal diameter, $\rho$ is density and $u$ is mean velocity. The factor $\frac{\rho u^{2}}{2}$ is dynamic pressure. The Darcy factor is not the Fanning factor: for the same flow, $f_{D}=4f_{F}$. Mixing these conventions creates a factor-of-four error.
 
-The friction factor depends on Reynolds number and relative roughness `ε_r/D`. In laminar circular-pipe flow, `f_D = 64/Re`. In turbulent flow it is obtained from a suitable correlation or Moody chart. A smooth-pipe approximation may be adequate in some ranges, but industrial pipe roughness, deposits, bends and valves can matter. The correlation must match the flow regime and geometry.
+The friction factor depends on Reynolds number and relative roughness $\frac{\varepsilon_{r}}{D}$. In laminar circular-pipe flow, $f_{D}=\frac{64}{\mathrm{Re}}$. In turbulent flow it is obtained from a suitable correlation or Moody chart. A smooth-pipe approximation may be adequate in some ranges, but industrial pipe roughness, deposits, bends and valves can matter. The correlation must match the flow regime and geometry.
 
 ### 3.2 Local losses and dimensional analysis
 
 Elbows, contractions, expansions, valves and entrances disturb the velocity field and dissipate mechanical energy. Their losses are commonly represented as
-`ΔP_local = K(ρu²/2)`,
-where `K` is a dimensionless loss coefficient referenced to a stated velocity. For a system with several fittings, sum the individual losses using consistent reference velocities. A pump calculation then includes both distributed and local losses, elevation change and any required process pressure difference.
+$\Delta P_{\mathrm{local}}=K\left(\frac{\rho u^{2}}{2}\right)$,
+where $K$ is a dimensionless loss coefficient referenced to a stated velocity. For a system with several fittings, sum the individual losses using consistent reference velocities. A pump calculation then includes both distributed and local losses, elevation change and any required process pressure difference.
 
-Dimensional analysis reduces the number of independent variables in a physical problem. The Buckingham π theorem states that a dimensionally homogeneous relationship involving `n` variables and `k` independent fundamental dimensions can be expressed using `n-k` independent dimensionless groups. Reynolds number compares inertia with viscosity; relative roughness describes wall geometry; and a pressure-loss coefficient normalises pressure drop by dynamic pressure. Similarity is useful only when the important dimensionless groups and boundary conditions are represented adequately.
+Dimensional analysis reduces the number of independent variables in a physical problem. The Buckingham π theorem states that a dimensionally homogeneous relationship involving $n$ variables and $k$ independent fundamental dimensions can be expressed using $n-k$ independent dimensionless groups. Reynolds number compares inertia with viscosity; relative roughness describes wall geometry; and a pressure-loss coefficient normalises pressure drop by dynamic pressure. Similarity is useful only when the important dimensionless groups and boundary conditions are represented adequately.
 
 ### 3.3 Flow through packed beds: the Ergun equation
 
 A packed bed contains interconnected void spaces between particles. Fluid passes through tortuous channels, so the pressure drop is larger than it would be in an empty vessel. The Ergun equation combines a viscous contribution and an inertial contribution:
-`ΔP/L = 150 μ(1-ε)²u/[ε³ d_p²] + 1.75ρ(1-ε)u²/[ε³ d_p]`,
-where `ε` is bed void fraction, `d_p` is an effective particle diameter and `u` is superficial velocity based on the empty column cross-sectional area. The first term scales linearly with velocity; the second scales with velocity squared.
+$\frac{\Delta P}{L}=150\frac{\mu(1-\varepsilon)^{2}u}{\varepsilon^{3}d_{p}^{2}}+\frac{1.75\rho(1-\varepsilon)u^{2}}{\varepsilon^{3}d_{p}}$,
+where $\varepsilon$ is bed void fraction, $d_{p}$ is an effective particle diameter and $u$ is superficial velocity based on the empty column cross-sectional area. The first term scales linearly with velocity; the second scales with velocity squared.
 
 The equation is an engineering correlation for a packed bed of particles. Particle shape, size distribution, wall effects, channeling, bed compaction and non-uniform packing can cause departures. Do not substitute interstitial velocity for superficial velocity without changing the equation consistently. As flow increases, the pressure gradient rises until the bed weight per unit cross-sectional area is balanced by the fluid pressure force; this is the onset of fluidisation. The Ergun relation can support a first estimate, but a minimum-fluidisation calculation needs a force balance and a clearly stated bed condition.
 
@@ -40,95 +40,99 @@ The equation is an engineering correlation for a packed bed of particles. Partic
 
 Packed beds appear in gas cleaning, filters, some reactors and heat-transfer equipment. Fluidised beds are used where particle–gas contact and mixing are valuable. A pressure-drop estimate helps select a blower or pump, size a line and detect operating changes such as plugging or loss of bed permeability. A rising pressure drop at fixed flow may indicate fouling, compaction or a change in particle distribution; it is not automatically evidence of a higher fluid viscosity.
 
-At incipient fluidisation, the upward fluid pressure force balances the effective weight of solids per unit bed area. Thus `(ΔP/L)_mf≈(ρ_p−ρ_f)(1−ε_mf)g`; combine this force balance with the Ergun equation evaluated at minimum-fluidisation velocity to estimate `u_mf`. The particle density, fluid density and voidage at incipient fluidisation must be stated.
+At incipient fluidisation, the upward fluid pressure force balances the effective weight of solids per unit bed area. Thus $\left(\frac{\Delta P}{L}\right)_{\mathrm{mf}}\approx(\rho_{p}-\rho_{f})(1-\varepsilon_{\mathrm{mf}})g$; combine this force balance with the Ergun equation evaluated at minimum-fluidisation velocity to estimate $u_{\mathrm{mf}}$. The particle density, fluid density and voidage at incipient fluidisation must be stated.
 
-For flow through a porous medium at low Reynolds number, Darcy's law gives the superficial velocity `u=−(k_perm/μ)(dP/dx)`, where `k_perm` is intrinsic permeability in m². Do not confuse permeability with thermal conductivity or the Darcy friction factor. Flow across tube bundles is not a single-pipe problem: tube pitch, arrangement, number of rows, Reynolds number and bypass lanes affect pressure drop and heat transfer, so use a validated tube-bank correlation for the actual geometry.
+For flow through a porous medium at low Reynolds number, Darcy's law gives the superficial velocity $u=-\left(\frac{k_{\mathrm{perm}}}{\mu}\right)\left(\frac{d P}{d x}\right)$, where $k_{\mathrm{perm}}$ is intrinsic permeability in m². Do not confuse permeability with thermal conductivity or the Darcy friction factor. Flow across tube bundles is not a single-pipe problem: tube pitch, arrangement, number of rows, Reynolds number and bypass lanes affect pressure drop and heat transfer, so use a validated tube-bank correlation for the actual geometry.
 
-The mechanical-energy balance for an incompressible fluid is often written `p/(ρg)+u²/(2g)+z+h_p = constant+h_L`; the pump head `h_p` supplies the elevation, velocity and loss terms. Venturi and orifice meters infer flow from differential pressure and a discharge coefficient; a Pitot-static tube estimates local velocity from stagnation-to-static pressure difference. A pump's hydraulic power is `P_h=ρgQH`, and shaft input is larger by the inverse efficiency.
+The mechanical-energy balance for an incompressible fluid is often written $\frac{p}{\rho g}+\frac{u^{2}}{2g}+z+h_{p}=\ \text{constant}\ +h_{L}$; the pump head $h_{p}$ supplies the elevation, velocity and loss terms. Venturi and orifice meters infer flow from differential pressure and a discharge coefficient; a Pitot-static tube estimates local velocity from stagnation-to-static pressure difference. A pump's hydraulic power is $P_{h}=\rho g Q H$, and shaft input is larger by the inverse efficiency.
 
-For gases, density changes with pressure and temperature, so incompressible Bernoulli and constant-density pipe equations may fail. Check Mach number and use compressible-flow relations for nozzles and ducts. In a convergent nozzle, choking occurs when the throat reaches Mach 1; a convergent-divergent nozzle can accelerate the gas supersonically after the throat under the required pressure ratio. Vacuum systems are described by throughput `Q_th=pS` and conductance `C=Q_th/(p_1-p_2)`; the effective pumping speed is lower than the pump's nominal speed when connecting-line conductance is finite. For a chamber of constant volume `V` evacuated from `p_0` to `p_1` in time `t`, with constant effective speed and negligible gas load, `S_eff=(V/t)ln(p_0/p_1)`. Pump and line conductance combine as `1/S_eff=1/S_p+1/C`; therefore a pump's nominal speed must exceed the required chamber speed when the line has finite conductance. A pressure-loss estimate must therefore include pipes, fittings and vacuum-line conductance as appropriate.\n\nA vacuum chamber has a continuing gas load even after the initial free gas has been removed. Sources include surface outgassing and desorption, real leaks, permeation through seals/materials, virtual leaks from trapped volumes and any intentional process-gas feed. For a stated surface-specific outgassing rate q_s and internal area A_s, Q_wall=q_s A_s; add the other loads to obtain Q_total. At steady state, p=Q_total/S_eff. The rate-of-rise method estimates a chamber gas load after isolating the pump: Q≈V(Δp/Δt), provided the pressure interval is sufficiently short and the gas load is approximately constant. This measurement includes all sources active during the test; it does not by itself identify them. Outgassing depends strongly on material, cleaning, bake temperature and elapsed pump-down time, so use a measured or explicitly supplied rate rather than a universal material constant.\n\nWith constant Q and S_eff, the chamber pressure follows V(dp/dt)=Q−S_eff p and approaches p_∞=Q/S_eff. The finite-conductance relation 1/S_eff=1/S_p+1/C still applies, so size the pump using the required effective speed at the chamber and the actual line conductance. Pump selection also depends on operating pressure, gas throughput, backing pressure, gas chemistry and contamination tolerance. A roughing pump performs initial evacuation; a diffusion or turbomolecular high-vacuum pump then operates with a suitable backing pump. A diffusion pump needs cooling and protection against oil backstreaming (for example, a correctly designed baffle or trap). A sputter-ion pump is used for clean high/ultra-high-vacuum service after pre-evacuation, but it is not a roughing pump and is unsuitable as the sole choice for a large continuous process-gas load. Check the manufacturer's throughput and forepressure limits rather than selecting from nominal speed alone.
+For gases, density changes with pressure and temperature, so incompressible Bernoulli and constant-density pipe equations may fail. Check Mach number and use compressible-flow relations for nozzles and ducts. In a convergent nozzle, choking occurs when the throat reaches Mach 1; a convergent-divergent nozzle can accelerate the gas supersonically after the throat under the required pressure ratio. Vacuum systems are described by throughput $Q_{\mathrm{th}}=p S$ and conductance $C=\frac{Q_{\mathrm{th}}}{p_{1}-p_{2}}$; the effective pumping speed is lower than the pump's nominal speed when connecting-line conductance is finite. For a chamber of constant volume $V$ evacuated from $p_{0}$ to $p_{1}$ in time $t$, with constant effective speed and negligible gas load, $S_{\mathrm{eff}}=\left(\frac{V}{t}\right)\ln\left(\frac{p_{0}}{p_{1}}\right)$. Pump and line conductance combine as $\frac{1}{S_{\mathrm{eff}}}=\frac{1}{S_{p}}+\frac{1}{C}$; therefore a pump's nominal speed must exceed the required chamber speed when the line has finite conductance. A pressure-loss estimate must therefore include pipes, fittings and vacuum-line conductance as appropriate.
 
-For an ideal gas expanding isentropically from a stagnation state `(p_0,T_0)` through a convergent nozzle, choking begins when the throat reaches Mach 1. The critical pressure ratio is `p*/p_0=[2/(γ+1)]^{γ/(γ−1)}`, with `T*/T_0=2/(γ+1)`. If the back-pressure ratio is below the critical value, reducing back pressure further does not increase the throat mass flux for a fixed stagnation state and throat area. Use absolute pressure and state the ideal-gas, adiabatic and negligible-friction assumptions. A convergent-divergent nozzle can then expand the sonic throat flow to a supersonic exit. The isentropic area–Mach relation is `A/A*=(1/M)[(2/(γ+1))(1+(γ−1)M²/2)]^{(γ+1)/[2(γ−1)]}`; select the supersonic root downstream of the throat. Exit static conditions follow from `T_e/T_0=[1+(γ−1)M_e²/2]⁻¹` and `p_e/p_0=(T_e/T_0)^{γ/(γ−1)}`. The ideal design back pressure equals `p_e`; a mismatch produces an underexpanded or overexpanded jet, and sufficiently strong overexpansion can cause shocks or internal separation, outside this isentropic model.
+A vacuum chamber has a continuing gas load even after the initial free gas has been removed. Sources include surface outgassing and desorption, real leaks, permeation through seals/materials, virtual leaks from trapped volumes and any intentional process-gas feed. For a stated surface-specific outgassing rate $q_{s}$ and internal area $A_{s}$, $Q_{\mathrm{wall}}=q_{s}A_{s}$; add the other loads to obtain $Q_{\mathrm{total}}$. At steady state, $p=\frac{Q_{\mathrm{total}}}{S_{\mathrm{eff}}}$. The rate-of-rise method estimates a chamber gas load after isolating the pump: $Q\approx V\left(\frac{\Delta p}{\Delta t}\right)$, provided the pressure interval is sufficiently short and the gas load is approximately constant. This measurement includes all sources active during the test; it does not by itself identify them. Outgassing depends strongly on material, cleaning, bake temperature and elapsed pump-down time, so use a measured or explicitly supplied rate rather than a universal material constant.
 
-For cross-flow over a tube bank, the maximum gap velocity—not the frontal velocity—sets the Reynolds number used by most tube-bank correlations. Tube pitch, inline or staggered arrangement, number of rows, bypass and leakage paths all affect the result. Determine pressure drop from the applicable gas-bank friction-factor correlation, and select the heat-transfer correlation separately within its stated Reynolds and Prandtl limits. For heat transfer, one commonly used Zukauskas form for `N_L≥16`, `0.7≤Pr≤500` and `10³≤Re_D≤2×10⁵` is `Nu_D=C Re_D^m Pr^0.36(Pr/Pr_s)^0.25`. In this range, an inline bank uses `C=0.27`, `m=0.63`; a staggered bank uses `C=0.35(S_T/S_L)^0.2`, `m=0.60`. For `N_L<16` and `Re_D>1000`, multiply by the arrangement-specific row factor `F`; for five rows, `F=0.93` for both layouts. Evaluate fluid properties at the mean bulk-fluid temperature and `Pr_s` at the tube surface. This is a heat-transfer correlation, not a pressure-drop correlation.
+With constant Q and $S_{\mathrm{eff}}$, the chamber pressure follows $V\left(\frac{d p}{d t}\right)=Q-S_{\mathrm{eff}}p$ and approaches $p_{\infty}=\frac{Q}{S_{\mathrm{eff}}}$. The finite-conductance relation $\frac{1}{S_{\mathrm{eff}}}=\frac{1}{S_{p}}+\frac{1}{C}$ still applies, so size the pump using the required effective speed at the chamber and the actual line conductance. Pump selection also depends on operating pressure, gas throughput, backing pressure, gas chemistry and contamination tolerance. A roughing pump performs initial evacuation; a diffusion or turbomolecular high-vacuum pump then operates with a suitable backing pump. A diffusion pump needs cooling and protection against oil backstreaming (for example, a correctly designed baffle or trap). A sputter-ion pump is used for clean high/ultra-high-vacuum service after pre-evacuation, but it is not a roughing pump and is unsuitable as the sole choice for a large continuous process-gas load. Check the manufacturer's throughput and forepressure limits rather than selecting from nominal speed alone.
 
-For gas flow across a tube bank, the Jakob pressure-drop correlation gives an arrangement-dependent empirical friction factor. First determine the minimum-flow-area velocity. For an inline bank, or a staggered bank whose transverse gap is the minimum area, `U_max=U_∞S_n/(S_n−D)`; if the diagonal gap controls in a staggered bank, use `U_max=U_∞(S_n/2)/[√((S_n/2)²+S_p²)−D]`. Then `Re_max=ρU_maxD/μ` and `G_max=ρU_max`. For staggered banks, `f'_s=[0.25+0.118/((S_n−D)/D)^1.08]Re_max^−0.16`; for inline banks, `f'_i=[0.044+0.08(S_p/D)/(((S_n−D)/D)^0.43+1.13D/S_p)]Re_max^−0.15`. The gas-bank pressure drop is `Δp=2f'G_max²N/ρ(μ_w/μ_b)^0.14`, where N is the number of rows in the flow direction. Here f' is the empirical tube-bank factor, not the Darcy or Fanning pipe friction factor. Use the correlation only for the stated gas-bank geometry and Reynolds range; the empirical correlation has appreciable scatter (about ±25% in the cited treatment).
+For an ideal gas expanding isentropically from a stagnation state $(p_{0},T_{0})$ through a convergent nozzle, choking begins when the throat reaches Mach 1. The critical pressure ratio is $\frac{p^{\ast}}{p_{0}}=\left[\frac{2}{\gamma+1}\right]^{\gamma/(\gamma-1)}$, with $\frac{T^{\ast}}{T_{0}}=\frac{2}{\gamma+1}$. If the back-pressure ratio is below the critical value, reducing back pressure further does not increase the throat mass flux for a fixed stagnation state and throat area. Use absolute pressure and state the ideal-gas, adiabatic and negligible-friction assumptions. A convergent-divergent nozzle can then expand the sonic throat flow to a supersonic exit. The isentropic area–Mach relation is $\frac{A}{A^{\ast}}=\left(\frac{1}{M}\right)\left[\left(\frac{2}{\gamma+1}\right)\left(1+\frac{(\gamma-1)M^{2}}{2}\right)\right]^{(\gamma+1)/[2(\gamma-1)]}$; select the supersonic root downstream of the throat. Exit static conditions follow from $\frac{T_{e}}{T_{0}}=\left[1+\frac{(\gamma-1)M_{e}^{2}}{2}\right]^{-1}$ and $\frac{p_{e}}{p_{0}}=\left(\frac{T_{e}}{T_{0}}\right)^{\gamma/(\gamma-1)}$. The ideal design back pressure equals $p_{e}$; a mismatch produces an underexpanded or overexpanded jet, and sufficiently strong overexpansion can cause shocks or internal separation, outside this isentropic model.
+
+For cross-flow over a tube bank, the maximum gap velocity—not the frontal velocity—sets the Reynolds number used by most tube-bank correlations. Tube pitch, inline or staggered arrangement, number of rows, bypass and leakage paths all affect the result. Determine pressure drop from the applicable gas-bank friction-factor correlation, and select the heat-transfer correlation separately within its stated Reynolds and Prandtl limits. For heat transfer, one commonly used Zukauskas form for $N_{L}\ge16$, $0.7\le\mathrm{Pr}\le500$ and $10^{3}\le\mathrm{Re}_{D}\le2\times10^{5}$ is $\mathrm{Nu}_{D}=C\mathrm{Re}_{D}^{m}\mathrm{Pr}^{0.36}\left(\frac{\mathrm{Pr}}{\mathrm{Pr}_{s}}\right)^{0.25}$. In this range, an inline bank uses $C=0.27$, $m=0.63$; a staggered bank uses $C=0.35\left(\frac{S_{T}}{S_{L}}\right)^{0.2}$, $m=0.60$. For $N_{L}<16$ and $\mathrm{Re}_{D}>1000$, multiply by the arrangement-specific row factor $F$; for five rows, $F=0.93$ for both layouts. Evaluate fluid properties at the mean bulk-fluid temperature and $\mathrm{Pr}_{s}$ at the tube surface. This is a heat-transfer correlation, not a pressure-drop correlation.
+
+For gas flow across a tube bank, the Jakob pressure-drop correlation gives an arrangement-dependent empirical friction factor. First determine the minimum-flow-area velocity. For an inline bank, or a staggered bank whose transverse gap is the minimum area, $U_{\mathrm{max}}=\frac{U_{\infty}S_{n}}{S_{n}-D}$; if the diagonal gap controls in a staggered bank, use $U_{\mathrm{max}}=\frac{U_{\infty}\left(\frac{S_{n}}{2}\right)}{\sqrt{\left(\frac{S_{n}}{2}\right)^{2}+S_{p}^{2}}-D}$. Then $\mathrm{Re}_{\mathrm{max}}=\frac{\rho U_{\mathrm{max}}D}{\mu}$ and $G_{\mathrm{max}}=\rho U_{\mathrm{max}}$. For staggered banks, $f'_{s}=\left[0.25+\frac{0.118}{\left(\frac{S_{n}-D}{D}\right)^{1.08}}\right]\mathrm{Re}_{\mathrm{max}}^{-0.16}$; for inline banks, $f'_{i}=\left[0.044+\frac{0.08\left(\frac{S_{p}}{D}\right)}{\left(\frac{S_{n}-D}{D}\right)^{0.43}+\frac{1.13D}{S_{p}}}\right]\mathrm{Re}_{\mathrm{max}}^{-0.15}$. The gas-bank pressure drop is $\Delta p=\frac{2f'G_{\mathrm{max}}^{2}N}{\rho\left(\frac{\mu_{w}}{\mu_{b}}\right)^{0.14}}$, where N is the number of rows in the flow direction. Here f' is the empirical tube-bank factor, not the Darcy or Fanning pipe friction factor. Use the correlation only for the stated gas-bank geometry and Reynolds range; the empirical correlation has appreciable scatter (about ±25% in the cited treatment).
 
 In a real plant, the measured pressure difference may include elevation head, acceleration, taps and instrument-line effects. Separate the process model from the measurement model. Record whether the pressure is gauge, absolute or differential, and whether the reported friction factor is Darcy or Fanning. A calculation is only as defensible as its conventions and boundary conditions.
 
 ### Formula sheet
 
-- Reynolds number: `Re = ρuD/μ`.
-- Darcy–Weisbach: `ΔP = f_D(L/D)(ρu²/2)`.
-- Laminar circular-pipe Darcy factor: `f_D = 64/Re`.
-- Local fitting loss: `ΔP_local = K(ρu²/2)`.
-- Ergun equation: `ΔP/L = 150μ(1-ε)²u/(ε³d_p²) + 1.75ρ(1-ε)u²/(ε³d_p)`.
-- Superficial velocity: `u = Q/A_column`.
-- Minimum-fluidisation force balance: `(ΔP/L)_mf≈(ρ_p−ρ_f)(1−ε_mf)g`.
-- Darcy porous-media law: `u=−(k_perm/μ)(dP/dx)`.
-- Pump hydraulic power: `P_h=ρgQH`.
-- Vacuum throughput: `Q_th=pS`; conductance: `C=Q_th/(p_1−p_2)`.
-- Tube-bank maximum velocity: `U_max=U_∞S_n/(S_n−D); U_max,diag=U_∞(S_n/2)/[√((S_n/2)²+S_p²)−D]`.
-- Jakob staggered-bank friction factor: `f'_s=[0.25+0.118/((S_n−D)/D)^1.08]Re_max^−0.16`.
-- Jakob inline-bank friction factor: `f'_i=[0.044+0.08(S_p/D)/(((S_n−D)/D)^0.43+1.13D/S_p)]Re_max^−0.15`.
-- Jakob gas tube-bank pressure drop: `G_max=ρU_max; Δp=2f'G_max²N/ρ(μ_w/μ_b)^0.14`.
-- Zukauskas inline tube-bank heat transfer: `Nu_D=F(0.27)Re_D^0.63Pr^0.36(Pr/Pr_s)^0.25`.
-- Zukauskas staggered tube-bank heat transfer: `Nu_D=F[0.35(S_T/S_L)^0.2]Re_D^0.60Pr^0.36(Pr/Pr_s)^0.25`.
-- Isentropic critical pressure ratio: `p*/p_0=[2/(γ+1)]^{γ/(γ−1)}`; throat temperature: `T*/T_0=2/(γ+1)`.
-- Choked ideal-gas nozzle mass flow: `ṁ=A_t p_0√(γ/(RT_0))[2/(γ+1)]^{(γ+1)/[2(γ−1)]}`.
-- Isentropic nozzle area–Mach relation: `A/A*=(1/M)[(2/(γ+1))(1+(γ−1)M²/2)]^{(γ+1)/[2(γ−1)]}`.
-- Chamber evacuation at constant effective speed and negligible gas load: `S_eff=(V/t)ln(p_0/p_1)`.
-- Pump speed with finite line conductance: `1/S_eff=1/S_p+1/C`.
-- Total vacuum gas load: `Q_total=q_sA_s+Q_process+Q_leak+Q_permeation`.
-- Steady chamber pressure under constant gas load: `p=Q_total/S_eff`.
-- Rate-of-rise gas-load estimate after isolation: `Q≈V(Δp/Δt)`.
-- Constant-load chamber transient: `V(dp/dt)=Q−S_eff p; p(t)=Q/S_eff+[p(0)−Q/S_eff]e^{−S_eff t/V}`.
+- Reynolds number: $\mathrm{Re}=\frac{\rho u D}{\mu}$.
+- Darcy–Weisbach: $\Delta P=f_{D}\left(\frac{L}{D}\right)\left(\frac{\rho u^{2}}{2}\right)$.
+- Laminar circular-pipe Darcy factor: $f_{D}=\frac{64}{\mathrm{Re}}$.
+- Local fitting loss: $\Delta P_{\mathrm{local}}=K\left(\frac{\rho u^{2}}{2}\right)$.
+- Ergun equation: $\frac{\Delta P}{L}=\frac{150\mu(1-\varepsilon)^{2}u}{\varepsilon^{3}d_{p}^{2}}+\frac{1.75\rho(1-\varepsilon)u^{2}}{\varepsilon^{3}d_{p}}$.
+- Superficial velocity: $u=\frac{Q}{A_{\mathrm{column}}}$.
+- Minimum-fluidisation force balance: $\left(\frac{\Delta P}{L}\right)_{\mathrm{mf}}\approx(\rho_{p}-\rho_{f})(1-\varepsilon_{\mathrm{mf}})g$.
+- Darcy porous-media law: $u=-\left(\frac{k_{\mathrm{perm}}}{\mu}\right)\left(\frac{d P}{d x}\right)$.
+- Pump hydraulic power: $P_{h}=\rho g Q H$.
+- Vacuum throughput: $Q_{\mathrm{th}}=p S$; conductance: $C=\frac{Q_{\mathrm{th}}}{p_{1}-p_{2}}$.
+- Tube-bank maximum velocity: $U_{\mathrm{max}}=\frac{U_{\infty}S_{n}}{S_{n}-D};U_{\mathrm{max}},\ \text{diag}\ =\frac{U_{\infty}\left(\frac{S_{n}}{2}\right)}{\sqrt{\left(\frac{S_{n}}{2}\right)^{2}+S_{p}^{2}}-D}$.
+- Jakob staggered-bank friction factor: $f'_{s}=\left[0.25+\frac{0.118}{\left(\frac{S_{n}-D}{D}\right)^{1.08}}\right]\mathrm{Re}_{\mathrm{max}}^{-0.16}$.
+- Jakob inline-bank friction factor: $f'_{i}=\left[0.044+\frac{0.08\left(\frac{S_{p}}{D}\right)}{\left(\frac{S_{n}-D}{D}\right)^{0.43}+\frac{1.13D}{S_{p}}}\right]\mathrm{Re}_{\mathrm{max}}^{-0.15}$.
+- Jakob gas tube-bank pressure drop: $G_{\mathrm{max}}=\rho U_{\mathrm{max}};\Delta p=\frac{2f'G_{\mathrm{max}}^{2}N}{\rho\left(\frac{\mu_{w}}{\mu_{b}}\right)^{0.14}}$.
+- Zukauskas inline tube-bank heat transfer: $\mathrm{Nu}_{D}=F(0.27)\mathrm{Re}_{D}^{0.63}\mathrm{Pr}^{0.36}\left(\frac{\mathrm{Pr}}{\mathrm{Pr}_{s}}\right)^{0.25}$.
+- Zukauskas staggered tube-bank heat transfer: $\mathrm{Nu}_{D}=F\left[0.35\left(\frac{S_{T}}{S_{L}}\right)^{0.2}\right]\mathrm{Re}_{D}^{0.60}\mathrm{Pr}^{0.36}\left(\frac{\mathrm{Pr}}{\mathrm{Pr}_{s}}\right)^{0.25}$.
+- Isentropic critical pressure ratio: $\frac{p^{\ast}}{p_{0}}=\left[\frac{2}{\gamma+1}\right]^{\gamma/(\gamma-1)}$; throat temperature: $\frac{T^{\ast}}{T_{0}}=\frac{2}{\gamma+1}$.
+- Choked ideal-gas nozzle mass flow: $\dot{m}=A_{t}p_{0}\sqrt{\frac{\gamma}{R T_{0}}}\left[\frac{2}{\gamma+1}\right]^{(\gamma+1)/[2(\gamma-1)]}$.
+- Isentropic nozzle area–Mach relation: $\frac{A}{A^{\ast}}=\left(\frac{1}{M}\right)\left[\left(\frac{2}{\gamma+1}\right)\left(1+\frac{(\gamma-1)M^{2}}{2}\right)\right]^{(\gamma+1)/[2(\gamma-1)]}$.
+- Chamber evacuation at constant effective speed and negligible gas load: $S_{\mathrm{eff}}=\left(\frac{V}{t}\right)\ln\left(\frac{p_{0}}{p_{1}}\right)$.
+- Pump speed with finite line conductance: $\frac{1}{S_{\mathrm{eff}}}=\frac{1}{S_{p}}+\frac{1}{C}$.
+- Total vacuum gas load: $Q_{\mathrm{total}}=q_{s}A_{s}+Q_{\mathrm{process}}+Q_{\mathrm{leak}}+Q_{\mathrm{permeation}}$.
+- Steady chamber pressure under constant gas load: $p=\frac{Q_{\mathrm{total}}}{S_{\mathrm{eff}}}$.
+- Rate-of-rise gas-load estimate after isolation: $Q\approx V\left(\frac{\Delta p}{\Delta t}\right)$.
+- Constant-load chamber transient: $V\left(\frac{d p}{d t}\right)=Q-S_{\mathrm{eff}}p;p(t)=\frac{Q}{S_{\mathrm{eff}}}+\left[p(0)-\frac{Q}{S_{\mathrm{eff}}}\right]e^{-S_{\mathrm{eff}}t/V}$.
 
 ### Worked example 1 — Pressure loss in a turbulent pipe
 
-**Problem.** Water of density `1000 kg m⁻³` flows at a mean velocity of `2.0 m s⁻¹` through a `0.10 m` diameter, `20 m` long pipe. Use a Darcy friction factor of `0.030` to estimate the distributed pressure loss. Ignore fittings and elevation.
+**Problem.** Water of density $1000\,\mathrm{kg}\,\mathrm{m}^{-3}$ flows at a mean velocity of $2.0\,\mathrm{m}\,\mathrm{s}^{-1}$ through a $0.10\,\mathrm{m}$ diameter, $20\,\mathrm{m}$ long pipe. Use a Darcy friction factor of $0.030$ to estimate the distributed pressure loss. Ignore fittings and elevation.
 
 **Solution.**
 
-1. Dynamic pressure is `ρu²/2 = 1000(2.0)²/2 = 2000 Pa`.
-2. The length-to-diameter ratio is `L/D = 20/0.10 = 200`.
-3. Therefore `ΔP = 0.030(200)(2000) = 12,000 Pa = 12.0 kPa`.
+1. Dynamic pressure is $\frac{\rho u^{2}}{2}=\frac{1000(2.0)^{2}}{2}=2000\,\mathrm{Pa}$.
+2. The length-to-diameter ratio is $\frac{L}{D}=\frac{20}{0.10}=200$.
+3. Therefore $\Delta P=0.030(200)(2000)=12{,}000\,\mathrm{Pa}=12.0\,\mathrm{kPa}$.
 
 The result is a distributed loss only. A real system calculation would add fitting losses and elevation effects. The friction factor was supplied, so this example does not claim that it has been independently selected from a Moody chart.
 
 ### Worked example 2 — Pressure gradient through a packed bed
 
-**Problem.** A gas with `ρ = 1.0 kg m⁻³` and `μ = 1.0×10⁻⁵ Pa s` passes through a bed with void fraction `ε = 0.40`, effective particle diameter `d_p = 5.0 mm` and superficial velocity `u = 0.20 m s⁻¹`. Estimate the pressure gradient using the Ergun equation.
+**Problem.** A gas with $\rho=1.0\,\mathrm{kg}\,\mathrm{m}^{-3}$ and $\mu=1.0\times10^{-5}\,\mathrm{Pa}\,\mathrm{s}$ passes through a bed with void fraction $\varepsilon=0.40$, effective particle diameter $d_{p}=5.0\,\mathrm{mm}$ and superficial velocity $u=0.20\,\mathrm{m}\,\mathrm{s}^{-1}$. Estimate the pressure gradient using the Ergun equation.
 
 **Solution.**
 
 The viscous contribution is
-`150(1.0×10⁻⁵)(0.60)²(0.20)/[(0.40)³(0.005)²] = 67.5 Pa m⁻¹`.
+$\frac{150(1.0\times10^{-5})(0.60)^{2}(0.20)}{(0.40)^{3}(0.005)^{2}}=67.5\,\mathrm{Pa}\,\mathrm{m}^{-1}$.
 
 The inertial contribution is
-`1.75(1.0)(0.60)(0.20)²/[(0.40)³(0.005)] = 131.3 Pa m⁻¹`.
+$\frac{1.75(1.0)(0.60)(0.20)^{2}}{(0.40)^{3}(0.005)}=131.3\,\mathrm{Pa}\,\mathrm{m}^{-1}$.
 
-Thus `ΔP/L ≈ 198.8 Pa m⁻¹`. For a uniform bed of length `2.0 m`, the predicted bed pressure drop is approximately `397.5 Pa`. The inertial term still dominates, but the viscous contribution is not negligible. The result assumes a uniformly packed bed and the superficial-velocity convention.
+Thus $\frac{\Delta P}{L}\approx198.8\,\mathrm{Pa}\,\mathrm{m}^{-1}$. For a uniform bed of length $2.0\,\mathrm{m}$, the predicted bed pressure drop is approximately $397.5\,\mathrm{Pa}$. The inertial term still dominates, but the viscous contribution is not negligible. The result assumes a uniformly packed bed and the superficial-velocity convention.
 
 ### Solved practice
 
-1. **Select a tube-bank heat-transfer correlation. Air flows across a five-row bank of `D=25 mm` tubes at `Re_D=1.00×10⁴`, `Pr=Pr_s=0.70`; the staggered layout has `S_T/S_L=1.50`. Use `k=0.030 W m⁻¹ K⁻¹`. Compare the mean heat-transfer coefficients for inline and staggered layouts using the Zukauskas correlation.**  
-   At `Re_D=10⁴`, the `N_L≥16` inline relation gives `Nu_D=0.27Re_D^0.63Pr^0.36=78.63`; the staggered relation gives `Nu_D=0.35(1.50)^0.2Re_D^0.60Pr^0.36=83.85`. For five rows and `Re_D>1000`, `F=0.93` for both layouts, so `Nu_D=73.13` (inline) and `77.98` (staggered). Since `h=Nu_D k/D`, `h_inline=87.8 W m⁻² K⁻¹` and `h_staggered=93.6 W m⁻² K⁻¹`. This comparison is valid only within the stated correlation range and assumes uniform cross-flow without bypass/leakage; it does not determine pressure drop.
+1. **Select a tube-bank heat-transfer correlation. Air flows across a five-row bank of $D=25\,\mathrm{mm}$ tubes at $\mathrm{Re}_{D}=1.00\times10^{4}$, $\mathrm{Pr}=\mathrm{Pr}_{s}=0.70$; the staggered layout has $\frac{S_{T}}{S_{L}}=1.50$. Use $k=0.030\,\mathrm{W}\,\mathrm{m}^{-1}\,\mathrm{K}^{-1}$. Compare the mean heat-transfer coefficients for inline and staggered layouts using the Zukauskas correlation.**  
+   At $\mathrm{Re}_{D}=10^{4}$, the $N_{L}\ge16$ inline relation gives $\mathrm{Nu}_{D}=0.27\mathrm{Re}_{D}^{0.63}\mathrm{Pr}^{0.36}=78.63$; the staggered relation gives $\mathrm{Nu}_{D}=0.35(1.50)^{0.2}\mathrm{Re}_{D}^{0.60}\mathrm{Pr}^{0.36}=83.85$. For five rows and $\mathrm{Re}_{D}>1000$, $F=0.93$ for both layouts, so $\mathrm{Nu}_{D}=73.13$ (inline) and $77.98$ (staggered). Since $h=\mathrm{Nu}_{D}\frac{k}{D}$, $h_{\mathrm{inline}}=87.8\,\mathrm{W}\,\mathrm{m}^{-2}\,\mathrm{K}^{-1}$ and $h_{\mathrm{staggered}}=93.6\,\mathrm{W}\,\mathrm{m}^{-2}\,\mathrm{K}^{-1}$. This comparison is valid only within the stated correlation range and assumes uniform cross-flow without bypass/leakage; it does not determine pressure drop.
 
-2. **Choked convergent-divergent nozzle design. Air (`γ=1.40`, `R=287 J kg⁻¹ K⁻¹`) enters an adiabatic, frictionless nozzle at `p_0=500 kPa` absolute and `T_0=500 K`. The throat area is `2.00 cm²` and exit area is `4.00 cm²`. Determine the critical throat state and mass flow, then find the supersonic exit Mach number, temperature, pressure and velocity for an ideally expanded design.**  
-   The critical pressure ratio is `p*/p_0=0.5283`; the exit pressure found below is lower than `p*`, so the throat is choked. Thus `p*=264.2 kPa`, `T*=416.7 K` and `ṁ=0.1808 kg s⁻¹`. With `A_e/A*=2.00`, solve the area–Mach relation on the supersonic branch to obtain `M_e=2.197`. Then `T_e=T_0/[1+0.2M_e²]=254.4 K`, `p_e=p_0(T_e/T_0)^3.5=46.97 kPa`, and `u_e=M_e√(γRT_e)=702.5 m s⁻¹`. The ideally expanded operating pressure is `p_b=p_e`; a different back pressure creates a non-ideally-expanded jet. This is an isentropic ideal-gas design calculation; real-gas effects, boundary layers, nozzle efficiency and shock/separation losses are excluded.
+2. **Choked convergent-divergent nozzle design. Air ($\gamma=1.40$, $R=287\,\mathrm{J}\,\mathrm{kg}^{-1}\,\mathrm{K}^{-1}$) enters an adiabatic, frictionless nozzle at $p_{0}=500\,\mathrm{kPa}$ absolute and $T_{0}=500\,\mathrm{K}$. The throat area is $2.00\,\mathrm{cm}^{2}$ and exit area is $4.00\,\mathrm{cm}^{2}$. Determine the critical throat state and mass flow, then find the supersonic exit Mach number, temperature, pressure and velocity for an ideally expanded design.**  
+   The critical pressure ratio is $\frac{p^{\ast}}{p_{0}}=0.5283$; the exit pressure found below is lower than $p^{\ast}$, so the throat is choked. Thus $p^{\ast}=264.2\,\mathrm{kPa}$, $T^{\ast}=416.7\,\mathrm{K}$ and $\dot{m}=0.1808\,\mathrm{kg}\,\mathrm{s}^{-1}$. With $\frac{A_{e}}{A^{\ast}}=2.00$, solve the area–Mach relation on the supersonic branch to obtain $M_{e}=2.197$. Then $T_{e}=\frac{T_{0}}{1+0.2M_{e}^{2}}=254.4\,\mathrm{K}$, $p_{e}=p_{0}\left(\frac{T_{e}}{T_{0}}\right)^{3.5}=46.97\,\mathrm{kPa}$, and $u_{e}=M_{e}\sqrt{\gamma R T_{e}}=702.5\,\mathrm{m}\,\mathrm{s}^{-1}$. The ideally expanded operating pressure is $p_{b}=p_{e}$; a different back pressure creates a non-ideally-expanded jet. This is an isentropic ideal-gas design calculation; real-gas effects, boundary layers, nozzle efficiency and shock/separation losses are excluded.
 
-3. **Vacuum pump and line sizing.** A `2.0 m³` chamber must be evacuated from `1000 Pa` to `100 Pa` in `300 s`. Neglect gas load and assume constant speed. The connecting-line conductance is `C=0.020 m³ s⁻¹`. Find the required effective speed at the chamber and the nominal pump speed.  
-   `S_eff=(V/t)ln(p_0/p_1)=(2.0/300)ln(10)=0.01535 m³ s⁻¹`. Since `1/S_eff=1/S_p+1/C`, `S_p=S_eff C/(C−S_eff)=0.0660 m³ s⁻¹` (approximately `3.96 m³ min⁻¹`). The nominal pump speed must exceed the chamber speed because the line conductance limits throughput.
+3. **Vacuum pump and line sizing.** A $2.0\,\mathrm{m}^{3}$ chamber must be evacuated from $1000\,\mathrm{Pa}$ to $100\,\mathrm{Pa}$ in $300\,\mathrm{s}$. Neglect gas load and assume constant speed. The connecting-line conductance is $C=0.020\,\mathrm{m}^{3}\,\mathrm{s}^{-1}$. Find the required effective speed at the chamber and the nominal pump speed.  
+   $S_{\mathrm{eff}}=\left(\frac{V}{t}\right)\ln\left(\frac{p_{0}}{p_{1}}\right)=\left(\frac{2.0}{300}\right)\ln(10)=0.01535\,\mathrm{m}^{3}\,\mathrm{s}^{-1}$. Since $\frac{1}{S_{\mathrm{eff}}}=\frac{1}{S_{p}}+\frac{1}{C}$, $S_{p}=S_{\mathrm{eff}}\frac{C}{C-S_{\mathrm{eff}}}=0.0660\,\mathrm{m}^{3}\,\mathrm{s}^{-1}$ (approximately $3.96\,\mathrm{m}^{3}\,\mathrm{min}^{-1}$). The nominal pump speed must exceed the chamber speed because the line conductance limits throughput.
 
-4. **Vacuum gas-load and pump sizing. A chamber has internal surface area `A_s=5.0 m²` and a qualified outgassing rate `q_s=2.0×10⁻⁷ Pa m³ s⁻¹ m⁻²`. During the process it also receives a gas load `Q_process=4.0×10⁻⁶ Pa m³ s⁻¹`. Size the effective chamber pumping speed for `p_target=1.0×10⁻⁴ Pa`. The pump is connected through a line with conductance `C=0.20 m³ s⁻¹`; find the nominal pump speed. State one suitable high-vacuum pump arrangement and one limitation that must be checked.**  
-   The wall load is `Q_wall=q_sA_s=(2.0×10⁻⁷)(5.0)=1.0×10⁻⁶ Pa m³ s⁻¹`. Thus `Q_total=Q_wall+Q_process=5.0×10⁻⁶ Pa m³ s⁻¹`. At steady state, `S_eff=Q_total/p_target=0.050 m³ s⁻¹`. With finite line conductance, `S_p=S_eff C/(C−S_eff)=(0.050×0.20)/(0.20−0.050)=0.0667 m³ s⁻¹` (approximately `240 m³ h⁻¹`). A diffusion or turbomolecular high-vacuum pump with a correctly sized backing pump is a possible arrangement; check throughput/forepressure limits, and for a diffusion pump control oil backstreaming. The supplied outgassing rate is a design datum, not a universal value; actual gas load changes with surface preparation, temperature and time.
+4. **Vacuum gas-load and pump sizing. A chamber has internal surface area $A_{s}=5.0\,\mathrm{m}^{2}$ and a qualified outgassing rate $q_{s}=2.0\times10^{-7}\,\mathrm{Pa}\,\mathrm{m}^{3}\,\mathrm{s}^{-1}\,\mathrm{m}^{-2}$. During the process it also receives a gas load $Q_{\mathrm{process}}=4.0\times10^{-6}\,\mathrm{Pa}\,\mathrm{m}^{3}\,\mathrm{s}^{-1}$. Size the effective chamber pumping speed for $p_{\mathrm{target}}=1.0\times10^{-4}\,\mathrm{Pa}$. The pump is connected through a line with conductance $C=0.20\,\mathrm{m}^{3}\,\mathrm{s}^{-1}$; find the nominal pump speed. State one suitable high-vacuum pump arrangement and one limitation that must be checked.**  
+   The wall load is $Q_{\mathrm{wall}}=q_{s}A_{s}=(2.0\times10^{-7})(5.0)=1.0\times10^{-6}\,\mathrm{Pa}\,\mathrm{m}^{3}\,\mathrm{s}^{-1}$. Thus $Q_{\mathrm{total}}=Q_{\mathrm{wall}}+Q_{\mathrm{process}}=5.0\times10^{-6}\,\mathrm{Pa}\,\mathrm{m}^{3}\,\mathrm{s}^{-1}$. At steady state, $S_{\mathrm{eff}}=\frac{Q_{\mathrm{total}}}{p_{\mathrm{target}}}=0.050\,\mathrm{m}^{3}\,\mathrm{s}^{-1}$. With finite line conductance, $S_{p}=S_{\mathrm{eff}}\frac{C}{C-S_{\mathrm{eff}}}=\frac{0.050\times0.20}{0.20-0.050}=0.0667\,\mathrm{m}^{3}\,\mathrm{s}^{-1}$ (approximately $240\,\mathrm{m}^{3}\,\mathrm{h}^{-1}$). A diffusion or turbomolecular high-vacuum pump with a correctly sized backing pump is a possible arrangement; check throughput/forepressure limits, and for a diffusion pump control oil backstreaming. The supplied outgassing rate is a design datum, not a universal value; actual gas load changes with surface preparation, temperature and time.
 
-5. **Tube-bank pressure-drop correlation. Air at 1 atm and 300 K flows across a five-row bank of `D=25 mm` tubes at an approach velocity `U_∞=3.0 m s⁻¹`. The transverse and longitudinal pitches are `S_n=S_p=50 mm`. Use `ρ=1.177 kg m⁻³`, `μ=1.846×10⁻⁵ Pa s`, and `μ_w/μ_b=1.00`. For the staggered bank, verify which gap controls the maximum velocity. Calculate `Re_max`, the Jakob friction factor and pressure drop for both inline and staggered arrangements.**  
-   The transverse gap is `S_n−D=25.0 mm`. For the staggered layout, the diagonal gap is `√[(S_n/2)²+S_p²]−D=30.9 mm`, so the transverse gap is smaller and controls both layouts. Thus `U_max=U_∞S_n/(S_n−D)=3.0(0.050/0.025)=6.00 m s⁻¹`. The Reynolds number is `Re_max=ρU_maxD/μ=(1.177)(6.00)(0.025)/(1.846×10⁻⁵)=9.56×10³`; `G_max=ρU_max=7.062 kg m⁻² s⁻¹`. For the inline bank, `f'_i=[0.044+0.08(2.0)/(1.0^0.43+1.13/2.0)]Re_max^−0.15=0.03698`, giving `Δp_i=2f'_iG_max²(5)/ρ=15.7 Pa`. For the staggered bank, `f'_s=[0.25+0.118/1.0^1.08]Re_max^−0.16=0.08491`, giving `Δp_s=2f'_sG_max²(5)/ρ=36.0 Pa`. The viscosity correction is unity by the supplied assumption. These are empirical estimates; the cited correlation carries approximately ±25% scatter and does not include header, bypass, leakage or entrance/exit losses. The bank friction factor is not a pipe Darcy/Fanning factor.
+5. **Tube-bank pressure-drop correlation. Air at 1 atm and 300 K flows across a five-row bank of $D=25\,\mathrm{mm}$ tubes at an approach velocity $U_{\infty}=3.0\,\mathrm{m}\,\mathrm{s}^{-1}$. The transverse and longitudinal pitches are $S_{n}=S_{p}=50\,\mathrm{mm}$. Use $\rho=1.177\,\mathrm{kg}\,\mathrm{m}^{-3}$, $\mu=1.846\times10^{-5}\,\mathrm{Pa}\,\mathrm{s}$, and $\frac{\mu_{w}}{\mu_{b}}=1.00$. For the staggered bank, verify which gap controls the maximum velocity. Calculate $\mathrm{Re}_{\mathrm{max}}$, the Jakob friction factor and pressure drop for both inline and staggered arrangements.**  
+   The transverse gap is $S_{n}-D=25.0\,\mathrm{mm}$. For the staggered layout, the diagonal gap is $\sqrt{\left(\frac{S_{n}}{2}\right)^{2}+S_{p}^{2}}-D=30.9\,\mathrm{mm}$, so the transverse gap is smaller and controls both layouts. Thus $U_{\mathrm{max}}=\frac{U_{\infty}S_{n}}{S_{n}-D}=3.0\left(\frac{0.050}{0.025}\right)=6.00\,\mathrm{m}\,\mathrm{s}^{-1}$. The Reynolds number is $\mathrm{Re}_{\mathrm{max}}=\frac{\rho U_{\mathrm{max}}D}{\mu}=\frac{(1.177)(6.00)(0.025)}{1.846\times10^{-5}}=9.56\times10^{3}$; $G_{\mathrm{max}}=\rho U_{\mathrm{max}}=7.062\,\mathrm{kg}\,\mathrm{m}^{-2}\,\mathrm{s}^{-1}$. For the inline bank, $f'_{i}=\left[0.044+\frac{0.08(2.0)}{1.0^{0.43}+\frac{1.13}{2.0}}\right]\mathrm{Re}_{\mathrm{max}}^{-0.15}=0.03698$, giving $\Delta p_{i}=\frac{2f'_{i}G_{\mathrm{max}}^{2}(5)}{\rho}=15.7\,\mathrm{Pa}$. For the staggered bank, $f'_{s}=\left[0.25+\frac{0.118}{1.0^{1.08}}\right]\mathrm{Re}_{\mathrm{max}}^{-0.16}=0.08491$, giving $\Delta p_{s}=\frac{2f'_{s}G_{\mathrm{max}}^{2}(5)}{\rho}=36.0\,\mathrm{Pa}$. The viscosity correction is unity by the supplied assumption. These are empirical estimates; the cited correlation carries approximately ±25% scatter and does not include header, bypass, leakage or entrance/exit losses. The bank friction factor is not a pipe Darcy/Fanning factor.
 
-6. **A bed has `ρ_p=2500 kg m⁻³`, `ρ_f=1.2 kg m⁻³` and `ε_mf=0.45`. Estimate the minimum-fluidisation pressure gradient.**  
-   `(ΔP/L)_mf≈(2500−1.2)(1−0.45)(9.81)=1.35×10⁴ Pa m⁻¹`. The estimate assumes a uniform bed and neglects wall/support effects.
+6. **A bed has $\rho_{p}=2500\,\mathrm{kg}\,\mathrm{m}^{-3}$, $\rho_{f}=1.2\,\mathrm{kg}\,\mathrm{m}^{-3}$ and $\varepsilon_{\mathrm{mf}}=0.45$. Estimate the minimum-fluidisation pressure gradient.**  
+   $\left(\frac{\Delta P}{L}\right)_{\mathrm{mf}}\approx(2500-1.2)(1-0.45)(9.81)=1.35\times10^{4}\,\mathrm{Pa}\,\mathrm{m}^{-1}$. The estimate assumes a uniform bed and neglects wall/support effects.
 
 ### Checkpoint
 
@@ -245,21 +249,21 @@ A process flowsheet links the operations. For each stage, identify the feed, pro
 ### 3.2 Combustion and theoretical oxygen
 
 Fuel combustion supplies heat and may also create a reducing atmosphere. For complete carbon combustion:
-`C + O₂ → CO₂`.
+$\mathrm{C}+\mathrm{O}_{2}\to\mathrm{CO}_{2}$.
 For incomplete combustion:
-`2C + O₂ → 2CO`.
+$2\mathrm{C}+\mathrm{O}_{2}\to2\mathrm{CO}$.
 Carbon monoxide can act as a reducing gas in a furnace. The oxygen requirement follows from reaction stoichiometry. Actual furnaces often use excess air to promote combustion, but excess air also heats additional nitrogen and residual oxygen, increasing flue-gas volume and potentially reducing thermal efficiency.
 
-For a fuel containing several combustible species, calculate the oxygen requirement for each reaction and sum the contributions. Convert air to oxygen using the stated dry-air composition assumption; a common first approximation is 21 mol% oxygen. Distinguish theoretical oxygen from actual supplied oxygen. If the excess-air ratio is `λ`, then actual air is `λ` times the stoichiometric air, where `λ>1` indicates excess air.
+For a fuel containing several combustible species, calculate the oxygen requirement for each reaction and sum the contributions. Convert air to oxygen using the stated dry-air composition assumption; a common first approximation is 21 mol% oxygen. Distinguish theoretical oxygen from actual supplied oxygen. If the excess-air ratio is $\lambda$, then actual air is $\lambda$ times the stoichiometric air, where $\lambda>1$ indicates excess air.
 
 ### 3.3 Roasting and calcination: control the reaction atmosphere
 
 Sulfide roasting commonly uses oxygen to convert sulfide minerals into oxides while producing sulfur dioxide. For zinc sulfide:
-`ZnS + 3/2 O₂ → ZnO + SO₂`.
+$\mathrm{ZnS}+\frac{3}{2}\mathrm{O}_{2}\to\mathrm{ZnO}+\mathrm{SO}_{2}$.
 The equation shows one mole of ZnS produces one mole each of ZnO and SO₂. Sulfur dioxide is an important emissions and process-gas stream; in industrial practice it may be captured and converted to sulfuric acid rather than released.
 
 Calcination can decompose carbonates. For limestone:
-`CaCO₃ → CaO + CO₂`.
+$\mathrm{CaCO}_{3}\to\mathrm{CaO}+\mathrm{CO}_{2}$.
 The reaction consumes heat and releases carbon dioxide. The calcined lime can serve as a flux in a later smelting stage. The temperature and gas partial pressure affect equilibrium and reaction rate. A balanced equation does not by itself establish the required residence time or furnace temperature.
 
 ### 3.4 Smelting, slag and reduction
@@ -270,56 +274,56 @@ Reduction removes oxygen from a metal oxide. Carbon and carbon monoxide are comm
 
 ### Formula sheet
 
-- Carbon complete combustion: `C+O₂→CO₂`.
-- Carbon incomplete combustion: `2C+O₂→2CO`.
+- Carbon complete combustion: $\mathrm{C}+\mathrm{O}_{2}\to\mathrm{CO}_{2}$.
+- Carbon incomplete combustion: $2\mathrm{C}+\mathrm{O}_{2}\to2\mathrm{CO}$.
 - Stoichiometric oxygen: sum the oxygen coefficients from balanced reactions on a consistent molar basis.
-- Excess-air ratio: `λ = actual air / stoichiometric air`.
-- Zinc sulfide roasting: `ZnS + 3/2 O₂ → ZnO + SO₂`.
-- Limestone calcination: `CaCO₃ → CaO + CO₂`.
-- Theoretical product mass: `m_product = m_feed × purity × (ν_product M_product)/(ν_feed M_feed)`.
+- Excess-air ratio: $\lambda=\frac{\text{actual air}}{\text{stoichiometric air}}$.
+- Zinc sulfide roasting: $\mathrm{ZnS}+\frac{3}{2}\mathrm{O}_{2}\to\mathrm{ZnO}+\mathrm{SO}_{2}$.
+- Limestone calcination: $\mathrm{CaCO}_{3}\to\mathrm{CaO}+\mathrm{CO}_{2}$.
+- Theoretical product mass: $m_{\mathrm{product}}=m_{\mathrm{feed}}\times\ \text{purity}\ \times\frac{\nu_{\mathrm{product}}M_{\mathrm{product}}}{\nu_{\mathrm{feed}}M_{\mathrm{feed}}}$.
 
 ### Worked example 1 — Zinc sulfide roasting material balance
 
-**Problem.** A feed contains `1000 kg` of material at `90 wt%` ZnS. Assume complete roasting by `ZnS + 3/2 O₂ → ZnO + SO₂`. Estimate the theoretical ZnO produced and oxygen consumed. Use molar masses `M_ZnS=97.44 kg kmol⁻¹`, `M_ZnO=81.38 kg kmol⁻¹` and `M_O₂=32.00 kg kmol⁻¹`.
+**Problem.** A feed contains $1000\,\mathrm{kg}$ of material at $90\,\mathrm{wt\%}$ ZnS. Assume complete roasting by $\mathrm{ZnS}+\frac{3}{2}\mathrm{O}_{2}\to\mathrm{ZnO}+\mathrm{SO}_{2}$. Estimate the theoretical ZnO produced and oxygen consumed. Use molar masses $M_{\mathrm{ZnS}}=97.44\,\mathrm{kg}\,\mathrm{kmol}^{-1}$, $M_{\mathrm{ZnO}}=81.38\,\mathrm{kg}\,\mathrm{kmol}^{-1}$ and $M_{\mathrm{O_{2}}}=32.00\,\mathrm{kg}\,\mathrm{kmol}^{-1}$.
 
 **Solution.**
 
-1. Pure ZnS in the feed is `1000×0.90=900 kg`.
-2. ZnS amount is `900/97.44=9.236 kmol`.
-3. The reaction gives one mole ZnO per mole ZnS, so ZnO is `9.236×81.38=751.7 kg`.
-4. Oxygen requirement is `1.5×9.236=13.854 kmol`, or `13.854×32.00=443.3 kg O₂`.
+1. Pure ZnS in the feed is $1000\times0.90=900\,\mathrm{kg}$.
+2. ZnS amount is $\frac{900}{97.44}=9.236\,\mathrm{kmol}$.
+3. The reaction gives one mole ZnO per mole ZnS, so ZnO is $9.236\times81.38=751.7\,\mathrm{kg}$.
+4. Oxygen requirement is $1.5\times9.236=13.854\,\mathrm{kmol}$, or $13.854\times32.00=443.3\,\mathrm{kg}\,\mathrm{O}_{2}$.
 
 These are theoretical values for complete conversion. They exclude excess air, incomplete reaction, dust loss and downstream yield.
 
 ### Worked example 2 — Theoretical air for carbon combustion
 
-**Problem.** A furnace burns `100 kg` of pure carbon completely to CO₂. Estimate the stoichiometric oxygen and dry air required. Use `M_C=12 kg kmol⁻¹` and assume dry air contains `21 mol%` O₂.
+**Problem.** A furnace burns $100\,\mathrm{kg}$ of pure carbon completely to CO₂. Estimate the stoichiometric oxygen and dry air required. Use $M_{C}=12\,\mathrm{kg}\,\mathrm{kmol}^{-1}$ and assume dry air contains $21\,\mathrm{mol\%}$ O₂.
 
 **Solution.**
 
-1. Carbon amount is `100/12=8.333 kmol`.
-2. The reaction requires one mole O₂ per mole C, so oxygen required is `8.333 kmol`, or `266.7 kg O₂`.
-3. Dry air amount is `8.333/0.21=39.68 kmol air`.
-4. Using an average dry-air molar mass of approximately `28.97 kg kmol⁻¹`, air mass is `39.68×28.97≈1150 kg`.
+1. Carbon amount is $\frac{100}{12}=8.333\,\mathrm{kmol}$.
+2. The reaction requires one mole O₂ per mole C, so oxygen required is $8.333\,\mathrm{kmol}$, or $266.7\,\mathrm{kg}\,\mathrm{O}_{2}$.
+3. Dry air amount is $\frac{8.333}{0.21}=39.68\,\mathrm{kmol}\ \text{air}$.
+4. Using an average dry-air molar mass of approximately $28.97\,\mathrm{kg}\,\mathrm{kmol}^{-1}$, air mass is $39.68\times28.97\approx1150\,\mathrm{kg}$.
 
 This is stoichiometric air, not a practical furnace setpoint. Real operation generally requires an excess-air or controlled-atmosphere specification.
 
 ### Solved practice
 
 1. **Balance the calcination reaction for magnesium carbonate.**  
-   `MgCO₃ → MgO + CO₂` is already balanced 1:1:1.
+   $\mathrm{MgCO}_{3}\to\mathrm{MgO}+\mathrm{CO}_{2}$ is already balanced 1:1:1.
 
 2. **How many kmol O₂ are needed to burn 2.0 kmol C completely to CO₂?**  
-   The ratio is 1:1, so `2.0 kmol O₂`.
+   The ratio is 1:1, so $2.0\,\mathrm{kmol}\,\mathrm{O}_{2}$.
 
 3. **For 10 kmol C, calculate stoichiometric dry air at 21 mol% O₂.**  
-   `n_air=10/0.21=47.62 kmol`.
+   $n_{\mathrm{air}}=\frac{10}{0.21}=47.62\,\mathrm{kmol}$.
 
 4. **A feed has 500 kg of ZnS at 80 wt% purity. Find pure ZnS mass.**  
-   `500×0.80=400 kg ZnS`.
+   $500\times0.80=400\,\mathrm{kg}\,\mathrm{ZnS}$.
 
 5. **Name the main gas product of ZnS oxidative roasting and one responsible process concern.**  
-   `SO₂`; it requires effective capture and treatment because of its environmental and health impacts.
+   $\mathrm{SO}_{2}$; it requires effective capture and treatment because of its environmental and health impacts.
 
 6. **Why is a balanced reduction reaction insufficient to guarantee high metal recovery?**  
    Equilibrium, kinetics, gas/solid contact, slag chemistry, mass transfer, residence time and physical separation all affect actual conversion and recovery.
@@ -337,94 +341,94 @@ Compare roasting and calcination using one sulfide and one carbonate example. Th
 ### 3.1 A diffraction peak is a geometric constraint
 
 In a crystalline solid, regularly spaced lattice planes scatter X-rays. Constructive interference occurs when the path difference between rays scattered by adjacent planes equals an integer number of wavelengths. For first-order diffraction:
-`λ = 2d sinθ`,
-where `λ` is the X-ray wavelength, `d` is interplanar spacing and `θ` is the Bragg angle. A powder diffractometer usually reports the detector angle `2θ`, so calculations must use half the displayed angle.
+$\lambda=2d\sin\theta$,
+where $\lambda$ is the X-ray wavelength, $d$ is interplanar spacing and $\theta$ is the Bragg angle. A powder diffractometer usually reports the detector angle $2\theta$, so calculations must use half the displayed angle.
 
-Each peak therefore constrains a plane spacing. A pattern contains a set of peaks, and indexing assigns Miller indices `(hkl)` to them. A single peak rarely identifies a structure uniquely. Reliable identification uses several peaks, their relative positions and intensities, expected systematic absences, reference patterns and the possibility of overlapping phases.
+Each peak therefore constrains a plane spacing. A pattern contains a set of peaks, and indexing assigns Miller indices $(h k l)$ to them. A single peak rarely identifies a structure uniquely. Reliable identification uses several peaks, their relative positions and intensities, expected systematic absences, reference patterns and the possibility of overlapping phases.
 
 ### 3.2 Cubic lattice geometry and systematic absences
 
-For a cubic crystal with lattice parameter `a`, the spacing of the `(hkl)` planes is
-`d_{hkl}=a/√(h²+k²+l²)`.
-Combining this with Bragg's law gives a relationship between measured peak position and the lattice parameter. For a cubic powder pattern, the sequence of `1/d²` values is proportional to `h²+k²+l²`. This helps identify candidate indexing sequences.
+For a cubic crystal with lattice parameter $a$, the spacing of the $(h k l)$ planes is
+$d_{h k l}=\frac{a}{\sqrt{h^{2}+k^{2}+l^{2}}}$.
+Combining this with Bragg's law gives a relationship between measured peak position and the lattice parameter. For a cubic powder pattern, the sequence of $\frac{1}{d^{2}}$ values is proportional to $h^{2}+k^{2}+l^{2}$. This helps identify candidate indexing sequences.
 
-Do not apply the cubic spacing equation to non-cubic crystals. For a tetragonal lattice, `1/d²=(h²+k²)/a²+l²/c²`; for a hexagonal lattice, `1/d²=4(h²+hk+k²)/(3a²)+l²/c²`. These relations assume the stated crystal systems and their conventional lattice parameters. Establish the likely symmetry before indexing, test several reflections and check whether one consistent set of lattice parameters explains the pattern. Lower-symmetry systems require the full unit-cell metric.
+Do not apply the cubic spacing equation to non-cubic crystals. For a tetragonal lattice, $\frac{1}{d^{2}}=\frac{h^{2}+k^{2}}{a^{2}}+\frac{l^{2}}{c^{2}}$; for a hexagonal lattice, $\frac{1}{d^{2}}=\frac{4(h^{2}+h k+k^{2})}{3a^{2}}+\frac{l^{2}}{c^{2}}$. These relations assume the stated crystal systems and their conventional lattice parameters. Establish the likely symmetry before indexing, test several reflections and check whether one consistent set of lattice parameters explains the pattern. Lower-symmetry systems require the full unit-cell metric.
 
-The lattice type controls which reflections are allowed. For a body-centred cubic (BCC) lattice, reflections are allowed when `h+k+l` is even. For a face-centred cubic (FCC) lattice, allowed reflections have indices that are all odd or all even. These are systematic absences caused by the lattice structure factor. They are not random weak peaks. Real patterns can still contain extra peaks from another phase, impurities, texture, multiple diffraction or instrument artefacts.
+The lattice type controls which reflections are allowed. For a body-centred cubic (BCC) lattice, reflections are allowed when $h+k+l$ is even. For a face-centred cubic (FCC) lattice, allowed reflections have indices that are all odd or all even. These are systematic absences caused by the lattice structure factor. They are not random weak peaks. Real patterns can still contain extra peaks from another phase, impurities, texture, multiple diffraction or instrument artefacts.
 
 ### 3.3 Structure factor and intensity
 
 Peak position primarily provides lattice-spacing information; peak intensity contains additional structural information. The structure factor is the complex sum of scattering amplitudes from atoms in the unit cell:
-`F_{hkl}=Σ_j f_j exp[2πi(hx_j+ky_j+lz_j)]`,
-where `f_j` is the atomic scattering factor and `(x_j,y_j,z_j)` is the fractional coordinate of atom `j`. The measured intensity is proportional to `|F_{hkl}|²` multiplied by geometric, multiplicity, Lorentz-polarisation, absorption and other factors.
+$F_{h k l}=\sum_{j}f_{j}\exp[2\pi i(h x_{j}+k y_{j}+l z_{j})]$,
+where $f_{j}$ is the atomic scattering factor and $(x_{j},y_{j},z_{j})$ is the fractional coordinate of atom $j$. The measured intensity is proportional to $\vert F_{h k l}\vert ^{2}$ multiplied by geometric, multiplicity, Lorentz-polarisation, absorption and other factors.
 
 A reflection can be systematically absent when the structure-factor sum cancels. Relative intensities also depend on atomic species, thermal motion, preferred orientation, absorption and specimen preparation. Do not infer phase abundance directly from raw peak height without a suitable quantitative method and corrections.
 
 ### 3.4 Indexing workflow and common errors
 
-A defensible introductory indexing workflow is: calibrate or verify the instrument; identify candidate peaks; convert `2θ` to `θ`; calculate `d` using Bragg's law; test candidate `(hkl)` sequences; estimate `a` from several reflections; check systematic absences; and compare all strong peaks against a reference pattern. Report the radiation wavelength and whether a correction for instrumental zero shift or specimen displacement was applied.
+A defensible introductory indexing workflow is: calibrate or verify the instrument; identify candidate peaks; convert $2\theta$ to $\theta$; calculate $d$ using Bragg's law; test candidate $(h k l)$ sequences; estimate $a$ from several reflections; check systematic absences; and compare all strong peaks against a reference pattern. Report the radiation wavelength and whether a correction for instrumental zero shift or specimen displacement was applied.
 
 Peak overlap, Kα doublets, residual stress, crystallite-size broadening and microstrain can complicate the pattern. A broad peak is not automatically evidence of a small particle: coherent diffraction-domain size, microstrain and instrumental broadening all contribute. Use multiple peaks and an appropriate model before drawing a microstructural conclusion.
 
 ### Formula sheet
 
-- Bragg law: `nλ=2d sinθ` (usually use `n=1`).
-- Cubic spacing: `d_{hkl}=a/√(h²+k²+l²)`.
-- Cubic lattice parameter: `a=d_{hkl}√(h²+k²+l²)`.
-- Tetragonal spacing: `1/d²=(h²+k²)/a²+l²/c²`.
-- Hexagonal spacing: `1/d²=4(h²+hk+k²)/(3a²)+l²/c²`.
-- BCC reflection condition: `h+k+l` even.
-- FCC reflection condition: `h,k,l` all odd or all even.
-- Structure factor: `F_{hkl}=Σ_j f_j exp[2πi(hx_j+ky_j+lz_j)]`; intensity contains `|F_{hkl}|²`.
+- Bragg law: $n\lambda=2d\sin\theta$ (usually use $n=1$).
+- Cubic spacing: $d_{h k l}=\frac{a}{\sqrt{h^{2}+k^{2}+l^{2}}}$.
+- Cubic lattice parameter: $a=d_{h k l}\sqrt{h^{2}+k^{2}+l^{2}}$.
+- Tetragonal spacing: $\frac{1}{d^{2}}=\frac{h^{2}+k^{2}}{a^{2}}+\frac{l^{2}}{c^{2}}$.
+- Hexagonal spacing: $\frac{1}{d^{2}}=\frac{4(h^{2}+h k+k^{2})}{3a^{2}}+\frac{l^{2}}{c^{2}}$.
+- BCC reflection condition: $h+k+l$ even.
+- FCC reflection condition: $h,k,l$ all odd or all even.
+- Structure factor: $F_{h k l}=\sum_{j}f_{j}\exp[2\pi i(h x_{j}+k y_{j}+l z_{j})]$; intensity contains $\vert F_{h k l}\vert ^{2}$.
 
 ### Worked example 1 — Lattice parameter of a BCC metal
 
-**Problem.** A powder pattern collected using Cu Kα radiation (`λ=1.5406 Å`) has a peak at `2θ=44.70°`. Treat it as the BCC (110) reflection. Estimate the lattice parameter.
+**Problem.** A powder pattern collected using Cu Kα radiation ($\lambda=1.5406\,\text{Å}$) has a peak at $2\theta=44.70^{\circ}$. Treat it as the BCC (110) reflection. Estimate the lattice parameter.
 
 **Solution.**
 
-1. Bragg angle is `θ=44.70°/2=22.35°`.
-2. For first order, `d=λ/(2 sinθ)=1.5406/[2 sin(22.35°)]≈2.026 Å`.
-3. For (110), `h²+k²+l²=1+1+0=2`.
-4. Therefore `a=d√2≈2.026×1.4142=2.865 Å`.
+1. Bragg angle is $\theta=\frac{44.70^{\circ}}{2}=22.35^{\circ}$.
+2. For first order, $d=\frac{\lambda}{2\sin\theta}=\frac{1.5406}{2\sin(22.35^{\circ})}\approx2.026\,\text{Å}$.
+3. For (110), $h^{2}+k^{2}+l^{2}=1+1+0=2$.
+4. Therefore $a=d\sqrt{2}\approx2.026\times1.4142=2.865\,\text{Å}$.
 
-The result is consistent with a BCC lattice parameter near `2.87 Å`. A real indexing result should use several peaks rather than one assumed assignment.
+The result is consistent with a BCC lattice parameter near $2.87\,\text{Å}$. A real indexing result should use several peaks rather than one assumed assignment.
 
 ### Worked example 2 — Interplanar spacing from a measured angle
 
-**Problem.** A first-order diffraction peak occurs at `2θ=30.00°` using radiation of wavelength `1.5406 Å`. Calculate the interplanar spacing.
+**Problem.** A first-order diffraction peak occurs at $2\theta=30.00^{\circ}$ using radiation of wavelength $1.5406\,\text{Å}$. Calculate the interplanar spacing.
 
 **Solution.**
 
-`θ=15.00°`.
+$\theta=15.00^{\circ}$.
 
-`d=λ/(2 sinθ)=1.5406/[2 sin(15.00°)]≈2.976 Å`.
+$d=\frac{\lambda}{2\sin\theta}=\frac{1.5406}{2\sin(15.00^{\circ})}\approx2.976\,\text{Å}$.
 
-The detector angle is not substituted directly into the sine. Using `2θ` instead of `θ` would produce an incorrect spacing.
+The detector angle is not substituted directly into the sine. Using $2\theta$ instead of $\theta$ would produce an incorrect spacing.
 
 ### Solved practice
 
-1. **A peak is reported at `2θ=60°`. What Bragg angle is used in the first-order equation?**  
-   `θ=30°`.
+1. **A peak is reported at $2\theta=60^{\circ}$. What Bragg angle is used in the first-order equation?**  
+   $\theta=30^{\circ}$.
 
-2. **For cubic (200), write `d` in terms of `a`.**  
-   `d_{200}=a/√4=a/2`.
+2. **For cubic (200), write $d$ in terms of $a$.**  
+   $d_{200}=\frac{a}{\sqrt{4}}=\frac{a}{2}$.
 
 3. **Is the BCC (111) reflection allowed?**  
-   `1+1+1=3`, which is odd; it is systematically absent for an ideal BCC lattice.
+   $1+1+1=3$, which is odd; it is systematically absent for an ideal BCC lattice.
 
 4. **Is the FCC (220) reflection allowed?**  
    All indices are even, so it is allowed.
 
-5. **A cubic reflection has `d=1.50 Å` and indices (200). Find `a`.**  
-   `a=d√4=1.50×2=3.00 Å`.
+5. **A cubic reflection has $d=1.50\,\text{Å}$ and indices (200). Find $a$.**  
+   $a=d\sqrt{4}=1.50\times2=3.00\,\text{Å}$.
 
 6. **Why should several peaks be used to estimate a lattice parameter?**  
    Multiple reflections reveal indexing mistakes and reduce sensitivity to peak-position uncertainty, specimen displacement and zero shift.
 
 ### Checkpoint
 
-Given a powder pattern with several measured `2θ` values, outline a reproducible indexing sequence for testing BCC and FCC candidates. Explain how systematic absences and a multi-peak lattice-parameter consistency check distinguish a plausible assignment from a coincidental match.
+Given a powder pattern with several measured $2\theta$ values, outline a reproducible indexing sequence for testing BCC and FCC candidates. Explain how systematic absences and a multi-peak lattice-parameter consistency check distinguish a plausible assignment from a coincidental match.
 
 ---
 
@@ -436,79 +440,79 @@ Given a powder pattern with several measured `2θ` values, outline a reproducibl
 
 Spectroscopy studies how matter interacts with electromagnetic radiation. A molecule can absorb radiation when the photon energy matches an allowed transition between molecular energy states. Infrared (IR) absorption commonly excites vibrational modes; ultraviolet-visible (UV–Vis) absorption commonly involves electronic transitions. The instrument records a response as a function of wavelength or wavenumber, and the pattern can reveal chemical bonds, chromophores or concentration.
 
-Photon energy is `E=hν=hc/λ`. Wavenumber is `ṽ=1/λ`, commonly expressed in `cm⁻¹` for IR spectroscopy. Shorter wavelength corresponds to higher photon energy. Keep wavelength and wavenumber units explicit; converting metres to centimetres incorrectly creates powers-of-ten errors.
+Photon energy is $E=h\nu=\frac{h c}{\lambda}$. Wavenumber is $\tilde{v}=\frac{1}{\lambda}$, commonly expressed in $\mathrm{cm}^{-1}$ for IR spectroscopy. Shorter wavelength corresponds to higher photon energy. Keep wavelength and wavenumber units explicit; converting metres to centimetres incorrectly creates powers-of-ten errors.
 
 ### 3.2 Infrared absorption and molecular vibrations
 
 A molecular vibration is IR-active when it produces a change in dipole moment. The vibrational frequency depends approximately on the bond's force constant and the reduced mass of the vibrating atoms. A simplified diatomic oscillator model gives
-`ν=(1/2π)√(k/μ_r)`,
-where `k` is the effective force constant and `μ_r` is reduced mass. Stronger bonds generally vibrate at higher frequency; heavier atoms generally lower the frequency for a comparable bond.
+$\nu=\left(\frac{1}{2\pi}\right)\sqrt{\frac{k}{\mu_{r}}}$,
+where $k$ is the effective force constant and $\mu_{r}$ is reduced mass. Stronger bonds generally vibrate at higher frequency; heavier atoms generally lower the frequency for a comparable bond.
 
 An IR spectrum is often plotted as absorbance or transmittance versus wavenumber. Functional-group regions provide useful clues, while the fingerprint region contains many coupled vibrations that can help distinguish compounds. A peak should not be assigned from one number alone: compare the full pattern, sample state, reference spectrum and possible overlap. FTIR instruments use an interferometer and Fourier transformation to recover the spectrum; the transformation is a measurement-processing step, not a different molecular selection rule.
 
-For an ideal harmonic vibrational oscillator, the principal IR transition obeys `Δv=±1`. Real molecular potentials are anharmonic, so weak overtones and combination bands can also appear. A normal mode is IR-active only when vibration changes the molecular dipole moment; mathematically, the dipole moment derivative along the normal coordinate must be non-zero. Symmetry can therefore make some modes weak or inactive. Do not interpret every absent band as proof that a bond or functional group is absent: concentration, sample geometry, overlap and selection rules also affect intensity.
+For an ideal harmonic vibrational oscillator, the principal IR transition obeys $\Delta v=\pm1$. Real molecular potentials are anharmonic, so weak overtones and combination bands can also appear. A normal mode is IR-active only when vibration changes the molecular dipole moment; mathematically, the dipole moment derivative along the normal coordinate must be non-zero. Symmetry can therefore make some modes weak or inactive. Do not interpret every absent band as proof that a bond or functional group is absent: concentration, sample geometry, overlap and selection rules also affect intensity.
 
 ### 3.3 UV–Visible absorption and Beer–Lambert law
 
 UV–Vis absorption is useful for species with electronic transitions in the measured spectral range. For a dilute absorbing solution under suitable conditions, the Beer–Lambert law is
-`A=εbc`,
-where `A` is absorbance, `ε` is molar absorptivity, `b` is optical path length and `c` is concentration. Absorbance is dimensionless; if `ε` is in `L mol⁻¹ cm⁻¹` and `b` is in cm, concentration is in `mol L⁻¹`.
+$A=\varepsilon b c$,
+where $A$ is absorbance, $\varepsilon$ is molar absorptivity, $b$ is optical path length and $c$ is concentration. Absorbance is dimensionless; if $\varepsilon$ is in $\mathrm{L}\,\mathrm{mol}^{-1}\,\mathrm{cm}^{-1}$ and $b$ is in cm, concentration is in $\mathrm{mol}\,\mathrm{L}^{-1}$.
 
 The law assumes a suitable monochromatic beam, a stable chemical species, a clear sample and a concentration range where the response is linear. Stray light, scattering, chemical equilibria, high concentration and dirty cuvettes can cause departures. Quantitative work should use a blank and a calibration curve over the relevant range. If a sample lies outside the calibrated range, dilute it and account for the dilution factor.
 
-Electronic transitions also obey selection rules. For an electric-dipole transition, spin is normally conserved (`ΔS=0`); transitions that change total spin are spin-forbidden and are often weak. In centrosymmetric complexes, the Laporte rule allows transitions that change parity (`g↔u`) and forbids `g↔g` or `u↔u` electric-dipole transitions. Many transition-metal `d–d` bands are therefore weak, although vibronic coupling, distortion and loss of inversion symmetry can relax the rule. These rules guide interpretation; they do not replace comparison with the full spectrum and chemical environment.
+Electronic transitions also obey selection rules. For an electric-dipole transition, spin is normally conserved ($\Delta S=0$); transitions that change total spin are spin-forbidden and are often weak. In centrosymmetric complexes, the Laporte rule allows transitions that change parity ($g\leftrightarrow u$) and forbids $g\leftrightarrow g$ or $u\leftrightarrow u$ electric-dipole transitions. Many transition-metal $d\text{–}d$ bands are therefore weak, although vibronic coupling, distortion and loss of inversion symmetry can relax the rule. These rules guide interpretation; they do not replace comparison with the full spectrum and chemical environment.
 
 ### 3.4 Calibration, sample preparation and interpretation
 
-A calibration curve relates instrument response to known standards. For a linear calibration `A=mc+b_0`, the slope `m` is sensitivity and `b_0` is the intercept. The intercept should not be forced to zero unless the measurement design and residuals justify it. Use replicate standards and samples to assess repeatability; inspect residuals rather than relying only on a high coefficient of determination.
+A calibration curve relates instrument response to known standards. For a linear calibration $A=m c+b_{0}$, the slope $m$ is sensitivity and $b_{0}$ is the intercept. The intercept should not be forced to zero unless the measurement design and residuals justify it. Use replicate standards and samples to assess repeatability; inspect residuals rather than relying only on a high coefficient of determination.
 
 Sample preparation can dominate analytical uncertainty. Solids may need dissolution, digestion, extraction or controlled surface preparation. For IR, sample thickness, contact and moisture affect the spectrum; for UV–Vis, path length, solvent, blank and turbidity matter. A reported concentration should include the calibration range, dilution, blank treatment and uncertainty where known. This course complements MT254: spectroscopy identifies molecular/electronic response and does not replace XRD or electron microscopy for crystal structure and morphology.
 
 ### Formula sheet
 
-- Photon energy: `E=hν=hc/λ`.
-- Wavenumber: `ṽ=1/λ` (use consistent length units).
-- Approximate diatomic vibration: `ν=(1/2π)√(k/μ_r)`.
-- Harmonic vibrational selection rule: `Δv=±1`; IR activity requires a non-zero dipole-moment derivative.
-- Electric-dipole electronic transitions: `ΔS=0`; centrosymmetric systems follow the Laporte parity rule.
-- Beer–Lambert: `A=εbc`.
-- Linear calibration: `A=mc+b_0`.
-- Dilution: `C_1V_1=C_2V_2`.
+- Photon energy: $E=h\nu=\frac{h c}{\lambda}$.
+- Wavenumber: $\tilde{v}=\frac{1}{\lambda}$ (use consistent length units).
+- Approximate diatomic vibration: $\nu=\left(\frac{1}{2\pi}\right)\sqrt{\frac{k}{\mu_{r}}}$.
+- Harmonic vibrational selection rule: $\Delta v=\pm1$; IR activity requires a non-zero dipole-moment derivative.
+- Electric-dipole electronic transitions: $\Delta S=0$; centrosymmetric systems follow the Laporte parity rule.
+- Beer–Lambert: $A=\varepsilon b c$.
+- Linear calibration: $A=m c+b_{0}$.
+- Dilution: $C_{1}V_{1}=C_{2}V_{2}$.
 
 ### Worked example 1 — Concentration from Beer–Lambert law
 
-**Problem.** A solution has absorbance `A=0.600` at the analytical wavelength. Its molar absorptivity is `ε=150 L mol⁻¹ cm⁻¹`, and the cuvette path length is `b=1.00 cm`. Estimate concentration.
+**Problem.** A solution has absorbance $A=0.600$ at the analytical wavelength. Its molar absorptivity is $\varepsilon=150\,\mathrm{L}\,\mathrm{mol}^{-1}\,\mathrm{cm}^{-1}$, and the cuvette path length is $b=1.00\,\mathrm{cm}$. Estimate concentration.
 
 **Solution.**
 
-`c=A/(εb)=0.600/[150×1.00]=0.00400 mol L⁻¹`.
+$c=\frac{A}{\varepsilon b}=\frac{0.600}{150\times1.00}=0.00400\,\mathrm{mol}\,\mathrm{L}^{-1}$.
 
-Thus `c=4.00×10⁻³ mol L⁻¹`. The result assumes the sample lies in the linear Beer–Lambert range and the blank and wavelength are appropriate.
+Thus $c=4.00\times10^{-3}\,\mathrm{mol}\,\mathrm{L}^{-1}$. The result assumes the sample lies in the linear Beer–Lambert range and the blank and wavelength are appropriate.
 
 ### Worked example 2 — Concentration from a calibration line
 
-**Problem.** A UV–Vis calibration is `A=0.0250c+0.010`, where `c` is concentration in `mg L⁻¹`. A diluted sample gives `A=0.510`. The original sample was diluted by a factor of 5. Find the original concentration.
+**Problem.** A UV–Vis calibration is $A=0.0250c+0.010$, where $c$ is concentration in $\mathrm{mg}\,\mathrm{L}^{-1}$. A diluted sample gives $A=0.510$. The original sample was diluted by a factor of 5. Find the original concentration.
 
 **Solution.**
 
 For the diluted sample:
-`c_d=(A-0.010)/0.0250=(0.510-0.010)/0.0250=20.0 mg L⁻¹`.
+$c_{d}=\frac{A-0.010}{0.0250}=\frac{0.510-0.010}{0.0250}=20.0\,\mathrm{mg}\,\mathrm{L}^{-1}$.
 
 Undo the dilution:
-`c_original=5×20.0=100 mg L⁻¹`.
+$c_{\mathrm{original}}=5\times20.0=100\,\mathrm{mg}\,\mathrm{L}^{-1}$.
 
 The reported value is valid only if the diluted sample lies within the calibration range and the calibration matrix is appropriate.
 
 ### Solved practice
 
-1. **A solution has `A=0.30`, `ε=100 L mol⁻¹ cm⁻¹` and `b=1.0 cm`. Find `c`.**  
-   `c=0.30/(100×1.0)=0.0030 mol L⁻¹`.
+1. **A solution has $A=0.30$, $\varepsilon=100\,\mathrm{L}\,\mathrm{mol}^{-1}\,\mathrm{cm}^{-1}$ and $b=1.0\,\mathrm{cm}$. Find $c$.**  
+   $c=\frac{0.30}{100\times1.0}=0.0030\,\mathrm{mol}\,\mathrm{L}^{-1}$.
 
 2. **A cuvette path length doubles while concentration and absorptivity remain constant. What happens to absorbance in the Beer–Lambert range?**  
-   Absorbance doubles because `A∝b`.
+   Absorbance doubles because $A\propto b$.
 
-3. **A stock solution of `0.20 mol L⁻¹` is used to prepare `100 mL` of `0.050 mol L⁻¹` solution. Find stock volume.**  
-   `V_1=C_2V_2/C_1=(0.050×100)/0.20=25 mL`.
+3. **A stock solution of $0.20\,\mathrm{mol}\,\mathrm{L}^{-1}$ is used to prepare $100\,\mathrm{mL}$ of $0.050\,\mathrm{mol}\,\mathrm{L}^{-1}$ solution. Find stock volume.**  
+   $V_{1}=\frac{C_{2}V_{2}}{C_{1}}=\frac{0.050\times100}{0.20}=25\,\mathrm{mL}$.
 
 4. **A sample has strong scattering/turbidity. Why can direct UV–Vis concentration measurement be biased?**  
    Scattering removes light from the detector and can be interpreted as absorption, violating the simple Beer–Lambert model.
@@ -531,23 +535,23 @@ A solid alloying additive is dissolved and analysed by UV–Vis using a coloured
 
 ### 3.1 Temperature is inferred from a calibrated physical response
 
-Temperature scales must be stated with the measurement. Kelvin and Celsius have equal interval sizes with `T(K)=t(°C)+273.15`; Fahrenheit uses `t(°F)=1.8t(°C)+32`. Temperature differences in kelvin and degrees Celsius have the same numerical magnitude, but absolute-temperature equations require kelvin.
+Temperature scales must be stated with the measurement. Kelvin and Celsius have equal interval sizes with $T(K)=t({}^{\circ}\mathrm{C})+273.15$; Fahrenheit uses $t({}^{\circ}\mathrm{F})=1.8t({}^{\circ}\mathrm{C})+32$. Temperature differences in kelvin and degrees Celsius have the same numerical magnitude, but absolute-temperature equations require kelvin.
 
 A sensor does not measure temperature in the abstract; it produces a physical response that is related to temperature through a calibration model. Liquid-in-glass thermometers infer temperature from liquid expansion; bimetallic thermometers use differential expansion of bonded metals; filled-system thermometers transmit bulb-fluid expansion through a capillary to a pressure-responsive indicator. Their range, response, installation, mechanical shock, ambient compensation and calibration differ. Thermocouples use the Seebeck effect: a voltage develops around a circuit made from dissimilar conductors when their junctions are at different temperatures. The measured voltage depends on both the measuring and reference junction temperatures, so cold-junction compensation is essential.
 
-For a limited temperature interval, a thermocouple may be approximated by `E≈S(T_h-T_c)`, where `S` is an average Seebeck coefficient. Real thermocouple response is nonlinear and type-specific; practical instruments use standard reference tables or calibrated polynomial functions. The simple linear approximation is useful for understanding, not for replacing the appropriate calibration. For a local high-temperature check, use the reference function and local Seebeck coefficient rather than extending one average sensitivity across the range. NIST Monograph 175, Table 7.3.3, gives a Type K reference emf of `41.2756 mV` and local Seebeck coefficient `38.981 μV °C⁻¹` at `1000 °C` with a `0 °C` reference junction. A small deviation may be estimated by `ΔT≈ΔE/S(T)`; final calibration should use the NIST ITS-90 reference table/inverse function and the probe's own calibration certificate.
+For a limited temperature interval, a thermocouple may be approximated by $E\approx S(T_{h}-T_{c})$, where $S$ is an average Seebeck coefficient. Real thermocouple response is nonlinear and type-specific; practical instruments use standard reference tables or calibrated polynomial functions. The simple linear approximation is useful for understanding, not for replacing the appropriate calibration. For a local high-temperature check, use the reference function and local Seebeck coefficient rather than extending one average sensitivity across the range. NIST Monograph 175, Table 7.3.3, gives a Type K reference emf of $41.2756\,\mathrm{mV}$ and local Seebeck coefficient $38.981\,\mathrm{\mu V}\,{}^{\circ}\mathrm{C}^{-1}$ at $1000\,{}^{\circ}\mathrm{C}$ with a $0\,{}^{\circ}\mathrm{C}$ reference junction. A small deviation may be estimated by $\Delta T\approx\frac{\Delta E}{S(T)}$; final calibration should use the NIST ITS-90 reference table/inverse function and the probe's own calibration certificate.
 
 ### 3.2 Resistance thermometers and thermistors
 
 A resistance temperature detector (RTD) uses the temperature dependence of electrical resistance, commonly in a platinum element. Over a limited range, a first-order approximation is
-`R_T=R_0[1+α(T-T_0)]`,
-where `R_0` is resistance at reference temperature `T_0` and `α` is the temperature coefficient. A Pt100 has nominal resistance `100 Ω` at `0 °C`. The linear equation is an approximation; standard RTD calibration curves include additional terms over wider ranges.
+$R_{T}=R_{0}[1+\alpha(T-T_{0})]$,
+where $R_{0}$ is resistance at reference temperature $T_{0}$ and $\alpha$ is the temperature coefficient. A Pt100 has nominal resistance $100\Omega$ at $0\,{}^{\circ}\mathrm{C}$. The linear equation is an approximation; standard RTD calibration curves include additional terms over wider ranges.
 
 Thermistors use semiconducting materials and can have a much larger, nonlinear resistance change with temperature. They are sensitive but may have a narrower useful range than industrial thermocouples or RTDs. Sensor selection depends on temperature range, response time, environment, accuracy, drift, mechanical robustness and installation. A furnace sensor also needs suitable protection from oxidation, slag attack, radiation and thermal shock.
 
 ### 3.3 Non-contact temperature and measurement installation
 
-Optical and radiation pyrometers infer temperature from emitted thermal radiation. Their accuracy depends on emissivity, wavelength, optical path, target size, reflected background radiation and calibration. A shiny or changing surface can produce a large error if emissivity is assumed incorrectly. A two-colour pyrometer can reduce some emissivity sensitivity under particular assumptions, but it does not eliminate all optical and surface effects. For a narrow-band monochromatic pyrometer operating in the Wien region, equating the measured radiance of a grey surface to blackbody radiance at brightness temperature `T_b` gives `1/T_b=1/T−(λ/c_2)ln ε_λ`, where `λ` is wavelength, `ε_λ` is spectral emissivity and `c_2=1.4388×10⁻² m K`. For `ε_λ<1`, the brightness temperature is below the actual surface temperature. This correction requires a defensible wavelength-specific emissivity and control of reflected background radiation; it is not a substitute for manufacturer calibration or a full Planck-law calculation outside the Wien approximation.
+Optical and radiation pyrometers infer temperature from emitted thermal radiation. Their accuracy depends on emissivity, wavelength, optical path, target size, reflected background radiation and calibration. A shiny or changing surface can produce a large error if emissivity is assumed incorrectly. A two-colour pyrometer can reduce some emissivity sensitivity under particular assumptions, but it does not eliminate all optical and surface effects. For a narrow-band monochromatic pyrometer operating in the Wien region, equating the measured radiance of a grey surface to blackbody radiance at brightness temperature $T_{b}$ gives $\frac{1}{T_{b}}=\frac{1}{T}-\left(\frac{\lambda}{c_{2}}\right)\ln\varepsilon_{\lambda}$, where $\lambda$ is wavelength, $\varepsilon_{\lambda}$ is spectral emissivity and $c_{2}=1.4388\times10^{-2}\,\mathrm{m}\,\mathrm{K}$. For $\varepsilon_{\lambda}<1$, the brightness temperature is below the actual surface temperature. This correction requires a defensible wavelength-specific emissivity and control of reflected background radiation; it is not a substitute for manufacturer calibration or a full Planck-law calculation outside the Wien approximation.
 
 Pyrometric cones, crayons, paints and pellets provide threshold or heatwork indications rather than continuous temperature readings. A pyrometric cone bends or deforms when its calibrated heatwork is reached; heatwork depends on both temperature and time, so cone number is not a unique instantaneous temperature. Temperature-indicating crayons/paints change state or mark at a specified nominal threshold under stated conditions, while pellets may soften or melt. Use the manufacturer's calibration range, atmosphere and heating-rate instructions; surface contact, thermal lag and local gradients limit interpretation.
 
@@ -556,8 +560,8 @@ Installation can matter as much as sensor choice. A thermocouple inserted too sh
 ### 3.4 Strain gauges and mechanical measurement
 
 A resistance strain gauge changes electrical resistance when stretched or compressed. Its gauge factor is
-`GF=(ΔR/R)/ε_s`,
-where `ε_s` is mechanical strain. Strain is dimensionless and is often reported in microstrain (`με`), where `1 με=10⁻⁶`. Bonded foil gauges are attached directly to the test surface and measure local surface strain; unbonded wire gauges are tensioned between supports inside a transducer and are commonly used in load-cell/force-sensor assemblies. The bridge circuit converts the small resistance change into a measurable voltage. Temperature compensation, gauge alignment, bonding quality, lead-wire effects and mechanical creep must be controlled.
+$\mathrm{GF}=\frac{\frac{\Delta R}{R}}{\varepsilon_{s}}$,
+where $\varepsilon_{s}$ is mechanical strain. Strain is dimensionless and is often reported in microstrain ($\mathrm{\mu \varepsilon }$), where $1\,\mathrm{\mu \varepsilon }=10^{-6}$. Bonded foil gauges are attached directly to the test surface and measure local surface strain; unbonded wire gauges are tensioned between supports inside a transducer and are commonly used in load-cell/force-sensor assemblies. The bridge circuit converts the small resistance change into a measurable voltage. Temperature compensation, gauge alignment, bonding quality, lead-wire effects and mechanical creep must be controlled.
 
 Gauge alloys are selected for gauge factor, temperature coefficient, fatigue life, stability, self-heating and service environment. Constantan and Ni–Cr-based Karma-type alloys are common foil-gauge materials; the exact grade and compensation range must be taken from the manufacturer's data. Do not assume one alloy is suitable for high-temperature service merely because it has a high gauge factor.
 
@@ -565,63 +569,63 @@ A strain gauge measures local strain, not force directly. Force or stress requir
 
 ### Formula sheet
 
-- Celsius/Kelvin: `T(K)=t(°C)+273.15`.
-- Celsius/Fahrenheit: `t(°F)=1.8t(°C)+32`.
-- Linear thermocouple approximation: `E≈S(T_h-T_c)` (local approximation only).
+- Celsius/Kelvin: $T(K)=t({}^{\circ}\mathrm{C})+273.15$.
+- Celsius/Fahrenheit: $t({}^{\circ}\mathrm{F})=1.8t({}^{\circ}\mathrm{C})+32$.
+- Linear thermocouple approximation: $E\approx S(T_{h}-T_{c})$ (local approximation only).
 - Local thermocouple temperature error: ΔT≈ΔE/S(T).
-- First-order RTD model: `R_T=R_0[1+α(T-T_0)]`.
-- Monochromatic pyrometer, Wien approximation: 1/T_b=1/T−(λ/c_2)ln ε_λ.
-- Gauge factor: `GF=(ΔR/R)/ε_s`.
-- Strain: `ε_s=ΔL/L`.
-- Microstrain: `1 με=10⁻⁶`.
+- First-order RTD model: $R_{T}=R_{0}[1+\alpha(T-T_{0})]$.
+- Monochromatic pyrometer, Wien approximation: $\frac{1}{T_{b}}=\frac{1}{T}-\left(\frac{\lambda}{c_{2}}\right)\ln\varepsilon_{\lambda}$.
+- Gauge factor: $\mathrm{GF}=\frac{\frac{\Delta R}{R}}{\varepsilon_{s}}$.
+- Strain: $\varepsilon_{s}=\frac{\Delta L}{L}$.
+- Microstrain: $1\,\mathrm{\mu \varepsilon }=10^{-6}$.
 - Force from a calibrated load cell: use its stated calibration relation, not strain alone.
 
 ### Worked example 1 — Pt100 resistance at elevated temperature
 
-**Problem.** A Pt100 RTD has `R_0=100.0 Ω` at `0 °C`. Use the first-order coefficient `α=0.00385 °C⁻¹` to estimate resistance at `150 °C`.
+**Problem.** A Pt100 RTD has $R_{0}=100.0\Omega$ at $0\,{}^{\circ}\mathrm{C}$. Use the first-order coefficient $\alpha=0.00385\,{}^{\circ}\mathrm{C}^{-1}$ to estimate resistance at $150\,{}^{\circ}\mathrm{C}$.
 
 **Solution.**
 
-`R_T=100.0[1+0.00385(150-0)]`.
+$R_{T}=100.0[1+0.00385(150-0)]$.
 
-`R_T=100.0(1+0.5775)=157.75 Ω`.
+$R_{T}=100.0(1+0.5775)=157.75\Omega$.
 
 The value is a first-order estimate. A calibrated industrial measurement should use the appropriate RTD standard curve and account for lead-wire configuration.
 
 ### Worked example 2 — Strain from a resistance-gauge measurement
 
-**Problem.** A strain gauge has gauge factor `GF=2.00`. Under load its resistance changes by `0.16 Ω` from an initial `200 Ω`. Estimate strain in microstrain.
+**Problem.** A strain gauge has gauge factor $\mathrm{GF}=2.00$. Under load its resistance changes by $0.16\Omega$ from an initial $200\Omega$. Estimate strain in microstrain.
 
 **Solution.**
 
-`ΔR/R=0.16/200=0.00080`.
+$\frac{\Delta R}{R}=\frac{0.16}{200}=0.00080$.
 
-`ε_s=(ΔR/R)/GF=0.00080/2.00=0.00040`.
+$\varepsilon_{s}=\frac{\frac{\Delta R}{R}}{\mathrm{GF}}=\frac{0.00080}{2.00}=0.00040$.
 
 In microstrain:
-`ε_s=0.00040×10⁶=400 με`.
+$\varepsilon_{s}=0.00040\times10^{6}=400\,\mathrm{\mu \varepsilon }$.
 
 The sign (tension or compression) requires the direction of resistance change and gauge wiring convention; the calculation above gives the magnitude.
 
 ### Solved practice
 
-1. **A thermocouple has local average sensitivity `40 μV °C⁻¹` and a junction temperature difference of `250 °C`. Estimate output.**  
-   `E≈40×250=10,000 μV=10.0 mV`.
+1. **A thermocouple has local average sensitivity $40\,\mathrm{\mu V}\,{}^{\circ}\mathrm{C}^{-1}$ and a junction temperature difference of $250\,{}^{\circ}\mathrm{C}$. Estimate output.**  
+   $E\approx40\times250=10{,}000\,\mathrm{\mu V}=10.0\,\mathrm{mV}$.
 
-2. **A Pt100 has `R_0=100 Ω`, `α=0.00385 °C⁻¹`. Estimate resistance at `100 °C` using the linear model.**  
-   `R=100[1+0.00385×100]=138.5 Ω`.
+2. **A Pt100 has $R_{0}=100\Omega$, $\alpha=0.00385\,{}^{\circ}\mathrm{C}^{-1}$. Estimate resistance at $100\,{}^{\circ}\mathrm{C}$ using the linear model.**  
+   $R=100[1+0.00385\times100]=138.5\Omega$.
 
 3. **A thermocouple reference junction is not compensated. What error can result?**  
    The measured voltage reflects the temperature difference between both junctions; interpreting it as a hot-junction voltage relative to 0 °C gives a biased temperature.
 
-4. **A gauge with `GF=2` has `ΔR/R=0.0002`. Find strain.**  
-   `ε_s=0.0002/2=0.0001=100 με`.
+4. **A gauge with $\mathrm{GF}=2$ has $\frac{\Delta R}{R}=0.0002$. Find strain.**  
+   $\varepsilon_{s}=\frac{0.0002}{2}=0.0001=100\,\mathrm{\mu \varepsilon }$.
 
-5. **A narrow-band pyrometer at `λ=1.00 μm` reports brightness temperature `T_b=1400 K` for a grey surface with spectral emissivity `ε_λ=0.80`. Estimate the actual surface temperature using the Wien approximation and `c_2=1.4388×10⁻² m K`.**  
-   `1/T=1/T_b+(λ/c_2)ln ε_λ`, so `T=1/[1/1400+(1.00×10⁻⁶/1.4388×10⁻²)ln(0.80)]≈1431 K`. Assuming blackbody emissivity would under-read the surface by about `31 K` in this idealised case; reflected radiation and wavelength-dependent emissivity remain additional uncertainties.
+5. **A narrow-band pyrometer at $\lambda=1.00\,\mathrm{\mu m}$ reports brightness temperature $T_{b}=1400\,\mathrm{K}$ for a grey surface with spectral emissivity $\varepsilon_{\lambda}=0.80$. Estimate the actual surface temperature using the Wien approximation and $c_{2}=1.4388\times10^{-2}\,\mathrm{m}\,\mathrm{K}$.**  
+   $\frac{1}{T}=\frac{1}{T_{b}}+\left(\frac{\lambda}{c_{2}}\right)\ln\varepsilon_{\lambda}$, so $T=\frac{1}{\frac{1}{1400}+\left(1.00\times\frac{10^{-6}}{1.4388}\times10^{-2}\right)\ln(0.80)}\approx1431\,\mathrm{K}$. Assuming blackbody emissivity would under-read the surface by about $31\,\mathrm{K}$ in this idealised case; reflected radiation and wavelength-dependent emissivity remain additional uncertainties.
 
-6. **At `1000 °C`, a Type K thermocouple has NIST reference emf `41.2756 mV` and local Seebeck coefficient `38.981 μV °C⁻¹` (reference junction `0 °C`). A measured emf is `41.2000 mV`. Estimate the local temperature error and indicated temperature. State what is still needed before accepting the probe.**  
-   `ΔE=41.2000−41.2756=−0.0756 mV=−75.6 μV`. Thus `ΔT≈ΔE/S(T)=−75.6/38.981=−1.94 °C`, so the local estimate is `998.1 °C`. This is a local linearisation; use the NIST inverse reference function for the exact conversion and compare with the probe's calibration certificate and the applicable ASTM E230/E230M tolerance/temperature-limit requirements before accepting it.
+6. **At $1000\,{}^{\circ}\mathrm{C}$, a Type K thermocouple has NIST reference emf $41.2756\,\mathrm{mV}$ and local Seebeck coefficient $38.981\,\mathrm{\mu V}\,{}^{\circ}\mathrm{C}^{-1}$ (reference junction $0\,{}^{\circ}\mathrm{C}$). A measured emf is $41.2000\,\mathrm{mV}$. Estimate the local temperature error and indicated temperature. State what is still needed before accepting the probe.**  
+   $\Delta E=41.2000-41.2756=-0.0756\,\mathrm{mV}=-75.6\,\mathrm{\mu V}$. Thus $\Delta T\approx\frac{\Delta E}{S(T)}=-\frac{75.6}{38.981}=-1.94\,{}^{\circ}\mathrm{C}$, so the local estimate is $998.1\,{}^{\circ}\mathrm{C}$. This is a local linearisation; use the NIST inverse reference function for the exact conversion and compare with the probe's calibration certificate and the applicable ASTM E230/E230M tolerance/temperature-limit requirements before accepting it.
 
 ### Checkpoint
 
@@ -631,13 +635,13 @@ Choose between a thermocouple, Pt100 RTD and optical pyrometer for (a) a protect
 
 ## Tranche 3 numerical and dimensional audit
 
-- MT251 turbulent pipe: `0.030×(20/0.10)×[1000×(2.0)²/2] = 12.0 kPa`.
-- MT251 Ergun example (corrected): viscous term `67.5 Pa m⁻¹`; inertial term `131.3 Pa m⁻¹`; total `198.8 Pa m⁻¹`; 2.0 m bed drop `397.5 Pa`.
-- MT252 eutectic phases: `f_α=0.667`, `f_β=0.333`; hypoeutectic primary α `0.488`, eutectic microconstituent `0.512`.
-- MT253 roasting: 900 kg pure ZnS yields `751.7 kg ZnO` theoretically and consumes `443.3 kg O₂`; 100 kg carbon needs `266.7 kg O₂` and approximately `1150 kg` stoichiometric dry air.
-- MT254 Cu Kα at `2θ=44.70°`: `d≈2.026 Å`; BCC (110) gives `a≈2.865 Å`. At `2θ=30.00°`, `d≈2.976 Å`.
-- MT255 Beer–Lambert: `c=0.00400 mol L⁻¹`; calibration example gives `20.0 mg L⁻¹` diluted and `100 mg L⁻¹` original.
-- MT256 Pt100: `R(150 °C)=157.75 Ω`; strain-gauge example: `400 με`; Type K at 1000 °C: `41.2756 mV`, `S=38.981 μV °C⁻¹`; a `41.2000 mV` reading gives a local estimate of `998.1 °C`.
+- MT251 turbulent pipe: $0.030\times\left(\frac{20}{0.10}\right)\times\left[1000\times\frac{(2.0)^{2}}{2}\right]=12.0\,\mathrm{kPa}$.
+- MT251 Ergun example (corrected): viscous term $67.5\,\mathrm{Pa}\,\mathrm{m}^{-1}$; inertial term $131.3\,\mathrm{Pa}\,\mathrm{m}^{-1}$; total $198.8\,\mathrm{Pa}\,\mathrm{m}^{-1}$; 2.0 m bed drop $397.5\,\mathrm{Pa}$.
+- MT252 eutectic phases: $f_{\alpha}=0.667$, $f_{\beta}=0.333$; hypoeutectic primary α $0.488$, eutectic microconstituent $0.512$.
+- MT253 roasting: 900 kg pure ZnS yields $751.7\,\mathrm{kg}\,\mathrm{ZnO}$ theoretically and consumes $443.3\,\mathrm{kg}\,\mathrm{O}_{2}$; 100 kg carbon needs $266.7\,\mathrm{kg}\,\mathrm{O}_{2}$ and approximately $1150\,\mathrm{kg}$ stoichiometric dry air.
+- MT254 Cu Kα at $2\theta=44.70^{\circ}$: $d\approx2.026\,\text{Å}$; BCC (110) gives $a\approx2.865\,\text{Å}$. At $2\theta=30.00^{\circ}$, $d\approx2.976\,\text{Å}$.
+- MT255 Beer–Lambert: $c=0.00400\,\mathrm{mol}\,\mathrm{L}^{-1}$; calibration example gives $20.0\,\mathrm{mg}\,\mathrm{L}^{-1}$ diluted and $100\,\mathrm{mg}\,\mathrm{L}^{-1}$ original.
+- MT256 Pt100: $R(150\,{}^{\circ}\mathrm{C})=157.75\Omega$; strain-gauge example: $400\,\mathrm{\mu \varepsilon }$; Type K at 1000 °C: $41.2756\,\mathrm{mV}$, $S=38.981\,\mathrm{\mu V}\,{}^{\circ}\mathrm{C}^{-1}$; a $41.2000\,\mathrm{mV}$ reading gives a local estimate of $998.1\,{}^{\circ}\mathrm{C}$.
 
 
 - MT256 Type K high-temperature reference: NIST Monograph 175, Table 7.3.3 (ITS-90, 0 °C reference junction): https://nvlpubs.nist.gov/nistpubs/Legacy/MONO/nistmonograph175.pdf. Use the current ASTM E230/E230M edition for applicable initial tolerances and recommended temperature limits: https://doi.org/10.1520/E0230_E0230M-23A.

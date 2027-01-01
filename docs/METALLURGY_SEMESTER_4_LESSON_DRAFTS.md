@@ -40,50 +40,50 @@ A constitutive law closes a conservation equation. Newton's law of viscosity rel
 
 Choose a fixed or moving region in space and call it the **control volume**. Its boundary is the **control surface**. For any conserved extensive quantity, the general accounting statement is:
 
-`Accumulation = Inflow − Outflow + Generation`
+$\text{Accumulation}\ =\ \text{Inflow}\ -\ \text{Outflow}\ +\ \text{Generation}$
 
 For mass, generation is zero in the absence of nuclear or chemical mass-source modelling; chemical reactions redistribute species but do not create total mass. For a species, reaction can appear as a source or sink. For energy, heat and work cross the control surface and energy can be generated internally by reaction or dissipation, depending on the chosen balance.
 
-For a steady, one-inlet/one-outlet flow with no leakage, mass conservation becomes `ρ₁u₁A₁ = ρ₂u₂A₂`. If density is constant, this reduces to `u₁A₁ = u₂A₂`. Do not assume constant density for compressible gases or large temperature/pressure changes. A balance is only as good as its boundary, sign convention and assumptions.
+For a steady, one-inlet/one-outlet flow with no leakage, mass conservation becomes $\rho_{1}u_{1}A_{1}=\rho_{2}u_{2}A_{2}$. If density is constant, this reduces to $u_{1}A_{1}=u_{2}A_{2}$. Do not assume constant density for compressible gases or large temperature/pressure changes. A balance is only as good as its boundary, sign convention and assumptions.
 
 ### 1.4 Differential form and dimensional audit
 
 The integral balance is useful for whole equipment; a differential balance describes local variation. In a simple one-dimensional steady diffusion problem with no generation, the flux is constant through the layer. In transient problems, local accumulation is non-zero and the field changes with time.
 
-Before solving, write units beside each term. For mass conservation, `ρuA` has units `(kg m⁻³)(m s⁻¹)(m²) = kg s⁻¹`. For heat conduction, `kA ΔT/L` has units `(W m⁻¹ K⁻¹)(m²)(K)/m = W`. A dimensional mismatch is usually evidence of a missing area, length, density or time factor.
+Before solving, write units beside each term. For mass conservation, $\rho u A$ has units $(\mathrm{kg}\,\mathrm{m}^{-3})(\mathrm{m}\,\mathrm{s}^{-1})(m^{2})=k g\,\mathrm{s}^{-1}$. For heat conduction, $k A\frac{\Delta T}{L}$ has units $\frac{(\mathrm{W}\,\mathrm{m}^{-1}\,\mathrm{K}^{-1})(m^{2})(K)}{m}=W$. A dimensional mismatch is usually evidence of a missing area, length, density or time factor.
 
 ### Formula sheet
 
 | Quantity | Relation | SI unit |
 |---|---|---|
-| Mass flow rate | `ṁ = ρuA` | kg s⁻¹ |
-| Volumetric flow rate | `Q = uA` | m³ s⁻¹ |
-| Newtonian shear | `τ = μ (du/dy)` | Pa |
-| Fourier heat flux | `q″ = −k(dT/dx)` | W m⁻² |
-| Fickian species flux | `J_A = −D_AB(dC_A/dx)` | mol m⁻² s⁻¹ |
+| Mass flow rate | $\dot{m}=\rho u A$ | kg s⁻¹ |
+| Volumetric flow rate | $Q=u A$ | m³ s⁻¹ |
+| Newtonian shear | $\tau=\mu\left(\frac{d u}{d y}\right)$ | Pa |
+| Fourier heat flux | $q''=-k\left(\frac{d T}{d x}\right)$ | W m⁻² |
+| Fickian species flux | $J_{A}=-D_{\mathrm{AB}}\left(\frac{d C_{A}}{d x}\right)$ | mol m⁻² s⁻¹ |
 
 ### Worked example 1 — Continuity through a contraction
 
-**Problem.** A liquid metal surrogate of density `7000 kg m⁻³` flows steadily through a circular pipe. The inlet diameter is `0.080 m` and the mean inlet velocity is `0.50 m s⁻¹`. The outlet diameter is `0.040 m`. Assume constant density and no leakage. Find the mass flow rate and outlet mean velocity.
+**Problem.** A liquid metal surrogate of density $7000\,\mathrm{kg}\,\mathrm{m}^{-3}$ flows steadily through a circular pipe. The inlet diameter is $0.080\,\mathrm{m}$ and the mean inlet velocity is $0.50\,\mathrm{m}\,\mathrm{s}^{-1}$. The outlet diameter is $0.040\,\mathrm{m}$. Assume constant density and no leakage. Find the mass flow rate and outlet mean velocity.
 
 **Solution.**
 
-1. Inlet area: `A₁ = πD₁²/4 = π(0.080 m)²/4 = 5.027 × 10⁻³ m²`.
-2. Volumetric flow: `Q = u₁A₁ = (0.50 m s⁻¹)(5.027 × 10⁻³ m²) = 2.513 × 10⁻³ m³ s⁻¹`.
-3. Mass flow: `ṁ = ρQ = (7000 kg m⁻³)(2.513 × 10⁻³ m³ s⁻¹) = 17.6 kg s⁻¹`.
-4. Outlet area is one quarter of inlet area because the diameter is halved. Continuity therefore requires `u₂ = 4u₁ = 2.00 m s⁻¹`.
+1. Inlet area: $A_{1}=\frac{\pi D_{1}^{2}}{4}=\frac{\pi(0.080\,\mathrm{m})^{2}}{4}=5.027\times10^{-3}\,\mathrm{m}^{2}$.
+2. Volumetric flow: $Q=u_{1}A_{1}=(0.50\,\mathrm{m}\,\mathrm{s}^{-1})(5.027\times10^{-3}\,\mathrm{m}^{2})=2.513\times10^{-3}\,\mathrm{m}^{3}\,\mathrm{s}^{-1}$.
+3. Mass flow: $\dot{m}=\rho Q=(7000\,\mathrm{kg}\,\mathrm{m}^{-3})(2.513\times10^{-3}\,\mathrm{m}^{3}\,\mathrm{s}^{-1})=17.6\,\mathrm{kg}\,\mathrm{s}^{-1}$.
+4. Outlet area is one quarter of inlet area because the diameter is halved. Continuity therefore requires $u_{2}=4u_{1}=2.00\,\mathrm{m}\,\mathrm{s}^{-1}$.
 
-**Check.** The same `Q` passes both sections. The velocity increases when the area decreases; the mass flow remains unchanged.
+**Check.** The same $Q$ passes both sections. The velocity increases when the area decreases; the mass flow remains unchanged.
 
 ### Worked example 2 — Heat conduction through a refractory slab
 
-**Problem.** A plane refractory wall is `0.20 m` thick. Its thermal conductivity is `1.5 W m⁻¹ K⁻¹`. The hot-face and cold-face temperatures are `1000 °C` and `200 °C`. Estimate the steady heat flux, assuming one-dimensional conduction and constant conductivity.
+**Problem.** A plane refractory wall is $0.20\,\mathrm{m}$ thick. Its thermal conductivity is $1.5\,\mathrm{W}\,\mathrm{m}^{-1}\,\mathrm{K}^{-1}$. The hot-face and cold-face temperatures are $1000\,{}^{\circ}\mathrm{C}$ and $200\,{}^{\circ}\mathrm{C}$. Estimate the steady heat flux, assuming one-dimensional conduction and constant conductivity.
 
 **Solution.**
 
-Fourier's law gives the magnitude `q″ = k(T_h − T_c)/L`.
+Fourier's law gives the magnitude $q''=\frac{k(T_{h}-T_{c})}{L}$.
 
-`q″ = (1.5 W m⁻¹ K⁻¹)(800 K)/(0.20 m) = 6000 W m⁻²`.
+$q''=\frac{(1.5\,\mathrm{W}\,\mathrm{m}^{-1}\,\mathrm{K}^{-1})(800\,\mathrm{K})}{0.20\,\mathrm{m}}=6000\,\mathrm{W}\,\mathrm{m}^{-2}$.
 
 Heat flows from the hot face to the cold face. The negative sign in Fourier's law indicates that direction when the positive coordinate points toward increasing temperature.
 
@@ -91,23 +91,23 @@ Heat flows from the hot face to the cold face. The negative sign in Fourier's la
 
 ### Solved practice
 
-1. **A pipe carries `Q = 0.012 m³ s⁻¹` through an area of `0.006 m²`. Find the mean velocity.**  
-   `u = Q/A = 0.012/0.006 = 2.0 m s⁻¹`.
+1. **A pipe carries $Q=0.012\,\mathrm{m}^{3}\,\mathrm{s}^{-1}$ through an area of $0.006\,\mathrm{m}^{2}$. Find the mean velocity.**  
+   $u=\frac{Q}{A}=\frac{0.012}{0.006}=2.0\,\mathrm{m}\,\mathrm{s}^{-1}$.
 
-2. **A fluid has density `850 kg m⁻³` and flows at `1.2 m s⁻¹` through area `0.015 m²`. Find `ṁ`.**  
-   `ṁ = ρuA = 850 × 1.2 × 0.015 = 15.3 kg s⁻¹`.
+2. **A fluid has density $850\,\mathrm{kg}\,\mathrm{m}^{-3}$ and flows at $1.2\,\mathrm{m}\,\mathrm{s}^{-1}$ through area $0.015\,\mathrm{m}^{2}$. Find $\dot{m}$.**  
+   $\dot{m}=\rho u A=850\times1.2\times0.015=15.3\,\mathrm{kg}\,\mathrm{s}^{-1}$.
 
 3. **Classify temperature, total internal energy and density as intensive or extensive.**  
    Temperature and density are intensive; total internal energy is extensive. Dividing internal energy by mass gives specific internal energy, an intensive property.
 
-4. **A control volume has mass inflow `8 kg s⁻¹` and outflow `7.5 kg s⁻¹`. Find the accumulation rate.**  
-   Accumulation = inflow − outflow = `0.5 kg s⁻¹`. The system is not at steady state despite constant operating intention.
+4. **A control volume has mass inflow $8\,\mathrm{kg}\,\mathrm{s}^{-1}$ and outflow $7.5\,\mathrm{kg}\,\mathrm{s}^{-1}$. Find the accumulation rate.**  
+   Accumulation = inflow − outflow = $0.5\,\mathrm{kg}\,\mathrm{s}^{-1}$. The system is not at steady state despite constant operating intention.
 
-5. **A `0.10 m` slab with `k = 2.0 W m⁻¹ K⁻¹` has a temperature drop of `50 K`. Find the one-dimensional steady heat flux.**  
-   `q″ = kΔT/L = 2.0 × 50/0.10 = 1000 W m⁻²`.
+5. **A $0.10\,\mathrm{m}$ slab with $k=2.0\,\mathrm{W}\,\mathrm{m}^{-1}\,\mathrm{K}^{-1}$ has a temperature drop of $50\,\mathrm{K}$. Find the one-dimensional steady heat flux.**  
+   $q''=\frac{k\Delta T}{L}=2.0\times\frac{50}{0.10}=1000\,\mathrm{W}\,\mathrm{m}^{-2}$.
 
-6. **A species flux is `2.0 × 10⁻⁵ mol m⁻² s⁻¹` through an area of `0.25 m²`. Find the molar transfer rate.**  
-   `Ṅ = JA = 2.0 × 10⁻⁵ × 0.25 = 5.0 × 10⁻⁶ mol s⁻¹`.
+6. **A species flux is $2.0\times10^{-5}\,\mathrm{mol}\,\mathrm{m}^{-2}\,\mathrm{s}^{-1}$ through an area of $0.25\,\mathrm{m}^{2}$. Find the molar transfer rate.**  
+   $\dot{N}=J A=2.0\times10^{-5}\times0.25=5.0\times10^{-6}\,\mathrm{mol}\,\mathrm{s}^{-1}$.
 
 ### Checkpoint
 
@@ -243,50 +243,50 @@ A sound preliminary comparison identifies the valuable species, likely separatio
 
 ### Formula sheet
 
-- Total mass balance at steady state: `Σṁ_in = Σṁ_out`.
-- Component balance: `m_{valuable,feed} = Σm_{valuable,products}` (for a closed steady balance).
-- Grade: `g = m_{valuable}/m_{stream}`.
-- Recovery: `R = (m_{valuable,desired product}/m_{valuable,feed}) × 100%`.
+- Total mass balance at steady state: $\sum\dot{m}_{\mathrm{in}}=\sum\dot{m}_{\mathrm{out}}$.
+- Component balance: $m_{\text{valuable}\ ,\ \text{feed}}=\sum m_{\text{valuable}\ ,\ \text{products}}$ (for a closed steady balance).
+- Grade: $g=\frac{m_{\text{valuable}}}{m_{\text{stream}}}$.
+- Recovery: $R=\left(\frac{m_{\text{valuable}\ ,\ \text{desired product}}}{m_{\text{valuable}\ ,\ \text{feed}}}\right)\times100\%$.
 
 ### Worked example 1 — Ore grade and valuable-metal inventory
 
-**Problem.** A plant receives `500 t` of dry ore grading `2.0 wt% Cu`. Find the mass of copper contained in the feed.
+**Problem.** A plant receives $500\,\mathrm{t}$ of dry ore grading $2.0\,\mathrm{wt\%}\,\mathrm{Cu}$. Find the mass of copper contained in the feed.
 
-**Solution.** Convert the grade to a mass fraction: `0.020`. Copper inventory is `500 t × 0.020 = 10.0 t Cu`.
+**Solution.** Convert the grade to a mass fraction: $0.020$. Copper inventory is $500\,\mathrm{t}\times0.020=10.0\,\mathrm{t}\,\mathrm{Cu}$.
 
 **Check.** The copper mass is 2% of the feed mass and is therefore much smaller than the total ore mass.
 
 ### Worked example 2 — Recovery and concentrate grade
 
-**Problem.** A beneficiation plant treats `500 t` of ore at `2.0 wt% Cu`. It produces `20 t` of concentrate at `45 wt% Cu`. Calculate copper recovery and tailings copper grade, assuming the only output streams are concentrate and tailings and the feed is dry.
+**Problem.** A beneficiation plant treats $500\,\mathrm{t}$ of ore at $2.0\,\mathrm{wt\%}\,\mathrm{Cu}$. It produces $20\,\mathrm{t}$ of concentrate at $45\,\mathrm{wt\%}\,\mathrm{Cu}$. Calculate copper recovery and tailings copper grade, assuming the only output streams are concentrate and tailings and the feed is dry.
 
 **Solution.**
 
-1. Copper in feed: `500 × 0.020 = 10.0 t Cu`.
-2. Copper in concentrate: `20 × 0.45 = 9.0 t Cu`.
-3. Recovery: `(9.0/10.0) × 100 = 90.0%`.
-4. Tailings mass: `500 − 20 = 480 t`.
-5. Copper in tailings: `10.0 − 9.0 = 1.0 t`.
-6. Tailings grade: `(1.0/480) × 100 = 0.208 wt% Cu`.
+1. Copper in feed: $500\times0.020=10.0\,\mathrm{t}\,\mathrm{Cu}$.
+2. Copper in concentrate: $20\times0.45=9.0\,\mathrm{t}\,\mathrm{Cu}$.
+3. Recovery: $\left(\frac{9.0}{10.0}\right)\times100=90.0\%$.
+4. Tailings mass: $500-20=480\,\mathrm{t}$.
+5. Copper in tailings: $10.0-9.0=1.0\,\mathrm{t}$.
+6. Tailings grade: $\left(\frac{1.0}{480}\right)\times100=0.208\,\mathrm{wt\%}\,\mathrm{Cu}$.
 
-**Check.** Copper balance closes: `9.0 + 1.0 = 10.0 t`. The concentrate grade is not the recovery.
+**Check.** Copper balance closes: $9.0+1.0=10.0\,\mathrm{t}$. The concentrate grade is not the recovery.
 
 ### Solved practice
 
 1. **A 250 t feed contains 1.2 wt% Zn. Find Zn inventory.**  
-   `250 × 0.012 = 3.0 t Zn`.
+   $250\times0.012=3.0\,\mathrm{t}\,\mathrm{Zn}$.
 
 2. **A product contains 18 t valuable metal from a feed containing 24 t. Find recovery.**  
-   `R = 18/24 × 100 = 75%`.
+   $R=\frac{18}{24}\times100=75\%$.
 
 3. **A 100 t feed produces 12 t concentrate. Find the mass of tailings if there are no other streams.**  
-   `100 − 12 = 88 t`.
+   $100-12=88\,\mathrm{t}$.
 
 4. **A concentrate contains 6 t Cu in 15 t of dry concentrate. Find its Cu grade.**  
-   `6/15 × 100 = 40 wt% Cu`.
+   $\frac{6}{15}\times100=40\,\mathrm{wt\%}\,\mathrm{Cu}$.
 
 5. **A process has 85% recovery from a feed containing 4.0 t valuable metal. Find recovered metal.**  
-   `0.85 × 4.0 = 3.4 t`.
+   $0.85\times4.0=3.4\,\mathrm{t}$.
 
 6. **Explain why a high concentrate grade does not prove high recovery.**  
    Grade is the fraction of valuable material in the product; recovery is the fraction of feed valuable material captured. A small, very rich concentrate can still discard substantial valuable metal to tailings.
@@ -306,15 +306,15 @@ A flowsheet reports concentrate grade but not recovery. Explain why this is insu
 
 A crystal is a periodic arrangement of atoms. A **lattice** is the repeating geometric set of points; a **basis** is the atom or group of atoms attached to each lattice point. The crystal structure is the lattice plus the basis. Confusing these terms causes errors when counting atoms per unit cell or interpreting diffraction intensities.
 
-A unit cell is a repeating volume described by three edge lengths `a, b, c` and three interaxial angles `α, β, γ`. The seven crystal systems classify the allowed metric symmetries; the fourteen Bravais lattices classify distinct three-dimensional lattice-centering types. A familiar structure such as FCC is a face-centred cubic Bravais lattice with a one-atom primitive basis in the conventional description.
+A unit cell is a repeating volume described by three edge lengths $a,b,c$ and three interaxial angles $\alpha,\beta,\gamma$. The seven crystal systems classify the allowed metric symmetries; the fourteen Bravais lattices classify distinct three-dimensional lattice-centering types. A familiar structure such as FCC is a face-centred cubic Bravais lattice with a one-atom primitive basis in the conventional description.
 
-Crystal symmetry constrains equivalent directions and planes. Directions are written `[uvw]`; a family of symmetry-equivalent directions uses angle brackets `⟨uvw⟩`. Planes are written `(hkl)`; a family of equivalent planes uses braces `{hkl}`. A negative index is represented with a bar over the index.
+Crystal symmetry constrains equivalent directions and planes. Directions are written $[u v w]$; a family of symmetry-equivalent directions uses angle brackets $\langle u v w\rangle$. Planes are written $(h k l)$; a family of equivalent planes uses braces $\{h k l\}$. A negative index is represented with a bar over the index.
 
 ### 1.2 Miller indices and interplanar spacing
 
-To find Miller indices of a plane, determine its intercepts in units of the lattice parameters, take reciprocals and clear fractions to the smallest integers. A plane parallel to an axis has an infinite intercept and therefore a zero index for that axis. The method describes orientation, not a unique physical plane location: parallel lattice planes share the same `(hkl)` orientation.
+To find Miller indices of a plane, determine its intercepts in units of the lattice parameters, take reciprocals and clear fractions to the smallest integers. A plane parallel to an axis has an infinite intercept and therefore a zero index for that axis. The method describes orientation, not a unique physical plane location: parallel lattice planes share the same $(h k l)$ orientation.
 
-For a cubic lattice, the perpendicular spacing between adjacent `(hkl)` planes is `d_hkl = a/√(h²+k²+l²)`. This simple expression relies on cubic geometry. Do not apply it to tetragonal, hexagonal or lower-symmetry crystals without using the appropriate metric relation.
+For a cubic lattice, the perpendicular spacing between adjacent $(h k l)$ planes is $d_{hkl}=\frac{a}{\sqrt{h^{2}+k^{2}+l^{2}}}$. This simple expression relies on cubic geometry. Do not apply it to tetragonal, hexagonal or lower-symmetry crystals without using the appropriate metric relation.
 
 ### 1.3 Reciprocal lattice: why diffraction uses it
 
@@ -330,48 +330,48 @@ No single pattern should be interpreted in isolation. Specimen preparation, text
 
 ### Formula sheet
 
-- Cubic interplanar spacing: `d_hkl = a/√(h²+k²+l²)`.
-- Bragg condition: `nλ = 2d sin θ`.
-- Reciprocal-vector magnitude under the crystallographic convention: `|g_hkl| = 1/d_hkl` (some texts include `2π`; state convention).
+- Cubic interplanar spacing: $d_{hkl}=\frac{a}{\sqrt{h^{2}+k^{2}+l^{2}}}$.
+- Bragg condition: $n\lambda=2d\sin\theta$.
+- Reciprocal-vector magnitude under the crystallographic convention: $\vert g_{hkl}\vert =\frac{1}{d_{hkl}}$ (some texts include $2\pi$; state convention).
 
 ### Worked example 1 — Interplanar spacing in a cubic metal
 
-**Problem.** A cubic crystal has lattice parameter `a = 0.3615 nm`. Calculate `d₁₁₁`.
+**Problem.** A cubic crystal has lattice parameter $a=0.3615\,\mathrm{nm}$. Calculate $d_{111}$.
 
 **Solution.**
 
-`d₁₁₁ = a/√(1²+1²+1²) = 0.3615/√3 = 0.2087 nm`.
+$d_{111}=\frac{a}{\sqrt{1^{2}+1^{2}+1^{2}}}=\frac{0.3615}{\sqrt{3}}=0.2087\,\mathrm{nm}$.
 
-**Check.** The (111) plane spacing is smaller than `a`, as expected for a diagonal plane family.
+**Check.** The (111) plane spacing is smaller than $a$, as expected for a diagonal plane family.
 
 ### Worked example 2 — Bragg angle
 
-**Problem.** X-rays of wavelength `λ = 0.15406 nm` diffract in first order from planes spaced `d = 0.2087 nm`. Calculate the Bragg angle `θ`.
+**Problem.** X-rays of wavelength $\lambda=0.15406\,\mathrm{nm}$ diffract in first order from planes spaced $d=0.2087\,\mathrm{nm}$. Calculate the Bragg angle $\theta$.
 
 **Solution.**
 
-`sin θ = nλ/(2d) = 0.15406/(2 × 0.2087) = 0.3691`.
+$\sin\theta=\frac{n\lambda}{2d}=\frac{0.15406}{2\times0.2087}=0.3691$.
 
-`θ = sin⁻¹(0.3691) ≈ 21.7°`. A conventional powder diffractometer reports the detector position as `2θ ≈ 43.4°`.
+$\theta=\sin^{-1}(0.3691)\approx21.7^{\circ}$. A conventional powder diffractometer reports the detector position as $2\theta\approx43.4^{\circ}$.
 
-**Check.** The instrument's plotted axis is commonly `2θ`, not `θ`; confusing the two produces a factor-of-two error in angle.
+**Check.** The instrument's plotted axis is commonly $2\theta$, not $\theta$; confusing the two produces a factor-of-two error in angle.
 
 ### Solved practice
 
-1. **Find `d₂₀₀` for a cubic lattice with `a = 0.400 nm`.**  
-   `d₂₀₀ = 0.400/√4 = 0.200 nm`.
+1. **Find $d_{200}$ for a cubic lattice with $a=0.400\,\mathrm{nm}$.**  
+   $d_{200}=\frac{0.400}{\sqrt{4}}=0.200\,\mathrm{nm}$.
 
-2. **Find `d₁₁₀` for the same lattice.**  
-   `d₁₁₀ = 0.400/√2 = 0.283 nm` (3 significant figures).
+2. **Find $d_{110}$ for the same lattice.**  
+   $d_{110}=\frac{0.400}{\sqrt{2}}=0.283\,\mathrm{nm}$ (3 significant figures).
 
-3. **A plane has intercepts `a, b, ∞`. Find its Miller indices.**  
-   Intercepts are `(1,1,∞)`; reciprocals are `(1,1,0)`; indices are `(110)`.
+3. **A plane has intercepts $a,b,\infty$. Find its Miller indices.**  
+   Intercepts are $(1,1,\infty)$; reciprocals are $(1,1,0)$; indices are $(110)$.
 
-4. **For first-order diffraction, `λ=0.100 nm` and `θ=30°`. Find d.**  
-   `d = λ/(2 sinθ) = 0.100/(2 × 0.5) = 0.100 nm`.
+4. **For first-order diffraction, $\lambda=0.100\,\mathrm{nm}$ and $\theta=30^{\circ}$. Find d.**  
+   $d=\frac{\lambda}{2\sin\theta}=\frac{0.100}{2\times0.5}=0.100\,\mathrm{nm}$.
 
-5. **A powder peak is plotted at `2θ=60°`. What is θ?**  
-   `θ=30°`.
+5. **A powder peak is plotted at $2\theta=60^{\circ}$. What is θ?**  
+   $\theta=30^{\circ}$.
 
 6. **Explain why XRD peak position alone is not enough for unambiguous phase identification.**  
    Different phases can have overlapping spacings; identification also needs a set of peaks and intensity/context checks, plus consideration of texture, calibration and specimen effects.
@@ -397,7 +397,7 @@ Method selection should consider selectivity, sensitivity, working range, sample
 
 ### 1.2 Signal, calibration and response model
 
-An instrument produces a signal, not a concentration by magic. Calibration establishes the relationship between known analyte amounts and measured response under specified conditions. A simple linear calibration is `S = mC + b`, where `S` is signal, `C` is concentration, `m` is sensitivity (slope) and `b` is the blank/background intercept.
+An instrument produces a signal, not a concentration by magic. Calibration establishes the relationship between known analyte amounts and measured response under specified conditions. A simple linear calibration is $S=m C+b$, where $S$ is signal, $C$ is concentration, $m$ is sensitivity (slope) and $b$ is the blank/background intercept.
 
 Standards should bracket the expected sample concentration. A blank helps estimate background; replicate standards help reveal scatter; independent quality-control samples test whether the calibration remains valid. A high coefficient of determination does not by itself prove that the model is appropriate: inspect residuals, range, matrix match and outliers.
 
@@ -405,50 +405,50 @@ Standards should bracket the expected sample concentration. A blank helps estima
 
 **Precision** describes the spread of repeated measurements; **accuracy** describes closeness to the accepted reference value. A method can be precise but biased. Sensitivity is the change in signal per unit change in analyte concentration, represented by the calibration slope in a linear method.
 
-The detection limit is the lowest level distinguishable from background under a stated decision rule; the quantification limit is the level at which quantitative results meet a specified performance criterion. A common teaching approximation is `LOD ≈ 3σ_blank/m` and `LOQ ≈ 10σ_blank/m`, where `σ_blank` is the standard deviation of blank response and `m` is calibration slope. The exact protocol depends on the method and applicable standard.
+The detection limit is the lowest level distinguishable from background under a stated decision rule; the quantification limit is the level at which quantitative results meet a specified performance criterion. A common teaching approximation is $\mathrm{LOD}\approx\frac{3\sigma_{\mathrm{blank}}}{m}$ and $\mathrm{LOQ}\approx\frac{10\sigma_{\mathrm{blank}}}{m}$, where $\sigma_{\mathrm{blank}}$ is the standard deviation of blank response and $m$ is calibration slope. The exact protocol depends on the method and applicable standard.
 
 ### 1.4 Beer–Lambert law as a model example
 
-For a dilute absorbing solution under suitable conditions, absorbance is proportional to concentration and optical path length: `A = εℓc`. Here `ε` is molar absorptivity, `ℓ` is path length and `c` is molar concentration. This is a model with assumptions: monochromatic radiation, suitable chemical form, limited scattering and no strong concentration-dependent interactions.
+For a dilute absorbing solution under suitable conditions, absorbance is proportional to concentration and optical path length: $A=\varepsilon ℓc$. Here $\varepsilon$ is molar absorptivity, $ℓ$ is path length and $c$ is molar concentration. This is a model with assumptions: monochromatic radiation, suitable chemical form, limited scattering and no strong concentration-dependent interactions.
 
 An absorbance measurement should be blank-corrected and performed within the validated linear range. If the sample is too concentrated, dilute it using a recorded dilution factor. If the matrix changes the analyte's chemical form or optical response, an external calibration may be biased; matrix matching or standard addition may be needed.
 
 ### Formula sheet
 
-- Linear calibration: `S = mC + b`.
-- Beer–Lambert law: `A = εℓc`.
-- Approximate detection/quantification limits: `LOD ≈ 3σ_blank/m`; `LOQ ≈ 10σ_blank/m`.
+- Linear calibration: $S=m C+b$.
+- Beer–Lambert law: $A=\varepsilon ℓc$.
+- Approximate detection/quantification limits: $\mathrm{LOD}\approx\frac{3\sigma_{\mathrm{blank}}}{m}$; $\mathrm{LOQ}\approx\frac{10\sigma_{\mathrm{blank}}}{m}$.
 
 ### Worked example 1 — Concentration from a calibration line
 
-**Problem.** An instrument has calibration `S = 0.250 C + 0.010`, where C is in mg L⁻¹. A sample gives signal `S = 0.135`. Find its concentration, assuming the sample is within the validated range.
+**Problem.** An instrument has calibration $S=0.250\,\mathrm{C}+0.010$, where C is in mg L⁻¹. A sample gives signal $S=0.135$. Find its concentration, assuming the sample is within the validated range.
 
 **Solution.**
 
-`C = (S − b)/m = (0.135 − 0.010)/0.250 = 0.500 mg L⁻¹`.
+$C=\frac{S-b}{m}=\frac{0.135-0.010}{0.250}=0.500\,\mathrm{mg}\,\mathrm{L}^{-1}$.
 
-**Check.** Substituting back gives `S = 0.250(0.500)+0.010 = 0.135`.
+**Check.** Substituting back gives $S=0.250(0.500)+0.010=0.135$.
 
 ### Worked example 2 — Beer–Lambert concentration
 
-**Problem.** A solution has absorbance `A=0.300` in a cell of path length `ℓ=1.00 cm`. Its molar absorptivity is `ε=1.50 × 10⁴ L mol⁻¹ cm⁻¹`. Find concentration in mol L⁻¹.
+**Problem.** A solution has absorbance $A=0.300$ in a cell of path length $ℓ=1.00\,\mathrm{cm}$. Its molar absorptivity is $\varepsilon=1.50\times10^{4}\,\mathrm{L}\,\mathrm{mol}^{-1}\,\mathrm{cm}^{-1}$. Find concentration in mol L⁻¹.
 
 **Solution.**
 
-`c = A/(εℓ) = 0.300/[(1.50 × 10⁴)(1.00)] = 2.00 × 10⁻⁵ mol L⁻¹`.
+$c=\frac{A}{\varepsilon ℓ}=\frac{0.300}{(1.50\times10^{4})(1.00)}=2.00\times10^{-5}\,\mathrm{mol}\,\mathrm{L}^{-1}$.
 
 **Check.** Units reduce to mol L⁻¹. The calculation assumes the stated molar absorptivity applies to this analyte form and measurement wavelength.
 
 ### Solved practice
 
-1. **A calibration slope is `2.0 signal units per mg L⁻¹`. Interpret it.**  
+1. **A calibration slope is $2.0\ \text{signal units per}\ m g\,\mathrm{L}^{-1}$. Interpret it.**  
    For each 1 mg L⁻¹ increase in concentration, predicted signal increases by 2.0 units within the linear range.
 
-2. **A sample signal is 0.410; calibration is `S=0.200C+0.010`. Find C.**  
-   `C=(0.410−0.010)/0.200=2.00 mg L⁻¹`.
+2. **A sample signal is 0.410; calibration is $S=0.200C+0.010$. Find C.**  
+   $C=\frac{0.410-0.010}{0.200}=2.00\,\mathrm{mg}\,\mathrm{L}^{-1}$.
 
 3. **A blank standard deviation is 0.006 signal units and slope is 0.30 signal units per mg L⁻¹. Estimate LOD using 3σ/m.**  
-   `LOD=3(0.006)/0.30=0.060 mg L⁻¹`.
+   $\mathrm{LOD}=\frac{3(0.006)}{0.30}=0.060\,\mathrm{mg}\,\mathrm{L}^{-1}$.
 
 4. **Two methods have the same mean but one has a much larger standard deviation. Which is more precise?**  
    The method with the smaller standard deviation is more precise; precision alone does not establish accuracy.
@@ -457,7 +457,7 @@ An absorbance measurement should be blank-corrected and performed within the val
    Interpolation within the calibrated range is generally more defensible than extrapolation, where response may become nonlinear or unvalidated.
 
 6. **A sample is diluted by taking 2.00 mL to a final volume of 50.0 mL. Find the dilution factor.**  
-   `DF=50.0/2.00=25.0`. Multiply the measured diluted-sample concentration by 25.0 to recover the original concentration, provided no analyte is lost.
+   $\mathrm{DF}=\frac{50.0}{2.00}=25.0$. Multiply the measured diluted-sample concentration by 25.0 to recover the original concentration, provided no analyte is lost.
 
 ### Checkpoint
 
@@ -482,80 +482,80 @@ Standards and traceability connect a measurement to recognised references throug
 
 Static characteristics describe behaviour when the input is constant or changes slowly: range, span, sensitivity, linearity, hysteresis, repeatability, resolution and drift. Sensitivity is the change in output per change in input. Resolution is the smallest input change that can be distinguished; it is not the same as accuracy.
 
-Dynamic characteristics describe response to changing inputs. A zero-order instrument is modelled by `y=Kx` and responds without a dynamic lag in the ideal model. A first-order instrument is often modelled by `τ dy/dt + y = Kx`; its step response reaches 63.2% of the final change after one time constant. A second-order instrument is modelled by `d²y/dt²+2ζω_n(dy/dt)+ω_n²y=Kω_n²x`, where `ω_n` is natural frequency and `ζ` is damping ratio. For `0<ζ<1` the response is underdamped and oscillatory; `ζ=1` is critically damped; `ζ>1` is overdamped. A sensor can be accurate at steady state yet too slow or too oscillatory to capture a rapid process transient.
+Dynamic characteristics describe response to changing inputs. A zero-order instrument is modelled by $y=K x$ and responds without a dynamic lag in the ideal model. A first-order instrument is often modelled by $\tau\frac{d y}{d t}+y=K x$; its step response reaches 63.2% of the final change after one time constant. A second-order instrument is modelled by $\frac{d^{2}y}{d t^{2}}+2\zeta\omega_{n}\left(\frac{d y}{d t}\right)+\omega_{n}^{2}y=K\omega_{n}^{2}x$, where $\omega_{n}$ is natural frequency and $\zeta$ is damping ratio. For $0<\zeta<1$ the response is underdamped and oscillatory; $\zeta=1$ is critically damped; $\zeta>1$ is overdamped. A sensor can be accurate at steady state yet too slow or too oscillatory to capture a rapid process transient.
 
 Standard test inputs reveal different dynamic properties. A step input tests rise time, overshoot and settling; a ramp input tests tracking lag and steady tracking error; an impulse probes transient response; and a sinusoidal input reveals frequency response, phase lag and bandwidth. In practice, test amplitude and duration must remain within the sensor's safe and calibrated range.
 
 ### 1.3 Error, uncertainty and repeated measurements
 
-An error is the difference between a measured value and a reference value. In routine work, the true value is not known exactly, so measurement results are reported with an uncertainty that characterises the dispersion of values reasonably attributable to the measurand. Systematic effects include calibration bias and thermal drift; random effects cause scatter between repeated observations. Tolerance is different: it is the permitted range for a product or process characteristic. Measurement uncertainty describes the confidence/dispersion of the reported measurement, while tolerance defines the acceptance limits. A conformity decision should state its decision rule and whether a guard band is used when the uncertainty interval approaches a tolerance limit. For specification limits `L` and `H` and expanded uncertainty `U`, a simple guarded acceptance rule accepts only when `L+U≤y≤H−U`. If the measured value lies inside the nominal tolerance but its uncertainty interval crosses a limit, do not claim demonstrated conformity under that rule; report the decision as indeterminate and apply the agreed risk-based decision procedure.
+An error is the difference between a measured value and a reference value. In routine work, the true value is not known exactly, so measurement results are reported with an uncertainty that characterises the dispersion of values reasonably attributable to the measurand. Systematic effects include calibration bias and thermal drift; random effects cause scatter between repeated observations. Tolerance is different: it is the permitted range for a product or process characteristic. Measurement uncertainty describes the confidence/dispersion of the reported measurement, while tolerance defines the acceptance limits. A conformity decision should state its decision rule and whether a guard band is used when the uncertainty interval approaches a tolerance limit. For specification limits $L$ and $H$ and expanded uncertainty $U$, a simple guarded acceptance rule accepts only when $L+U\le y\le H-U$. If the measured value lies inside the nominal tolerance but its uncertainty interval crosses a limit, do not claim demonstrated conformity under that rule; report the decision as indeterminate and apply the agreed risk-based decision procedure.
 
-For independent standard uncertainties, a simple propagation rule for a result `y=f(x₁,…,xₙ)` is `u_y² ≈ Σ[(∂f/∂xᵢ)uᵢ]²`. This first-order expression assumes small uncertainties and negligible correlations. If inputs are correlated, covariance terms are required. State whether a reported uncertainty is standard uncertainty or an expanded interval with a coverage factor.
+For independent standard uncertainties, a simple propagation rule for a result $y=f(x_{1},\dots,x_{n})$ is $u_{y}^{2}\approx\sum\left[\left(\frac{\partial f}{\partial x_{i}}\right)u_{i}\right]^{2}$. This first-order expression assumes small uncertainties and negligible correlations. If inputs are correlated, covariance terms are required. State whether a reported uncertainty is standard uncertainty or an expanded interval with a coverage factor.
 
 ### 1.4 Calibration line and least squares
 
-For a linear instrument, calibration data may be modelled as `y = mx + b`. The slope gives sensitivity and the intercept represents offset. Least-squares fitting selects the line that minimises the sum of squared residuals in the dependent variable under the ordinary least-squares assumptions. Inspect residuals rather than relying only on the fitted line or correlation coefficient.
+For a linear instrument, calibration data may be modelled as $y=m x+b$. The slope gives sensitivity and the intercept represents offset. Least-squares fitting selects the line that minimises the sum of squared residuals in the dependent variable under the ordinary least-squares assumptions. Inspect residuals rather than relying only on the fitted line or correlation coefficient.
 
-A useful calibration report includes the reference values, instrument indications, fitted model, residuals, range, environmental conditions and uncertainty. For ordinary least squares with one independent variable, `m=Σ[(x_i−x̄)(y_i−ȳ)]/Σ[(x_i−x̄)²]` and `b=ȳ−mx̄`; residuals are `e_i=y_i−(mx_i+b)`. Plot residuals against the reference value and inspect curvature, changing variance and outliers before accepting a straight-line model. Ordinary least squares assumes the reference `x` values are effectively exact relative to the response uncertainty; if both axes have material uncertainty, use an appropriate errors-in-variables method. Do not extrapolate beyond the calibrated range without additional evidence. Recalibration intervals should consider drift, usage, environment and consequences of an incorrect measurement.
+A useful calibration report includes the reference values, instrument indications, fitted model, residuals, range, environmental conditions and uncertainty. For ordinary least squares with one independent variable, $m=\frac{\sum[(x_{i}-\bar{x})(y_{i}-\bar{y})]}{\sum[(x_{i}-\bar{x})^{2}]}$ and $b=\bar{y}-m\bar{x}$; residuals are $e_{i}=y_{i}-(m x_{i}+b)$. Plot residuals against the reference value and inspect curvature, changing variance and outliers before accepting a straight-line model. Ordinary least squares assumes the reference $x$ values are effectively exact relative to the response uncertainty; if both axes have material uncertainty, use an appropriate errors-in-variables method. Do not extrapolate beyond the calibrated range without additional evidence. Recalibration intervals should consider drift, usage, environment and consequences of an incorrect measurement.
 
 ### Formula sheet
 
-- Linear calibration: `y = mx + b`.
-- Least-squares slope: `m=Σ[(x_i−x̄)(y_i−ȳ)]/Σ[(x_i−x̄)²]`.
-- Least-squares intercept: `b=ȳ−mx̄`; residual: `e_i=y_i−(mx_i+b)`. 
-- Sensitivity: `m = Δy/Δx`.
-- First-order step response: `y(t)=Kx₀[1−exp(−t/τ)]` for zero initial output.
-- Second-order transfer function: `G(s)=Kω_n²/(s²+2ζω_ns+ω_n²)`.
-- Underdamped percent overshoot: `M_p=100 exp[−πζ/√(1−ζ²)]` for `0<ζ<1`.
-- Approximate 2% settling time: `t_s≈4/(ζω_n)` for an underdamped second-order response.
-- Independent uncertainty propagation: `u_y² ≈ Σ[(∂f/∂xᵢ)uᵢ]²`.
-- Guard-banded acceptance interval: `L+U≤y≤H−U`.
+- Linear calibration: $y=m x+b$.
+- Least-squares slope: $m=\frac{\sum[(x_{i}-\bar{x})(y_{i}-\bar{y})]}{\sum[(x_{i}-\bar{x})^{2}]}$.
+- Least-squares intercept: $b=\bar{y}-m\bar{x}$; residual: $e_{i}=y_{i}-(m x_{i}+b)$. 
+- Sensitivity: $m=\frac{\Delta y}{\Delta x}$.
+- First-order step response: $y(t)=K x_{0}\left[1-\exp\left(-\frac{t}{\tau}\right)\right]$ for zero initial output.
+- Second-order transfer function: $G(s)=\frac{K\omega_{n}^{2}}{s^{2}+2\zeta\omega_{\mathrm{ns}}+\omega_{n}^{2}}$.
+- Underdamped percent overshoot: $M_{p}=100\exp\left[-\frac{\pi\zeta}{\sqrt{1-\zeta^{2}}}\right]$ for $0<\zeta<1$.
+- Approximate 2% settling time: $t_{s}\approx\frac{4}{\zeta\omega_{n}}$ for an underdamped second-order response.
+- Independent uncertainty propagation: $u_{y}^{2}\approx\sum\left[\left(\frac{\partial f}{\partial x_{i}}\right)u_{i}\right]^{2}$.
+- Guard-banded acceptance interval: $L+U\le y\le H-U$.
 
 ### Worked example 1 — Calibrating a temperature sensor
 
-**Problem.** A sensor gives output voltage `0.50 V` at `0 °C` and `2.50 V` at `100 °C`. Assume a linear response. Find the calibration equation and the temperature corresponding to `1.70 V`.
+**Problem.** A sensor gives output voltage $0.50\,\mathrm{V}$ at $0\,{}^{\circ}\mathrm{C}$ and $2.50\,\mathrm{V}$ at $100\,{}^{\circ}\mathrm{C}$. Assume a linear response. Find the calibration equation and the temperature corresponding to $1.70\,\mathrm{V}$.
 
 **Solution.**
 
-1. Slope: `m=(2.50−0.50)/(100−0)=0.0200 V °C⁻¹`.
-2. Intercept: `b=0.50 V` at `0 °C`.
-3. Calibration: `V=0.0200T+0.50`.
-4. Rearranging: `T=(V−0.50)/0.0200`.
-5. For `V=1.70 V`: `T=(1.70−0.50)/0.0200=60.0 °C`.
+1. Slope: $m=\frac{2.50-0.50}{100-0}=0.0200\,\mathrm{V}\,{}^{\circ}\mathrm{C}^{-1}$.
+2. Intercept: $b=0.50\,\mathrm{V}$ at $0\,{}^{\circ}\mathrm{C}$.
+3. Calibration: $V=0.0200T+0.50$.
+4. Rearranging: $T=\frac{V-0.50}{0.0200}$.
+5. For $V=1.70\,\mathrm{V}$: $T=\frac{1.70-0.50}{0.0200}=60.0\,{}^{\circ}\mathrm{C}$.
 
 **Check.** The voltage is 60% of the way between the calibration endpoints, and the inferred temperature is 60% of the 0–100 °C span.
 
 ### Worked example 2 — Uncertainty in a pressure difference
 
-**Problem.** Two independent pressure readings are `P₁=250.0 kPa` and `P₂=180.0 kPa`. Each has standard uncertainty `u=1.0 kPa`. Find the pressure difference and its combined standard uncertainty.
+**Problem.** Two independent pressure readings are $P_{1}=250.0\,\mathrm{kPa}$ and $P_{2}=180.0\,\mathrm{kPa}$. Each has standard uncertainty $u=1.0\,\mathrm{kPa}$. Find the pressure difference and its combined standard uncertainty.
 
 **Solution.**
 
-`ΔP=P₁−P₂=70.0 kPa`.
+$\Delta P=P_{1}-P_{2}=70.0\,\mathrm{kPa}$.
 
-For independent readings, `u_{ΔP}=√(u₁²+u₂²)=√(1.0²+1.0²)=1.41 kPa`.
+For independent readings, $u_{\Delta P}=\sqrt{u_{1}^{2}+u_{2}^{2}}=\sqrt{1.0^{2}+1.0^{2}}=1.41\,\mathrm{kPa}$.
 
-Report `ΔP = 70.0 kPa` with standard uncertainty `1.4 kPa` (subject to the stated independence and calibration assumptions).
+Report $\Delta P=70.0\,\mathrm{kPa}$ with standard uncertainty $1.4\,\mathrm{kPa}$ (subject to the stated independence and calibration assumptions).
 
 ### Solved practice
 
 1. **An instrument reads from 20 to 120 °C. Find its span.**  
-   Span = `120−20=100 °C`.
+   Span = $120-20=100\,{}^{\circ}\mathrm{C}$.
 
 2. **Output changes by 0.40 V when input changes by 20 °C. Find sensitivity.**  
-   `m=0.40/20=0.020 V °C⁻¹`.
+   $m=\frac{0.40}{20}=0.020\,\mathrm{V}\,{}^{\circ}\mathrm{C}^{-1}$.
 
-3. **A first-order sensor has `τ=5 s`. What fraction of a step change has occurred after 5 s?**  
-   `1−e⁻¹=0.632`, or approximately 63.2%.
+3. **A first-order sensor has $\tau=5\,\mathrm{s}$. What fraction of a step change has occurred after 5 s?**  
+   $1-e^{-1}=0.632$, or approximately 63.2%.
 
 4. **A shaft has a diameter tolerance of 10.00±0.05 mm. A calibrated measurement is 10.03 mm with expanded uncertainty U=0.03 mm (k=2). Does it pass simple acceptance, and is conformity demonstrated using a guard band of U?**  
    The nominal tolerance is 9.95–10.05 mm, so 10.03 mm passes simple acceptance. Its uncertainty interval is 10.00–10.06 mm, which crosses the upper limit. The guarded acceptance interval for the measured value is 9.98–10.02 mm; 10.03 mm is outside it. Conformity is therefore **not demonstrated** under this guard-band rule; this is not automatically a declaration that the part is non-conforming.
 
-5. **Three calibration pairs are `(0,0.10)`, `(10,1.08)` and `(20,2.12)`. Find the ordinary least-squares slope and intercept.**  
-   `x̄=10`, `ȳ=1.10`, `m=[(−10)(−1.00)+(10)(1.02)]/[100+100]=0.101`, and `b=1.10−0.101×10=0.090`. The fitted line is `y=0.101x+0.090`; residuals are `+0.010, −0.020, +0.010`.
+5. **Three calibration pairs are $(0,0.10)$, $(10,1.08)$ and $(20,2.12)$. Find the ordinary least-squares slope and intercept.**  
+   $\bar{x}=10$, $\bar{y}=1.10$, $m=\frac{(-10)(-1.00)+(10)(1.02)}{100+100}=0.101$, and $b=1.10-0.101\times10=0.090$. The fitted line is $y=0.101x+0.090$; residuals are $+0.010,-0.020,+0.010$.
 
-6. **A second-order instrument has `ζ=0.50` and `ω_n=10 rad s⁻¹`. Estimate percent overshoot and 2% settling time.**  
-   `M_p=100exp[−π(0.50)/√(1−0.50²)]≈16.3%`; `t_s≈4/(0.50×10)=0.80 s`. These are underdamped approximations.
+6. **A second-order instrument has $\zeta=0.50$ and $\omega_{n}=10\,\mathrm{rad}\,\mathrm{s}^{-1}$. Estimate percent overshoot and 2% settling time.**  
+   $M_{p}=100\exp\left[-\frac{\pi(0.50)}{\sqrt{1-0.50^{2}}}\right]\approx16.3\%$; $t_{s}\approx\frac{4}{0.50\times10}=0.80\,\mathrm{s}$. These are underdamped approximations.
 
 ### Checkpoint
 
@@ -578,11 +578,11 @@ Recommended supporting references include Bird, Stewart & Lightfoot for transpor
 ## Numerical audit record
 
 The following arithmetic checks are embedded in the examples and exercise keys:
-- MT251: continuity gives `Q=2.513×10⁻³ m³ s⁻¹`, `ṁ≈17.6 kg s⁻¹`, outlet velocity `2.00 m s⁻¹`; slab heat flux `6000 W m⁻²`.
+- MT251: continuity gives $Q=2.513\times10^{-3}\,\mathrm{m}^{3}\,\mathrm{s}^{-1}$, $\dot{m}\approx17.6\,\mathrm{kg}\,\mathrm{s}^{-1}$, outlet velocity $2.00\,\mathrm{m}\,\mathrm{s}^{-1}$; slab heat flux $6000\,\mathrm{W}\,\mathrm{m}^{-2}$.
 - MT252: binary fixed-pressure phase-rule values are 2, 1 and 0 for one, two and three phases; lever-rule example gives 0.50 α and 0.50 liquid.
 - MT253: 500 t at 2 wt% contains 10 t Cu; concentrate contains 9 t; recovery 90%; tailings grade approximately 0.208 wt% Cu.
-- MT254: `d111≈0.2087 nm`; first-order Bragg angle `θ≈21.7°` and detector angle `2θ≈43.4°`.
-- MT255: calibration result `0.500 mg L⁻¹`; Beer–Lambert concentration `2.00×10⁻⁵ mol L⁻¹`.
+- MT254: $d111\approx0.2087\,\mathrm{nm}$; first-order Bragg angle $\theta\approx21.7^{\circ}$ and detector angle $2\theta\approx43.4^{\circ}$.
+- MT255: calibration result $0.500\,\mathrm{mg}\,\mathrm{L}^{-1}$; Beer–Lambert concentration $2.00\times10^{-5}\,\mathrm{mol}\,\mathrm{L}^{-1}$.
 - MT256: linear calibration gives 60.0 °C; independent pressure-difference uncertainty is 1.41 kPa; first-order response after one time constant is 63.2%.
 
 These checks are arithmetic/dimensional checks, not independent subject-matter certification. Before publication, review sign conventions, instrument-specific standards, assumptions, terminology and alignment with the user's admission-batch syllabus.

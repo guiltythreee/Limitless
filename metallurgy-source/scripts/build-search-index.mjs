@@ -8,18 +8,35 @@ import { fileURLToPath } from "node:url";
 import * as pagefind from "pagefind";
 
 const app = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-const COURSES = ["mt252"]; // add a course here once its maths is written in LaTeX
+const COURSES = ["mt251", "mt252", "mt253", "mt254", "mt255", "mt256"];
 
-const SYMBOLS = { alpha: "α", beta: "β", gamma: "γ", delta: "δ", mu: "μ", sum: "Σ", partial: "∂", to: "→", times: "×", approx: "≈", le: "≤", ge: "≥", circ: "°" };
+// Turns LaTeX into readable text, so previews and queries see "ΔP/L" and not commands.
+const SYMBOLS = {
+  alpha: "α", beta: "β", gamma: "γ", delta: "δ", varepsilon: "ε", zeta: "ζ", eta: "η", theta: "θ", kappa: "κ",
+  lambda: "λ", mu: "μ", nu: "ν", xi: "ξ", pi: "π", rho: "ρ", sigma: "σ", tau: "τ", varphi: "φ", psi: "ψ", omega: "ω",
+  Delta: "Δ", Omega: "Ω", sum: "Σ", prod: "Π", partial: "∂", nabla: "∇", int: "∫", to: "→", times: "×", approx: "≈",
+  le: "≤", ge: "≥", ne: "≠", propto: "∝", ll: "≪", infty: "∞", perp: "⊥", pm: "±", cdot: "·", cdots: "…", dots: "…",
+  circ: "°", ast: "*", vert: "|", langle: "⟨", rangle: "⟩", in: "∈", rightleftharpoons: "⇌", leftrightarrow: "↔",
+};
+const GROUP = "\\{((?:[^{}]|\\{(?:[^{}]|\\{[^{}]*\\})*\\})*)\\}";
+function readable(tex) {
+  let out = tex.replace(/\\(?:left|right)(?![a-z])/g, "").replace(/\\(?:t?frac)\{(\d)\}\{(\d)\}/g, "$1/$2");
+  for (let before = ""; before !== out;) {
+    before = out;
+    out = out
+      .replace(new RegExp("\\\\(?:text|mathrm|mathbf|operatorname|dot|bar|tilde)" + GROUP, "g"), "$1")
+      .replace(new RegExp("\\\\sqrt" + GROUP, "g"), "√($1)")
+      .replace(new RegExp("\\\\frac" + GROUP + GROUP, "g"), "($1)/($2)");
+  }
+  return out
+    .replace(/\\([A-Za-z]+) ?/g, (_c, name) => SYMBOLS[name] ?? name)
+    .replace(/\\[,; ]/g, " ")
+    .replace(/\\([%{}])/g, "$1")
+    .replace(/[{}^]/g, "");
+}
 export function plain(text) {
   return String(text)
-    .replace(/\$([^$]*)\$/g, (_m, tex) => tex
-      .replace(/\\frac\{((?:[^{}]|\{[^{}]*\})*)\}\{((?:[^{}]|\{[^{}]*\})*)\}/g, "($1)/($2)")
-      .replace(/\\(?:text|mathrm)\{((?:[^{}]|\{[^{}]*\})*)\}/g, "$1")
-      .replace(/\\([A-Za-z]+) ?/g, (_c, name) => SYMBOLS[name] ?? name)
-      .replace(/\\[,;]/g, " ")
-      .replace(/\\%/g, "%")
-      .replace(/[{}^]/g, ""))
+    .replace(/\$([^$]*)\$/g, (_m, tex) => readable(tex))
     .replace(/[*`#]+|\s\|\s/g, " ")
     .replace(/\s+/g, " ")
     .trim();
@@ -33,7 +50,7 @@ for (const course of COURSES) {
     const content = [
       lesson.title, lesson.aim,
       ...lesson.sections.flatMap((s) => [s.heading, s.body]),
-      ...lesson.formulas.flatMap((f) => [f.name, f.expr]),
+      ...lesson.formulas.flatMap((f) => [f.name, /[`$]/.test(f.expr) || !f.expr.includes("\\") ? f.expr : `$${f.expr}$`]),
       ...lesson.examples.flatMap((e) => [e.title, e.problem]),
       ...lesson.exercises.map((e) => e.prompt),
       lesson.checkpoint,

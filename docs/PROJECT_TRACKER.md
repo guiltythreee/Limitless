@@ -137,6 +137,12 @@ This checkpoint records an intermediate state. The production publication addend
 
 ---
 
+# Current work — 1 January 2027 (Semester 4 in the shared content format)
+
+Branch `feat/content-format-semester4`. MT251 and MT253-MT256 maths is now LaTeX (lessons, formula cards, practice options); search covers all six Semester 4 courses. MT252 shipped in #1700.
+Remaining, one PR each: other Metallurgy courses; Linear Algebra, Logical Reasoning, Probability (`app/lib/rich.tsx`); Statistics; Calculus, Combinatorics, Guesstimation; other sections not yet surveyed.
+Not verified: Cloudflare production; no subject-expert or independent review.
+
 # Current work — 31 December 2026 (one content format and search)
 
 Branch `feat/content-format` (includes #1696). Goal: theory, practice, exercises and tests in all study sections use Markdown with LaTeX maths, with search.

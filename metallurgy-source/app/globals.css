@@ -666,6 +666,8 @@ li { margin: 0.22rem 0; }
 .fcard .fexpr.fexpr-text { color: var(--soft); text-align: left; line-height: 1.6; }
 .fcard .fexpr-text code { color: var(--goldhi); }
 .fcard .fexpr-text .katex { font-size: 1.15em; }
+/* Long inline formulas scroll inside their own paragraph instead of widening the page. */
+p:has(> .katex) { overflow-x: auto; overflow-y: hidden; }
 .fcard .fname .katex, .prose h3 .katex { text-transform: none; }
 .fcard .fvars {
   display: grid;
