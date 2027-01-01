@@ -1,6 +1,6 @@
 :HL["/metallurgy/_next/static/chunks/2rs6cu20jy9qj.css","style"]
-:HL["/metallurgy/_next/static/chunks/2a86gw0-qil9m.css","style"]
+:HL["/metallurgy/_next/static/chunks/0vcga74q5_uf6.css","style"]
 :HC["/",""]
 2:[["children",{"s":"__PAGE__","h":160}]]
 1:[["children",{"s":"mt202","h":96,"c":"$Q2"}]]
-0:{"b":"metallurgy-89aa4b4b5c2e00eeefb2","t":{"t":{"s":"","h":80,"c":"$Q1"}}}
+0:{"b":"metallurgy-d360e37740200310f1f5","t":{"t":{"s":"","h":80,"c":"$Q1"}}}
