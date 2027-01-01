@@ -4,9 +4,9 @@
   "version": "1.0.0",
   "description": "Isolated axe-core and Lighthouse CI dependencies for Limitless previews.",
   "dependencies": {
-    "@lhci/cli": "0.17.0",
+    "@lhci/cli": "0.18.0",
     "axe-core": "4.14.1",
-    "playwright": "1.66.0"
+    "playwright": "1.66.1"
   },
   "overrides": {
     "lighthouse": "13.7.0"
