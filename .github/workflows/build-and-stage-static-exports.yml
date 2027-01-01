@@ -3,16 +3,29 @@ name: Build and stage static exports (reusable, non-production)
 
 on:
   workflow_call:
+    inputs:
+      enable_rsc_guard:
+        description: Run isolated Next.js RSC deployment-ID mismatch acceptance
+        required: false
+        type: boolean
+        default: false
+      stage_key:
+        description: Unique concurrency key supplied by the calling workflow
+        required: false
+        type: string
+        default: ''
 
 permissions:
   contents: read
 
 concurrency:
-  group: limitless-static-export-stage-v2-${{ github.event.pull_request.number || github.ref }}
+  group: limitless-static-export-stage-v2-${{ inputs.stage_key || github.ref }}
   cancel-in-progress: true
 
 jobs:
   build-module-exports:
+    env:
+      LIMITLESS_RSC_GUARD_ENABLED: ${{ inputs.enable_rsc_guard && '1' || '0' }}
     name: Build ${{ matrix.label }} export
     runs-on: ubuntu-latest
     timeout-minutes: 40
@@ -192,7 +205,7 @@ jobs:
       - name: Upload immutable module export artifact
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: ${{ matrix.module }}-export-${{ github.sha }}
+          name: ${{ matrix.module }}-export-${{ github.sha }}-${{ inputs.stage_key || 'default' }}
           path: ${{ matrix.workspace }}/out/
           if-no-files-found: error
           retention-days: 1
@@ -227,7 +240,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: ${{ matrix.module }}-repeat-build-evidence-${{ github.sha }}
+          name: ${{ matrix.module }}-repeat-build-evidence-${{ github.sha }}-${{ inputs.stage_key || 'default' }}
           path: |
             ${{ runner.temp }}/${{ matrix.module }}-first.manifest
             ${{ runner.temp }}/${{ matrix.module }}-second.manifest
@@ -254,7 +267,7 @@ jobs:
       - name: Download all five exact-commit module exports
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
-          pattern: "*-export-${{ github.sha }}"
+          pattern: "*-export-${{ github.sha }}-${{ inputs.stage_key || 'default' }}"
           path: ${{ runner.temp }}/module-exports
           merge-multiple: false
       - name: Regenerate Studies catalogue and verify root navigation
@@ -362,6 +375,33 @@ jobs:
           set -euo pipefail
           node "$LIMITLESS_STAGE_DIR/scripts/verify-static-assets-production.mjs" --check-config
           node scripts/verify-static-export-stage.mjs "$LIMITLESS_STAGE_DIR" | tee "$RUNNER_TEMP/stage-metrics.json"
+      - name: Test the opt-in pre-decode RSC deployment guard
+        if: inputs.enable_rsc_guard
+        run: node --experimental-default-type=module --test scripts/test-static-export-rsc-guard.mjs
+      - name: Install existing Playwright dependencies for RSC browser acceptance
+        if: inputs.enable_rsc_guard
+        working-directory: tools/typing-next-source
+        run: npm ci --no-audit --no-fund
+      - name: Install Chromium for RSC browser acceptance
+        if: inputs.enable_rsc_guard
+        working-directory: tools/typing-next-source
+        run: npx playwright install chromium
+      - name: Assemble independent previous-version asset fixture
+        if: inputs.enable_rsc_guard
+        shell: bash
+        run: |
+          set -euo pipefail
+          previous="$RUNNER_TEMP/limitless-static-stage-previous"
+          cp -a "$LIMITLESS_STAGE_DIR" "$previous"
+          node scripts/create-static-export-rsc-previous-fixture.mjs "$previous"
+      - name: Verify matching, forward-mismatch and rollback navigation in Chromium
+        if: inputs.enable_rsc_guard
+        working-directory: tools/typing-next-source
+        env:
+          LIMITLESS_RSC_STAGE_DIR: ${{ runner.temp }}/limitless-static-stage
+          LIMITLESS_RSC_PREVIOUS_STAGE_DIR: ${{ runner.temp }}/limitless-static-stage-previous
+          LIMITLESS_RSC_STATE_DIR: ${{ runner.temp }}/wrangler-rsc-two-worker-state
+        run: npx playwright test --config playwright.rsc-predecode.config.ts
       - name: Build a Wrangler dry-run bundle from the staged directory (never deploy)
         shell: bash
         run: |
@@ -380,7 +420,7 @@ jobs:
       - name: Upload assembled staging tree for inspection (no deployment)
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: limitless-static-stage-${{ github.sha }}
+          name: limitless-static-stage-${{ github.sha }}-${{ inputs.stage_key || 'default' }}
           path: ${{ runner.temp }}/limitless-static-stage/
           if-no-files-found: error
           include-hidden-files: true
