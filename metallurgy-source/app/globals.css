@@ -442,14 +442,14 @@ li { margin: 0.22rem 0; }
 
 /* ---------------- lesson reader ---------------- */
 
-/* Reading column set like a textbook page. One type size is set here and every
-   child is sized in em from it, so paragraphs, lists and boxes always match.
-   32em of text is about 65-70 characters a line. */
+/* Lesson text set like a textbook, using the same width as the page heading and
+   lesson navigation (1160px). One type size is set here and every child is sized
+   in em from it, so paragraphs, lists and boxes always match. */
 .prose {
   --read-serif: "Iowan Old Style", "Palatino Linotype", "Book Antiqua", Georgia, "Times New Roman", serif;
   --read-pad: clamp(1.1rem, 4vw, 3rem);
   padding: 2.2rem var(--read-pad) 2.8rem;
-  max-width: calc(32em + 2 * var(--read-pad));
+  max-width: 1160px;
   margin: 0 auto;
   font-family: var(--read-serif);
   font-size: clamp(1.0625rem, 1.02rem + 0.18vw, 1.125rem);
