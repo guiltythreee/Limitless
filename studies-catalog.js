@@ -1,6 +1,7 @@
 /* Generated from app-owned Studies registrations. Do not edit by hand. */
 /* Structural metadata only; no lesson bodies, question payloads or learner progress. */
-globalThis.LIMITLESS_STUDIES_CATALOG = [
+globalThis.LIMITLESS_STUDIES_CATALOG =
+[
   {
     "id": "probability",
     "title": "Probability",
@@ -4174,7 +4175,7 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
         "id": "quant-trading-course",
         "kind": "course",
         "title": "Quant Trading Curriculum",
-        "description": "48 topic areas from mathematical foundations to trading, risk and career readiness.",
+        "description": "49 topic areas from mathematical foundations to trading, risk and career readiness.",
         "route": "/",
         "capabilities": [
           "theory"
@@ -5056,6 +5057,95 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
         "parentId": "market-making",
         "capabilities": [
           "theory"
+        ]
+      },
+      {
+        "id": "autonomous-dealer",
+        "kind": "topic",
+        "title": "Autonomous Dealer: IMC Challenge",
+        "description": "Build a multi-product dealer for RFQs, risk, hedging and uncertain markets.",
+        "parentId": "quant-trading-course",
+        "capabilities": [
+          "theory",
+          "examples",
+          "practice"
+        ]
+      },
+      {
+        "id": "autonomous-dealer:lesson:lesson-1-the-rfq-auction-and-dealer-economics",
+        "kind": "lesson",
+        "title": "Lesson 1. The RFQ auction and dealer economics",
+        "parentId": "autonomous-dealer",
+        "capabilities": [
+          "theory",
+          "examples",
+          "practice"
+        ]
+      },
+      {
+        "id": "autonomous-dealer:lesson:lesson-2-product-fair-value-and-settlement-relationships",
+        "kind": "lesson",
+        "title": "Lesson 2. Product fair value and settlement relationships",
+        "parentId": "autonomous-dealer",
+        "capabilities": [
+          "theory",
+          "examples",
+          "practice"
+        ]
+      },
+      {
+        "id": "autonomous-dealer:lesson:lesson-3-winning-rfqs-without-giving-away-edge",
+        "kind": "lesson",
+        "title": "Lesson 3. Winning RFQs without giving away edge",
+        "parentId": "autonomous-dealer",
+        "capabilities": [
+          "theory",
+          "examples",
+          "practice"
+        ]
+      },
+      {
+        "id": "autonomous-dealer:lesson:lesson-4-inventory-portfolio-risk-and-hedging",
+        "kind": "lesson",
+        "title": "Lesson 4. Inventory, portfolio risk and hedging",
+        "parentId": "autonomous-dealer",
+        "capabilities": [
+          "theory",
+          "examples",
+          "practice"
+        ]
+      },
+      {
+        "id": "autonomous-dealer:lesson:lesson-5-regime-changes-market-impact-and-scale",
+        "kind": "lesson",
+        "title": "Lesson 5. Regime changes, market impact and scale",
+        "parentId": "autonomous-dealer",
+        "capabilities": [
+          "theory",
+          "examples",
+          "practice"
+        ]
+      },
+      {
+        "id": "autonomous-dealer:lesson:lesson-6-simulation-backtesting-and-statistical-evidence",
+        "kind": "lesson",
+        "title": "Lesson 6. Simulation, backtesting and statistical evidence",
+        "parentId": "autonomous-dealer",
+        "capabilities": [
+          "theory",
+          "examples",
+          "practice"
+        ]
+      },
+      {
+        "id": "autonomous-dealer:lesson:lesson-7-implementing-and-defending-the-dealer",
+        "kind": "lesson",
+        "title": "Lesson 7. Implementing and defending the dealer",
+        "parentId": "autonomous-dealer",
+        "capabilities": [
+          "theory",
+          "examples",
+          "practice"
         ]
       },
       {
@@ -6480,7 +6570,8 @@ globalThis.LIMITLESS_STUDY_PROGRESS_TRACKERS = {
     ]
   }
 };
-globalThis.LIMITLESS_STUDY_CONTENT_REFERENCES = {
+globalThis.LIMITLESS_STUDY_CONTENT_REFERENCES =
+{
   "quantTrading": {
     "calculus": [
       {
@@ -7492,6 +7583,140 @@ globalThis.LIMITLESS_STUDY_CONTENT_REFERENCES = {
         "resolvedViaAlias": false
       }
     ],
-    "quant-careers-applications": []
+    "quant-careers-applications": [],
+    "autonomous-dealer": [
+      {
+        "ownerDisciplineId": "probability",
+        "ownerTitle": "Probability",
+        "canonicalContentId": "conditional",
+        "label": "Conditional probability",
+        "purpose": "contextual",
+        "usageNote": "Conditional expectation, distributions and Monte Carlo support fair-value, quote and adverse-selection decisions.",
+        "route": "/probability/?lesson=conditional",
+        "curriculumReadiness": "published",
+        "resolvedViaAlias": false
+      },
+      {
+        "ownerDisciplineId": "probability",
+        "ownerTitle": "Probability",
+        "canonicalContentId": "expectation-variance",
+        "label": "Expectation and variance",
+        "purpose": "contextual",
+        "usageNote": "Conditional expectation, distributions and Monte Carlo support fair-value, quote and adverse-selection decisions.",
+        "route": "/probability/?lesson=expectation-variance",
+        "curriculumReadiness": "published",
+        "resolvedViaAlias": false
+      },
+      {
+        "ownerDisciplineId": "probability",
+        "ownerTitle": "Probability",
+        "canonicalContentId": "monte-carlo",
+        "label": "Monte Carlo simulation",
+        "purpose": "contextual",
+        "usageNote": "Conditional expectation, distributions and Monte Carlo support fair-value, quote and adverse-selection decisions.",
+        "route": "/probability/?lesson=monte-carlo",
+        "curriculumReadiness": "published",
+        "resolvedViaAlias": false
+      },
+      {
+        "ownerDisciplineId": "probability",
+        "ownerTitle": "Probability",
+        "canonicalContentId": "markov",
+        "label": "Markov chains",
+        "purpose": "contextual",
+        "usageNote": "Conditional expectation, distributions and Monte Carlo support fair-value, quote and adverse-selection decisions.",
+        "route": "/probability/?lesson=markov",
+        "curriculumReadiness": "published",
+        "resolvedViaAlias": false
+      },
+      {
+        "ownerDisciplineId": "statistics",
+        "ownerTitle": "Statistics",
+        "canonicalContentId": "statistics-chapter-02",
+        "label": "Statistics · Expectation, variance and covariance",
+        "purpose": "contextual",
+        "usageNote": "Estimation, regression diagnostics, sampling uncertainty and multiple-testing control support strategy research.",
+        "route": "/statistics/chapters/chapter-02/",
+        "curriculumReadiness": "partial",
+        "resolvedViaAlias": false
+      },
+      {
+        "ownerDisciplineId": "statistics",
+        "ownerTitle": "Statistics",
+        "canonicalContentId": "statistics-chapter-03",
+        "label": "Statistics · Sampling distributions and the CLT",
+        "purpose": "contextual",
+        "usageNote": "Estimation, regression diagnostics, sampling uncertainty and multiple-testing control support strategy research.",
+        "route": "/statistics/chapters/chapter-03/",
+        "curriculumReadiness": "partial",
+        "resolvedViaAlias": false
+      },
+      {
+        "ownerDisciplineId": "statistics",
+        "ownerTitle": "Statistics",
+        "canonicalContentId": "statistics-chapter-04",
+        "label": "Statistics · Point estimation",
+        "purpose": "contextual",
+        "usageNote": "Estimation, regression diagnostics, sampling uncertainty and multiple-testing control support strategy research.",
+        "route": "/statistics/chapters/chapter-04/",
+        "curriculumReadiness": "partial",
+        "resolvedViaAlias": false
+      },
+      {
+        "ownerDisciplineId": "statistics",
+        "ownerTitle": "Statistics",
+        "canonicalContentId": "statistics-chapter-05",
+        "label": "Statistics · Maximum likelihood estimation",
+        "purpose": "contextual",
+        "usageNote": "Estimation, regression diagnostics, sampling uncertainty and multiple-testing control support strategy research.",
+        "route": "/statistics/chapters/chapter-05/",
+        "curriculumReadiness": "partial",
+        "resolvedViaAlias": false
+      },
+      {
+        "ownerDisciplineId": "linear-algebra",
+        "ownerTitle": "Linear Algebra",
+        "canonicalContentId": "matrix-algebra",
+        "label": "Matrix algebra",
+        "purpose": "contextual",
+        "usageNote": "Matrix algebra supports multi-product covariance and portfolio-risk representation.",
+        "route": "/linear-algebra/?lesson=matrix-algebra",
+        "curriculumReadiness": "partial",
+        "resolvedViaAlias": false
+      },
+      {
+        "ownerDisciplineId": "game-theory",
+        "ownerTitle": "Game Theory",
+        "canonicalContentId": "game-theory-course",
+        "label": "Game Theory workspace",
+        "purpose": "contextual",
+        "usageNote": "Competitive RFQ allocation and asymmetric information make quote selection a strategic interaction.",
+        "route": "/game-theory/",
+        "curriculumReadiness": "partial",
+        "resolvedViaAlias": false
+      },
+      {
+        "ownerDisciplineId": "calculus",
+        "ownerTitle": "Calculus",
+        "canonicalContentId": "partials",
+        "label": "Partial derivatives",
+        "purpose": "contextual",
+        "usageNote": "Inventory-aware quoting and hedging are constrained decisions balancing expected edge and risk.",
+        "route": "/calculus/#topic-partials",
+        "curriculumReadiness": "partial",
+        "resolvedViaAlias": false
+      },
+      {
+        "ownerDisciplineId": "probability",
+        "ownerTitle": "Probability",
+        "canonicalContentId": "poisson-processes",
+        "label": "Poisson processes",
+        "purpose": "contextual",
+        "usageNote": "Random price paths, fill events and regime changes require stochastic-process reasoning.",
+        "route": "/probability/?lesson=poisson-processes",
+        "curriculumReadiness": "published",
+        "resolvedViaAlias": false
+      }
+    ]
   }
 };

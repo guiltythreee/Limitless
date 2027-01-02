@@ -108,7 +108,7 @@ const output = "/* Generated from app-owned Studies registrations. Do not edit b
 const evidenceKinds = ["teaching", "demonstration", "practice", "assessment"];
 
 function isWithinProfileUnit(item, unitId, registration, contentById) {
-  if (unitId === registration.descriptor.id) return true;
+  if (item.id === unitId || unitId === registration.descriptor.id) return true;
   let parentId = item.parentId;
   const seen = new Set([item.id]);
   while (parentId && !seen.has(parentId)) {

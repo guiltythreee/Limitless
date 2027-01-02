@@ -1,6 +1,7 @@
 /* Generated from app-owned curriculum quality profiles. Do not edit by hand. */
 /* Structural evidence links only; no lesson bodies, questions, answers or learner progress. */
-globalThis.LIMITLESS_CURRICULUM_EVIDENCE = {
+globalThis.LIMITLESS_CURRICULUM_EVIDENCE =
+{
   "source": "shared/studies/registrations.ts",
   "semantics": "Mapped evidence means a source reference exists; it is not a quality, mastery or certification claim.",
   "disciplines": [
@@ -1302,21 +1303,21 @@ globalThis.LIMITLESS_CURRICULUM_EVIDENCE = {
           "referenceCount": 0,
           "verifiedReferenceCount": 0,
           "pendingReferenceCount": 0,
-          "outcomeCount": 48,
+          "outcomeCount": 49,
           "outcomeEvidence": {
-            "teaching": 48,
-            "demonstration": 48,
+            "teaching": 49,
+            "demonstration": 49,
             "practice": 0,
             "assessment": 0
           },
-          "lessonCount": 77,
+          "lessonCount": 84,
           "lessonEvidence": {
             "teaching": 0,
             "demonstration": 0,
             "practice": 0,
             "assessment": 0
           },
-          "topicCount": 48,
+          "topicCount": 49,
           "topicEvidenceRecordCount": 0,
           "topicsWithConceptsCount": 0,
           "conceptCount": 0,
@@ -1326,10 +1327,115 @@ globalThis.LIMITLESS_CURRICULUM_EVIDENCE = {
           "practiceFamilyCount": 0,
           "sourceRevision": null,
           "lastVerifiedAt": null
+        },
+        {
+          "unitId": "autonomous-dealer",
+          "profileId": "quant-trading.autonomous-dealer",
+          "title": "Autonomous Dealer applied module",
+          "revision": 1,
+          "profileStatus": "draft",
+          "scopeReviewStatus": "pending",
+          "prerequisiteReviewStatus": "pending",
+          "accessibilityReviewStatus": "pending",
+          "independentSampleStatus": "pending",
+          "referenceCount": 6,
+          "verifiedReferenceCount": 1,
+          "pendingReferenceCount": 5,
+          "outcomeCount": 7,
+          "outcomeEvidence": {
+            "teaching": 7,
+            "demonstration": 7,
+            "practice": 7,
+            "assessment": 0
+          },
+          "lessonCount": 7,
+          "lessonEvidence": {
+            "teaching": 7,
+            "demonstration": 7,
+            "practice": 7,
+            "assessment": 0
+          },
+          "topicCount": 1,
+          "topicEvidenceRecordCount": 1,
+          "topicsWithConceptsCount": 1,
+          "conceptCount": 7,
+          "canonicalElementCount": 29,
+          "illustrationAssetCount": 7,
+          "workedExampleCount": 21,
+          "practiceFamilyCount": 7,
+          "sourceRevision": null,
+          "lastVerifiedAt": null
         }
       ],
-      "topics": {},
-      "lessons": {}
+      "topics": {
+        "autonomous-dealer": {
+          "profileId": "quant-trading.autonomous-dealer",
+          "mapped": true,
+          "conceptCount": 7,
+          "canonicalElementCount": 29,
+          "illustrationAssetCount": 7,
+          "workedExampleCount": 21,
+          "practiceFamilyCount": 7
+        }
+      },
+      "lessons": {
+        "autonomous-dealer:lesson:lesson-1-the-rfq-auction-and-dealer-economics": {
+          "profileId": "quant-trading.autonomous-dealer",
+          "mapped": true,
+          "teaching": true,
+          "demonstration": true,
+          "practice": true,
+          "assessment": false
+        },
+        "autonomous-dealer:lesson:lesson-2-product-fair-value-and-settlement-relationships": {
+          "profileId": "quant-trading.autonomous-dealer",
+          "mapped": true,
+          "teaching": true,
+          "demonstration": true,
+          "practice": true,
+          "assessment": false
+        },
+        "autonomous-dealer:lesson:lesson-3-winning-rfqs-without-giving-away-edge": {
+          "profileId": "quant-trading.autonomous-dealer",
+          "mapped": true,
+          "teaching": true,
+          "demonstration": true,
+          "practice": true,
+          "assessment": false
+        },
+        "autonomous-dealer:lesson:lesson-4-inventory-portfolio-risk-and-hedging": {
+          "profileId": "quant-trading.autonomous-dealer",
+          "mapped": true,
+          "teaching": true,
+          "demonstration": true,
+          "practice": true,
+          "assessment": false
+        },
+        "autonomous-dealer:lesson:lesson-5-regime-changes-market-impact-and-scale": {
+          "profileId": "quant-trading.autonomous-dealer",
+          "mapped": true,
+          "teaching": true,
+          "demonstration": true,
+          "practice": true,
+          "assessment": false
+        },
+        "autonomous-dealer:lesson:lesson-6-simulation-backtesting-and-statistical-evidence": {
+          "profileId": "quant-trading.autonomous-dealer",
+          "mapped": true,
+          "teaching": true,
+          "demonstration": true,
+          "practice": true,
+          "assessment": false
+        },
+        "autonomous-dealer:lesson:lesson-7-implementing-and-defending-the-dealer": {
+          "profileId": "quant-trading.autonomous-dealer",
+          "mapped": true,
+          "teaching": true,
+          "demonstration": true,
+          "practice": true,
+          "assessment": false
+        }
+      }
     },
     {
       "disciplineId": "computer-science",
