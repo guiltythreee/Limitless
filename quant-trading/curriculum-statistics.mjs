@@ -52,7 +52,7 @@ export const QUANT_CURRICULUM_STATISTICS = {
           { q: "A mean estimate is 0.001 with standard error 0.0005. Using 1.96 standard errors, calculate the approximate 95% interval.", a: "0.001 ± 1.96×0.0005 = 0.001 ± 0.00098. The interval is approximately [0.00002, 0.00198]. The interpretation depends on the sampling assumptions." }
         ],
         exercises: [
-          { q: "If sample size increases from 100 to 400, by what factor does standard error change, all else equal?", a: "It halves because √400 is twice √100." },
+          { q: "A return series has n=1000 observations and lag-one autocorrelation ρ=0.6. Using the large-sample AR(1) approximation n_eff ≈ n(1-ρ)/(1+ρ), estimate the effective sample size and compare the naive and adjusted standard errors.", a: "n_eff ≈ 1000(0.4)/(1.6) = 250. Since standard error scales as 1/√n, the dependence-adjusted standard error is about √(1000/250)=2 times the naive independent-row estimate. This approximation assumes a stationary AR(1)-like dependence structure; it is not a universal effective-sample-size formula." },
           { q: "A confidence interval procedure has 95% coverage. What does that mean?", a: "Across repeated samples under the model assumptions, about 95% of intervals produced by the procedure contain the fixed parameter." },
           { q: "Why can a row bootstrap be inappropriate for intraday returns?", a: "It breaks temporal dependence and volatility clustering by treating each row as independently exchangeable." },
           { q: "What happens to the standard error when independent sample size is multiplied by nine?", a: "It falls to one-third, because standard error scales as 1/√n." },
@@ -74,9 +74,9 @@ export const QUANT_CURRICULUM_STATISTICS = {
           { q: "A strategy earns 0.4 basis points per trade but pays 0.7 basis points in total costs. Is a statistically significant gross edge sufficient?", a: "No. The estimated net edge is negative before other frictions. Statistical significance does not make an uneconomic strategy profitable." }
         ],
         exercises: [
-          { q: "What does a p-value of 0.20 mean under a specified null model?", a: "A result at least as extreme would occur with probability 20% if the null model and assumptions were true." },
+          { q: "A strategy's estimated mean return is 0.0004 per trade, sample standard deviation 0.004 and n=400 independent trades. Approximate its z-statistic for a zero-mean null, then assess it if total costs are 0.0003 per trade.", a: "The standard error is 0.004/√400 = 0.0002, so z = 0.0004/0.0002 = 2. The gross mean is only about two standard errors above zero; after subtracting 0.0003 costs, the estimated net mean is 0.0001. Its uncertainty must be recomputed for the net-return series, and the independence/normal approximation must be justified. A marginal gross result is not evidence of robust net profitability." },
           { q: "Does p=0.01 mean there is a 99% probability the strategy works?", a: "No. The p-value is conditional on H0 and the test assumptions; it is not the posterior probability that the strategy works." },
-          { q: "What is a Type I error?", a: "Rejecting a true null hypothesis." },
+          { q: "A researcher tests 40 independent null hypotheses at α=0.05 and observes two rejections. What is the expected number of false rejections under the global null, and why can the observed two not be treated as two discoveries automatically?", a: "Under the global null, the expected number is mα = 40×0.05 = 2. The count is therefore unsurprising by chance alone; the family-wise error probability is 1-(0.95)^40 ≈ 87.1%, so multiplicity and the research design must be considered." },
           { q: "Why can a non-significant backtest still contain a useful effect estimate?", a: "The estimate and interval describe magnitude and uncertainty; insufficient power can prevent rejection even when the estimated effect is not exactly zero." },
           { q: "Which matters for deployment: gross or net edge?", a: "Net edge after realistic fees, spread, impact and other execution costs, with uncertainty and capacity considered." }
         ]
