@@ -12,6 +12,7 @@
 // the manifest's tools capability, and the storage key mm-mt202-v1 is
 // untouched — so saved progress loads exactly as before.
 
+import LessonSearch from "../components/LessonSearch";
 import SiteHeader, { METALLURGY_COURSE_LINKS } from "../platform/SiteHeader";
 import Link from "next/link";
 import { createElement, lazy, Suspense, useCallback, useEffect, useState } from "react";
@@ -150,6 +151,7 @@ export default function Mt202() {
             <div className="t1">{MANIFEST.code} · {MANIFEST.title}</div>
             <div className="t2">{TOTAL} questions · {TOPICS.length} chambers</div>
           </div>
+          <LessonSearch courseCode="MT202" />
 
           <button className={`ch-item ${view.kind === "overview" ? "active" : ""}`} aria-current={view.kind === "overview" ? "page" : undefined} onClick={() => setView({ kind: "overview" })}><span className="ch-num">⌂</span><span className="ch-title">Course overview</span></button>
           <div className="ch-list">
