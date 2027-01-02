@@ -6525,7 +6525,6 @@ globalThis.LIMITLESS_STUDIES_CATALOG =
       "theory"
     ]
   }
-]
 ];
 globalThis.LIMITLESS_STUDY_PROGRESS_TRACKERS = {
   "cpLearningCentre": {
