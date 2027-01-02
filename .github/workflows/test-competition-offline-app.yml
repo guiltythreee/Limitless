@@ -52,5 +52,14 @@ jobs:
         run: node tools/typing-next-source/scripts/audit-competition-offline-app.mjs
       - name: Verify Competition data backup and restore contracts
         run: node competition/competition-backup.test.mjs
+      - name: Verify CSES profile reconnect retry and local account preservation
+        run: node competition/accounts-recovery.test.mjs
+      - name: Diagnose live CSES reconnect against the production Worker
+        if: github.event_name == 'pull_request' && github.event.pull_request.number == 1630
+        continue-on-error: true
+        env:
+          LIMITLESS_CSES_LIVE_ORIGIN: https://limitless.beyondthelimits.workers.dev
+          LIMITLESS_CSES_PROFILE_ID: "386335"
+        run: node tools/typing-next-source/scripts/cses-live-recovery.mjs
       - name: Verify Codeforces sync and learning intelligence contracts
         run: node competition/codeforces-sync.test.mjs && node competition/learning-intelligence.test.mjs
