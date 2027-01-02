@@ -1355,7 +1355,7 @@ globalThis.LIMITLESS_CURRICULUM_EVIDENCE =
             "practice": 7,
             "assessment": 0
           },
-          "topicCount": 0,
+          "topicCount": 1,
           "topicEvidenceRecordCount": 1,
           "topicsWithConceptsCount": 1,
           "conceptCount": 7,
@@ -1367,7 +1367,17 @@ globalThis.LIMITLESS_CURRICULUM_EVIDENCE =
           "lastVerifiedAt": null
         }
       ],
-      "topics": {},
+      "topics": {
+        "autonomous-dealer": {
+          "profileId": "quant-trading.autonomous-dealer",
+          "mapped": true,
+          "conceptCount": 7,
+          "canonicalElementCount": 29,
+          "illustrationAssetCount": 7,
+          "workedExampleCount": 21,
+          "practiceFamilyCount": 7
+        }
+      },
       "lessons": {
         "autonomous-dealer:lesson:lesson-1-the-rfq-auction-and-dealer-economics": {
           "profileId": "quant-trading.autonomous-dealer",
@@ -1473,5 +1483,4 @@ globalThis.LIMITLESS_CURRICULUM_EVIDENCE =
       "lessons": {}
     }
   ]
-}
 };
