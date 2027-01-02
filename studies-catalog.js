@@ -1,6 +1,7 @@
 /* Generated from app-owned Studies registrations. Do not edit by hand. */
 /* Structural metadata only; no lesson bodies, question payloads or learner progress. */
-globalThis.LIMITLESS_STUDIES_CATALOG = [
+globalThis.LIMITLESS_STUDIES_CATALOG =
+[
   {
     "id": "probability",
     "title": "Probability",
@@ -4174,7 +4175,7 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
         "id": "quant-trading-course",
         "kind": "course",
         "title": "Quant Trading Curriculum",
-        "description": "48 topic areas from mathematical foundations to trading, risk and career readiness.",
+        "description": "49 topic areas from mathematical foundations to trading, risk and career readiness.",
         "route": "/",
         "capabilities": [
           "theory"
@@ -5056,6 +5057,95 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
         "parentId": "market-making",
         "capabilities": [
           "theory"
+        ]
+      },
+      {
+        "id": "autonomous-dealer",
+        "kind": "topic",
+        "title": "Autonomous Dealer: IMC Challenge",
+        "description": "Build a multi-product dealer for RFQs, risk, hedging and uncertain markets.",
+        "parentId": "quant-trading-course",
+        "capabilities": [
+          "theory",
+          "examples",
+          "practice"
+        ]
+      },
+      {
+        "id": "autonomous-dealer:lesson:lesson-1-the-rfq-auction-and-dealer-economics",
+        "kind": "lesson",
+        "title": "Lesson 1. The RFQ auction and dealer economics",
+        "parentId": "autonomous-dealer",
+        "capabilities": [
+          "theory",
+          "examples",
+          "practice"
+        ]
+      },
+      {
+        "id": "autonomous-dealer:lesson:lesson-2-product-fair-value-and-settlement-relationships",
+        "kind": "lesson",
+        "title": "Lesson 2. Product fair value and settlement relationships",
+        "parentId": "autonomous-dealer",
+        "capabilities": [
+          "theory",
+          "examples",
+          "practice"
+        ]
+      },
+      {
+        "id": "autonomous-dealer:lesson:lesson-3-winning-rfqs-without-giving-away-edge",
+        "kind": "lesson",
+        "title": "Lesson 3. Winning RFQs without giving away edge",
+        "parentId": "autonomous-dealer",
+        "capabilities": [
+          "theory",
+          "examples",
+          "practice"
+        ]
+      },
+      {
+        "id": "autonomous-dealer:lesson:lesson-4-inventory-portfolio-risk-and-hedging",
+        "kind": "lesson",
+        "title": "Lesson 4. Inventory, portfolio risk and hedging",
+        "parentId": "autonomous-dealer",
+        "capabilities": [
+          "theory",
+          "examples",
+          "practice"
+        ]
+      },
+      {
+        "id": "autonomous-dealer:lesson:lesson-5-regime-changes-market-impact-and-scale",
+        "kind": "lesson",
+        "title": "Lesson 5. Regime changes, market impact and scale",
+        "parentId": "autonomous-dealer",
+        "capabilities": [
+          "theory",
+          "examples",
+          "practice"
+        ]
+      },
+      {
+        "id": "autonomous-dealer:lesson:lesson-6-simulation-backtesting-and-statistical-evidence",
+        "kind": "lesson",
+        "title": "Lesson 6. Simulation, backtesting and statistical evidence",
+        "parentId": "autonomous-dealer",
+        "capabilities": [
+          "theory",
+          "examples",
+          "practice"
+        ]
+      },
+      {
+        "id": "autonomous-dealer:lesson:lesson-7-implementing-and-defending-the-dealer",
+        "kind": "lesson",
+        "title": "Lesson 7. Implementing and defending the dealer",
+        "parentId": "autonomous-dealer",
+        "capabilities": [
+          "theory",
+          "examples",
+          "practice"
         ]
       },
       {
@@ -6435,6 +6525,7 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
       "theory"
     ]
   }
+]
 ];
 globalThis.LIMITLESS_STUDY_PROGRESS_TRACKERS = {
   "cpLearningCentre": {
