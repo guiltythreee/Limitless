@@ -638,17 +638,19 @@ try {
   await page.waitForFunction(async (expected) => (await window.LimitlessCodeforcesOffline.getDraft({ contestId: 2000, index: "A" }))?.sourceCode === expected, interruptedCode, { timeout: 15000 });
 
   const quotaCode = interruptedCode.replace("a-b", "a+b") + "\n// recovered after quota failure";
-  await page.evaluate(() => {
+  await page.evaluate((expectedSource) => {
     const prototype = IDBObjectStore.prototype;
     const original = prototype.put;
     prototype.put = function (...args) {
-      if (this.name !== "drafts" || !window.__draftWriteFailure) return original.apply(this, args);
-      window.__draftWriteFailure = null;
+      // Other draft writes may run during problem activation. Inject the quota
+      // failure only into the exact editor revision this assertion is testing.
+      if (this.name !== "drafts" || args[0]?.sourceCode !== expectedSource) {
+        return original.apply(this, args);
+      }
       prototype.put = original;
       throw new DOMException("simulated draft quota exhaustion", "QuotaExceededError");
     };
-    window.__draftWriteFailure = "quota";
-  });
+  }, quotaCode);
   await page.locator("#cf-practice-code").fill(quotaCode);
   await page.waitForFunction(() => document.getElementById("cf-practice-save-status")?.textContent?.includes("browser recovery copy"), null, { timeout: 10000 });
   const quotaState = await page.evaluate(async () => ({
