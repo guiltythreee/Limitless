@@ -137,6 +137,13 @@ export function mountTopicList(mount, { progress, count, now, next, plan = false
   });
   mount.replaceChildren(bar, ...sections);
   refresh();
+  // A link such as topics/#mt252 opens that course. Sections are built here, so the browser cannot jump by itself.
+  const wanted = window.location.hash.slice(1);
+  const target = wanted && modules.find(({ module }) => module.topics[0]?.id.startsWith(`${wanted}-`))?.node;
+  if (target) {
+    for (const section of sections) section.open = section === target;
+    target.scrollIntoView();
+  }
   window.addEventListener("pageshow", reload);
   window.addEventListener("storage", reload);
   window.addEventListener("limitless:cloud-sync-hydrated", reload);
