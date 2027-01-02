@@ -63,7 +63,7 @@ export default function LessonView({ lesson }: { lesson: Lesson }) {
           <h4>Memorise cold</h4>
           <ul>
             {lesson.memorise.map((m, i) => (
-              <li key={i}>{m}</li>
+              <li key={i} dangerouslySetInnerHTML={{ __html: mdInline(m) }} />
             ))}
           </ul>
         </div>

@@ -20,6 +20,7 @@ import {
 import { algebraPlayerAdapter } from "../learning-player/adapter";
 import type { AlgebraPlayerAnswer } from "../learning-player/adapter-core";
 import { createLearningPlayerShell } from "../../../shared/learning-player/PlayerShell";
+import { playLearningAnswerFeedback } from "../../../shared/learning-player/feedback-sound";
 import { handleNextQuestionKey } from "../../../shared/learning-player/keyboard";
 
 const LearningPlayerShell = (props: Parameters<typeof createLearningPlayerShell>[1]) =>
@@ -521,6 +522,7 @@ function QuestionView({ q, queue, index, session, onSessionChange, onGo, onBack,
       mode: "practice",
     });
     if (!result.submission) return;
+    playLearningAnswerFeedback(result.submission.grade.status);
     onSessionChange(() => result.session);
     phaseRef.current = "review";
     recordAttempt(q.key, picked, acc.current);

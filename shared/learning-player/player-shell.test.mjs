@@ -25,7 +25,7 @@ const shell = createLearningPlayerShell(createElement, {
 assert.equal(shell.type, "section");
 assert.equal(shell.props.className, "panel");
 assert.equal(shell.props["data-learning-player"], "true");
-assert.equal(shell.children.length, 4);
+assert.equal(shell.children.length, 5);
 assert.equal(shell.children[0].type, "header");
 assert.equal(shell.children[0].props["data-learning-player-header"], "true");
 assert.equal(shell.children[0].children[0], header);
@@ -41,9 +41,12 @@ assert.equal(shell.children[2].children[0], content);
 assert.equal(shell.children[3].type, "footer");
 assert.equal(shell.children[3].props["data-learning-player-footer"], "true");
 assert.equal(shell.children[3].children[0], footer);
+assert.equal(shell.children[4].type, "details");
+assert.equal(shell.children[4].props["data-learning-feedback-settings"], "true");
 
 const withoutPalette = createLearningPlayerShell(createElement, {
   children: content,
+  feedbackSettings: false,
 });
 assert.equal(withoutPalette.children.length, 1);
 assert.equal(withoutPalette.children[0].children[0], content);

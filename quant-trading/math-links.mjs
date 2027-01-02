@@ -102,7 +102,15 @@ export const TOPIC_MATH_SUPPORT = {
   "position-sizing-kelly": [["probability", "Growth rate of a repeated bet."], ["calculus", "Maximising expected log wealth."]],
   "backtesting": [["statistics", "Selection bias, multiple testing and the deflated Sharpe ratio."]],
   "risk-management": [["probability", "Tail probabilities and loss distributions."], ["statistics", "Estimating risk measures from data."]],
-  "quant-interview-prep": [["probability", "The core of most interview problems."], ["logical-reasoning", "Clear step-by-step reasoning under time pressure."], ["guesstimation", "Practise reasoning to a sensible number and saying how sure you are, the skill behind quick size and rough-value questions."]]
+  "quant-interview-prep": [["probability", "The core of most interview problems."], ["logical-reasoning", "Clear step-by-step reasoning under time pressure."], ["guesstimation", "Practise reasoning to a sensible number and saying how sure you are, the skill behind quick size and rough-value questions."]],
+  "autonomous-dealer": [
+    ["probability", "Conditional expectation, distributions and Monte Carlo support fair-value, quote and adverse-selection decisions."],
+    ["statistics", "Estimation, regression diagnostics, sampling uncertainty and multiple-testing control support strategy research."],
+    ["linear-algebra", "Matrix algebra supports multi-product covariance and portfolio-risk representation."],
+    ["game-theory", "Competitive RFQ allocation and asymmetric information make quote selection a strategic interaction."],
+    ["optimisation", "Inventory-aware quoting and hedging are constrained decisions balancing expected edge and risk."],
+    ["stochastic-modelling", "Random price paths, fill events and regime changes require stochastic-process reasoning."]
+  ]
 };
 
 // Stable IDs of the exact foundational lessons used by each Quant topic. The owning
@@ -158,6 +166,14 @@ export const TOPIC_MATH_CONTENT_IDS = {
   backtesting: { probability: "confidence-hypothesis-tests" },
   "risk-management": { probability: "distributions" },
   "quant-interview-prep": { probability: "counting" },
+  "autonomous-dealer": {
+    probability: ["conditional", "expectation-variance", "monte-carlo", "markov"],
+    statistics: ["statistics-chapter-02", "statistics-chapter-03", "statistics-chapter-04", "statistics-chapter-05"],
+    "linear-algebra": "matrix-algebra",
+    "game-theory": "game-theory-course",
+    optimisation: "partials",
+    "stochastic-modelling": "poisson-processes"
+  },
 };
 
 // A route may expose a supporting prerequisite without being the canonical home
@@ -191,12 +207,24 @@ export const TOPIC_MATH_REFERENCE_PURPOSES = {
   },
   "options-derivatives": { "stochastic-modelling": "contextual" },
   "execution-transaction-costs": { calculus: "contextual" },
+  "autonomous-dealer": {
+    probability: "contextual",
+    statistics: "contextual",
+    "linear-algebra": "contextual",
+    "game-theory": "contextual",
+    optimisation: "contextual",
+    "stochastic-modelling": "contextual"
+  },
 };
 
 // These are link labels only. The content and teaching remain in each owning course.
 const MATH_CONTENT_LABELS = {
   conditional: "Conditional probability",
   "statistics-mean": "Statistics · Mean module",
+  "statistics-chapter-02": "Statistics · Expectation, variance and covariance",
+  "statistics-chapter-03": "Statistics · Sampling distributions and the CLT",
+  "statistics-chapter-04": "Statistics · Point estimation",
+  "statistics-chapter-05": "Statistics · Maximum likelihood estimation",
   derivatives: "Derivatives",
   "matrix-algebra": "Matrix algebra",
   "game-theory-course": "Game Theory workspace",

@@ -162,3 +162,45 @@ No external content has been copied into learner-facing lessons. No course IDs, 
 - [patrick-t98/quantitative-finance-notebooks](https://github.com/patrick-t98/quantitative-finance-notebooks).
 - [cwzx/mqf](https://github.com/cwzx/mqf).
 - [Carlos-CaMa/Quant_Finance_Notebooks](https://github.com/Carlos-CaMa/Quant_Finance_Notebooks).
+
+
+## 8. Verified Phase 1 follow-up (2026-12-26)
+
+The first three priority repositories have now had their default-branch commit, tree, licence status and selected source files inspected. The detailed evidence, exact commit SHAs, sampled file paths, Limitless crosswalk, and the Brownian-motion correctness rejection are recorded in [Phase 1 verification](QUANT_MATH_REFERENCE_AUDIT_PHASE1_2026-12-26.md).
+
+Key corrections to the earlier repository-level assessment:
+
+- `zcoderz/quant-finance-practice-and-theory` is the primary deep-reference candidate, but remains subject to chapter-level proof and solution review; its MIT licence is declared.
+- `FerCorcuera/mit-quant-finance` is a computational supplement, not official MIT courseware; no licence file was found, and sampled notebooks require checking their claims against the actual code.
+- `muntazirabidi/quant-finance` is downgraded to a topic-discovery source after a sampled Brownian-motion note failed a basic correctness check; no licence file was found.
+- Current Probability and Statistics source owners were rechecked on `main`; older gap-audit snapshots must not be repeated as current readiness claims.
+
+This follow-up does not copy external material or alter learner-facing curriculum content.
+
+
+## 9. Remaining shortlist repositories verified (2026-12-26)
+
+The remaining four candidates have now had their default branches, commit snapshots, licence metadata and selected files inspected. The evidence and updated seven-repository classification are recorded in [Phase 2 verification](QUANT_MATH_REFERENCE_AUDIT_PHASE2_2026-12-26.md).
+
+The Quant Prep is the strongest breadth cross-check; Patrick's and Carlos-CaMa's repositories are computational supplements with AGPL-3.0 licences; cwzx/mqf is a much older C++ implementation project with no licence file found. The selected-file scope remains limited and does not certify any repository in full.
+
+
+## 10. Limitless gap register (2026-12-26)
+
+The source comparison has been mapped to current-main lesson owners and stable IDs in [the quant-mathematics gap register](QUANT_MATH_REFERENCE_GAP_REGISTER_2026-12-26.md). The highest-priority missing layer is a rigorous continuous-time stochastic-calculus progression: Itô integration/formula, SDE solution concepts, and theorem-level Girsanov/FTAP/Feynman–Kac assumptions. Existing Brownian motion, martingale, change-of-measure, Statistics and Linear Algebra material is explicitly classified so that future work does not duplicate owners or rely on stale “empty course” claims.
+
+This is a prioritized audit register, not an instruction to add all advanced topics immediately. Any additions must preserve current course ownership and pass the established mathematical quality standard.
+
+
+## 11. Stochastic-calculus deep audit (2026-12-26)
+
+Representative Itô-integral, Itô-formula, SDE and Girsanov statements have now been independently checked. The findings are in [the stochastic-calculus deep audit](QUANT_MATH_STOCHASTIC_CALCULUS_DEEP_AUDIT_2026-12-26.md).
+
+Important authoring correction: “adapted” alone is not a sufficient general measurability condition for an Itô integrand. State predictable/progressively measurable admissibility, distinguish expected square-integrability from pathwise finite energy, and distinguish a positive local martingale from a true martingale when defining a changed measure. The deep audit records the derivations and representative checks.
+
+
+## 12. Stochastic Processes subject proposal (2026-12-26)
+
+A draft course proposal now uses the existing planned Mathematics → Probability and Stochastic Mathematics → Stochastic Processes taxonomy node. It defines prerequisites, a nine-unit sequence, outcomes, the boundary with Probability and Quant Trading, problem-bank standards, reference strategy and technical safeguards. See [Stochastic Processes course proposal](STOCHASTIC_PROCESSES_COURSE_PROPOSAL_2026-12-26.md).
+
+This is a proposal only: no taxonomy node, registration, learner-facing lesson, question bank or pathway has been changed.
