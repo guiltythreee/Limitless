@@ -14,7 +14,10 @@ export interface LearningPlayerShellProps {
   className?: string;
   paletteClassName?: string;
   contentClassName?: string;
+  feedbackSettings?: boolean;
 }
+
+import { createLearningFeedbackSettingsControl } from "./feedback-sound";
 
 type ElementFactory = (...args: any[]) => any;
 
@@ -59,6 +62,10 @@ export function createLearningPlayerShell(
       { "data-learning-player-footer": "true" },
       props.footer,
     ));
+  }
+
+  if (props.feedbackSettings !== false) {
+    regions.push(createLearningFeedbackSettingsControl(createElement));
   }
 
   return createElement(
