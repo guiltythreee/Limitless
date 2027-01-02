@@ -39,3 +39,17 @@
 .course-practice-solution h3{margin:0 0 .75rem;color:var(--paper);font-size:1rem}
 .course-practice-storage{margin:.9rem 0 0;color:var(--dim);font-size:.75rem}
 @media(max-width:620px){.course-practice-workspace{padding:.75rem}.course-practice-header{align-items:flex-start;flex-direction:column}.course-practice-count{order:-1}.course-practice-actions{display:grid;grid-template-columns:1fr 1fr}.course-practice-actions .btn:last-child{grid-column:1/-1}.semester-course-modes{width:100%}.semester-course-modes button{flex:1;justify-content:center}}
+
+/* Topic view: links, past papers and the finished tick */
+.semester-topic-view{max-width:1160px;margin:0 auto}
+.semester-topic-view h3{margin:1.2rem 0 .5rem;color:var(--paper);font-size:1rem}
+.semester-topic-view h3:first-child{margin-top:0}
+.semester-topic-links{display:grid;gap:.5rem;margin:0;padding:0;list-style:none}
+.semester-topic-links li{display:grid;gap:.15rem;padding:.7rem .85rem;border:1px solid var(--line);border-radius:9px;background:var(--inset);overflow-wrap:anywhere}
+.semester-topic-links a{color:var(--gold);font-size:.9rem;font-weight:650}
+.semester-topic-links small{color:var(--dim);font-size:.75rem}
+.semester-topic-view details{margin-top:1.2rem}
+.semester-topic-view summary{cursor:pointer;color:var(--body);font-size:.85rem;font-weight:650}
+.semester-topic-view details ul{margin-top:.6rem}
+.semester-topic-done{display:flex;align-items:center;gap:.6rem;margin-top:1.2rem;color:var(--paper);font-size:.9rem;cursor:pointer}
+.semester-topic-view a:focus-visible,.semester-topic-view summary:focus-visible,.semester-topic-done input:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
