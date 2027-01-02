@@ -28,7 +28,7 @@ export const LESSONS: Record<string, Lesson> = {
       },
       {
         h: "Atomic number, mass and shells",
-        p: "*Z* = number of protons (defines the element). *A* = protons + neutrons (mass number).\n\nMaximum electrons in shell *n*:\n\n$$ N_{\\max} = 2n^2 $$\n\n→ 2, 8, 18, 32 for n = 1…4.\n\n**Four quantum numbers:**\n- **n** — shell energy level\n- **l** — subshell shape (l = 0, 1, 2, 3 → s, p, d, f)\n- **mₗ** — orbital orientation\n- **mₛ** — spin (±½)\n\n**Pauli exclusion:** a quantum state holds at most two electrons, of opposite spin.\nThe famous exception: **4s fills before 3d** — this single fact is why the transition metals (Fe, Ti, Cr, Mn) exist as a distinct family with variable valence.",
+        p: "*Z* = number of protons (defines the element). *A* = protons + neutrons (mass number).\n\nMaximum electrons in shell *n*:\n\n$$ N_{\\max} = 2n^2 $$\n\n→ 2, 8, 18, 32 for $n=1\\dots4$.\n\n**Four quantum numbers:**\n- **n** — shell energy level\n- **l** — subshell shape ($l=0$, 1, 2, 3 → s, p, d, f)\n- **mₗ** — orbital orientation\n- **mₛ** — spin (±½)\n\n**Pauli exclusion:** a quantum state holds at most two electrons, of opposite spin.\nThe famous exception: **4s fills before 3d** — this single fact is why the transition metals (Fe, Ti, Cr, Mn) exist as a distinct family with variable valence.",
       },
       {
         h: "The four bond types",
@@ -36,7 +36,7 @@ export const LESSONS: Record<string, Lesson> = {
       },
       {
         h: "The interatomic energy curve E(r)",
-        p: "The interatomic energy balances a long-range attraction against a steep short-range repulsion:\n\n$$ E(r) = -\\frac{A}{r^{m}} + \\frac{B}{r^{n}}, \\qquad n > m $$\n\n(the repulsive wall rises more steeply as r → 0 precisely because **n > m**).\n\nAt **r₀** (equilibrium spacing): net force zero, i.e. **dE/dr = 0** — but the attractive and repulsive forces are each *finite*, only their *sum* vanishes.\n\nThree links to engineering properties:\n- **Curvature at r₀ → elastic modulus** (stiff well = stiff material)\n- **Asymmetry of the well → thermal expansion** (added energy makes the atom oscillate about a *larger* average spacing)\n- **Depth E₀ → bond energy → melting point**\n\n:::takeaway Key takeaway\nr₀ fixes the *atomic diameter* — it does **not** fix coordination number.\n:::\n\n:::warning Exam trap (P1/P3)\nThe three links above are the course's favourite P1/P3 source: depth of the well gives the melting point; nothing here fixes the coordination number.\n:::",
+        p: "The interatomic energy balances a long-range attraction against a steep short-range repulsion:\n\n$$ E(r) = -\\frac{A}{r^{m}} + \\frac{B}{r^{n}}, \\qquad n > m $$\n\n(the repulsive wall rises more steeply as r → 0 precisely because **n > m**).\n\nAt **r₀** (equilibrium spacing): net force zero, i.e. **$\\frac{d E}{d r}=0$** — but the attractive and repulsive forces are each *finite*, only their *sum* vanishes.\n\nThree links to engineering properties:\n- **Curvature at r₀ → elastic modulus** (stiff well = stiff material)\n- **Asymmetry of the well → thermal expansion** (added energy makes the atom oscillate about a *larger* average spacing)\n- **Depth E₀ → bond energy → melting point**\n\n:::takeaway Key takeaway\nr₀ fixes the *atomic diameter* — it does **not** fix coordination number.\n:::\n\n:::warning Exam trap (P1/P3)\nThe three links above are the course's favourite P1/P3 source: depth of the well gives the melting point; nothing here fixes the coordination number.\n:::",
       },
     ],
     formulas: [
@@ -46,7 +46,7 @@ export const LESSONS: Record<string, Lesson> = {
     ],
     memorise: [
       "Bond energies: vdW 1–10 < metallic 70–850 < covalent 200–1000 < ionic 600–1500 kJ/mol.",
-      "l = 0, 1, 2, 3 → s, p, d, f (memorise cold — recurs all course).",
+      "$l=0$, 1, 2, 3 → s, p, d, f (memorise cold — recurs all course).",
       "4s before 3d → transition metals, variable valence.",
       "Curvature → modulus · Asymmetry → thermal expansion · Depth → melting point.",
     ],
@@ -64,7 +64,7 @@ export const LESSONS: Record<string, Lesson> = {
       },
       {
         h: "Crystal systems and Bravais lattices",
-        p: "Start with one unit cell. Six numbers describe its shape: three edge lengths (a, b, c) and the three angles between them (α, β, γ). Sorting cells by which of these are equal gives **7 crystal systems**. Adding extra lattice points (at the body centre, face centres or base centres) gives **14 Bravais lattices**.\n\n| System | Edges | Angles | Lattices |\n|---|---|---|---|\n| Cubic | a = b = c | α = β = γ = 90° | 3 (P, I, F) |\n| Tetragonal | a = b ≠ c | all 90° | 2 (P, I) |\n| Orthorhombic | a ≠ b ≠ c | all 90° | 4 (P, I, F, C) |\n| Rhombohedral | a = b = c | α = β = γ ≠ 90° | 1 |\n| Hexagonal | a = b ≠ c | α = β = 90°, γ = 120° | 1 |\n| Monoclinic | a ≠ b ≠ c | α = γ = 90° ≠ β | 2 (P, C) |\n| Triclinic | a ≠ b ≠ c | α ≠ β ≠ γ | 1 |\n\n:::note\nHCP is a crystal structure, not a Bravais lattice: it is the hexagonal lattice with two atoms attached to each lattice point.\n:::",
+        p: "Start with one unit cell. Six numbers describe its shape: three edge lengths (a, b, c) and the three angles between them (α, β, γ). Sorting cells by which of these are equal gives **7 crystal systems**. Adding extra lattice points (at the body centre, face centres or base centres) gives **14 Bravais lattices**.\n\n| System | Edges | Angles | Lattices |\n|---|---|---|---|\n| Cubic | a = $b=c$ | $\\alpha=\\beta=\\gamma=90^{\\circ}$ | 3 (P, I, F) |\n| Tetragonal | a = $b\\ne c$ | all 90° | 2 (P, I) |\n| Orthorhombic | a ≠ $b\\ne c$ | all 90° | 4 (P, I, F, C) |\n| Rhombohedral | a = $b=c$ | $\\alpha=\\beta=\\gamma\\ne90^{\\circ}$ | 1 |\n| Hexagonal | a = $b\\ne c$ | $\\alpha=\\beta=90^{\\circ}$, $\\gamma=120^{\\circ}$ | 1 |\n| Monoclinic | a ≠ $b\\ne c$ | $\\alpha=\\gamma=90^{\\circ}\\ne\\beta$ | 2 (P, C) |\n| Triclinic | a ≠ $b\\ne c$ | $\\alpha\\ne\\beta\\ne\\gamma$ | 1 |\n\n:::note\nHCP is a crystal structure, not a Bravais lattice: it is the hexagonal lattice with two atoms attached to each lattice point.\n:::",
       },
       {
         h: "BCC, FCC, HCP — the master table",
@@ -88,7 +88,7 @@ export const LESSONS: Record<string, Lesson> = {
       },
       {
         h: "Void sites",
-        p: "FCC has 4 octahedral voids per cell (r_void/r_atom = 0.414) and 8 tetrahedral voids (0.225). BCC has only *distorted octahedral* sites (0.155) — small enough that carbon's presence there strains the lattice hard, which is why BCC α-iron dissolves almost no carbon (0.02 wt%) while FCC γ-iron dissolves 2.11 wt%.",
+        p: "FCC has 4 octahedral voids per cell ($\\frac{r_{\\mathrm{void}}}{r_{\\mathrm{atom}}}=0.414$) and 8 tetrahedral voids (0.225). BCC has only *distorted octahedral* sites (0.155) — small enough that carbon's presence there strains the lattice hard, which is why BCC α-iron dissolves almost no carbon (0.02 wt%) while FCC γ-iron dissolves 2.11 wt%.",
       },
     ],
     formulas: [
@@ -102,8 +102,8 @@ export const LESSONS: Record<string, Lesson> = {
       "BCC/FCC/HCP: 2·4·6 atoms, CN 8·12·12, APF 0.68·0.74·0.74.",
       "FCC close-packed planes {111}; HCP (0001); BCC has NO true close-packed plane.",
       "α-Fe BCC → 912 °C → γ-Fe FCC → 1394 °C → δ-Fe BCC.",
-      "Carbon solubility in γ-Fe ≈ 2.11 wt% vs α-Fe ≈ 0.02 wt% — the key to all steel heat treatment.",
-      "nλ = 2d sinθ; d_hkl = a/√(h²+k²+l²).",
+      "Carbon solubility in $\\gamma-\\mathrm{Fe}\\approx2.11$ wt% vs $\\alpha-\\mathrm{Fe}\\approx0.02$ wt% — the key to all steel heat treatment.",
+      "$n\\lambda=2d\\sin\\theta$; $d_{hkl}=\\frac{a}{\\sqrt{h^{2}+k^{2}+l^{2}}}$.",
     ],
   },
 
@@ -167,7 +167,7 @@ export const LESSONS: Record<string, Lesson> = {
     memorise: [
       "Latent heat of fusion = bonding (potential) energy released. [P3, appears every quiz]",
       "Cooling-curve plateau = heat release balancing heat loss; temperature stays at Tm.",
-      "r* = 2γ/|ΔG_v| (signed: −2γ/ΔG_v, ΔG_v < 0 below Tm); more supercooling → smaller critical nucleus → more nuclei → finer grains.",
+      "$r^{\\ast}=\\frac{2\\gamma}{\\vert \\Delta G_{v}\\vert }$ (signed: $-\\frac{2\\gamma}{\\Delta G_{v}}$, $\\Delta G_{v}<0$ below Tm); more supercooling → smaller critical nucleus → more nuclei → finer grains.",
       "Zones: chill → columnar → equiaxed; columnar grows along the temperature gradient.",
       "Dendrite arm spacing decreases with cooling rate: faster cooling → finer arms → shorter homogenisation time.",
     ],
@@ -197,7 +197,7 @@ export const LESSONS: Record<string, Lesson> = {
       },
       {
         h: "Solidification of eutectic alloys",
-        p: "Off-eutectic alloys first precipitate **proeutectoid** α (or β) while the liquid enriches toward the eutectic composition; the remaining liquid then transforms isothermally to the **eutectic microconstituent** (lamellar α + β). Exactly eutectic composition: L → α + β directly at T_E, entirely isothermal, giving the characteristic plate/lamellar structure. Pb–Sn phase diagram values to know: eutectic 61.9 wt% Sn, 183 °C; α max solubility 19.2 wt% Sn; β side 97.5 wt% Sn.",
+        p: "Off-eutectic alloys first precipitate **proeutectoid** α (or β) while the liquid enriches toward the eutectic composition; the remaining liquid then transforms isothermally to the **eutectic microconstituent** (lamellar α + β). Exactly eutectic composition: L → α + β directly at $T_{E}$, entirely isothermal, giving the characteristic plate/lamellar structure. Pb–Sn phase diagram values to know: eutectic 61.9 wt% Sn, 183 °C; α max solubility 19.2 wt% Sn; β side 97.5 wt% Sn.",
       },
       {
         h: "Intermediate phases",
@@ -205,7 +205,7 @@ export const LESSONS: Record<string, Lesson> = {
       },
       {
         h: "Non-equilibrium solidification: coring and constitutional supercooling",
-        p: "Equilibrium solidification needs diffusion in the solid, and this is far slower than cooling in practice. So the solid forms in layers and each layer keeps its own composition.\n\n**Coring.** In Cu–Ni the first solid is rich in Ni (high-melting). Later layers are richer in Cu. Each dendrite ends up with a Ni-rich core and a Cu-rich outer part. Properties vary across the grain, and the last liquid freezes at lower temperature than equilibrium predicts. A homogenising anneal (diffusion at high temperature) removes it.\n\n**Scheil equation** (no diffusion in solid, perfect mixing in liquid), where $f_s$ is the solid fraction and $k$ the partition coefficient:\n\n$$ C_s = k\\,C_0\\,(1 - f_s)^{k-1} $$\n\n**Constitutional supercooling.** Even with a positive temperature gradient, an alloy can grow dendrites. The reason: solute is rejected at the interface, so the liquid right ahead of it is solute-rich and has a *lower* liquidus temperature. If the actual temperature there falls below this local liquidus, that thin layer is supercooled because of its composition. A planar front stays stable only if\n\n$$ \\frac{G}{R} \\ge \\frac{m\\,C_0\\,(1-k)}{k\\,D} $$\n\nwhere $G$ is the temperature gradient in the liquid, $R$ the growth rate, $m$ the liquidus slope, $C_0$ the alloy composition and $D$ the diffusivity in the liquid. **Fix it by:** raising $G$, slowing $R$, lowering $C_0.",
+        p: "Equilibrium solidification needs diffusion in the solid, and this is far slower than cooling in practice. So the solid forms in layers and each layer keeps its own composition.\n\n**Coring.** In Cu–Ni the first solid is rich in Ni (high-melting). Later layers are richer in Cu. Each dendrite ends up with a Ni-rich core and a Cu-rich outer part. Properties vary across the grain, and the last liquid freezes at lower temperature than equilibrium predicts. A homogenising anneal (diffusion at high temperature) removes it.\n\n**Scheil equation** (no diffusion in solid, perfect mixing in liquid), where $f_s$ is the solid fraction and $k$ the partition coefficient:\n\n$$ C_s = k\\,C_0\\,(1 - f_s)^{k-1} $$\n\n**Constitutional supercooling.** Even with a positive temperature gradient, an alloy can grow dendrites. The reason: solute is rejected at the interface, so the liquid right ahead of it is solute-rich and has a *lower* liquidus temperature. If the actual temperature there falls below this local liquidus, that thin layer is supercooled because of its composition. A planar front stays stable only if\n\n$$ \\frac{G}{R} \\ge \\frac{m\\,C_0\\,(1-k)}{k\\,D} $$\n\nwhere $G$ is the temperature gradient in the liquid, $R$ the growth rate, $m$ the liquidus slope, $C_0$ the alloy composition and $D$ the diffusivity in the liquid. **Fix it by:** raising $G$, slowing $R$, lowering $C_0$.",
       },
       {
         h: "Burning and overheating",
@@ -220,8 +220,8 @@ export const LESSONS: Record<string, Lesson> = {
     memorise: [
       "Lever rule: take the arm on the OPPOSITE side of the phase you want; divide by total tie-line length.",
       "Eutectic L→α+β (Pb–Sn 61.9 wt% Sn, 183 °C); eutectoid γ→α+β (Fe–C 0.76 wt% C, 727 °C).",
-      "P + F = C + 1: invariant point → F = 0 (fixed T and composition).",
-      "Proeutectoid phase forms BETWEEN liquidus/solidus and the invariant line; eutectic forms isothermally at T_E.",
+      "$P+F=C+1$: invariant point → $F=0$ (fixed T and composition).",
+      "Proeutectoid phase forms BETWEEN liquidus/solidus and the invariant line; eutectic forms isothermally at $T_{E}$.",
     ],
   },
 
@@ -245,7 +245,7 @@ export const LESSONS: Record<string, Lesson> = {
       },
       {
         h: "The Burgers vector and dislocation energy",
-        p: "**How to find it (Burgers circuit).** Walk a closed loop of equal steps around a good region of the crystal. Draw the same loop around the dislocation: it fails to close. The missing vector, from finish to start, is $\\mathbf{b}$. It is the same everywhere along a dislocation line.\n\n**Size:** $\\mathbf{b}$ is one lattice repeat along the closest-packed direction.\n- FCC: $\\frac{a}{2}\\langle 110\\rangle$, $|\\mathbf{b}| = a/\\sqrt{2}$\n- BCC: $\\frac{a}{2}\\langle 111\\rangle$, $|\\mathbf{b}| = a\\sqrt{3}/2$\n- HCP: $\\frac{a}{3}\\langle 11\\bar{2}0\\rangle$, $|\\mathbf{b}| = a$\n\n**Energy per unit length** is stored as lattice strain around the core:\n\n$$ E \\approx \\alpha\\,G\\,b^2, \\qquad \\alpha \\approx 0.5\\text{–}1 $$\n\nEnergy goes as $b^2$. So a dislocation prefers the smallest possible Burgers vector, and splits whenever it can lower $\\sum b^2$ (**Frank's rule**: split if $b_1^2 > b_2^2 + b_3^2).",
+        p: "**How to find it (Burgers circuit).** Walk a closed loop of equal steps around a good region of the crystal. Draw the same loop around the dislocation: it fails to close. The missing vector, from finish to start, is $\\mathbf{b}$. It is the same everywhere along a dislocation line.\n\n**Size:** $\\mathbf{b}$ is one lattice repeat along the closest-packed direction.\n- FCC: $\\frac{a}{2}\\langle 110\\rangle$, $|\\mathbf{b}| = a/\\sqrt{2}$\n- BCC: $\\frac{a}{2}\\langle 111\\rangle$, $|\\mathbf{b}| = a\\sqrt{3}/2$\n- HCP: $\\frac{a}{3}\\langle 11\\bar{2}0\\rangle$, $|\\mathbf{b}| = a$\n\n**Energy per unit length** is stored as lattice strain around the core:\n\n$$ E \\approx \\alpha\\,G\\,b^2, \\qquad \\alpha \\approx 0.5\\text{–}1 $$\n\nEnergy goes as $b^2$. So a dislocation prefers the smallest possible Burgers vector, and splits whenever it can lower $\\sum b^2$ (**Frank's rule**: split if $b_1^2 > b_2^2 + b_3^2$).",
       },
       {
         h: "Stacking faults and partial dislocations",
@@ -279,7 +279,7 @@ export const LESSONS: Record<string, Lesson> = {
     ],
     memorise: [
       "Edge: b ⊥ line, extra half-plane. Screw: b ∥ line, spiral ramp.",
-      "C_v = N exp(−Qv/RT) — vacancies exist at ALL temperatures above 0 K, more at high T.",
+      "$C_{v}=N\\exp\\left(-\\frac{Q_{v}}{R T}\\right)$ — vacancies exist at ALL temperatures above 0 K, more at high T.",
       "Schottky = vacancy pair (charge balance in ionic solids); Frenkel = interstitial + vacancy.",
       "Strain field of a dislocation = why it interacts with solutes/other dislocations = why metals can be strengthened.",
       "High-angle grain boundaries: high energy, fast diffusion, block slip.",
@@ -314,7 +314,7 @@ export const LESSONS: Record<string, Lesson> = {
       },
       {
         h: "Cold work",
-        p: "%CW = (A₀ − A_d)/A₀ × 100 (tensile) or (t₀ − t_d)/t₀ × 100 (sheet).\nConsequences of cold work: ↑ dislocation density → ↑ strength & hardness, ↓ ductility, unchanged density, anisotropy from **texture** (preferred grain orientation), residual stresses.\nRecovery → **recrystallisation** (new strain-free grains at a characteristic T, finer with more prior cold work) → grain growth. Cold-worked metals below recrystallisation temperature retain the hardened structure indefinitely.",
+        p: "%CW = $\\frac{A_{0}-A_{d}}{A_{0}}\\times100$ (tensile) or $\\frac{t_{0}-t_{d}}{t_{0}}\\times100$ (sheet).\nConsequences of cold work: ↑ dislocation density → ↑ strength & hardness, ↓ ductility, unchanged density, anisotropy from **texture** (preferred grain orientation), residual stresses.\nRecovery → **recrystallisation** (new strain-free grains at a characteristic T, finer with more prior cold work) → grain growth. Cold-worked metals below recrystallisation temperature retain the hardened structure indefinitely.",
       },
       {
         h: "Yield point phenomenon and strain ageing",
@@ -329,8 +329,8 @@ export const LESSONS: Record<string, Lesson> = {
     ],
     memorise: [
       "FCC 12 systems {111}⟨110⟩ · BCC 12 primary {110}⟨111⟩ (up to ~48) · HCP 3 basal (0001)⟨11-20⟩.",
-      "τ_R = σ cosφ cosλ; max Schmid factor 0.5 at φ = λ = 45°.",
-      "τ_crss is a material constant — orientation only changes the σ needed to reach it.",
+      "$\\tau_{R}=\\sigma\\cos\\varphi\\cos\\lambda$; max Schmid factor 0.5 at $\\varphi=\\lambda=45^{\\circ}$.",
+      "$\\tau_{\\mathrm{crss}}$ is a material constant — orientation only changes the σ needed to reach it.",
       "Twinning: mirror image, fraction-of-spacing shear, dominates in HCP and at low T/high rate.",
       "More prior cold work → lower recrystallisation temperature → finer new grains.",
     ],
@@ -348,7 +348,7 @@ export const LESSONS: Record<string, Lesson> = {
       },
       {
         h: "Grain-boundary strengthening — Hall–Petch",
-        p: "A slip **pile-up** at a grain boundary concentrates stress on the next grain; shorter piles (smaller grains) transmit less stress, so more applied stress is needed to continue deformation:\n**σ_y = σ_0 + k_y · d^(−1/2)** (d = grain diameter).\nFiner grains → stronger AND (uniquely among strengthening methods) still reasonably tough. This is the only mechanism that improves strength without sacrificing ductility badly.",
+        p: "A slip **pile-up** at a grain boundary concentrates stress on the next grain; shorter piles (smaller grains) transmit less stress, so more applied stress is needed to continue deformation:\n**$\\sigma_{y}=\\sigma_{0}+k_{y}\\cdot d^{-1/2}$** (d = grain diameter).\nFiner grains → stronger AND (uniquely among strengthening methods) still reasonably tough. This is the only mechanism that improves strength without sacrificing ductility badly.",
       },
       {
         h: "Solid-solution strengthening",
@@ -356,7 +356,7 @@ export const LESSONS: Record<string, Lesson> = {
       },
       {
         h: "Strain (work) hardening",
-        p: "Cold work multiplies dislocations; they tangle, form walls and pile-ups, and each new dislocation needs ever more stress to move through the forest:\n**τ ∝ Gb√ρ** — flow stress rises with the square root of dislocation density ρ.\nThe stored strain energy is exactly the driving force for the recovery/recrystallisation of Ch 6.",
+        p: "Cold work multiplies dislocations; they tangle, form walls and pile-ups, and each new dislocation needs ever more stress to move through the forest:\n**$\\tau\\propto G b\\sqrt{\\rho}$** — flow stress rises with the square root of dislocation density ρ.\nThe stored strain energy is exactly the driving force for the recovery/recrystallisation of Ch 6.",
       },
       {
         h: "Precipitation & dispersion hardening",
@@ -368,17 +368,17 @@ export const LESSONS: Record<string, Lesson> = {
       },
       {
         h: "Summary table",
-        p: "| Mechanism | Obstacle | Key equation | Special feature |\n|---|---|---|---|\n| Grain refinement | boundaries | σ_y = σ₀ + k d^(−1/2) | keeps toughness |\n| Solid solution | solute strain fields | — | C/N in Fe = yield point |\n| Strain hardening | dislocation forest | τ ∝ Gb√ρ | undone by anneal |\n| Precipitation | particles | Orowan / cutting | overageing coarsens |",
+        p: "| Mechanism | Obstacle | Key equation | Special feature |\n|---|---|---|---|\n| Grain refinement | boundaries | $\\sigma_{y}=\\sigma_{0}+kd^{-1/2}$ | keeps toughness |\n| Solid solution | solute strain fields | — | C/N in Fe = yield point |\n| Strain hardening | dislocation forest | $\\tau\\propto G b\\sqrt{\\rho}$ | undone by anneal |\n| Precipitation | particles | Orowan / cutting | overageing coarsens |",
       },
     ],
     formulas: [
       { name: "Hall–Petch", expr: "\\sigma_y = \\sigma_0 + k_y\\, d^{-1/2}", vars: ["\\sigma_y — yield strength", "\\sigma_0 — friction stress", "k_y — strengthening coefficient", "d — grain diameter"], note: "finer grains → higher yield strength" },
-      { name: "Taylor relation", expr: "\\tau \\propto G b \\sqrt{\\rho}", vars: ["\\tau — flow stress", "G — shear modulus", "b — Burgers vector magnitude", "\\rho — dislocation density"], note: "\\rho = dislocation density" },
+      { name: "Taylor relation", expr: "\\tau \\propto G b \\sqrt{\\rho}", vars: ["\\tau — flow stress", "G — shear modulus", "b — Burgers vector magnitude", "\\rho — dislocation density"], note: "ρ is the dislocation density." },
       { name: "Orowan", expr: "\\tau \\approx \\frac{G b}{\\lambda}", vars: ["\\tau — shear stress", "G — shear modulus", "b — Burgers vector", "\\lambda — spacing between particles"], note: "dislocation loops around hard, incoherent particles" },
     ],
     memorise: [
-      "σ_y = σ₀ + k_y d^(−1/2) — smaller grain = stronger, the only 'free lunch' mechanism.",
-      "τ ∝ Gb√ρ — cold work works by multiplying dislocations.",
+      "$\\sigma_{y}=\\sigma_{0}+k_{y}d^{-1/2}$ — smaller grain = stronger, the only 'free lunch' mechanism.",
+      "$\\tau\\propto G b\\sqrt{\\rho}$ — cold work works by multiplying dislocations.",
       "Underage → peak → overage: coarsening of precipitates explains the fall after peak hardness.",
       "Cutting for coherent particles; Orowan looping for hard incoherent particles.",
       "C/N interstitials in α-Fe → strain ageing / yield point.",
@@ -397,7 +397,7 @@ export const LESSONS: Record<string, Lesson> = {
       },
       {
         h: "Fick's first law (steady state)",
-        p: "**J = −D · dC/dx**  [mol·m⁻²·s⁻¹ or atoms·cm⁻²·s⁻¹]\nFlux ∝ concentration gradient; the minus sign means diffusion down the gradient. Used for steady permeation through a membrane: J = D(C₂ − C₁)/x.",
+        p: "**$J=-D\\cdot\\frac{d C}{d x}$**  [mol·m⁻²·s⁻¹ or atoms·cm⁻²·s⁻¹]\nFlux ∝ concentration gradient; the minus sign means diffusion down the gradient. Used for steady permeation through a membrane: $J=\\frac{D(C_{2}-C_{1})}{x}$.",
       },
       {
         h: "Fick's second law (transient)",
@@ -409,7 +409,7 @@ export const LESSONS: Record<string, Lesson> = {
       },
       {
         h: "Driving forces & effects",
-        p: "Concentration gradients are the common driving force, but diffusion also runs down **activity** gradients and under **stress** and **electric** gradients.\n**Kirkendall effect** — when D_A ≠ D_B, the lattice planes themselves drift (marker movement); proves the vacancy mechanism rather than direct exchange.\nPractical consequences: carburising/decarburising of steels, homogenisation of cored castings, sintering of powders, creep by vacancy migration.",
+        p: "Concentration gradients are the common driving force, but diffusion also runs down **activity** gradients and under **stress** and **electric** gradients.\n**Kirkendall effect** — when $D_{A}\\ne D_{B}$, the lattice planes themselves drift (marker movement); proves the vacancy mechanism rather than direct exchange.\nPractical consequences: carburising/decarburising of steels, homogenisation of cored castings, sintering of powders, creep by vacancy migration.",
       },
     ],
     formulas: [
@@ -420,8 +420,8 @@ export const LESSONS: Record<string, Lesson> = {
     ],
     memorise: [
       "Penetration depth ∝ √Dt: 4× time → 2× depth.",
-      "Carburising: C = Cs − (Cs − C₀)·erf(x/2√Dt); decarburising flips the sign.",
-      "D = D₀ exp(−Qd/RT): doubling T far more effective than extending time.",
+      "Carburising: $C=C_{s}-(C_{s}-C_{0})\\cdot\\operatorname{erf}\\left(\\frac{x}{2\\sqrt{D t}}\\right)$; decarburising flips the sign.",
+      "$D=D_{0}\\exp\\left(-\\frac{Q_{d}}{R T}\\right)$: doubling T far more effective than extending time.",
       "Interstitial diffusion (C in Fe) is much faster than vacancy/substitutional diffusion.",
       "Grain boundaries = fast paths; Kirkendall effect proves the vacancy mechanism.",
     ],
