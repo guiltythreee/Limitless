@@ -137,6 +137,10 @@ This checkpoint records an intermediate state. The production publication addend
 
 ---
 
+# Current work — Search for MT200-MT203 and WO200 (2027-01-02)
+
+Lesson search (MT201, MT202, MT203, WO200) and paper-question search (MT200) added with results deep-linking to the chapter or question; results are now limited to the course being searched. 157 records. Solutions stay out. Awaiting approval before merge.
+
 # Current work — Metallurgy lesson reading width (2027-01-01)
 
 User reported lessons sitting in a narrow strip. `.prose` is widened from about 672px to 1160px, matching the lesson heading and navigation. Built and browser-checked at 390, 1245 and 1920px with no sideways overflow. Awaiting approval before merge.
