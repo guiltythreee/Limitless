@@ -461,6 +461,8 @@ li { margin: 0.22rem 0; }
 }
 @media (max-width: 640px) {
   .prose { padding: 1.4rem 1.05rem 2rem; }
+  /* wide tables scroll inside themselves instead of widening the page */
+  .prose table.mdtable { display: block; overflow-x: auto; }
 }
 .prose .aim {
   color: var(--soft);
