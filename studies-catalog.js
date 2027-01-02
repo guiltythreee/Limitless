@@ -1,7 +1,6 @@
 /* Generated from app-owned Studies registrations. Do not edit by hand. */
 /* Structural metadata only; no lesson bodies, question payloads or learner progress. */
-globalThis.LIMITLESS_STUDIES_CATALOG =
-[
+globalThis.LIMITLESS_STUDIES_CATALOG = [
   {
     "id": "probability",
     "title": "Probability",
@@ -6570,8 +6569,7 @@ globalThis.LIMITLESS_STUDY_PROGRESS_TRACKERS = {
     ]
   }
 };
-globalThis.LIMITLESS_STUDY_CONTENT_REFERENCES =
-{
+globalThis.LIMITLESS_STUDY_CONTENT_REFERENCES = {
   "quantTrading": {
     "calculus": [
       {
