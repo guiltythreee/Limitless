@@ -451,7 +451,7 @@ sort(a.begin(), a.end());</code></pre></div>
             <details id="cf-practice-custom-tests" class="cf-practice-custom-tests">
               <summary><span>Custom tests</span><small id="cf-practice-custom-count">0 saved</small></summary>
               <div class="cf-practice-custom-body">
-                <p id="cf-practice-custom-help" class="cf-practice-custom-note">Custom tests are saved on this device. Leave expected output blank to inspect output without comparison. Running tests needs the offline compiler.</p>
+                <p id="cf-practice-custom-help" class="cf-practice-custom-note">Custom tests are saved on this device. Leave expected output blank to inspect output without comparison. The offline compiler runs locally; a configured online runner receives your code and test input.</p>
                 <input id="cf-practice-custom-edit-id" type="hidden">
                 <label>Test name (optional)<input id="cf-practice-custom-label" aria-describedby="cf-practice-custom-help" type="text" maxlength="80" placeholder="e.g. Large values"></label>
                 <label>Input<textarea id="cf-practice-custom-input" aria-describedby="cf-practice-custom-help" rows="4" spellcheck="false" placeholder="Enter test input"></textarea></label>
@@ -484,7 +484,7 @@ int main() {
               <button id="cf-practice-run" class="cf-practice-run" type="button">▶ Run sample tests</button>
               <button id="cf-practice-submit" class="cf-practice-submit" type="button">Submit to Codeforces ↗</button>
             </div>
-            <p id="cf-practice-run-help" class="cf-practice-run-note">Download the offline compiler to run tests. Your code and inputs stay on this device.</p>
+            <p id="cf-practice-run-help" class="cf-practice-run-note">Download the offline compiler to run tests locally. If an online runner is configured, code and test input are sent to that service.</p>
             <div id="cf-practice-run-status" class="cf-practice-run-status" role="status" aria-live="polite">Load a problem to begin.</div>
             <div id="cf-practice-results" class="cf-practice-results" role="region" aria-label="Test results"></div>
             <details class="cf-practice-run-note" id="cf-paste-extension">
@@ -642,6 +642,11 @@ int main() {
     })();
   </script>
   <script src="../hub-theme.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
+  <script src="../supabase/config.js" defer></script>
+  <script src="../supabase/client.js" defer></script>
+  <script src="../supabase/cloud-sync.js" defer></script>
+  <script src="../supabase/auth.js" defer></script>
   <script src="./codeforces-red.js" defer></script>
   <script src="./codeforces-problems.js" defer></script>
   <script src="./codeforces-analytics-ui.js" defer></script>
@@ -658,10 +663,6 @@ int main() {
   <script src="./codeforces-stress-workbench.js" defer></script>
   <script src="./cp-learning-centre.js" defer></script>
   <script src="./icpc-regional.js" defer></script>
-  <script src="../supabase/config.js"></script>
-  <script src="../supabase/client.js"></script>
-  <script src="../supabase/cloud-sync.js"></script>
-  <script src="../supabase/auth.js"></script>
 </body>
 </html>
 
