@@ -186,17 +186,20 @@ export default function Landing() {
               </div>
               <div className="semester-course-grid">
                 {SEMESTER_FOUR_COURSES.map((course, index) => (
-                  <Link className="semester-course-card" href={`/semester-four/${course.code.toLowerCase()}/`} key={course.code}>
-                    <span className="semester-course-card-top">
-                      <span className="semester-course-symbol">{["∿", "◈", "⚒", "⌬", "⌁", "⎈"][index]}</span>
-                      <span className="semester-course-index">0{index + 1}</span>
-                    </span>
-                    <span className="semester-course-card-code">{course.code} · SEMESTER 4</span>
-                    <strong>{course.title}</strong>
-                    <span className="semester-course-card-subtitle">Lecture · Tutorial · Practical: {course.contactHours}</span>
-                    <span className="semester-course-card-meta">{course.credits} credits · 6 lessons · 36 practice items</span>
-                    <span className="semester-course-card-footer"><span>Course content</span><b>Open lessons <span aria-hidden="true">→</span></b></span>
-                  </Link>
+                  <div className="semester-course-cell" key={course.code}>
+                    <Link className="semester-course-card" href={`/semester-four/${course.code.toLowerCase()}/`}>
+                      <span className="semester-course-card-top">
+                        <span className="semester-course-symbol">{["∿", "◈", "⚒", "⌬", "⌁", "⎈"][index]}</span>
+                        <span className="semester-course-index">0{index + 1}</span>
+                      </span>
+                      <span className="semester-course-card-code">{course.code} · SEMESTER 4</span>
+                      <strong>{course.title}</strong>
+                      <span className="semester-course-card-subtitle">Lecture · Tutorial · Practical: {course.contactHours}</span>
+                      <span className="semester-course-card-meta">{course.credits} credits · 6 lessons · 36 practice items</span>
+                      <span className="semester-course-card-footer"><span>Course content</span><b>Open lessons <span aria-hidden="true">→</span></b></span>
+                    </Link>
+                    <a className="semester-course-topics" href={`/metallurgy/topics/#${course.code.toLowerCase()}`} aria-label={`${course.code} videos, reading and past papers`}>Videos, reading &amp; past papers <span aria-hidden="true">→</span></a>
+                  </div>
                 ))}
               </div>
             </section>
