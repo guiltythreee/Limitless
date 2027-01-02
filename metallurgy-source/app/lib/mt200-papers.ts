@@ -1,6 +1,8 @@
 // MT200 paper files: which papers exist, how a paper's text is split into questions, and how a
 // question's model solution is found. Used by practice and the exam simulator.
 
+import { fetchPublicTextFiles } from "../platform/useRetryableTextFiles";
+
 export const basePath = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
 
 export const MT200_PAPERS = [
@@ -44,19 +46,20 @@ export function durationMinutes(duration: string): number {
   return Number.isFinite(hours) && hours > 0 ? Math.round(hours * 60) : 180;
 }
 
-export async function loadPaper(paperId: string): Promise<{ questions: Mt200Question[]; solutionSource: string }> {
+export async function loadPaper(
+  paperId: string,
+  options: { signal?: AbortSignal; timeoutMs?: number } = {},
+): Promise<{ questions: Mt200Question[]; solutionSource: string }> {
   const paper = MT200_PAPERS.find((p) => p.id === paperId);
   if (!paper) throw new Error("Unknown paper.");
-  const [questionSource, solutionSource] = await Promise.all([
-    fetch(`${basePath}/data/mt200/${paper.questions}`).then((r) => {
-      if (!r.ok) throw new Error("Could not load the question paper.");
-      return r.text();
-    }),
-    fetch(`${basePath}/data/mt200/${paper.solutions}`).then((r) => {
-      if (!r.ok) throw new Error("Could not load the model solutions.");
-      return r.text();
-    }),
-  ]);
+  const [questionSource, solutionSource] = await fetchPublicTextFiles(
+    [
+      `${basePath}/data/mt200/${paper.questions}`,
+      `${basePath}/data/mt200/${paper.solutions}`,
+    ],
+    ["question paper", "model solutions"],
+    options,
+  );
   const questions = splitQuestions(questionSource);
   if (!questions.length) throw new Error("No question headings were found in this paper.");
   return { questions, solutionSource };
