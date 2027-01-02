@@ -16,5 +16,6 @@ assert.match(
 const papers = await import("../app/lib/mt200-papers.ts");
 assert.equal(typeof papers.loadPaper, "function");
 assert.equal(typeof papers.splitQuestions, "function");
+assert.equal(papers.MT200_PAPERS.length, 4, "the four paper definitions remain available to the build-time import");
 
 console.log("Metallurgy search-index build wiring: TypeScript resolver and MT200 paper module passed.");
