@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { existsSync } from "node:fs";
+import { LINKS } from "../public/topics/links.mjs";
 import { PAPERS } from "../public/topics/papers.mjs";
 import { MODULES } from "../public/topics/data.mjs";
 import { KEY, createStore } from "../public/topics/store.mjs";
@@ -24,6 +25,10 @@ for (const [code, list] of Object.entries(PAPERS)) {
     if (years.size >= 2) assert.ok(topic.must, `${topic.id} asked in ${[...years]}`);
   }
 }
+// Topic-specific links belong to real topics, and every MT251 topic has a video.
+const ids = new Set(MODULES.flatMap((m) => m.topics.map((t) => t.id)));
+for (const id of Object.keys(LINKS)) assert.ok(ids.has(id), id);
+for (const t of MODULES[0].topics) assert.ok(t.learn.some((e) => e[1].includes("youtube.com")), t.id);
 // Every paper link opens a file that is really in the site.
 for (const module of MODULES) {
   for (const [label, href] of [...module.papers, ...module.topics.flatMap((t) => t.asked ?? [])]) {
