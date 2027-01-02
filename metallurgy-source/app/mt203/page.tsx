@@ -15,6 +15,7 @@
 // so the 11 topic chunks stay separate. Progress is local (mm-mt203-v1) and
 // tolerant of missing or malformed saved data.
 
+import LessonSearch from "../components/LessonSearch";
 import SiteHeader, { METALLURGY_COURSE_LINKS } from "../platform/SiteHeader";
 import Link from "next/link";
 import { createElement, useCallback, useEffect, useMemo, useState } from "react";
@@ -211,6 +212,7 @@ export default function Mt203() {
             <div className="t1">MT203 · Polymers</div>
             <div className="t2">{topics()}</div>
           </div>
+          <LessonSearch courseCode="MT203" />
 
           <button
             aria-current={view.kind === "overview" ? "location" : undefined}

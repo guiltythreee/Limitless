@@ -1,5 +1,6 @@
 "use client";
 
+import LessonSearch from "../../components/LessonSearch";
 import SiteHeader, { METALLURGY_COURSE_LINKS } from "../../platform/SiteHeader";
 import { loadTheme, saveTheme } from "../../lib/progress";
 import { useEffect, useMemo, useState } from "react";
@@ -169,6 +170,7 @@ export default function WO200Learn() {
         {!loading && !error && current ? (
           <div className={styles.workspace}>
             <aside className={styles.moduleNav} aria-label="WO200 modules">
+              <LessonSearch courseCode="WO200" />
               <div className={styles.moduleNavTitle}>MODULES</div>
               {moduleStats.map((item, i) => (
                 <button key={item.id} className={[styles.moduleButton, item.id === moduleId ? styles.active : ""].join(" ")} onClick={() => selectModule(item.id)} aria-pressed={item.id === moduleId}>
