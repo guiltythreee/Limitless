@@ -187,7 +187,7 @@ export default function Landing() {
               <div className="semester-course-grid">
                 {SEMESTER_FOUR_COURSES.map((course, index) => (
                   <div className="semester-course-cell" key={course.code}>
-                    <Link className="semester-course-card" href={`/semester-four/${course.code.toLowerCase()}/`}>
+                    <Link className="semester-course-card" href={course.code === "MT251" ? "/metallurgy/topics/#mt251" : `/semester-four/${course.code.toLowerCase()}/`}>
                       <span className="semester-course-card-top">
                         <span className="semester-course-symbol">{["∿", "◈", "⚒", "⌬", "⌁", "⎈"][index]}</span>
                         <span className="semester-course-index">0{index + 1}</span>
@@ -195,10 +195,14 @@ export default function Landing() {
                       <span className="semester-course-card-code">{course.code} · SEMESTER 4</span>
                       <strong>{course.title}</strong>
                       <span className="semester-course-card-subtitle">Lecture · Tutorial · Practical: {course.contactHours}</span>
-                      <span className="semester-course-card-meta">{course.credits} credits · 6 lessons · 36 practice items</span>
-                      <span className="semester-course-card-footer"><span>Course content</span><b>Open lessons <span aria-hidden="true">→</span></b></span>
+                      <span className="semester-course-card-meta">{course.credits} credits · {course.code === "MT251" ? "13 topics" : "6 lessons"} · 36 practice items</span>
+                      <span className="semester-course-card-footer"><span>Topic-by-topic course map</span><b>{course.code === "MT251" ? "Open topics" : "Open lessons"} <span aria-hidden="true">→</span></b></span>
                     </Link>
-                    <a className="semester-course-topics" href={`/metallurgy/topics/#${course.code.toLowerCase()}`} aria-label={`Videos, reading & past papers for ${course.code}`}>Videos, reading &amp; past papers <span aria-hidden="true">→</span></a>
+                    {course.code === "MT251" ? (
+                      <a className="semester-course-topics" href="/semester-four/mt251/" aria-label="Open the six MT251 lessons">6-lesson course view <span aria-hidden="true">→</span></a>
+                    ) : (
+                      <a className="semester-course-topics" href={`/metallurgy/topics/#${course.code.toLowerCase()}`} aria-label={`Videos, reading & past papers for ${course.code}`}>Videos, reading &amp; past papers <span aria-hidden="true">→</span></a>
+                    )}
                   </div>
                 ))}
               </div>
