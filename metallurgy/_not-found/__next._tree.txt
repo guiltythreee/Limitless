@@ -2,4 +2,4 @@
 :HL["/metallurgy/_next/static/chunks/0vcga74q5_uf6.css","style"]
 2:[["children",{"s":"__PAGE__","h":160}]]
 1:[["children",{"s":"/_not-found","h":96,"c":"$Q2"}]]
-0:{"b":"metallurgy-eeb65e671ee28ddbcbbc","t":{"t":{"s":"","h":80,"c":"$Q1"}}}
+0:{"b":"metallurgy-30dcc331f5d7439fe393","t":{"t":{"s":"","h":80,"c":"$Q1"}}}
