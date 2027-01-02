@@ -198,7 +198,7 @@ export default function Landing() {
                       <span className="semester-course-card-meta">{course.credits} credits · 6 lessons · 36 practice items</span>
                       <span className="semester-course-card-footer"><span>Course content</span><b>Open lessons <span aria-hidden="true">→</span></b></span>
                     </Link>
-                    <a className="semester-course-topics" href={`/metallurgy/topics/#${course.code.toLowerCase()}`} aria-label={`${course.code} videos, reading and past papers`}>Videos, reading &amp; past papers <span aria-hidden="true">→</span></a>
+                    <a className="semester-course-topics" href={`/metallurgy/topics/#${course.code.toLowerCase()}`} aria-label={`Videos, reading & past papers for ${course.code}`}>Videos, reading &amp; past papers <span aria-hidden="true">→</span></a>
                   </div>
                 ))}
               </div>
