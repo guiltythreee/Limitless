@@ -12,19 +12,24 @@ import { useCourseLessons } from "../platform/useCourseLessons";
 import { loadTheme, saveTheme } from "../lib/progress";
 import { SEMESTER_FOUR_COURSES, SEMESTER_FOUR_CURRICULUM_SCOPE_NOTE } from "../semester-four-courses";
 import { getSemesterFourMCQ } from "../semester-four-assessments";
+import { TopicView, topicsFor, useFinishedTopics } from "./SemesterFourTopics";
 
 export default function SemesterFourCourseClient({ courseCode }: { courseCode: string }) {
   const course = SEMESTER_FOUR_COURSES.find((item) => item.code === courseCode);
   const [theme, setTheme] = useState<"dark" | "light">("dark");
   const [activeTopic, setActiveTopic] = useState("l1");
-  const [mode, setMode] = useState<"lessons" | "practice">("lessons");
+  const [mode, setMode] = useState<"topics" | "lessons" | "practice">("topics");
+  const [topicId, setTopicId] = useState("");
+  const { done, failed, tick } = useFinishedTopics();
+  const { topics, papers } = useMemo(() => topicsFor(courseCode), [courseCode]);
   const bundleRef = useRef<{ code: string; promise: Promise<Record<string, unknown>> } | null>(null);
 
   useEffect(() => {
     setTheme(loadTheme());
     // search results link to a lesson as ?lesson=l2
     const wanted = new URLSearchParams(window.location.search).get("lesson");
-    if (wanted && /^l\d+$/.test(wanted)) setActiveTopic(wanted);
+    if (wanted && /^l\d+$/.test(wanted)) { setActiveTopic(wanted); setMode("lessons"); }
+    setTopicId(window.location.hash.slice(1));
   }, []);
 
   const index = useMemo<CourseContentIndex>(() => ({
@@ -80,6 +85,12 @@ export default function SemesterFourCourseClient({ courseCode }: { courseCode: s
   const current = items?.find((item) => item.topicId === activeTopic) ?? items?.[0];
   const currentIndex = course?.topics.findIndex((topic) => topic.id === (current?.topicId ?? activeTopic)) ?? 0;
 
+  const topicIndex = Math.max(0, topics.findIndex((item) => item.id === topicId));
+  const topic = topics[topicIndex];
+  const showTopic = (id: string) => { setMode("topics"); setTopicId(id); };
+  const lessonNumber = Number(topic?.id.split("-")[1]);
+  const hasLesson = Boolean(course?.topics.some((item) => item.id === `l${lessonNumber}`));
+
   const toggleTheme = () => {
     const next = theme === "dark" ? "light" : "dark";
     setTheme(next);
@@ -93,16 +104,27 @@ export default function SemesterFourCourseClient({ courseCode }: { courseCode: s
     <div className="semester-hub semester-course-hub">
       <SiteHeader root="../../" theme={theme} onToggleTheme={toggleTheme} />
       <div className="semester-layout">
-        <aside className="semester-sidebar" aria-label={course.code + " lessons"}>
+        <aside className="semester-sidebar" aria-label={course.code + (mode === "topics" ? " topics" : " lessons")}>
           <Link className="semester-back" href="/">← <span>Programme overview</span></Link>
           <div className="semester-brand">
             <span className="semester-brand-mark">⚗</span>
             <div><strong>{course.code}</strong><small>Semester 4 · {course.credits} credits</small></div>
           </div>
           <LessonSearch courseCode={course.code} />
-          <div className="semester-sidebar-label">LESSONS</div>
+          <div className="semester-sidebar-label">{mode === "topics" ? `TOPICS · ${topics.filter((item) => done.has(`t:${item.id}`)).length}/${topics.length} FINISHED` : "SHORT LESSONS"}</div>
           <nav className="semester-course-list">
-            {course.topics.map((topic, index) => (
+            {mode === "topics" ? topics.map((item, index) => (
+              <button
+                key={item.id}
+                type="button"
+                className={"semester-course " + (item.id === topic?.id ? "is-active" : "")}
+                aria-current={item.id === topic?.id ? "step" : undefined}
+                onClick={() => showTopic(item.id)}
+              >
+                <span className="semester-course-symbol">{done.has(`t:${item.id}`) ? "✓" : String(index + 1).padStart(2, "0")}</span>
+                <span className="semester-course-copy"><strong>{item.title}</strong></span>
+              </button>
+            )) : course.topics.map((topic, index) => (
               <button
                 key={topic.id}
                 type="button"
@@ -118,7 +140,7 @@ export default function SemesterFourCourseClient({ courseCode }: { courseCode: s
           <div className="semester-sidebar-note">
             <span>COURSE</span>
             <strong>{course.title}</strong>
-            <small>Six lessons · Worked examples · MCQ practice · Checkpoints</small>
+            <small>{topics.length} topics · Videos · Past papers · MCQ practice</small>
           </div>
         </aside>
         <main className="semester-main">
@@ -128,30 +150,45 @@ export default function SemesterFourCourseClient({ courseCode }: { courseCode: s
               <div>
                 <div className="semester-eyebrow">{course.code} · PROGRAMME CORE</div>
                 <h1>{course.title}</h1>
-                <p>Follow the lessons in sequence or open a topic directly.</p>
+                <p>Study the topics in order, or open any one directly.</p>
                 <p className="semester-four-scope-note" role="note">{SEMESTER_FOUR_CURRICULUM_SCOPE_NOTE}</p>
               </div>
               <div className="semester-title-symbol">⚗</div>
             </div>
             <div className="semester-summary">
-              <div><strong>6</strong><span>Lessons</span></div>
-              <div><strong>12</strong><span>Worked examples</span></div>
+              <div><strong>{topics.length}</strong><span>Topics</span></div>
+              <div><strong>{papers.length}</strong><span>Question papers</span></div>
               <div><strong>36</strong><span>Practice items</span></div>
               <div><strong>{course.credits}</strong><span>Credits</span></div>
             </div>
           </div>
           <nav className="semester-course-modes" aria-label="Course activities">
-            <button type="button" className={mode === "lessons" ? "is-active" : ""} aria-pressed={mode === "lessons"} onClick={() => setMode("lessons")}>Lessons</button>
+            <button type="button" className={mode === "topics" ? "is-active" : ""} aria-pressed={mode === "topics"} onClick={() => setMode("topics")}>Topics <span>{topics.length}</span></button>
+            <button type="button" className={mode === "lessons" ? "is-active" : ""} aria-pressed={mode === "lessons"} onClick={() => setMode("lessons")}>Short lessons <span>{course.topics.length}</span></button>
             <button type="button" className={mode === "practice" ? "is-active" : ""} aria-pressed={mode === "practice"} disabled={items === null || practiceItems.length === 0} onClick={() => setMode("practice")}>Practice <span>{practiceItems.length}</span></button>
           </nav>
-          {items === null ? <section className="semester-course-panel"><p className="semester-empty">Loading lesson content…</p></section> : null}
-          {error ? (
+          {items === null && mode !== "topics" ? <section className="semester-course-panel"><p className="semester-empty">Loading lesson content…</p></section> : null}
+          {error && mode !== "topics" ? (
             <section className="semester-course-panel" role="alert">
               <p className="semester-empty">{error}</p>
               <button className="btn" type="button" onClick={retry}>Retry loading lessons</button>
             </section>
           ) : null}
-          {mode === "practice" && items !== null && !error ? (
+          {mode === "topics" && topic ? (
+            <>
+              <div className="semester-lesson-heading">
+                <div><span className="semester-eyebrow">TOPIC {topicIndex + 1} OF {topics.length}</span><h2>{topic.title}</h2></div>
+                {hasLesson ? <button type="button" className="btn" onClick={() => { setActiveTopic(`l${lessonNumber}`); setMode("lessons"); }}>Open the short lesson</button> : null}
+              </div>
+              {failed ? <p className="semester-empty" role="alert">Your ticks are not being saved: this browser is blocking storage.</p> : null}
+              <TopicView topic={topic} papers={papers} finished={done.has(`t:${topic.id}`)} onFinished={(on) => tick(topic.id, on)} />
+              <div className="semester-lesson-navigation">
+                <button type="button" className="btn" disabled={topicIndex === 0} onClick={() => showTopic(topics[topicIndex - 1].id)}>Previous topic</button>
+                <span>{topicIndex + 1} of {topics.length}</span>
+                <button type="button" className="btn btn-gold" disabled={topicIndex === topics.length - 1} onClick={() => showTopic(topics[topicIndex + 1].id)}>Next topic →</button>
+              </div>
+            </>
+          ) : mode === "practice" && items !== null && !error ? (
             <CoursePracticeWorkspace courseCode={course.code} items={practiceItems} />
           ) : current && mode === "lessons" ? (
             <>
