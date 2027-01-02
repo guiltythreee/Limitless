@@ -333,6 +333,42 @@ For example, a history lesson might compare a hypothetical official account of f
 
 Useful methodological references include the [American Historical Association's teaching statement](https://www.historians.org/resource/statement-on-excellent-classroom-teaching-of-history/), [UW–Madison's close-reading guide](https://writing.wisc.edu/handbook/academicwriting/closereading/) and the [Stanford Encyclopedia of Philosophy on the analysis of knowledge](https://plato.stanford.edu/entries/knowledge-analysis/). These support method and scope decisions. Verify the exact works, editions and passages chosen for each course.
 
+
+### 4.10 Balance theory, data and engineering judgement
+
+Limitless is for learning how to think and work with ideas. Design for a learner who wants the analytical strength expected of a strong quantitative researcher or trader at a leading firm. This is a benchmark for reasoning and intellectual discipline, not a requirement to turn every subject into finance or a claim of employment readiness.
+
+For each major topic, teach the concepts, assumptions and mechanisms first. Show how to derive or justify the result at the promised level, choose a method, check the answer and explain when the model breaks. Give learners opportunities to do this independently. A formula sheet, glossary, collection of facts or answer bank cannot carry the core learning path.
+
+Engineering courses must connect theory to physical behaviour and decisions. Use units, dimensional checks, idealisations, diagrams, governing equations and boundary conditions where relevant. Include representative design or analysis problems with constraints such as safety margins, cost, energy, manufacturing or uncertainty. Explain why a method is appropriate and what evidence would change the decision. Preserve the discipline's practical methods and professional context.
+
+Use data when interpreting evidence is part of the outcome. Start with small, legible examples that reveal the reasoning. Introduce real or realistic datasets after teaching the model and the meaning of the variables. Ask learners to inspect assumptions, measurement quality, variability and competing explanations. Where relevant, distinguish prediction from explanation and evaluate results on unseen observations. Provide enough context and a reproducible method so the exercise can be solved without memorising a table.
+
+Avoid filling a course with near-identical data lookups, large tables, parameter substitutions, disconnected facts or questions answered by recalling a particular number. Avoid theory that never becomes a worked example or independent task. Use reference tables for facts that professionals would look up. Ask learners to interpret, derive, estimate, design, diagnose and justify using those references. Memorisation of essential definitions and principles can support reasoning, but should not become the main assessment target.
+
+#### Balance review
+
+For each substantial topic, record in its existing coverage ledger:
+
+- The core concepts and assumptions the learner must explain from memory, with a teaching locator.
+- A representative worked problem showing the method choice, intermediate reasoning and a check.
+- Independent practice that includes conceptual reasoning and a meaningful application. Add data interpretation when the outcome requires it.
+- A transfer or failure case in which the learner must choose or revise a method. Keep advanced insight puzzles optional unless the lesson explicitly teaches the prerequisites.
+- The role of any dataset and which judgement it tests. Identify repetitive exercises and replace or consolidate them when they add no new skill.
+- A cold assessment in which a reviewer can solve the task from the teaching and declared prerequisites, and explain the reasoning without relying on a memorised dataset.
+
+There is no fixed ratio of theory to data questions. Match the balance to the subject and course level. A theoretical mathematics course can emphasise proof and abstraction. An experimental engineering course can devote more time to measurement and interpretation. Both must teach the reasoning needed to use their methods.
+
+#### Illustrative engineering progression
+
+For heat transfer, explain conservation of energy and the assumptions behind a steady conduction model. Work a wall with known dimensions and material properties, checking units and limiting cases. Then ask the learner to compare two insulation designs under a space constraint. Finally, provide a small set of temperature measurements and ask whether the steady model is plausible, what uncertainty matters and which additional measurement would help. Supply property values as references. Assess the reasoning and decision rather than recall of those values.
+
+#### Quant preparation across disciplines
+
+Where relevant, develop the ability to formulate a problem, identify assumptions, estimate magnitude, reason under uncertainty, compare models, validate results and communicate limitations. In computing or quantitative applications, include reproducible calculations and appropriate checks for misleading results. Keep mathematics foundations in their canonical courses and link to them from applied work. Use domain examples when they teach the discipline better. Reserve trading-specific models and applications for the pathways that promise them.
+
+Reviewers should be able to trace each claimed skill to actual teaching and an independently solvable task. Record gaps and avoid describing a curriculum as quant ready on the strength of topic counts, difficult notation or dataset volume alone.
+
 ## 5. Build a climbable problem path
 
 The problem sequence is not merely an examination appended to a lesson. It is one of the main ways the learner acquires the skill.
@@ -551,6 +587,7 @@ Every substantial curriculum PR should provide evidence for the following:
 - [ ] **Prerequisite sequence:** dependencies are explicit and the core path has no hidden knowledge jumps.
 - [ ] **Theory and illustrations:** explanations are correct, precise and intuitive; standard visual or conceptual illustrations are present where they materially help.
 - [ ] **Worked examples:** representative examples show the whole reasoning chain and explain why the method applies.
+- [ ] **Reasoning and balance:** theory, engineering judgement and data use serve the stated outcomes. Repetitive lookup and memorisation tasks do not dominate. The ledger identifies independent application and transfer evidence.
 - [ ] **Problem diversity:** the core set covers the standard forms of use, not only one question format or repeated variations of one template.
 - [ ] **Core solvability:** every Core problem has a complete solution and has been attempted using only the lesson and declared prerequisites.
 - [ ] **Challenge separation:** contrived, insight-heavy and exploratory problems are labelled as enrichment and do not silently gate the core path.
