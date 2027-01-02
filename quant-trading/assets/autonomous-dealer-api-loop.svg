@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 330" role="img" aria-labelledby="title desc">
+<title id="title">Dealer API decision boundary</title><desc id="desc">The runner passes orders, public market and own portfolio into the dealer; the dealer validates inputs, estimates fair value, applies risk controls, constructs quotes and hedges, validates outputs and returns before the time limit.</desc>
+<rect width="960" height="330" rx="22" fill="#f8fafc"/><g font-family="Arial,sans-serif" text-anchor="middle" fill="#0f172a">
+<rect x="35" y="105" width="170" height="112" rx="12" fill="#e0f2fe" stroke="#0369a1" stroke-width="2"/>
+<rect x="255" y="105" width="170" height="112" rx="12" fill="#f1f5f9" stroke="#475569" stroke-width="2"/>
+<rect x="475" y="105" width="170" height="112" rx="12" fill="#fef3c7" stroke="#b45309" stroke-width="2"/>
+<rect x="695" y="105" width="225" height="112" rx="12" fill="#dcfce7" stroke="#15803d" stroke-width="2"/>
+<g font-size="17" font-weight="700"><text x="120" y="139">Runner inputs</text><text x="120" y="165">orders, market,</text><text x="120" y="189">portfolio</text><text x="340" y="139">Validate data</text><text x="340" y="165">IDs, sides, ticks,</text><text x="340" y="189">lots and limits</text><text x="560" y="139">Model + risk</text><text x="560" y="165">fair value, quote,</text><text x="560" y="189">hedge decisions</text><text x="807" y="139">Validate outputs</text><text x="807" y="165">return correct types</text><text x="807" y="189">inside time budget</text></g>
+<g stroke="#475569" stroke-width="3" fill="none"><path d="M205 161 H255 M425 161 H475 M645 161 H695"/></g>
+<g fill="#475569"><path d="M248 153 l10 8 -10 8 z"/><path d="M468 153 l10 8 -10 8 z"/><path d="M688 153 l10 8 -10 8 z"/></g>
+<text x="480" y="56" font-size="20" font-weight="700">The strategy runs inside a strict, deterministic API contract</text>
+<text x="480" y="270" font-size="16">The runner handles networking and timing; the dealer must not perform prohibited I/O.</text>
+<text x="480" y="296" font-size="15">A timeout, exception or invalid return type can disconnect the bot for the session.</text>
+</g></svg>
