@@ -6,7 +6,7 @@
     "sync": "node scripts/sync.mjs",
     "sync201": "node scripts/sync-mt201.mjs",
     "dev": "next dev",
-    "build": "next build && node scripts/build-search-index.mjs",
+    "build": "next build && node --experimental-strip-types scripts/build-search-index.mjs",
     "start": "next start",
     "lint": "next lint",
     "test:lsr1": "node --import ./scripts/ts-resolve-hook.mjs scripts/test-lsr1.mjs",

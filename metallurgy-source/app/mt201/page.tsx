@@ -10,6 +10,7 @@
 // unchanged (`ch01-q12`), and the storage key mm-mt201-v1 is untouched — so
 // saved progress loads exactly as before.
 
+import LessonSearch from "../components/LessonSearch";
 import SiteHeader, { METALLURGY_COURSE_LINKS } from "../platform/SiteHeader";
 import Link from "next/link";
 import { createElement, useCallback, useEffect, useState } from "react";
@@ -56,11 +57,17 @@ export default function Mt201() {
   );
   const [chapter, setChapter] = useState<TopicContent | null>(null);
   const [error, setError] = useState("");
+  const [notesTopic, setNotesTopic] = useState<string | null>(null);
 
   useEffect(() => {
     setTheme(loadTheme());
     setProgress(loadProgress());
     const requestedChapter = new URLSearchParams(window.location.search).get("chapter");
+    const notes = new URLSearchParams(window.location.search).get("notes");
+    if (notes && TOPICS.some((topic) => topic.id === notes)) {
+      setNotesTopic(notes);
+      setView({ kind: "theory" });
+    }
     if (requestedChapter && TOPICS.some((topic) => topic.id === requestedChapter)) {
       setView({ kind: "study", ch: requestedChapter });
     }
@@ -120,6 +127,7 @@ export default function Mt201() {
             <div className="t1">{MANIFEST.code} · {MANIFEST.title}</div>
             <div className="t2">{TOTAL} questions · {TOPICS.length} chambers</div>
           </div>
+          <LessonSearch courseCode="MT201" />
 
           <button className={`ch-item ${view.kind === "overview" ? "active" : ""}`} aria-current={view.kind === "overview" ? "page" : undefined} onClick={() => setView({ kind: "overview" })}><span className="ch-num">⌂</span><span className="ch-title">Course overview</span></button>
           <div className="ch-list">
@@ -243,7 +251,7 @@ export default function Mt201() {
             <MasteryPanel activities={activityLog.load()} topics={TOPICS} resolveTopic={topicOfBookmark} />
           )}
 
-          {view.kind === "theory" && <TheoryPanel items={lessonItems} error={lessonError} onRetry={retryLessons} />}
+          {view.kind === "theory" && <TheoryPanel key={notesTopic ?? "all"} initialTopic={notesTopic} items={lessonItems} error={lessonError} onRetry={retryLessons} />}
           {view.kind === "formulas" && <FormulaSheetPanel items={lessonItems} error={lessonError} onRetry={retryLessons} />}
           {view.kind === "examples" && <ExamplesPanel items={lessonItems} error={lessonError} onRetry={retryLessons} />}
           {view.kind === "tools" && <ToolsPanel tools={MANIFEST.tools} />}
