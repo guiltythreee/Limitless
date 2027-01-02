@@ -36,12 +36,15 @@ export function useFinishedTopics() {
   return { done, failed, tick };
 }
 
+// Paper paths are written relative to the topic list folder (papers/…), so point them there.
+const resolve = (href: string) => /^(https?:|\/)/.test(href) ? href : `${process.env.NEXT_PUBLIC_BASE_PATH ?? ""}/topics/${href}`;
+
 function Links({ entries }: { entries: Link[] }) {
   return (
     <ul className="semester-topic-links">
       {entries.map(([title, href, source]) => (
         <li key={href + title}>
-          <a href={href} target="_blank" rel="noopener">{title}</a>
+          <a href={resolve(href)} target="_blank" rel="noopener">{title}</a>
           {source ? <small>{source}</small> : null}
         </li>
       ))}
