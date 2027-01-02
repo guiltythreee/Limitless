@@ -385,6 +385,10 @@
 @media (min-width: 621px) and (max-width: 1179px) {
   .semester-course-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
+/* Must come after the three-column rule above, or phones get three squeezed columns. */
+@media (max-width: 620px) {
+  .semester-course-grid { grid-template-columns: minmax(0, 1fr); }
+}
 .semester-elective-details{margin-top:1.2rem;padding:1rem;border:1px solid var(--line);border-radius:10px;background:color-mix(in srgb,var(--panel) 85%,transparent)}
 .semester-elective-details summary{cursor:pointer;color:var(--paper);font-weight:650}
 .semester-elective-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.55rem;margin-top:1rem}
