@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 360" role="img" aria-labelledby="title desc">
+<title id="title">Inventory-aware reservation price</title><desc id="desc">A long position shifts reservation price and both quotes downward; a short position shifts them upward while the spread width is retained.</desc>
+<rect width="960" height="360" rx="22" fill="#f8fafc"/><g font-family="Arial,sans-serif" fill="#0f172a">
+<text x="480" y="42" text-anchor="middle" font-size="21" font-weight="700">Inventory shifts the centre; spread controls width</text>
+<g stroke="#64748b" stroke-width="2"><path d="M110 155 H850"/><path d="M110 255 H850"/></g>
+<g fill="#64748b" font-size="16"><text x="110" y="136">Neutral inventory</text><text x="110" y="235">Long inventory</text></g>
+<g stroke="#0369a1" stroke-width="5"><path d="M350 155 H650"/><path d="M250 255 H550"/></g>
+<g stroke="#0369a1" stroke-width="2"><path d="M350 140 V170"/><path d="M650 140 V170"/><path d="M250 240 V270"/><path d="M550 240 V270"/></g>
+<g fill="#0369a1" font-size="17" font-weight="700"><text x="350" y="120" text-anchor="middle">Bid</text><text x="650" y="120" text-anchor="middle">Ask</text><text x="250" y="220" text-anchor="middle">Bid lower</text><text x="550" y="220" text-anchor="middle">Ask lower</text></g>
+<path d="M500 174 V230" stroke="#15803d" stroke-width="3" stroke-dasharray="7 6"/>
+<path d="M500 230 l-8 -12 h16 z" fill="#15803d"/>
+<text x="500" y="302" text-anchor="middle" font-size="17" fill="#15803d" font-weight="700">Long inventory lowers reservation price</text>
+<text x="480" y="335" text-anchor="middle" font-size="14" fill="#475569">A short position moves the reservation price in the opposite direction.</text>
+</g></svg>
