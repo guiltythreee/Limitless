@@ -137,6 +137,10 @@ This checkpoint records an intermediate state. The production publication addend
 
 ---
 
+# Current work — Search for MT200-MT203 and WO200 (2027-01-02)
+
+Lesson search (MT201, MT202, MT203, WO200) and paper-question search (MT200) added with results deep-linking to the chapter or question; results are now limited to the course being searched. 157 records. Solutions stay out. Awaiting approval before merge.
+
 # Current work — MT201/MT202 maths in the shared format (2027-01-02)
 
 MT202 questions and lessons, and MT201 leftovers, now use LaTeX. The MT202 "Memorise cold" list is formatted and wide lesson tables scroll on phones. Converted by script and spot-checked, not proof-read formula by formula. Next: search for MT200-MT203 and WO200. Awaiting approval before merge.

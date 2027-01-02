@@ -1,5 +1,6 @@
 "use client";
 
+import LessonSearch from "../../components/LessonSearch";
 import SiteHeader, { METALLURGY_COURSE_LINKS } from "../../platform/SiteHeader";
 import styles from "./practice.module.css";
 import MarkdownMath from "./MarkdownMath";
@@ -100,6 +101,8 @@ export default function Mt200Practice() {
     const requestedPaper = new URLSearchParams(window.location.search).get("paper");
     const matchedPaper = papers.find((item) => item.id === requestedPaper);
     if (matchedPaper) setPaperId(matchedPaper.id);
+    // A search result links to one question.
+    pendingJump.current = new URLSearchParams(window.location.search).get("q");
   }, []);
 
   useEffect(() => {
@@ -223,6 +226,7 @@ export default function Mt200Practice() {
             {papers.map((item) => <button key={item.id} className={paperId === item.id ? "btn btn-gold" : "btn"} onClick={() => setPaperId(item.id)}>Paper {item.id}</button>)}
           </div>
         </div>
+        <LessonSearch courseCode="MT200" label="paper questions" />
 
         {createStudyUtilityNav(createElement, {
           className: "course-utility-nav",

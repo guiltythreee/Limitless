@@ -34,9 +34,9 @@ const LoadError = ({ text, onRetry }: { text: string; onRetry?: () => void }) =>
 );
 
 /** Theory notes: pick a topic, read its lesson. */
-export function TheoryPanel({ items, error, onRetry }: { items: Items; error?: string; onRetry?: () => void }) {
+export function TheoryPanel({ items, error, onRetry, initialTopic = null }: { items: Items; error?: string; onRetry?: () => void; initialTopic?: string | null }) {
   const withTheory = (items ?? []).filter((i) => i.lesson.sections.length > 0);
-  const [picked, setPicked] = useState<string | null>(null);
+  const [picked, setPicked] = useState<string | null>(initialTopic);
   const current = withTheory.find((i) => i.topicId === picked) ?? withTheory[0];
   return (
     <Shell title="Theory notes" description={withTheory.length ? `${withTheory.length} topic${withTheory.length === 1 ? "" : "s"} with notes` : "Lessons for each topic"}>
