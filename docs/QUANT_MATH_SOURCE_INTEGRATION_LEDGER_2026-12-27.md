@@ -91,3 +91,13 @@ Do not report “the seven repositories have been integrated” merely because t
 - remaining gaps.
 
 The present ledger coordinates a Quant Trading source programme; it does not claim that all seven repositories' content has already been incorporated into learner-facing Quant Trading lessons. Mathematics content work remains a separate workflow.
+
+## Current-main status reconciliation — 2027-01-02
+
+This section supersedes earlier statements that the following pull requests were still active:
+
+- **#1619 — Linear Algebra numerical-stability integration:** closed unmerged on 2026-12-26. It is not an active implementation path and must not be described as integrated.
+- **#1621 — Quant Trading derivatives, execution and quantitative-finance expansion:** merged on 2026-12-28. Its applied Quant Trading changes are now part of the canonical Quant Trading workspace.
+- **#1749 — Autonomous Dealer course and RFQ sandbox:** current draft implementation, separate from this Mathematics source-audit record. It remains unmerged and unpublished pending official participant-kit verification and independent review.
+
+The nine Stochastic Processes lesson files in this ledger remain internal drafts. Their checkpoint-solution audits do not establish publication readiness: the full problem-bank cognitive-demand target, remaining source/edition checks, and independent whole-course review remain open. No learner-facing Mathematics registration, route, assessment bank, progress record, or deployment is created by this audit PR.
