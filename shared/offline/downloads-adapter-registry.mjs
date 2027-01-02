@@ -1,4 +1,18 @@
 const ADAPTER_ID = /^[a-z0-9][a-z0-9._-]*$/;
+const DEFAULT_LIST_TIMEOUT_MS = 8000;
+
+function listWithTimeout(adapter) {
+  let timeoutId;
+  const timeout = new Promise((_, reject) => {
+    timeoutId = setTimeout(() => {
+      reject(new Error("Offline inventory check timed out after " + adapter.timeoutMs + " ms."));
+    }, adapter.timeoutMs);
+  });
+  return Promise.race([
+    Promise.resolve().then(() => adapter.list()),
+    timeout,
+  ]).finally(() => clearTimeout(timeoutId));
+}
 
 function normalizeAdapter(adapter) {
   if (!adapter || typeof adapter !== "object" || Array.isArray(adapter)) {
@@ -19,19 +33,25 @@ function normalizeAdapter(adapter) {
   if (adapter.ignoreError != null && typeof adapter.ignoreError !== "function") {
     throw new TypeError("downloads adapter ignoreError must be a function when provided");
   }
+  const timeoutMs = adapter.timeoutMs ?? DEFAULT_LIST_TIMEOUT_MS;
+  if (!Number.isInteger(timeoutMs) || timeoutMs < 1 || timeoutMs > 120000) {
+    throw new TypeError("downloads adapter timeoutMs must be an integer from 1 to 120000");
+  }
   return Object.freeze({
     id: adapter.id,
     section: adapter.section.trim(),
     list: adapter.list,
     remove: adapter.remove ?? null,
     ignoreError: adapter.ignoreError ?? null,
+    timeoutMs,
   });
 }
 
 /**
  * Registry for the central Downloads inventory. It coordinates metadata
  * discovery and owner-delegated removal only; it never stores package payloads,
- * controls service workers, or owns feature storage.
+ * controls service workers, or owns feature storage. Each metadata read is bounded
+ * so one unavailable section cannot block the rest of the inventory.
  */
 export function createDownloadsAdapterRegistry() {
   const adapters = new Map();
@@ -62,7 +82,9 @@ export function createDownloadsAdapterRegistry() {
 
     async listAll() {
       const entries = [...adapters.values()];
-      const results = await Promise.allSettled(entries.map(adapter => adapter.list()));
+      // A single stalled section must not hold the whole inventory open. Each
+      // owner remains responsible for its own store and may set a narrower bound.
+      const results = await Promise.allSettled(entries.map(listWithTimeout));
       const packages = [];
       const errors = [];
       results.forEach((result, index) => {
