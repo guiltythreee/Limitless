@@ -1,6 +1,6 @@
-:HL["/statistics/_next/static/chunks/3x4dak6gyz_t3.css","style"]
+:HL["/statistics/_next/static/chunks/08nlvsd2mtctb.css","style"]
 4:[["children",{"s":"__PAGE__","h":160}]]
 3:[["children",{"s":{"n":"section","t":"d","k":"problem-solutions","s":["offline","practice"]},"h":131168,"c":"$Q4"}]]
 2:[["children",{"s":{"n":"chapter","t":"d","k":"chapter-05","s":[]},"h":393312,"c":"$Q3"}]]
 1:[["children",{"s":"chapters","h":262240,"c":"$Q2"}]]
-0:{"b":"statistics-98b36da38308a2188345","t":{"t":{"s":"","h":262224,"c":"$Q1"}}}
+0:{"b":"statistics-df2d31b888d00b5af77e","t":{"t":{"s":"","h":262224,"c":"$Q1"}}}
