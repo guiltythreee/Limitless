@@ -36,6 +36,9 @@ export const LINKS = {
   "mt252-4": [video("Coring from non-equilibrium cooling", "ZSoEJRyVPOk"), video("Non-equilibrium microstructures", "p-fC5oXNOFA"), tlp("Solidification of alloys", "solidification_alloys")],
   "mt252-5": [video("The Gibbs triangle", "U-cj3pIbQoM"), video("Ternary phase diagrams", "fyJOEGTcHSM"), tlp("Ternary phase diagrams", "phase3_diagrams")],
   "mt252-9": [video("Reading ternary isothermal sections", "cZ3p3-JFhHY"), video("Reading liquidus surface projections", "_NbBcyxK0-A"), tlp("Ternary phase diagrams", "phase3_diagrams")],
-  "mt252-10": [video("Crystallisation in a ternary peritectic diagram", "X48ox2Iu1Xk"), video("Ternary diagrams, MSE403G lecture 28", "I_2KIVE3ijQ"), tlp("Ternary phase diagrams", "phase3_diagrams")],
+  "mt252-10": [video("Ternary four-phase invariant equilibria: eutectic and peritectic reactions", "zBvY5k_mzI0"),
+    read("NPTEL Lecture 54: Ternary Four Phase Equilibria – I", "https://nptel.ac.in/courses/113104068/lesson/94570", "NPTEL, IIT Kanpur — video lecture"),
+    read("NPTEL course: Phase Diagrams in Materials Science and Engineering (Lecture 55)", "https://nptel.ac.in/courses/113104068?semester=jan2027", "NPTEL, IIT Kanpur — video course"),
+    tlp("Ternary phase diagrams", "phase3_diagrams")],
   "mt252-6": [video("Iron-carbon phase diagram (NPTEL)", "5vaYfd0fekI"), video("Iron-carbon phase diagram, continued (NPTEL)", "njJEg60K9y0"), tlp("Production and recycling of steel", "steel")],
 };
