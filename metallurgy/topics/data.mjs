@@ -1,4 +1,5 @@
 // Metallurgy topics in study order. Outside material comes first; Limitless is the backup.
+import { LINKS } from "./links.mjs";
 import { EXTRA, PAPERS, paperLink } from "./papers.mjs";
 
 const tlp = (slug, title) => [title, `https://www.doitpoms.ac.uk/tlplib/${slug}/index.php`, "DoITPoMS, Cambridge"];
@@ -143,7 +144,7 @@ export const MODULES = COURSES.map(([title, code, href, topics]) => ({
   topics: topics.map(([name, level, stars, learn, number], index) => {
     const n = number ?? index + 1;
     return {
-      id: `${code}-${n}`, title: name, level, stars, learn, solve: [],
+      id: `${code}-${n}`, title: name, level, stars, learn: LINKS[`${code}-${n}`] ?? learn, solve: [],
       must: code in LESSONS && stars === 3,
       asked: (PAPERS[code] ?? []).filter((paper) => paper[4].includes(n)).map(([, label, , id]) => [label, paperLink(id)]),
       backup: n <= (LESSONS[code] ?? Infinity) ? [[`${code.toUpperCase()} on Limitless: ${name}`, `${href}#${code}-${n}`, "Limitless"]] : undefined,
