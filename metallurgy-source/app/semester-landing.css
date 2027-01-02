@@ -400,25 +400,3 @@
 @media(max-width:620px){.semester-elective-grid{grid-template-columns:1fr}}
 
 .semester-four-scope-note{max-width:76ch;margin:1rem 0 0;padding:.7rem .85rem;border-left:3px solid var(--gold);border-radius:0 8px 8px 0;background:color-mix(in srgb,var(--gold) 7%,var(--panel));color:var(--body);font-size:.82rem;line-height:1.6}
-
-/* Semester 4: each course card with its topic links underneath */
-.semester-course-cell { display: flex; flex-direction: column; gap: .5rem; min-width: 0; }
-.semester-course-cell > .semester-course-card { flex: 1; --course-accent: var(--hub-blue); }
-.semester-course-cell:nth-child(1) > .semester-course-card { --course-accent: var(--hub-amber); }
-.semester-course-cell:nth-child(3) > .semester-course-card { --course-accent: var(--hub-teal); }
-.semester-course-topics {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: .6rem;
-  padding: .75rem 1rem;
-  border: 1px solid var(--line);
-  border-radius: 10px;
-  background: var(--panel);
-  color: var(--paper);
-  font-size: .8rem;
-  font-weight: 700;
-  text-decoration: none;
-}
-.semester-course-topics:hover { border-color: var(--gold); color: var(--gold); }
-.semester-course-topics:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
