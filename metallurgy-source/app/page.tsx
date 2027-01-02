@@ -187,7 +187,7 @@ export default function Landing() {
               <div className="semester-course-grid">
                 {SEMESTER_FOUR_COURSES.map((course, index) => (
                   <div className="semester-course-cell" key={course.code}>
-                    <Link className="semester-course-card" href={course.code === "MT251" ? "/metallurgy/topics/#mt251" : `/semester-four/${course.code.toLowerCase()}/`}>
+                    <Link className="semester-course-card" href={course.code === "MT251" ? "/topics/#mt251" : `/semester-four/${course.code.toLowerCase()}/`}>
                       <span className="semester-course-card-top">
                         <span className="semester-course-symbol">{["∿", "◈", "⚒", "⌬", "⌁", "⎈"][index]}</span>
                         <span className="semester-course-index">0{index + 1}</span>
