@@ -108,7 +108,9 @@ const output = "/* Generated from app-owned Studies registrations. Do not edit b
 const evidenceKinds = ["teaching", "demonstration", "practice", "assessment"];
 
 function isWithinProfileUnit(item, unitId, registration, contentById) {
-  if (item.id === unitId || unitId === registration.descriptor.id) return true;
+  // A profile unit is the parent boundary, not a topic counted inside itself.
+  // This keeps topic/lesson denominators consistent with the registered descendant tree.
+  if (unitId === registration.descriptor.id) return true;
   let parentId = item.parentId;
   const seen = new Set([item.id]);
   while (parentId && !seen.has(parentId)) {
