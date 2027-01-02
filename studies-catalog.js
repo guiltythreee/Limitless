@@ -7428,6 +7428,140 @@ globalThis.LIMITLESS_STUDY_CONTENT_REFERENCES =
         "resolvedViaAlias": false
       }
     ],
+    "autonomous-dealer": [
+      {
+        "ownerDisciplineId": "probability",
+        "ownerTitle": "Probability",
+        "canonicalContentId": "conditional",
+        "label": "Conditional probability",
+        "purpose": "contextual",
+        "usageNote": "Conditional expectation, distributions and Monte Carlo support fair-value, quote and adverse-selection decisions.",
+        "route": "/probability/?lesson=conditional",
+        "curriculumReadiness": "published",
+        "resolvedViaAlias": false
+      },
+      {
+        "ownerDisciplineId": "probability",
+        "ownerTitle": "Probability",
+        "canonicalContentId": "expectation-variance",
+        "label": "Expectation and variance",
+        "purpose": "contextual",
+        "usageNote": "Conditional expectation, distributions and Monte Carlo support fair-value, quote and adverse-selection decisions.",
+        "route": "/probability/?lesson=expectation-variance",
+        "curriculumReadiness": "published",
+        "resolvedViaAlias": false
+      },
+      {
+        "ownerDisciplineId": "probability",
+        "ownerTitle": "Probability",
+        "canonicalContentId": "monte-carlo",
+        "label": "Monte Carlo simulation",
+        "purpose": "contextual",
+        "usageNote": "Conditional expectation, distributions and Monte Carlo support fair-value, quote and adverse-selection decisions.",
+        "route": "/probability/?lesson=monte-carlo",
+        "curriculumReadiness": "published",
+        "resolvedViaAlias": false
+      },
+      {
+        "ownerDisciplineId": "probability",
+        "ownerTitle": "Probability",
+        "canonicalContentId": "markov",
+        "label": "Markov chains",
+        "purpose": "contextual",
+        "usageNote": "Conditional expectation, distributions and Monte Carlo support fair-value, quote and adverse-selection decisions.",
+        "route": "/probability/?lesson=markov",
+        "curriculumReadiness": "published",
+        "resolvedViaAlias": false
+      },
+      {
+        "ownerDisciplineId": "statistics",
+        "ownerTitle": "Statistics",
+        "canonicalContentId": "statistics-chapter-02",
+        "label": "Statistics · Expectation, variance and covariance",
+        "purpose": "contextual",
+        "usageNote": "Estimation, regression diagnostics, sampling uncertainty and multiple-testing control support strategy research.",
+        "route": "/statistics/chapters/chapter-02/",
+        "curriculumReadiness": "partial",
+        "resolvedViaAlias": false
+      },
+      {
+        "ownerDisciplineId": "statistics",
+        "ownerTitle": "Statistics",
+        "canonicalContentId": "statistics-chapter-03",
+        "label": "Statistics · Sampling distributions and the CLT",
+        "purpose": "contextual",
+        "usageNote": "Estimation, regression diagnostics, sampling uncertainty and multiple-testing control support strategy research.",
+        "route": "/statistics/chapters/chapter-03/",
+        "curriculumReadiness": "partial",
+        "resolvedViaAlias": false
+      },
+      {
+        "ownerDisciplineId": "statistics",
+        "ownerTitle": "Statistics",
+        "canonicalContentId": "statistics-chapter-04",
+        "label": "Statistics · Point estimation",
+        "purpose": "contextual",
+        "usageNote": "Estimation, regression diagnostics, sampling uncertainty and multiple-testing control support strategy research.",
+        "route": "/statistics/chapters/chapter-04/",
+        "curriculumReadiness": "partial",
+        "resolvedViaAlias": false
+      },
+      {
+        "ownerDisciplineId": "statistics",
+        "ownerTitle": "Statistics",
+        "canonicalContentId": "statistics-chapter-05",
+        "label": "Statistics · Maximum likelihood estimation",
+        "purpose": "contextual",
+        "usageNote": "Estimation, regression diagnostics, sampling uncertainty and multiple-testing control support strategy research.",
+        "route": "/statistics/chapters/chapter-05/",
+        "curriculumReadiness": "partial",
+        "resolvedViaAlias": false
+      },
+      {
+        "ownerDisciplineId": "linear-algebra",
+        "ownerTitle": "Linear Algebra",
+        "canonicalContentId": "matrix-algebra",
+        "label": "Matrix algebra",
+        "purpose": "contextual",
+        "usageNote": "Matrix algebra supports multi-product covariance and portfolio-risk representation.",
+        "route": "/linear-algebra/?lesson=matrix-algebra",
+        "curriculumReadiness": "partial",
+        "resolvedViaAlias": false
+      },
+      {
+        "ownerDisciplineId": "game-theory",
+        "ownerTitle": "Game Theory",
+        "canonicalContentId": "game-theory-course",
+        "label": "Game Theory workspace",
+        "purpose": "contextual",
+        "usageNote": "Competitive RFQ allocation and asymmetric information make quote selection a strategic interaction.",
+        "route": "/game-theory/",
+        "curriculumReadiness": "partial",
+        "resolvedViaAlias": false
+      },
+      {
+        "ownerDisciplineId": "calculus",
+        "ownerTitle": "Calculus",
+        "canonicalContentId": "partials",
+        "label": "Partial derivatives",
+        "purpose": "contextual",
+        "usageNote": "Inventory-aware quoting and hedging are constrained decisions balancing expected edge and risk.",
+        "route": "/calculus/#topic-partials",
+        "curriculumReadiness": "partial",
+        "resolvedViaAlias": false
+      },
+      {
+        "ownerDisciplineId": "probability",
+        "ownerTitle": "Probability",
+        "canonicalContentId": "poisson-processes",
+        "label": "Poisson processes",
+        "purpose": "contextual",
+        "usageNote": "Random price paths, fill events and regime changes require stochastic-process reasoning.",
+        "route": "/probability/?lesson=poisson-processes",
+        "curriculumReadiness": "published",
+        "resolvedViaAlias": false
+      }
+    ],
     "execution-transaction-costs": [
       {
         "ownerDisciplineId": "calculus",
@@ -7583,140 +7717,6 @@ globalThis.LIMITLESS_STUDY_CONTENT_REFERENCES =
         "resolvedViaAlias": false
       }
     ],
-    "quant-careers-applications": [],
-    "autonomous-dealer": [
-      {
-        "ownerDisciplineId": "probability",
-        "ownerTitle": "Probability",
-        "canonicalContentId": "conditional",
-        "label": "Conditional probability",
-        "purpose": "contextual",
-        "usageNote": "Conditional expectation, distributions and Monte Carlo support fair-value, quote and adverse-selection decisions.",
-        "route": "/probability/?lesson=conditional",
-        "curriculumReadiness": "published",
-        "resolvedViaAlias": false
-      },
-      {
-        "ownerDisciplineId": "probability",
-        "ownerTitle": "Probability",
-        "canonicalContentId": "expectation-variance",
-        "label": "Expectation and variance",
-        "purpose": "contextual",
-        "usageNote": "Conditional expectation, distributions and Monte Carlo support fair-value, quote and adverse-selection decisions.",
-        "route": "/probability/?lesson=expectation-variance",
-        "curriculumReadiness": "published",
-        "resolvedViaAlias": false
-      },
-      {
-        "ownerDisciplineId": "probability",
-        "ownerTitle": "Probability",
-        "canonicalContentId": "monte-carlo",
-        "label": "Monte Carlo simulation",
-        "purpose": "contextual",
-        "usageNote": "Conditional expectation, distributions and Monte Carlo support fair-value, quote and adverse-selection decisions.",
-        "route": "/probability/?lesson=monte-carlo",
-        "curriculumReadiness": "published",
-        "resolvedViaAlias": false
-      },
-      {
-        "ownerDisciplineId": "probability",
-        "ownerTitle": "Probability",
-        "canonicalContentId": "markov",
-        "label": "Markov chains",
-        "purpose": "contextual",
-        "usageNote": "Conditional expectation, distributions and Monte Carlo support fair-value, quote and adverse-selection decisions.",
-        "route": "/probability/?lesson=markov",
-        "curriculumReadiness": "published",
-        "resolvedViaAlias": false
-      },
-      {
-        "ownerDisciplineId": "statistics",
-        "ownerTitle": "Statistics",
-        "canonicalContentId": "statistics-chapter-02",
-        "label": "Statistics · Expectation, variance and covariance",
-        "purpose": "contextual",
-        "usageNote": "Estimation, regression diagnostics, sampling uncertainty and multiple-testing control support strategy research.",
-        "route": "/statistics/chapters/chapter-02/",
-        "curriculumReadiness": null,
-        "resolvedViaAlias": false
-      },
-      {
-        "ownerDisciplineId": "statistics",
-        "ownerTitle": "Statistics",
-        "canonicalContentId": "statistics-chapter-03",
-        "label": "Statistics · Sampling distributions and the CLT",
-        "purpose": "contextual",
-        "usageNote": "Estimation, regression diagnostics, sampling uncertainty and multiple-testing control support strategy research.",
-        "route": "/statistics/chapters/chapter-03/",
-        "curriculumReadiness": null,
-        "resolvedViaAlias": false
-      },
-      {
-        "ownerDisciplineId": "statistics",
-        "ownerTitle": "Statistics",
-        "canonicalContentId": "statistics-chapter-04",
-        "label": "Statistics · Point estimation",
-        "purpose": "contextual",
-        "usageNote": "Estimation, regression diagnostics, sampling uncertainty and multiple-testing control support strategy research.",
-        "route": "/statistics/chapters/chapter-04/",
-        "curriculumReadiness": null,
-        "resolvedViaAlias": false
-      },
-      {
-        "ownerDisciplineId": "statistics",
-        "ownerTitle": "Statistics",
-        "canonicalContentId": "statistics-chapter-05",
-        "label": "Statistics · Maximum likelihood estimation",
-        "purpose": "contextual",
-        "usageNote": "Estimation, regression diagnostics, sampling uncertainty and multiple-testing control support strategy research.",
-        "route": "/statistics/chapters/chapter-05/",
-        "curriculumReadiness": null,
-        "resolvedViaAlias": false
-      },
-      {
-        "ownerDisciplineId": "linear-algebra",
-        "ownerTitle": "Linear Algebra",
-        "canonicalContentId": "matrix-algebra",
-        "label": "Matrix algebra",
-        "purpose": "contextual",
-        "usageNote": "Matrix algebra supports multi-product covariance and portfolio-risk representation.",
-        "route": "/linear-algebra/?lesson=matrix-algebra",
-        "curriculumReadiness": "partial",
-        "resolvedViaAlias": false
-      },
-      {
-        "ownerDisciplineId": "game-theory",
-        "ownerTitle": "Game Theory",
-        "canonicalContentId": "game-theory-course",
-        "label": "Game Theory workspace",
-        "purpose": "contextual",
-        "usageNote": "Competitive RFQ allocation and asymmetric information make quote selection a strategic interaction.",
-        "route": "/game-theory/",
-        "curriculumReadiness": "partial",
-        "resolvedViaAlias": false
-      },
-      {
-        "ownerDisciplineId": "calculus",
-        "ownerTitle": "Calculus",
-        "canonicalContentId": "partials",
-        "label": "Partial derivatives",
-        "purpose": "contextual",
-        "usageNote": "Inventory-aware quoting and hedging are constrained decisions balancing expected edge and risk.",
-        "route": "/calculus/#topic-partials",
-        "curriculumReadiness": "partial",
-        "resolvedViaAlias": false
-      },
-      {
-        "ownerDisciplineId": "probability",
-        "ownerTitle": "Probability",
-        "canonicalContentId": "poisson-processes",
-        "label": "Poisson processes",
-        "purpose": "contextual",
-        "usageNote": "Random price paths, fill events and regime changes require stochastic-process reasoning.",
-        "route": "/probability/?lesson=poisson-processes",
-        "curriculumReadiness": "published",
-        "resolvedViaAlias": false
-      }
-    ]
+    "quant-careers-applications": []
   }
 };
