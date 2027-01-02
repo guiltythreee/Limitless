@@ -169,7 +169,9 @@ const curriculumEvidence = {
         const lessonEvidence = Object.fromEntries(evidenceKinds.map((kind) => [kind, lessonIdsByKind[kind].size]));
 
         for (const topic of topicEvidence) {
-          if (!scopedTopicIds.has(topic.topicId)) continue;
+          // A profile may describe its root topic; retain that evidence record without
+          // counting the root itself as a descendant topic in the denominator.
+          if (!scopedTopicIds.has(topic.topicId) && topic.topicId !== profile.unitId) continue;
           if (topics[topic.topicId] && topics[topic.topicId].profileId !== profile.profileId) {
             throw new Error("Multiple curriculum quality profiles map the same topic: "
               + registration.descriptor.id + "::" + topic.topicId);
