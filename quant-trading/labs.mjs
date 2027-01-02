@@ -498,4 +498,5 @@ export const QUANT_TOPIC_LABS = {
       ],
       check: "The class can be constructed with Dealer(), returns exactly the required quote and hedge shapes, respects tick/lot rules and passes the actual kit's pre-flight. The local fake-SDK test is only a unit-test aid; it is not proof of compatibility with the official SDK."
     }
+  ]
 };
