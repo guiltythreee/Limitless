@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { QUANT_CURRICULUM_STATISTICS } from "../quant-trading/curriculum-statistics.mjs";
 import { readFileSync } from "node:fs";
 import { LESSONS as COMBINATORICS_LESSONS } from "../combinatorics/lessons.mjs";
 import { COMBINATORICS_PUBLISHED_TOPICS } from "../combinatorics/published-topics.mjs";
@@ -24,8 +25,59 @@ const kurtosisQuiz = read("../statistics-source/content/chapters/chapter-01-mcq-
 const combinatoricsLessons = read("../combinatorics/lessons.mjs");
 const combinatoricsTopics = read("../combinatorics/published-topics.mjs");
 const combinatoricsFigures = read("../combinatorics/figures.mjs");
+const marketMicrostructure = read("../quant-trading/curriculum-market-microstructure.mjs");
+const kelly = read("../quant-trading/curriculum-position-sizing-kelly.mjs");
+const options = read("../quant-trading/curriculum-options-derivatives.mjs");
+const stochastic = read("../quant-trading/curriculum-stochastic-processes.mjs");
 
 assert.match(la00, /If X has full column rank, XᵀX is invertible/);
+
+// Quant statistics practice must test dependence, net-edge interpretation and multiplicity rather than formula recall.
+const quantStats = QUANT_CURRICULUM_STATISTICS.statistics;
+const estimationExercises = quantStats.lessons[1].exercises;
+const testingExercises = quantStats.lessons[2].exercises;
+assert.ok(estimationExercises.some(({ q, a }) => q.includes("lag-one autocorrelation") && a.includes("n_eff ≈ 1000(0.4)/(1.6) = 250")));
+assert.ok(testingExercises.some(({ q, a }) => q.includes("0.0004 per trade") && a.includes("z = 0.0004/0.0002 = 2")));
+assert.ok(testingExercises.some(({ q, a }) => q.includes("40 independent null hypotheses") && a.includes("87.1%")));
+assert.equal(1000 * (1 - 0.6) / (1 + 0.6), 250);
+assert.equal(0.004 / Math.sqrt(400), 0.0002);
+assert.ok(Math.abs((1 - 0.95 ** 40) - 0.8714878) < 1e-6);
+const quantRulebook = read("../docs/QUANT_AUTHORING_RULEBOOK.md");
+assert.ok(quantRulebook.includes("six cognitive-demand categories") && quantRulebook.includes("targets, not quotas"));
+assert.ok(quantRulebook.includes("Do not turn the course into a list of interview puzzles"));
+assert.ok(quantRulebook.includes("Do not introduce parallel course engines"));
+
+// Quant curriculum calculus/finance foundations state assumptions, remainder bounds and model limitations.
+const quantCore = read("../quant-trading/curriculum.mjs");
+assert.ok(quantCore.includes("for a fixed real rate r") && quantCore.includes("per-period gross factor is positive"));
+assert.ok(quantCore.includes("Fermat's theorem") && quantCore.includes("this test is inconclusive"));
+assert.ok(quantCore.includes("The size of the gap depends on the distribution, not on variance alone"));
+assert.ok(quantCore.includes("poor starting value can diverge") && quantCore.includes("f'(xₙ) ≠ 0"));
+assert.ok(quantCore.includes("does not guarantee that the infinite Taylor series converges"));
+assert.ok(quantCore.includes("first omitted term is not automatically an error bound"));
+assert.ok(quantCore.includes("I² = ∫∫ over R²") && quantCore.includes("I = √(2π)"));
+assert.ok(quantCore.includes("unique global maximiser") && quantCore.includes("f = 0.1"));
+assert.ok(quantCore.includes("r²/[2(1 + a)]") && quantCore.includes("0.004690"));
+assert.ok(quantCore.includes("g < r") && quantCore.includes("positive payment series does not converge"));
+
+// Quant Trading applications must state model assumptions and test decisions with applied, multi-step examples.
+assert.ok(marketMicrostructure.includes("A book has bid 100.00 × 30") && marketMicrostructure.includes("one-second markout is -0.04"));
+assert.ok(marketMicrostructure.includes("r=199.1") && marketMicrostructure.includes("r=196.4"));
+assert.ok(kelly.includes("independent and identically distributed") && kelly.includes("positive wealth factors"));
+assert.ok(kelly.includes("E[R²]") && kelly.includes("not exact Kelly identities"));
+assert.ok(kelly.includes("shorting it is a different strategy"));
+assert.ok(options.includes("non-dividend-paying asset with no other carry costs") && options.includes("European options on a non-dividend-paying asset"));
+assert.ok(options.includes("A European call on a non-dividend-paying asset"));
+assert.ok(stochastic.includes("integrable process adapted to the information available"));
+const queueImbalance = (bid, ask) => (bid - ask) / (bid + ask);
+assert.equal(queueImbalance(30, 10), 0.5);
+assert.equal(queueImbalance(10, 10), 0);
+assert.ok(Math.abs((50.03 - 50.00) - 0.03) < 1e-12);
+assert.ok(Math.abs((49.96 - 50.00) + 0.04) < 1e-12);
+assert.ok(Math.abs((200 - 5 * 0.02 * 1.5 ** 2 * 4) - 199.1) < 1e-12);
+assert.ok(Math.abs((200 - 5 * 0.02 * 3 ** 2 * 4) - 196.4) < 1e-12);
+assert.ok(Math.abs((0.6 - 0.4) - 0.2) < 1e-12);
+
 assert.match(la00, /κ₂\(XᵀX\) = κ₂\(X\)²/);
 assert.match(la00, /Three paired observations of two centred asset returns/);
 
