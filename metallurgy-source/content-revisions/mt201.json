@@ -850,7 +850,7 @@
         "statements": [],
         "keyExplanation": "With $q=0$ the First Law gives $\\Delta U=w$, and compression means $w>0$ on the gas, so $U$ rises. For an ideal gas $U$ depends on $T$, so $T$ rises, which is the principle behind diesel ignition. Constant $T$ would follow $PV=\\text{constant}$ instead.",
         "concise": "Adiabatic: $\\Delta U=w$, so compression heats an ideal gas and expansion cools it.",
-        "detailed": "With $q=0$ the First Law gives $\\Delta U=w$, and compression means $w>0$ on the gas, so $U$ rises. For an ideal gas $U$ depends on $T$, so $T$ rises, which is the principle behind diesel ignition. Constant $T$ would follow $PV=\\text{constant}$ instead.\n\n**Why the other options fail.** **(a)** Confuses the adiabatic relation PV^gamma = constant with Boyle's law PV = constant, which is the isothermal condition for an ideal gas. **(b)** Contradicts the adiabatic condition by letting heat leave through the walls, and also expects cooling on compression, the reverse of what happens. **(d)** Equates q = 0 with Delta U = 0, forgetting that work done on the gas changes its internal energy when no heat flows."
+        "detailed": "With $q=0$ the First Law gives $\\Delta U=w$, and compression means $w>0$ on the gas, so $U$ rises. For an ideal gas $U$ depends on $T$, so $T$ rises, which is the principle behind diesel ignition. Constant $T$ would follow $PV=\\text{constant}$ instead.\n\n**Why the other options fail.** **(a)** Confuses the adiabatic relation $\\mathrm{PV}^{\\gamma}$ = constant with Boyle's law PV = constant, which is the isothermal condition for an ideal gas. **(b)** Contradicts the adiabatic condition by letting heat leave through the walls, and also expects cooling on compression, the reverse of what happens. **(d)** Equates $q=0$ with Delta $U=0$, forgetting that work done on the gas changes its internal energy when no heat flows."
       },
       "sourceFingerprint": "f1656e15"
     },
@@ -1097,7 +1097,7 @@
         ],
         "keyExplanation": "For an ideal gas $U$ depends on $T$ alone, so an isothermal change has $\\Delta U=0$ (statement 1). Then $q=-w\\neq0$, so heat does enter during isothermal expansion, and since $H=U+nRT$ is also a function of $T$ alone, $H$ does not change either, as $PV=nRT$ is constant.",
         "concise": "Ideal gas: $U$ and $H$ depend on $T$ only, so isothermal gives $\\Delta U=\\Delta H=0$ and $q=-w\\neq0$.",
-        "detailed": "For an ideal gas $U$ depends on $T$ alone, so an isothermal change has $\\Delta U=0$ (statement 1). Then $q=-w\\neq0$, so heat does enter during isothermal expansion, and since $H=U+nRT$ is also a function of $T$ alone, $H$ does not change either, as $PV=nRT$ is constant.\n\n**Why the other options fail.** **(b)** Accepts both false statements: it equates constant temperature with zero heat, and thinks PV grows on compression, though PV = nRT stays constant. **(c)** Accepts statement 3 as well; it forgets that PV = nRT is fixed at constant T, so H = U + PV does not change. **(d)** Accepts statement 2 as well; it mixes up isothermal with adiabatic, forgetting that the expansion work is supplied by heat absorbed from the surroundings."
+        "detailed": "For an ideal gas $U$ depends on $T$ alone, so an isothermal change has $\\Delta U=0$ (statement 1). Then $q=-w\\neq0$, so heat does enter during isothermal expansion, and since $H=U+nRT$ is also a function of $T$ alone, $H$ does not change either, as $PV=nRT$ is constant.\n\n**Why the other options fail.** **(b)** Accepts both false statements: it equates constant temperature with zero heat, and thinks PV grows on compression, though PV = nRT stays constant. **(c)** Accepts statement 3 as well; it forgets that PV = nRT is fixed at constant T, so $H=U+\\mathrm{PV}$ does not change. **(d)** Accepts statement 2 as well; it mixes up isothermal with adiabatic, forgetting that the expansion work is supplied by heat absorbed from the surroundings."
       },
       "sourceFingerprint": "66056739"
     },
@@ -1270,7 +1270,7 @@
         "answer": "c",
         "keyExplanation": "At constant pressure the gas expands and does work $P\\Delta V=R\\Delta T$ per mole, so part of the heat never raises $T$. The heat needed is therefore larger by exactly $R$ per kelvin, giving $C_P-C_V=R$ for an ideal gas.",
         "concise": "$C_P>C_V$ because heating at constant $P$ also does expansion work; for an ideal gas $C_P-C_V=R$.",
-        "detailed": "At constant pressure the gas expands and does work $P\\Delta V=R\\Delta T$ per mole, so part of the heat never raises $T$. The heat needed is therefore larger by exactly $R$ per kelvin, giving $C_P-C_V=R$ for an ideal gas.\n\n**Why the other options fail.** **(a)** Invents extra vibrational modes that depend on pressure; the mode populations depend on temperature and not on whether heating is at constant pressure. **(b)** Confuses the definition of H with the cause; H = U + PV is a bookkeeping quantity and the extra heat comes from real expansion work. **(d)** Invokes intermolecular attractions, but an ideal gas has none, so its internal energy depends on temperature only."
+        "detailed": "At constant pressure the gas expands and does work $P\\Delta V=R\\Delta T$ per mole, so part of the heat never raises $T$. The heat needed is therefore larger by exactly $R$ per kelvin, giving $C_P-C_V=R$ for an ideal gas.\n\n**Why the other options fail.** **(a)** Invents extra vibrational modes that depend on pressure; the mode populations depend on temperature and not on whether heating is at constant pressure. **(b)** Confuses the definition of H with the cause; $H=U+\\mathrm{PV}$ is a bookkeeping quantity and the extra heat comes from real expansion work. **(d)** Invokes intermolecular attractions, but an ideal gas has none, so its internal energy depends on temperature only."
       },
       "sourceFingerprint": "7874d952"
     },
@@ -1616,7 +1616,7 @@
         "answer": "b",
         "keyExplanation": "Hess's law gives $\\Delta H=\\sum\\Delta H_f(\\text{products})-\\sum\\Delta H_f(\\text{reactants})$. Products: $-393.5+2(-285.8)=-965.1$; reactants: $-74.8$ (O2 is an element, zero). So $\\Delta H=-965.1+74.8=-890.3\\ \\mathrm{kJ\\,mol^{-1}}$.",
         "concise": "$\\Delta H_c=\\sum\\nu\\Delta H_f(\\text{prod})-\\sum\\nu\\Delta H_f(\\text{react})$; remember the coefficient 2 on water.",
-        "detailed": "Hess's law gives $\\Delta H=\\sum\\Delta H_f(\\text{products})-\\sum\\Delta H_f(\\text{reactants})$. Products: $-393.5+2(-285.8)=-965.1$; reactants: $-74.8$ (O2 is an element, zero). So $\\Delta H=-965.1+74.8=-890.3\\ \\mathrm{kJ\\,mol^{-1}}$.\n\n**Why the other options fail.** **(a)** Takes only one mole of water, -393.5 - 285.8 + 74.8 = -604.5, because the coefficient 2 on H2O was ignored when summing the products. **(c)** Subtracts products from reactants instead of reactants from products, which flips the sign and gives an endothermic value for a fuel that obviously releases heat. **(d)** Leaves out the CO2 term entirely, giving 2(-285.8) + 74.8 = -496.8, so the carbon-to-CO2 step of the combustion is never counted in the energy balance."
+        "detailed": "Hess's law gives $\\Delta H=\\sum\\Delta H_f(\\text{products})-\\sum\\Delta H_f(\\text{reactants})$. Products: $-393.5+2(-285.8)=-965.1$; reactants: $-74.8$ (O2 is an element, zero). So $\\Delta H=-965.1+74.8=-890.3\\ \\mathrm{kJ\\,mol^{-1}}$.\n\n**Why the other options fail.** **(a)** Takes only one mole of water, $-393.5-285.8+74.8=-604.5$, because the coefficient 2 on H2O was ignored when summing the products. **(c)** Subtracts products from reactants instead of reactants from products, which flips the sign and gives an endothermic value for a fuel that obviously releases heat. **(d)** Leaves out the CO2 term entirely, giving $2(-285.8)+74.8=-496.8$, so the carbon-to-CO2 step of the combustion is never counted in the energy balance."
       },
       "sourceFingerprint": "3326f4e8"
     },
@@ -1733,7 +1733,7 @@
         "statements": [],
         "keyExplanation": "Step (2) consumes 3 mol WO2, so step (1) must be run three times to supply it: $3(-134.0)-131.5-66.5=-600.0$ kcal for $\\mathrm{3W+\\tfrac92O_2\\rightarrow3WO_3}$. Formation enthalpy is quoted per mole of WO3, so divide by 3 to get $-200.0\\ \\mathrm{kcal\\,mol^{-1}}$.",
         "concise": "Scale step 1 by 3 to supply 3 WO2, add all steps (-600.0 kcal), then divide by 3 mol of WO3: -200.0 kcal per mole.",
-        "detailed": "Step (2) consumes 3 mol WO2, so step (1) must be run three times to supply it: $3(-134.0)-131.5-66.5=-600.0$ kcal for $\\mathrm{3W+\\tfrac92O_2\\rightarrow3WO_3}$. Formation enthalpy is quoted per mole of WO3, so divide by 3 to get $-200.0\\ \\mathrm{kcal\\,mol^{-1}}$.\n\n**Why the other options fail.** **(a)** Adds the three quoted enthalpies directly, -134.0 - 131.5 - 66.5 = -332.0, without multiplying step (1) by 3 and without converting to one mole of WO3. **(b)** Scales step (1) by 3 correctly and sums to -600.0 kcal, but this is the heat for 3 mol of WO3, so the final division by 3 to a per-mole value is missed. **(c)** Multiplies every step by 3 instead of only step (1), giving 3(-134.0 - 131.5 - 66.5) = -996.0, which over-counts steps (2) and (3) and is still not per mole."
+        "detailed": "Step (2) consumes 3 mol WO2, so step (1) must be run three times to supply it: $3(-134.0)-131.5-66.5=-600.0$ kcal for $\\mathrm{3W+\\tfrac92O_2\\rightarrow3WO_3}$. Formation enthalpy is quoted per mole of WO3, so divide by 3 to get $-200.0\\ \\mathrm{kcal\\,mol^{-1}}$.\n\n**Why the other options fail.** **(a)** Adds the three quoted enthalpies directly, $-134.0-131.5-66.5=-332.0$, without multiplying step (1) by 3 and without converting to one mole of WO3. **(b)** Scales step (1) by 3 correctly and sums to -600.0 kcal, but this is the heat for 3 mol of WO3, so the final division by 3 to a per-mole value is missed. **(c)** Multiplies every step by 3 instead of only step (1), giving $3(-134.0-131.5-66.5)=-996.0$, which over-counts steps (2) and (3) and is still not per mole."
       },
       "sourceFingerprint": "cd200582"
     },
@@ -1765,8 +1765,8 @@
         "text": "In the aluminothermic reaction $\\mathrm{3FeO+2Al\\rightarrow Al_2O_3+3Fe}$ the standard enthalpies of formation are $\\Delta H_f^\\circ(\\mathrm{FeO})=-63.3$ and $\\Delta H_f^\\circ(\\mathrm{Al_2O_3})=-400.0\\ \\mathrm{kcal\\,mol^{-1}}$ (Al and Fe are elements). What is $\\Delta H$ for the reaction per mole of $\\mathrm{Al_2O_3}$ formed, to the nearest 0.1 kcal?",
         "statements": [],
         "keyExplanation": "The equation as written forms exactly 1 mol of $\\mathrm{Al_2O_3}$, so $\\Delta H=\\Delta H_f(\\mathrm{Al_2O_3})-3\\Delta H_f(\\mathrm{FeO})=-400.0-3(-63.3)=-400.0+189.9=-210.1$ kcal. Breaking up 3 mol of FeO gives back 189.9 kcal, which partly cancels the formation of the oxide.",
-        "concise": "Products minus reactants: -400.0 + 3(63.3) = -210.1 kcal, and the equation already has 1 mol of Al2O3.",
-        "detailed": "The equation as written forms exactly 1 mol of $\\mathrm{Al_2O_3}$, so $\\Delta H=\\Delta H_f(\\mathrm{Al_2O_3})-3\\Delta H_f(\\mathrm{FeO})=-400.0-3(-63.3)=-400.0+189.9=-210.1$ kcal. Breaking up 3 mol of FeO gives back 189.9 kcal, which partly cancels the formation of the oxide.\n\n**Why the other options fail.** **(b)** Adds the FeO term with the wrong sign, -400.0 - 189.9 = -589.9, forgetting that the reactant FeO is subtracted in the products-minus-reactants sum. **(c)** Divides the reaction enthalpy by 2, the coefficient of Al, giving -105.1 per mole of aluminium, which is not the quantity asked for. **(d)** Divides the reaction enthalpy by 3, the coefficient of Fe, giving -70.0 per mole of iron, so the wrong reference species was used for the per-mole figure."
+        "concise": "Products minus reactants: $-400.0+3(63.3)=-210.1$ kcal, and the equation already has 1 mol of Al2O3.",
+        "detailed": "The equation as written forms exactly 1 mol of $\\mathrm{Al_2O_3}$, so $\\Delta H=\\Delta H_f(\\mathrm{Al_2O_3})-3\\Delta H_f(\\mathrm{FeO})=-400.0-3(-63.3)=-400.0+189.9=-210.1$ kcal. Breaking up 3 mol of FeO gives back 189.9 kcal, which partly cancels the formation of the oxide.\n\n**Why the other options fail.** **(b)** Adds the FeO term with the wrong sign, $-400.0-189.9=-589.9$, forgetting that the reactant FeO is subtracted in the products-minus-reactants sum. **(c)** Divides the reaction enthalpy by 2, the coefficient of Al, giving -105.1 per mole of aluminium, which is not the quantity asked for. **(d)** Divides the reaction enthalpy by 3, the coefficient of Fe, giving -70.0 per mole of iron, so the wrong reference species was used for the per-mole figure."
       },
       "sourceFingerprint": "f1a4a272"
     },
@@ -1798,7 +1798,7 @@
         "text": "A thermite charge reacts according to $\\mathrm{3FeO+2Al\\rightarrow Al_2O_3+3Fe}$, for which the enthalpy change as written is $\\Delta H=-210.1\\ \\mathrm{kcal}$. What is the enthalpy change per mole of Fe produced, to the nearest 0.1 kcal?",
         "statements": [],
         "keyExplanation": "The equation as written produces 3 mol of Fe, and $\\Delta H$ is extensive, so the value per mole of Fe is $-210.1/3=-70.0$ kcal. The same equation gives different per-mole figures for Al2O3, Al or Fe, so the reference species must be checked.",
-        "concise": "Per mole of Fe: -210.1 kcal / 3 mol Fe = -70.0 kcal.",
+        "concise": "Per mole of Fe: $-210.1\\,\\mathrm{kcal}/(3\\,\\mathrm{mol\\,Fe})=-70.0\\,\\mathrm{kcal}$.",
         "detailed": "The equation as written produces 3 mol of Fe, and $\\Delta H$ is extensive, so the value per mole of Fe is $-210.1/3=-70.0$ kcal. The same equation gives different per-mole figures for Al2O3, Al or Fe, so the reference species must be checked.\n\n**Why the other options fail.** **(a)** Divides by 2, the coefficient of aluminium, so it gives the heat per mole of Al consumed rather than per mole of Fe produced. **(b)** Divides correctly by 3 but reports the heat released as a positive number, which contradicts the negative ΔH convention that the question asks for. **(d)** Divides by 6, the product of both coefficients 3 and 2, which dilutes the heat twice over and has no meaning as a per-mole quantity."
       },
       "sourceFingerprint": "910c3857"
@@ -1831,8 +1831,8 @@
         "text": "The standard heat of combustion of butane is $-3151\\ \\mathrm{kJ\\,mol^{-1}}$ and its molar mass is $58.1\\ \\mathrm{g\\,mol^{-1}}$. A lighter holds $3.0\\ \\mathrm{g}$ of butane, all of which burns completely. How much heat is released, in kJ, to three significant figures?",
         "statements": [],
         "keyExplanation": "Convert mass to moles with the molar mass: $3.0/58.1=0.0516$ mol. Multiply by the heat released per mole: $0.0516\\times3151\\approx163$ kJ. Dividing the per-mole heat by the molar mass gives only the per-gram value, 54.2 kJ per gram, which must still be multiplied by 3.0 g.",
-        "concise": "Heat = (mass / molar mass) x |ΔHc| = (3.0/58.1) x 3151 = 163 kJ.",
-        "detailed": "Convert mass to moles with the molar mass: $3.0/58.1=0.0516$ mol. Multiply by the heat released per mole: $0.0516\\times3151\\approx163$ kJ. Dividing the per-mole heat by the molar mass gives only the per-gram value, 54.2 kJ per gram, which must still be multiplied by 3.0 g.\n\n**Why the other options fail.** **(a)** Divides the per-gram value 54.2 by the 3.0 g mass instead of multiplying, 3151/(58.1 x 3.0) = 18.1, inverting the mass scaling. **(c)** Uses 3.0 g as 0.0030 kg while keeping the molar mass in g/mol, so the mass-to-moles step is off by a factor of 1000. **(d)** Stops after converting per mole to per gram (3151/58.1 = 54.2 kJ per gram) and never multiplies by the 3.0 g that the lighter contains."
+        "concise": "Heat = (mass / molar mass) $x\\vert \\Delta H c\\vert =\\left(\\frac{3.0}{58.1}\\right)\\times3151=163\\,\\mathrm{kJ}$.",
+        "detailed": "Convert mass to moles with the molar mass: $3.0/58.1=0.0516$ mol. Multiply by the heat released per mole: $0.0516\\times3151\\approx163$ kJ. Dividing the per-mole heat by the molar mass gives only the per-gram value, 54.2 kJ per gram, which must still be multiplied by 3.0 g.\n\n**Why the other options fail.** **(a)** Divides the per-gram value 54.2 by the 3.0 g mass instead of multiplying, $\\frac{3151}{58.1\\times3.0}=18.1$, inverting the mass scaling. **(c)** Uses 3.0 g as 0.0030 kg while keeping the molar mass in g/mol, so the mass-to-moles step is off by a factor of 1000. **(d)** Stops after converting per mole to per gram ($\\frac{3151}{58.1}=54.2\\,\\mathrm{kJ}$ per gram) and never multiplies by the 3.0 g that the lighter contains."
       },
       "sourceFingerprint": "a693af02"
     },
@@ -1999,7 +1999,7 @@
         "text": "Ellingham diagrams are drawn per mole of $\\mathrm{O_2}$. For $2\\mathrm{C(s)+O_2(g)\\rightarrow 2CO(g)}$ with $\\Delta H_f^\\circ(\\mathrm{CO})=-110.5\\ \\mathrm{kJ\\,mol^{-1}}$, what is $\\Delta H$ for the reaction as written (to the nearest 0.1 kJ)?",
         "statements": [],
         "keyExplanation": "The equation forms 2 mol of CO from elements, so $\\Delta H=2\\times(-110.5)=-221.0$ kJ. This is also the value per mole of $\\mathrm{O_2}$ consumed, which is what the $2\\mathrm{C+O_2\\rightarrow2CO}$ line on an Ellingham diagram uses.",
-        "concise": "ΔH = 2 x (-110.5) = -221.0 kJ for 2C + O2 -> 2CO.",
+        "concise": "$\\Delta H=2\\times(-110.5)=-221.0\\,\\mathrm{kJ}$ for 2C + O2 -> 2CO.",
         "detailed": "The equation forms 2 mol of CO from elements, so $\\Delta H=2\\times(-110.5)=-221.0$ kJ. This is also the value per mole of $\\mathrm{O_2}$ consumed, which is what the $2\\mathrm{C+O_2\\rightarrow2CO}$ line on an Ellingham diagram uses.\n\n**Why the other options fail.** **(a)** Quotes the formation enthalpy per mole of CO and ignores the coefficient 2, so it describes forming one mole rather than the reaction as written. **(c)** Gets the magnitude right but reverses the sign, which would describe the decomposition 2CO into 2C and O2 rather than the formation reaction given. **(d)** Halves the formation enthalpy when it should double it, confusing the coefficient 2 in the equation with a divisor."
       },
       "sourceFingerprint": "5bc492ae"
@@ -2513,8 +2513,8 @@
         "text": "A Carnot engine absorbs $1000\\ \\mathrm{J}$ of heat per cycle from a source at $900\\ \\mathrm{K}$ and rejects heat to a sink at $300\\ \\mathrm{K}$. What is its work output per cycle, to the nearest joule?",
         "statements": [],
         "keyExplanation": "The Carnot efficiency is $\\eta=1-T_c/T_h=1-300/900=0.667$, so the work is $w=\\eta\\,q_h=0.667\\times1000\\approx667$ J. The other 333 J is rejected to the 300 K sink, as the Second Law demands.",
-        "concise": "η = 1 - 300/900 = 2/3, so w = 667 J and 333 J goes to the sink.",
-        "detailed": "The Carnot efficiency is $\\eta=1-T_c/T_h=1-300/900=0.667$, so the work is $w=\\eta\\,q_h=0.667\\times1000\\approx667$ J. The other 333 J is rejected to the 300 K sink, as the Second Law demands.\n\n**Why the other options fail.** **(a)** Uses T_c/(T_h - T_c) = 0.5, which is the refrigerator coefficient of performance, not the efficiency of an engine. **(b)** Uses T_c/T_h = 1/3 as the efficiency, an inverted ratio that actually equals the fraction of heat rejected, 333 J, not the work. **(c)** Uses the temperature difference T_h - T_c = 600 K as if it were joules, which ignores that efficiency is a dimensionless ratio of temperatures."
+        "concise": "$\\eta=1-\\frac{300}{900}=\\frac{2}{3}$, so $w=667\\,\\mathrm{J}$ and 333 J goes to the sink.",
+        "detailed": "The Carnot efficiency is $\\eta=1-T_c/T_h=1-300/900=0.667$, so the work is $w=\\eta\\,q_h=0.667\\times1000\\approx667$ J. The other 333 J is rejected to the 300 K sink, as the Second Law demands.\n\n**Why the other options fail.** **(a)** Uses $\\frac{T_{c}}{T_{h}-T_{c}}=0.5$, which is the refrigerator coefficient of performance, not the efficiency of an engine. **(b)** Uses $\\frac{T_{c}}{T_{h}}=\\frac{1}{3}$ as the efficiency, an inverted ratio that actually equals the fraction of heat rejected, 333 J, not the work. **(c)** Uses the temperature difference $T_{h}-T_{c}=600\\,\\mathrm{K}$ as if it were joules, which ignores that efficiency is a dimensionless ratio of temperatures."
       },
       "sourceFingerprint": "47c8a2f4"
     },
@@ -2531,7 +2531,7 @@
           },
           {
             "label": "b",
-            "text": "The reservoir's entropy falls by 600/500 = 1.2 J/K while the engine's returns to start, so total entropy drops"
+            "text": "The reservoir's entropy falls by $\\frac{600}{500}=1.2\\,\\mathrm{J}/\\mathrm{K}$ while the engine's returns to start, so total entropy drops"
           },
           {
             "label": "c",
@@ -2545,9 +2545,9 @@
         "answer": "b",
         "text": "A proposed cyclic engine absorbs $600\\ \\mathrm{J}$ of heat from a reservoir at $500\\ \\mathrm{K}$ and delivers $600\\ \\mathrm{J}$ of work every cycle, with no cold sink. Which statement gives the correct thermodynamic reason why such an engine is impossible?",
         "statements": [],
-        "keyExplanation": "The reservoir gives up 600 J at 500 K, so its entropy falls by 600/500 = 1.2 J/K. Over a cycle the engine returns to its initial state, so its own entropy change is zero, and nothing else gains entropy; the total would decrease, which the Second Law forbids. A cold sink receiving rejected heat is what fixes this.",
+        "keyExplanation": "The reservoir gives up 600 J at 500 K, so its entropy falls by $\\frac{600}{500}=1.2\\,\\mathrm{J}/\\mathrm{K}$. Over a cycle the engine returns to its initial state, so its own entropy change is zero, and nothing else gains entropy; the total would decrease, which the Second Law forbids. A cold sink receiving rejected heat is what fixes this.",
         "concise": "Converting all the heat to work would lower total entropy (reservoir -1.2 J/K, engine 0), so a cold sink is needed.",
-        "detailed": "The reservoir gives up 600 J at 500 K, so its entropy falls by 600/500 = 1.2 J/K. Over a cycle the engine returns to its initial state, so its own entropy change is zero, and nothing else gains entropy; the total would decrease, which the Second Law forbids. A cold sink receiving rejected heat is what fixes this.\n\n**Why the other options fail.** **(a)** The work (600 J) equals the heat absorbed (600 J), so energy is exactly conserved; the First law is satisfied and is not what rules the engine out. **(c)** Heat is a path function, not a state function, and a cycle can have a net heat input that equals the net work, as the First law shows. **(d)** Friction reduces real engines, but the limit on converting heat to work applies even to a frictionless, fully reversible engine, so friction is not the reason."
+        "detailed": "The reservoir gives up 600 J at 500 K, so its entropy falls by $\\frac{600}{500}=1.2\\,\\mathrm{J}/\\mathrm{K}$. Over a cycle the engine returns to its initial state, so its own entropy change is zero, and nothing else gains entropy; the total would decrease, which the Second Law forbids. A cold sink receiving rejected heat is what fixes this.\n\n**Why the other options fail.** **(a)** The work (600 J) equals the heat absorbed (600 J), so energy is exactly conserved; the First law is satisfied and is not what rules the engine out. **(c)** Heat is a path function, not a state function, and a cycle can have a net heat input that equals the net work, as the First law shows. **(d)** Friction reduces real engines, but the limit on converting heat to work applies even to a frictionless, fully reversible engine, so friction is not the reason."
       },
       "sourceFingerprint": "0787dfae"
     },
@@ -2648,7 +2648,7 @@
           }
         ],
         "keyExplanation": "Statement 3 is true: freezing water lowers the entropy of the water, but the heat released raises the surroundings' entropy by more, so the total rises. Statement 1 is false because entropy is a state function and has the same change on any path. Statement 2 has the wrong sign, as the surroundings receive $-\\Delta H_{\\text{sys}}$ so $\\Delta S_{\\text{surr}}=-\\Delta H_{\\text{sys}}/T$.",
-        "concise": "ΔS is path independent, ΔS_surr = -ΔH_sys/T, and local entropy can fall if the total rises.",
+        "concise": "ΔS is path independent, $\\Delta S_{\\mathrm{surr}}=-\\frac{\\Delta H_{\\mathrm{sys}}}{T}$, and local entropy can fall if the total rises.",
         "detailed": "Statement 3 is true: freezing water lowers the entropy of the water, but the heat released raises the surroundings' entropy by more, so the total rises. Statement 1 is false because entropy is a state function and has the same change on any path. Statement 2 has the wrong sign, as the surroundings receive $-\\Delta H_{\\text{sys}}$ so $\\Delta S_{\\text{surr}}=-\\Delta H_{\\text{sys}}/T$.\n\n**Why the other options fail.** **(a)** Accepts the two false statements and rejects the true one, believing that path matters for entropy change and that the surroundings share the system's sign. **(b)** Accepts statement 1 and misses that entropy is a state function, so its change between two states is identical for reversible and irreversible routes. **(c)** Accepts statements 1 and 2 as well; statement 2 drops the minus sign, since an exothermic system (negative ΔH) must increase the surroundings' entropy."
       },
       "sourceFingerprint": "31f4a749"
@@ -2815,7 +2815,7 @@
           },
           {
             "label": "c",
-            "text": "The molecules can occupy many more positional microstates at the same energy, so S = k_B ln Ω is larger"
+            "text": "The molecules can occupy many more positional microstates at the same energy, so $S=k_{B}\\ln\\Omega$ is larger"
           },
           {
             "label": "d",
@@ -2825,9 +2825,9 @@
         "answer": "c",
         "text": "An ideal gas confined to one half of an insulated rigid container expands freely into the evacuated other half. Its temperature and total energy stay the same. Which statement best explains why its entropy increases?",
         "statements": [],
-        "keyExplanation": "Entropy counts accessible microstates (S = k_B ln Ω). Doubling the volume gives each molecule more positions at unchanged energy, so Ω and S rise, while the energy itself stays constant in a free expansion into vacuum.",
-        "concise": "Entropy rises because the number of accessible microstates (S = k_B ln Ω) grows when the volume doubles at fixed energy.",
-        "detailed": "Entropy counts accessible microstates (S = k_B ln Ω). Doubling the volume gives each molecule more positions at unchanged energy, so Ω and S rise, while the energy itself stays constant in a free expansion into vacuum.\n\n**Why the other options fail.** **(a)** The container is insulated and no work is done into vacuum, so the energy is unchanged; more room does not raise the energy of an ideal gas. **(b)** For an ideal gas the heat capacity at constant volume depends on the molecular degrees of freedom, not on the size of the container. **(d)** Free expansion into vacuum does no work, so the gas has lost, not gained, the chance to extract work; entropy is not the same as available work."
+        "keyExplanation": "Entropy counts accessible microstates ($S=k_{B}\\ln\\Omega$). Doubling the volume gives each molecule more positions at unchanged energy, so Ω and S rise, while the energy itself stays constant in a free expansion into vacuum.",
+        "concise": "Entropy rises because the number of accessible microstates ($S=k_{B}\\ln\\Omega$) grows when the volume doubles at fixed energy.",
+        "detailed": "Entropy counts accessible microstates ($S=k_{B}\\ln\\Omega$). Doubling the volume gives each molecule more positions at unchanged energy, so Ω and S rise, while the energy itself stays constant in a free expansion into vacuum.\n\n**Why the other options fail.** **(a)** The container is insulated and no work is done into vacuum, so the energy is unchanged; more room does not raise the energy of an ideal gas. **(b)** For an ideal gas the heat capacity at constant volume depends on the molecular degrees of freedom, not on the size of the container. **(d)** Free expansion into vacuum does no work, so the gas has lost, not gained, the chance to extract work; entropy is not the same as available work."
       },
       "sourceFingerprint": "b97f3d3e"
     },
@@ -2915,8 +2915,8 @@
         "text": "The standard entropy of solid copper at $300\\ \\mathrm{K}$ is $8.0\\ \\mathrm{cal\\,deg^{-1}mol^{-1}}$ and its heat capacity is $C_P=5.41+1.50\\times10^{-3}T\\ \\mathrm{cal\\,deg^{-1}mol^{-1}}$. Assuming no phase change, calculate the entropy of copper at $1346\\ \\mathrm{K}$, to two decimal places.",
         "statements": [],
         "keyExplanation": "$\\Delta S=\\int_{300}^{1346}(C_P/T)\\,dT=5.41\\ln(1346/300)+1.50\\times10^{-3}(1346-300)=8.12+1.57=9.69$. Adding the starting entropy gives $S_{1346}=8.0+9.69=17.69\\ \\mathrm{cal\\,deg^{-1}mol^{-1}}$. So the entropy of copper rises from 8.0 to about 17.69 cal per degree per mole as it is heated from 300 K to 1346 K.",
-        "concise": "S(1346) = 8.0 + 5.41 ln(1346/300) + 1.50e-3(1346 - 300) = 17.69 cal/deg/mol.",
-        "detailed": "$\\Delta S=\\int_{300}^{1346}(C_P/T)\\,dT=5.41\\ln(1346/300)+1.50\\times10^{-3}(1346-300)=8.12+1.57=9.69$. Adding the starting entropy gives $S_{1346}=8.0+9.69=17.69\\ \\mathrm{cal\\,deg^{-1}mol^{-1}}$. So the entropy of copper rises from 8.0 to about 17.69 cal per degree per mole as it is heated from 300 K to 1346 K.\n\n**Why the other options fail.** **(a)** Computes the heat absorbed (about 6950 cal), divides it by the starting temperature 300 K, and adds 8.0, instead of integrating C_P/T over the range. **(b)** Calculates the entropy increase 9.69 correctly but never adds the starting absolute entropy of 8.0 at 300 K, so it reports ΔS instead of S. **(d)** Holds C_P constant at its value at 1346 K (7.43) while using ln(1346/300), overestimating because C_P is smaller at lower temperatures."
+        "concise": "$S(1346)=8.0+5.41\\ln\\left(\\frac{1346}{300}\\right)+1.50\\times10^{-3}(1346-300)=17.69$ cal/deg/mol.",
+        "detailed": "$\\Delta S=\\int_{300}^{1346}(C_P/T)\\,dT=5.41\\ln(1346/300)+1.50\\times10^{-3}(1346-300)=8.12+1.57=9.69$. Adding the starting entropy gives $S_{1346}=8.0+9.69=17.69\\ \\mathrm{cal\\,deg^{-1}mol^{-1}}$. So the entropy of copper rises from 8.0 to about 17.69 cal per degree per mole as it is heated from 300 K to 1346 K.\n\n**Why the other options fail.** **(a)** Computes the heat absorbed (about 6950 cal), divides it by the starting temperature 300 K, and adds 8.0, instead of integrating $\\frac{C_{P}}{T}$ over the range. **(b)** Calculates the entropy increase 9.69 correctly but never adds the starting absolute entropy of 8.0 at 300 K, so it reports ΔS instead of S. **(d)** Holds $C_{P}$ constant at its value at 1346 K (7.43) while using ln(1346/300), overestimating because $C_{P}$ is smaller at lower temperatures."
       },
       "sourceFingerprint": "10fdd95c"
     },
@@ -2976,7 +2976,7 @@
         "text": "Four crystals are cooled very slowly toward $0\\ \\mathrm{K}$ and their entropies are compared with the Third Law value of zero for a perfect crystal. Which one is expected to retain a non-zero (residual) entropy as $T\\to0$?",
         "statements": [],
         "keyExplanation": "CO molecules are almost symmetric, so on freezing they can lock in two orientations at random, leaving $S_0\\approx R\\ln2$ at 0 K. The other crystals have a unique arrangement, so $\\Omega=1$ and $S\\to0$; zero-point motion does not add disorder.",
-        "concise": "Residual entropy arises from frozen-in disorder (CO orientations, S0 ≈ R ln 2), not from zero-point motion.",
+        "concise": "Residual entropy arises from frozen-in disorder (CO orientations, $S_{0}\\approx R\\ln2$), not from zero-point motion.",
         "detailed": "CO molecules are almost symmetric, so on freezing they can lock in two orientations at random, leaving $S_0\\approx R\\ln2$ at 0 K. The other crystals have a unique arrangement, so $\\Omega=1$ and $S\\to0$; zero-point motion does not add disorder.\n\n**Why the other options fail.** **(b)** An ordered ionic lattice has a single arrangement, so S tends to zero; assuming ionic crystals keep residual entropy mixes up bonding type with disorder. **(c)** Zero-point energy is a property of a unique quantum ground state; it does not create multiple configurations, so entropy still goes to zero in a perfect crystal. **(d)** Strong covalent bonds give diamond one lattice arrangement and very few vibrational states at low T, so its entropy approaches zero, not a residual value."
       },
       "sourceFingerprint": "13671e2b"
@@ -3023,7 +3023,7 @@
         ],
         "keyExplanation": "Statements 1 and 3 are true: $C_P\\to0$ as $T\\to0$, and since absolute entropies are anchored at zero for a perfect crystal, a reaction's $\\Delta S^\\circ$ follows directly from tabulated values. Statement 2 is false, because the unattainability form of the Third Law says absolute zero cannot be reached in a finite number of steps however good the process.",
         "concise": "Cp -> 0 at 0 K; 0 K is unattainable; absolute entropies give ΔS° of reactions directly.",
-        "detailed": "Statements 1 and 3 are true: $C_P\\to0$ as $T\\to0$, and since absolute entropies are anchored at zero for a perfect crystal, a reaction's $\\Delta S^\\circ$ follows directly from tabulated values. Statement 2 is false, because the unattainability form of the Third Law says absolute zero cannot be reached in a finite number of steps however good the process.\n\n**Why the other options fail.** **(b)** Accepts statement 2 and rejects statement 3, believing better refrigeration can reach 0 K and that absolute entropies do not give reaction entropies. **(c)** Rejects statement 1 and accepts the false statement 2, missing that C_P falls to zero at 0 K and that 0 K is not reachable in finitely many steps. **(d)** Accepts every statement including 2; the Third Law forbids reaching absolute zero in a finite number of steps, so statement 2 is false."
+        "detailed": "Statements 1 and 3 are true: $C_P\\to0$ as $T\\to0$, and since absolute entropies are anchored at zero for a perfect crystal, a reaction's $\\Delta S^\\circ$ follows directly from tabulated values. Statement 2 is false, because the unattainability form of the Third Law says absolute zero cannot be reached in a finite number of steps however good the process.\n\n**Why the other options fail.** **(b)** Accepts statement 2 and rejects statement 3, believing better refrigeration can reach 0 K and that absolute entropies do not give reaction entropies. **(c)** Rejects statement 1 and accepts the false statement 2, missing that $C_{P}$ falls to zero at 0 K and that 0 K is not reachable in finitely many steps. **(d)** Accepts every statement including 2; the Third Law forbids reaching absolute zero in a finite number of steps, so statement 2 is false."
       },
       "sourceFingerprint": "be833458"
     },
@@ -5390,8 +5390,8 @@
           }
         ],
         "answer": "d",
-        "text": "For FeO + CO → Fe + CO₂ at 1000 K, the equilibrium constant is K = p_CO₂/p_CO = 0.5. What is the minimum CO/CO₂ pressure ratio at the equilibrium threshold for reduction?",
-        "keyExplanation": "At equilibrium, K = p_CO₂/p_CO = 0.5, so p_CO/p_CO₂ = 1/K = 2.0. A ratio greater than 2.0 drives reduction in the forward direction; 2.0 is the threshold.",
+        "text": "For FeO + CO → Fe + CO₂ at 1000 K, the equilibrium constant is $K=\\frac{p_{\\mathrm{CO_{2}}}}{p_{\\mathrm{CO}}}=0.5$. What is the minimum CO/CO₂ pressure ratio at the equilibrium threshold for reduction?",
+        "keyExplanation": "At equilibrium, $K=\\frac{p_{\\mathrm{CO_{2}}}}{p_{\\mathrm{CO}}}=0.5$, so $\\frac{p_{\\mathrm{CO}}}{p_{\\mathrm{CO_{2}}}}=\\frac{1}{K}=2.0$. A ratio greater than 2.0 drives reduction in the forward direction; 2.0 is the threshold.",
         "detailed": "$K=p_{CO_2}/p_{CO}=0.5$, so the equilibrium threshold is $p_{CO}/p_{CO_2}=1/K=2.0$. A more reducing gas has $p_{CO}/p_{CO_2}>2.0$ and drives FeO reduction forward. Thus option (d), 2.0, is the minimum equilibrium threshold."
       },
       "sourceFingerprint": "09565627"
@@ -6349,9 +6349,9 @@
         "answer": "a",
         "text": "Hydrogen dissolves in molten iron, and measurements at equilibrium show that the dissolved content rises with the square root of the H₂ pressure instead of in direct proportion to it. Which step in the dissolution explains this square-root dependence?",
         "statements": [],
-        "keyExplanation": "A diatomic molecule such as H₂ must dissociate into atoms to enter the metal lattice, H₂ ⇌ 2H. Applying the equilibrium constant to this reaction gives [H]² = K·p, so the dissolved atom concentration scales as √p. A monatomic gas would instead give a linear dependence on pressure.",
+        "keyExplanation": "A diatomic molecule such as H₂ must dissociate into atoms to enter the metal lattice, H₂ ⇌ 2H. Applying the equilibrium constant to this reaction gives $[H]^{2}=K\\cdot p$, so the dissolved atom concentration scales as √p. A monatomic gas would instead give a linear dependence on pressure.",
         "concise": "Diatomic gas dissociates to atoms on dissolving, so atom content goes as √p.",
-        "detailed": "A diatomic molecule such as H₂ must dissociate into atoms to enter the metal lattice, H₂ ⇌ 2H. Applying the equilibrium constant to this reaction gives [H]² = K·p, so the dissolved atom concentration scales as √p. A monatomic gas would instead give a linear dependence on pressure.\n\n**Why the other options fail.** **(b)** Imagines the molecule dissolving whole and blocking two sites, a site-crowding picture; but the square root arises from dissociation into atoms, not from lattice sites running short. **(c)** Blames non-ideal activity of dissolved molecules; Sieverts' law assumes dilute, near-ideal behaviour, and the root comes from the dissociation equilibrium instead of from activity-coefficient corrections. **(d)** Borrows the parabolic square-root growth idea from diffusion-controlled layers and applies it to pressure; the Sieverts relation is an equilibrium result with no hydride layer involved."
+        "detailed": "A diatomic molecule such as H₂ must dissociate into atoms to enter the metal lattice, H₂ ⇌ 2H. Applying the equilibrium constant to this reaction gives $[H]^{2}=K\\cdot p$, so the dissolved atom concentration scales as √p. A monatomic gas would instead give a linear dependence on pressure.\n\n**Why the other options fail.** **(b)** Imagines the molecule dissolving whole and blocking two sites, a site-crowding picture; but the square root arises from dissociation into atoms, not from lattice sites running short. **(c)** Blames non-ideal activity of dissolved molecules; Sieverts' law assumes dilute, near-ideal behaviour, and the root comes from the dissociation equilibrium instead of from activity-coefficient corrections. **(d)** Borrows the parabolic square-root growth idea from diffusion-controlled layers and applies it to pressure; the Sieverts relation is an equilibrium result with no hydride layer involved."
       },
       "sourceFingerprint": "3b275c71"
     },
@@ -6495,8 +6495,8 @@
         ],
         "answer": "d",
         "keyExplanation": "Since $k$ is constant, $C_2/C_1=\\sqrt{p_2/p_1}=\\sqrt{1/0.25}=\\sqrt4=2$. Therefore $C_2=2\\times10=20\\ \\mathrm{ppm}$: a fourfold pressure rise only doubles the dissolved hydrogen.",
-        "concise": "C₂ = C₁√(p₂/p₁): fourfold pressure gives twofold hydrogen content.",
-        "detailed": "Since $k$ is constant, $C_2/C_1=\\sqrt{p_2/p_1}=\\sqrt{1/0.25}=\\sqrt4=2$. Therefore $C_2=2\\times10=20\\ \\mathrm{ppm}$: a fourfold pressure rise only doubles the dissolved hydrogen.\n\n**Why the other options fail.** **(a)** Treats the content as directly proportional to pressure, 10 × (1/0.25) = 40, forgetting that the Sieverts relation uses the square root of the pressure ratio. **(b)** Inverts the pressure ratio, 10 × √(0.25/1) = 5, so hydrogen content is predicted to fall when the pressure is raised, which contradicts the direction of Sieverts' law. **(c)** Squares the pressure ratio instead of taking its root, 10 × 4² = 160, which reverses the square-root dependence by using the wrong exponent."
+        "concise": "$C_{2}=C_{1}\\sqrt{\\frac{p_{2}}{p_{1}}}$: fourfold pressure gives twofold hydrogen content.",
+        "detailed": "Since $k$ is constant, $C_2/C_1=\\sqrt{p_2/p_1}=\\sqrt{1/0.25}=\\sqrt4=2$. Therefore $C_2=2\\times10=20\\ \\mathrm{ppm}$: a fourfold pressure rise only doubles the dissolved hydrogen.\n\n**Why the other options fail.** **(a)** Treats the content as directly proportional to pressure, $10\\times\\left(\\frac{1}{0.25}\\right)=40$, forgetting that the Sieverts relation uses the square root of the pressure ratio. **(b)** Inverts the pressure ratio, $10\\times\\sqrt{\\frac{0.25}{1}}=5$, so hydrogen content is predicted to fall when the pressure is raised, which contradicts the direction of Sieverts' law. **(c)** Squares the pressure ratio instead of taking its root, $10\\times4^{2}=160$, which reverses the square-root dependence by using the wrong exponent."
       },
       "sourceFingerprint": "eeacb8fa"
     },
@@ -6640,7 +6640,7 @@
         "statements": [],
         "keyExplanation": "$I=-\\log_2(1/8)=\\log_2 8=3$ bits, because $2^3=8$. Three binary questions are enough to identify one of eight equally likely states.",
         "concise": "I = −log₂ p; 8 equally likely states carry 3 bits.",
-        "detailed": "$I=-\\log_2(1/8)=\\log_2 8=3$ bits, because $2^3=8$. Three binary questions are enough to identify one of eight equally likely states.\n\n**Why the other options fail.** **(a)** Uses the base-10 logarithm, log10(8) = 0.90, instead of base 2, so the result is not in bits at all. **(b)** Uses the natural logarithm, ln 8 = 2.08, which gives the information in nats rather than in bits. **(c)** Takes 1/p = 8 as the information, forgetting to apply the logarithm; the number of states is not the number of bits."
+        "detailed": "$I=-\\log_2(1/8)=\\log_2 8=3$ bits, because $2^3=8$. Three binary questions are enough to identify one of eight equally likely states.\n\n**Why the other options fail.** **(a)** Uses the base-10 logarithm, $\\log_{10}(8)=0.90$, instead of base 2, so the result is not in bits at all. **(b)** Uses the natural logarithm, $\\ln8=2.08$, which gives the information in nats rather than in bits. **(c)** Takes $\\frac{1}{p}=8$ as the information, forgetting to apply the logarithm; the number of states is not the number of bits."
       },
       "sourceFingerprint": "9d3c3319"
     },
@@ -6673,7 +6673,7 @@
         "statements": [],
         "keyExplanation": "$H=-(0.75\\log_2 0.75+0.25\\log_2 0.25)=0.311+0.500=0.811$ bits. This is below the 1 bit of a fair coin, because a biased outcome is more predictable and leaves less uncertainty.",
         "concise": "Entropy of a 75/25 coin is 0.81 bit, less than the 1 bit of a fair coin.",
-        "detailed": "$H=-(0.75\\log_2 0.75+0.25\\log_2 0.25)=0.311+0.500=0.811$ bits. This is below the 1 bit of a fair coin, because a biased outcome is more predictable and leaves less uncertainty.\n\n**Why the other options fail.** **(a)** Includes only the tails term, 0.25 × 2 = 0.50, and leaves out the heads contribution, so the sum over outcomes is incomplete. **(b)** Gives the entropy of a fair coin, ignoring the stated bias; entropy is at its maximum of 1 bit only when both outcomes are equally likely. **(d)** Includes only the heads term, −0.75 log2 0.75 = 0.31, and leaves out the tails contribution, so the sum over outcomes is incomplete."
+        "detailed": "$H=-(0.75\\log_2 0.75+0.25\\log_2 0.25)=0.311+0.500=0.811$ bits. This is below the 1 bit of a fair coin, because a biased outcome is more predictable and leaves less uncertainty.\n\n**Why the other options fail.** **(a)** Includes only the tails term, $0.25\\times2=0.50$, and leaves out the heads contribution, so the sum over outcomes is incomplete. **(b)** Gives the entropy of a fair coin, ignoring the stated bias; entropy is at its maximum of 1 bit only when both outcomes are equally likely. **(d)** Includes only the heads term, $-0.75\\log_{2}0.75=0.31$, and leaves out the tails contribution, so the sum over outcomes is incomplete."
       },
       "sourceFingerprint": "613ed1c5"
     },
@@ -6798,8 +6798,8 @@
         "text": "A processor operates at $300\\ \\mathrm{K}$. Using Landauer's limit $E=k_BT\\ln 2$ with $k_B=1.381\\times10^{-23}\\ \\mathrm{J\\,K^{-1}}$, the minimum energy dissipated to erase one bit is approximately:",
         "statements": [],
         "keyExplanation": "$E=k_BT\\ln2=1.381\\times10^{-23}\\times300\\times0.693\\approx2.87\\times10^{-21}\\ \\mathrm{J}$. The factor ln 2 comes from the two equally likely states of a bit, and the value is tiny but is a fundamental lower bound for erasure.",
-        "concise": "E = k_B T ln 2 ≈ 2.9×10⁻²¹ J per bit at 300 K.",
-        "detailed": "$E=k_BT\\ln2=1.381\\times10^{-23}\\times300\\times0.693\\approx2.87\\times10^{-21}\\ \\mathrm{J}$. The factor ln 2 comes from the two equally likely states of a bit, and the value is tiny but is a fundamental lower bound for erasure.\n\n**Why the other options fail.** **(a)** Computes k_B T = 4.14e-21 J and leaves out the ln 2 factor, forgetting that one bit corresponds to a factor of two in the number of states. **(c)** Computes k_B ln 2 = 9.6e-24 J and omits the temperature, so the answer has the units of entropy per bit rather than of energy. **(d)** Uses the molar gas constant R in place of k_B, giving RT ln 2 = 1.7e3 J, which is the energy per mole of bits rather than per bit."
+        "concise": "$E=k_{B}T\\ln2\\approx2.9\\times10^{-21}\\,\\mathrm{J}$ per bit at 300 K.",
+        "detailed": "$E=k_BT\\ln2=1.381\\times10^{-23}\\times300\\times0.693\\approx2.87\\times10^{-21}\\ \\mathrm{J}$. The factor ln 2 comes from the two equally likely states of a bit, and the value is tiny but is a fundamental lower bound for erasure.\n\n**Why the other options fail.** **(a)** Computes $k_{B}T=4.14\\times10^{-21}\\,\\mathrm{J}$ and leaves out the ln 2 factor, forgetting that one bit corresponds to a factor of two in the number of states. **(c)** Computes $k_{B}\\ln2=9.6\\times10^{-24}\\,\\mathrm{J}$ and omits the temperature, so the answer has the units of entropy per bit rather than of energy. **(d)** Uses the molar gas constant R in place of $k_{B}$, giving $R T\\ln2=1.7\\times10^{3}\\,\\mathrm{J}$, which is the energy per mole of bits rather than per bit."
       },
       "sourceFingerprint": "7898d0ee"
     },
@@ -6933,8 +6933,8 @@
         "text": "A source emits one of four symbols with probabilities $0.5, 0.25, 0.125$ and $0.125$. Using $H=-\\sum p_i\\log_2 p_i$, its Shannon entropy per symbol is approximately (to two decimal places):",
         "statements": [],
         "keyExplanation": "$H=0.5(1)+0.25(2)+0.125(3)+0.125(3)=0.5+0.5+0.375+0.375=1.75$ bits. This is below the maximum $\\log_2 4=2$ bits, since the skewed distribution makes the output more predictable.",
-        "concise": "H = Σ p·log₂(1/p) = 1.75 bits, less than the uniform maximum of 2 bits.",
-        "detailed": "$H=0.5(1)+0.25(2)+0.125(3)+0.125(3)=0.5+0.5+0.375+0.375=1.75$ bits. This is below the maximum $\\log_2 4=2$ bits, since the skewed distribution makes the output more predictable.\n\n**Why the other options fail.** **(a)** Averages the surprisals 1, 2, 3, 3 without weighting by probability, (1+2+3+3)/4 = 2.25, so rare symbols count as much as common ones. **(b)** Reports the number of symbols, 4, as if it were the entropy in bits, which confuses the symbol count with the logarithm of the count. **(c)** Uses log2 4 = 2, the maximum entropy for four equally likely symbols, and ignores the given unequal probabilities."
+        "concise": "$H=\\sum p\\cdot\\log_{2}\\left(\\frac{1}{p}\\right)=1.75$ bits, less than the uniform maximum of 2 bits.",
+        "detailed": "$H=0.5(1)+0.25(2)+0.125(3)+0.125(3)=0.5+0.5+0.375+0.375=1.75$ bits. This is below the maximum $\\log_2 4=2$ bits, since the skewed distribution makes the output more predictable.\n\n**Why the other options fail.** **(a)** Averages the surprisals 1, 2, 3, 3 without weighting by probability, $\\frac{1+2+3+3}{4}=2.25$, so rare symbols count as much as common ones. **(b)** Reports the number of symbols, 4, as if it were the entropy in bits, which confuses the symbol count with the logarithm of the count. **(c)** Uses $\\log_{2}4=2$, the maximum entropy for four equally likely symbols, and ignores the given unequal probabilities."
       },
       "sourceFingerprint": "d63e0e89"
     },
@@ -6966,7 +6966,7 @@
         "text": "A Maxwell's-demon device measures gas molecules and sorts them, seemingly lowering the entropy of the gas with no work done on it. Which statement correctly resolves this apparent conflict with the Second Law of thermodynamics?",
         "statements": [],
         "keyExplanation": "Once information is treated as physical, the demon's memory is part of the system. Resetting a bit costs at least $k_B\\ln2$ of entropy (Landauer's principle), so the total entropy of gas, memory and surroundings does not decrease. No demon or computer defeats the Second Law.",
-        "concise": "Erasing the demon's memory costs at least k_B ln2 per bit, restoring the Second Law.",
+        "concise": "Erasing the demon's memory costs at least $k_{B}\\ln2$ per bit, restoring the Second Law.",
         "detailed": "Once information is treated as physical, the demon's memory is part of the system. Resetting a bit costs at least $k_B\\ln2$ of entropy (Landauer's principle), so the total entropy of gas, memory and surroundings does not decrease. No demon or computer defeats the Second Law.\n\n**Why the other options fail.** **(b)** Blames the demon's speed; the Second Law is not about how fast the sorting is done, and a slow demon would still need a memory that has to be erased. **(c)** Treats information as non-physical and accepts a violation; the resolution is exactly that stored information carries entropy and its erasure has an unavoidable thermodynamic cost. **(d)** Claims small isolated systems may lower entropy with no compensation; fluctuations can happen briefly, but a device sorting repeatedly cannot avoid the entropy cost of erasing its record."
       },
       "sourceFingerprint": "87ad2738"
