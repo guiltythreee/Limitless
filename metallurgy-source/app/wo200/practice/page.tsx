@@ -4,6 +4,7 @@ import styles from "./practice.module.css";
 import pageStyles from "../wo200.module.css";
 import SiteHeader, { METALLURGY_COURSE_LINKS } from "../../platform/SiteHeader";
 import { loadTheme, saveTheme } from "../../lib/progress";
+import { useRetryableTextFiles } from "../../platform/useRetryableTextFiles";
 import MarkdownMath from "./MarkdownMath";
 import { WO200_ANSWER_KEY, WO200_PAPERS, solutionFor, splitQuestions } from "../papers";
 
@@ -47,10 +48,18 @@ export default function Wo200Practice() {
   const [index, setIndex] = useState(0);
   const [answers, setAnswers] = useState<SavedAnswers>({});
   const [revealed, setRevealed] = useState(false);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState("");
+  const [paperParseError, setPaperParseError] = useState("");
 
   const paper = WO200_PAPERS.find((item) => item.id === paperId) ?? WO200_PAPERS[0];
+  const paperSources = useRetryableTextFiles(
+    [
+      `${basePath}/data/wo200/${paper.questions}`,
+      `${basePath}/data/wo200/${paper.solutions}`,
+    ],
+    ["question paper", "model solutions"],
+  );
+  const loading = paperSources.loading;
+  const error = paperSources.error || paperParseError;
   const current = questions[index];
   const answerKey = current ? `${paperId}:${current.id}` : "";
   const currentSolution = useMemo(
@@ -67,35 +76,21 @@ export default function Wo200Practice() {
   }, []);
 
   useEffect(() => {
-    let cancelled = false;
-    setLoading(true);
-    setError("");
     setQuestions([]);
     setIndex(0);
     setRevealed(false);
-    Promise.all([
-      fetch(`${basePath}/data/wo200/${paper.questions}`).then((r) => {
-        if (!r.ok) throw new Error("Could not load the question paper.");
-        return r.text();
-      }),
-      fetch(`${basePath}/data/wo200/${paper.solutions}`).then((r) => {
-        if (!r.ok) throw new Error("Could not load the model solutions.");
-        return r.text();
-      }),
-    ]).then(([questionSource, solutionSource]) => {
-      if (cancelled) return;
-      const parsed = splitQuestions(questionSource);
-      if (!parsed.length) throw new Error("No question headings were found in this paper.");
-      setQuestions(parsed);
-      setSolutionText(solutionSource);
-      setLoading(false);
-    }).catch((reason: unknown) => {
-      if (cancelled) return;
-      setError(reason instanceof Error ? reason.message : "Unable to load this paper.");
-      setLoading(false);
-    });
-    return () => { cancelled = true; };
-  }, [paper.questions, paper.solutions]);
+    setPaperParseError("");
+    if (paperSources.loading || paperSources.error) return;
+    const [questionSource, nextSolutionSource] = paperSources.texts;
+    if (typeof questionSource !== "string" || typeof nextSolutionSource !== "string") return;
+    const parsed = splitQuestions(questionSource);
+    if (!parsed.length) {
+      setPaperParseError("No question headings were found in this paper.");
+      return;
+    }
+    setQuestions(parsed);
+    setSolutionText(nextSolutionSource);
+  }, [paperId, paperSources.loading, paperSources.error, paperSources.texts[0], paperSources.texts[1]]);
 
   const saveAnswer = useCallback((value: string) => {
     setAnswers((previous) => {
@@ -129,7 +124,7 @@ export default function Wo200Practice() {
         </div>
 
         {loading ? <section className="panel wo200-practice-panel">Loading the selected paper…</section> : null}
-        {error ? <section className="panel wo200-practice-panel" role="alert">{error}</section> : null}
+        {error ? <section className="panel wo200-practice-panel" role="alert"><p>{error}</p>{paperSources.error ? <button className="btn" type="button" onClick={paperSources.retry}>Retry paper sources</button> : null}</section> : null}
 
         {!loading && !error && current ? (
           <>

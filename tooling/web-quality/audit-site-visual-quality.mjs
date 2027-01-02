@@ -1,5 +1,6 @@
 import { chromium } from "playwright";
 import axe from "axe-core";
+import { runNetworkRecoveryChecks } from "./test-network-recovery.mjs";
 import fs from "node:fs/promises";
 import path from "node:path";
 
@@ -295,14 +296,80 @@ async function auditKeyboardThemeToggle() {
     reducedMotion: "reduce",
   });
   const page = await context.newPage();
+  let dashboardScriptAttempts = 0;
+  let signalFirstDashboardFailure;
+  const firstDashboardFailure = new Promise((resolve) => { signalFirstDashboardFailure = resolve; });
   try {
+    // Exercise a transient same-origin application-script failure, then prove
+    // that a normal reload restores the real profile-menu interaction.
+    await page.route("**/home-dashboard.js", async (route) => {
+      dashboardScriptAttempts += 1;
+      if (dashboardScriptAttempts === 1) {
+        signalFirstDashboardFailure(route.request().url());
+        await route.abort("failed");
+        return;
+      }
+      await route.continue();
+    });
     await page.addInitScript(() => {
       if (!localStorage.getItem("limitless.site.theme")) localStorage.setItem("limitless.site.theme", "dark");
+      // The staged audit has no production Supabase credentials. Supply only
+      // the minimal signed-out auth surface so the real profile-menu UI mounts;
+      // no sign-in, sign-out, or remote data operation is permitted in this test.
+      if (!window.limitlessSupabase) {
+        const listeners = [];
+        window.limitlessSupabase = {
+          auth: {
+            onAuthStateChange(callback) {
+              listeners.push(callback);
+              return { data: { subscription: { unsubscribe() {} } } };
+            },
+            async getSession() {
+              return { data: { session: null }, error: null };
+            },
+            async signInWithPassword() {
+              throw new Error("Authentication is disabled in the visual-quality test");
+            },
+            async signUp() {
+              throw new Error("Authentication is disabled in the visual-quality test");
+            },
+            async signOut() {
+              throw new Error("Authentication is disabled in the visual-quality test");
+            },
+          },
+        };
+      }
     });
     const response = await page.goto(new URL("/", baseUrl).toString(), { waitUntil: "domcontentloaded", timeout: 60000 });
     if (!response?.ok()) throw new Error("Home route did not load (HTTP " + (response?.status() ?? "no response") + ")");
+    const failedDashboardScriptUrl = await firstDashboardFailure;
+    if (!failedDashboardScriptUrl.endsWith("/home-dashboard.js")) {
+      throw new Error("The injected transient failure did not target the homepage dashboard script: " + failedDashboardScriptUrl);
+    }
+    if (dashboardScriptAttempts !== 1) {
+      throw new Error("Expected exactly one failed dashboard-script request before recovery; saw " + dashboardScriptAttempts);
+    }
+    const recoveredDashboardResponsePromise = page.waitForResponse(
+      (candidate) => new URL(candidate.url()).pathname.endsWith("/home-dashboard.js"),
+      { timeout: 15000 },
+    );
+    await page.reload({ waitUntil: "domcontentloaded", timeout: 60000 });
+    const recoveredDashboardResponse = await recoveredDashboardResponsePromise;
+    if (!recoveredDashboardResponse.ok()) {
+      throw new Error("Homepage dashboard script did not recover on reload (HTTP " + recoveredDashboardResponse.status() + ")");
+    }
+    await page.waitForFunction(() => Boolean(document.querySelector(".ll-profile-trigger")), null, { timeout: 15000 });
+    if (dashboardScriptAttempts !== 2) {
+      throw new Error("Expected one failed request and one successful retry after reload; saw " + dashboardScriptAttempts + " requests");
+    }
     await page.waitForLoadState("networkidle", { timeout: 12000 }).catch(() => {});
     await page.waitForFunction(() => document.documentElement.dataset.theme === "dark");
+    check.scriptRecovery = {
+      failedFirstRequest: true,
+      recoveredOnReload: true,
+      attempts: dashboardScriptAttempts,
+      script: new URL(failedDashboardScriptUrl).pathname,
+    };
 
     const trigger = page.getByRole("button", { name: "Open profile menu" });
     if (await trigger.count() !== 1) throw new Error("Expected exactly one accessible homepage profile-menu trigger");
@@ -366,6 +433,80 @@ async function auditKeyboardThemeToggle() {
   console.log(check.status.toUpperCase() + " " + check.id + " | failures: " + check.failures.length);
 }
 
+
+async function auditStylesheetRecovery() {
+  const check = { id: "home-stylesheet-failure-and-reload-recovery", failures: [], status: "passed" };
+  const context = await browser.newContext({
+    viewport: { width: 1365, height: 900 },
+    colorScheme: "dark",
+    reducedMotion: "reduce",
+  });
+  const page = await context.newPage();
+  let failedStylesheetUrl = null;
+  let stylesheetAttempts = 0;
+  let signalFailure;
+  const firstFailure = new Promise((resolve) => { signalFailure = resolve; });
+  try {
+    await page.route("**/*.css", async (route) => {
+      const requestUrl = new URL(route.request().url());
+      if (requestUrl.origin !== new URL(baseUrl).origin) {
+        await route.continue();
+        return;
+      }
+      if (!failedStylesheetUrl) {
+        failedStylesheetUrl = requestUrl.href;
+        stylesheetAttempts += 1;
+        signalFailure(failedStylesheetUrl);
+        await route.abort("failed");
+        return;
+      }
+      if (requestUrl.href === failedStylesheetUrl) stylesheetAttempts += 1;
+      await route.continue();
+    });
+
+    const response = await page.goto(new URL("/", baseUrl).toString(), {
+      waitUntil: "domcontentloaded",
+      timeout: 60000,
+    });
+    if (!response?.ok()) throw new Error("Home route did not load (HTTP " + (response?.status() ?? "no response") + ")");
+    const failedUrl = await firstFailure;
+    if (!failedUrl) throw new Error("No same-origin stylesheet request was intercepted.");
+    if (stylesheetAttempts !== 1) {
+      throw new Error("Expected one failed stylesheet request before recovery; saw " + stylesheetAttempts);
+    }
+
+    const recoveredResponsePromise = page.waitForResponse(
+      (candidate) => candidate.url() === failedUrl,
+      { timeout: 15000 },
+    );
+    await page.reload({ waitUntil: "domcontentloaded", timeout: 60000 });
+    const recoveredResponse = await recoveredResponsePromise;
+    if (!recoveredResponse.ok()) {
+      throw new Error("Stylesheet did not recover on reload (HTTP " + recoveredResponse.status() + ")");
+    }
+    await page.waitForFunction((href) => {
+      const link = [...document.querySelectorAll('link[rel="stylesheet"]')].find((item) => item.href === href);
+      return Boolean(link?.sheet);
+    }, failedUrl, { timeout: 15000 });
+    if (stylesheetAttempts !== 2) {
+      throw new Error("Expected one failed stylesheet request and one successful retry; saw " + stylesheetAttempts);
+    }
+    check.recovery = {
+      failedFirstRequest: true,
+      recoveredOnReload: true,
+      attempts: stylesheetAttempts,
+      stylesheet: new URL(failedUrl).pathname,
+    };
+  } catch (error) {
+    check.status = "failed";
+    check.failures.push(error instanceof Error ? error.message : String(error));
+  } finally {
+    await context.close();
+  }
+  interactionResults.push(check);
+  console.log(check.status.toUpperCase() + " " + check.id + " | failures: " + check.failures.length);
+}
+
 try {
   await fs.mkdir(outputDir, { recursive: true });
   for (const route of routes) {
@@ -387,7 +528,10 @@ try {
     }
   }
 
+  const networkRecoveryChecks = await runNetworkRecoveryChecks({ browser, baseUrl });
+
   await auditKeyboardThemeToggle();
+  await auditStylesheetRecovery();
 
   const report = {
     generatedAt: new Date().toISOString(),
@@ -398,7 +542,8 @@ try {
     themeCount: themes.length,
     caseCount: results.length,
     interactionChecks: interactionResults,
-    failedCases: results.filter((item) => item.status !== "passed" && item.status !== "serious-findings").length + interactionResults.filter((item) => item.status !== "passed").length,
+    networkRecoveryChecks,
+    failedCases: results.filter((item) => item.status !== "passed" && item.status !== "serious-findings").length + interactionResults.filter((item) => item.status !== "passed").length + networkRecoveryChecks.filter((item) => item.status !== "passed").length,
     seriousFindings: results.reduce((sum, item) => sum + (item.accessibility?.seriousCount ?? 0), 0),
     criticalFindings: results.reduce((sum, item) => sum + (item.accessibility?.criticalCount ?? 0), 0),
     results,
