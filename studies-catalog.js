@@ -7637,7 +7637,7 @@ globalThis.LIMITLESS_STUDY_CONTENT_REFERENCES =
         "purpose": "contextual",
         "usageNote": "Estimation, regression diagnostics, sampling uncertainty and multiple-testing control support strategy research.",
         "route": "/statistics/chapters/chapter-02/",
-        "curriculumReadiness": "partial",
+        "curriculumReadiness": null,
         "resolvedViaAlias": false
       },
       {
@@ -7648,7 +7648,7 @@ globalThis.LIMITLESS_STUDY_CONTENT_REFERENCES =
         "purpose": "contextual",
         "usageNote": "Estimation, regression diagnostics, sampling uncertainty and multiple-testing control support strategy research.",
         "route": "/statistics/chapters/chapter-03/",
-        "curriculumReadiness": "partial",
+        "curriculumReadiness": null,
         "resolvedViaAlias": false
       },
       {
@@ -7659,7 +7659,7 @@ globalThis.LIMITLESS_STUDY_CONTENT_REFERENCES =
         "purpose": "contextual",
         "usageNote": "Estimation, regression diagnostics, sampling uncertainty and multiple-testing control support strategy research.",
         "route": "/statistics/chapters/chapter-04/",
-        "curriculumReadiness": "partial",
+        "curriculumReadiness": null,
         "resolvedViaAlias": false
       },
       {
@@ -7670,7 +7670,7 @@ globalThis.LIMITLESS_STUDY_CONTENT_REFERENCES =
         "purpose": "contextual",
         "usageNote": "Estimation, regression diagnostics, sampling uncertainty and multiple-testing control support strategy research.",
         "route": "/statistics/chapters/chapter-05/",
-        "curriculumReadiness": "partial",
+        "curriculumReadiness": null,
         "resolvedViaAlias": false
       },
       {
