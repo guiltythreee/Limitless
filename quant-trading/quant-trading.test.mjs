@@ -21,7 +21,7 @@ assert.equal(QUANT_TRADING_STUDIES_REGISTRATION.content.filter((item)=>item.kind
 const registeredQuantLessons = QUANT_TRADING_STUDIES_REGISTRATION.content.filter((item) => item.kind === "lesson");
 const quantLessonModuleIds = new Set([
   "python", "market-microstructure", "market-making", "options-derivatives",
-  "position-sizing-kelly", "quant-interview-prep", "numerical-methods", "monte-carlo-methods", "portfolio-optimization", "econometrics", "execution-transaction-costs", "factor-models-alpha",
+  "position-sizing-kelly", "quant-interview-prep", "numerical-methods", "monte-carlo-methods", "portfolio-optimization", "econometrics", "execution-transaction-costs", "factor-models-alpha", "autonomous-dealer",
 ]);
 const expectedQuantLessons = QUANT_TRADING_TOPICS.reduce((sum, topic) =>
   sum + (quantLessonModuleIds.has(topic.id) ? (QUANT_CURRICULUM[topic.id]?.lessons?.length ?? 0) : 0), 0);
