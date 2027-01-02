@@ -32,6 +32,23 @@ counting: { html: r`
 <p>Functions from a set of \(m\) elements to a set of \(n\) elements: each input has \(n\) possible outputs, so \(n^m\). From 3 elements to 5 elements: \(5^3=125\). One-one (no two inputs share an output): \(5\cdot4\cdot3=60\).</p>
 <h3>Illustration 8: numbers from given digits</h3>
 <p>Three-digit numbers using the digits 1, 2, 3, 4, 5 and divisible by 5: the last digit must be 5. With repetition allowed the other two digits have \(5\times5=25\) options; without repetition, \(4\times3=12\).</p>
+<h3>Practice</h3>
+<p>For each problem, identify the sample space and the counting principle before calculating. Open the hints in order; the solution includes a check on the cases being counted.</p>
+<p><b>Problem 1</b> <i>(overlapping cases)</i>. How many integers from 1 to 60 inclusive are divisible by 4 or by 6?</p>
+<details class="learner-disclosure"><summary>Hints</summary><div class="learner-disclosure__body"><ol><li>Count multiples of 4 and multiples of 6 separately.</li><li>Numbers divisible by both are multiples of their least common multiple.</li><li>Subtract the overlap once; otherwise it is counted twice.</li></ol></div></details>
+<details class="learner-disclosure"><summary>Solution</summary><div class="learner-disclosure__body">There are \(\lfloor60/4\rfloor=15\) multiples of 4 and \(\lfloor60/6\rfloor=10\) multiples of 6. Their intersection consists of multiples of \(\operatorname{lcm}(4,6)=12\), of which there are \(\lfloor60/12\rfloor=5\). Hence the total is \(15+10-5=20\). The subtraction is necessary because each common multiple was included in both initial counts.</div></details>
+<p><b>Problem 2</b> <i>(dependent choices)</i>. How many five-digit positive integers have distinct digits and are even?</p>
+<details class="learner-disclosure"><summary>Hints</summary><div class="learner-disclosure__body"><ol><li>Split according to whether the final digit is 0 or is one of 2, 4, 6, 8.</li><li>If the final digit is 0, count the first digit before the three middle digits.</li><li>If the final digit is nonzero, the first digit has 8 choices; then fill the middle positions.</li></ol></div></details>
+<details class="learner-disclosure"><summary>Solution</summary><div class="learner-disclosure__body">If the final digit is 0, the first digit has 9 choices and the three middle positions have \(8\cdot7\cdot6\) choices, giving \(9\cdot8\cdot7\cdot6=3024\). If the final digit is one of 2, 4, 6, 8, there are 4 choices for it; the first digit then has 8 choices (nonzero and different from the final digit), and the middle positions have \(8\cdot7\cdot6\) choices. This gives \(4\cdot8\cdot8\cdot7\cdot6=10752\). The cases are disjoint, so the total is \(3024+10752=13776\).</div></details>
+<p><b>Problem 3</b> <i>(complement)</i>. A six-character code is an ordered string of distinct letters from the 26-letter English alphabet. How many such codes contain at least one of A or B?</p>
+<details class="learner-disclosure"><summary>Hints</summary><div class="learner-disclosure__body"><ol><li>Count all six-character codes first.</li><li>It is easier to count codes containing neither A nor B.</li><li>Use the complement: wanted = total minus neither.</li></ol></div></details>
+<details class="learner-disclosure"><summary>Solution</summary><div class="learner-disclosure__body">There are \(P(26,6)\) codes in total. A code containing neither A nor B uses six distinct letters from the other 24, in order, so there are \(P(24,6)\) such codes. Therefore the required number is \(P(26,6)-P(24,6)\). This counts a code containing both A and B once, as required by “at least one”.</div></details>
+<p><b>Problem 4</b> <i>(classifying functions)</i>. Let \(A\) have 3 elements and \(B\) have 4. How many functions \(f:A\to B\) are there, and how many are one-to-one?</p>
+<details class="learner-disclosure"><summary>Hints</summary><div class="learner-disclosure__body"><ol><li>A function chooses one output in B for each input in A.</li><li>For an arbitrary function, outputs may repeat.</li><li>For a one-to-one function, the three outputs must be distinct.</li></ol></div></details>
+<details class="learner-disclosure"><summary>Solution</summary><div class="learner-disclosure__body">Each of the three inputs has 4 independent output choices, so there are \(4^3=64\) functions. For a one-to-one function, the first input has 4 choices, the second 3 remaining choices and the third 2, giving \(4\cdot3\cdot2=24\). Thus 40 of the functions are not one-to-one.</div></details>
+<p><b>Problem 5</b> <i>(bijection and proof)</i>. Prove that an \(n\)-element set has exactly \(2^n\) subsets, including the empty set and the whole set. Give an explicit one-to-one correspondence with binary strings of length \(n\).</p>
+<details class="learner-disclosure"><summary>Hints</summary><div class="learner-disclosure__body"><ol><li>Fix an ordering \(a_1,\ldots,a_n\) of the set.</li><li>Associate a bit with each element, recording whether it is selected.</li><li>Explain why every subset gives one string and every string comes from exactly one subset.</li></ol></div></details>
+<details class="learner-disclosure"><summary>Solution</summary><div class="learner-disclosure__body">Fix an ordering \(a_1,\ldots,a_n\). Map a subset \(S\) to the string \(b_1\cdots b_n\), where \(b_i=1\) exactly when \(a_i\in S\), and \(b_i=0\) otherwise. This map is injective because two different subsets differ on some element and therefore on its bit. It is surjective because any binary string determines the subset of elements whose positions carry 1. It is a bijection. There are two choices for each of the \(n\) bits, so there are \(2^n\) strings and hence \(2^n\) subsets. For \(n=0\), the unique empty string corresponds to the empty subset.</div></details>
 <h3>Common mistakes</h3>
 <p>Adding when you should multiply. Forgetting that a later choice may depend on an earlier one. Counting a case twice because the "or" ways overlap.</p>`,
 quiz: [
@@ -46,7 +63,7 @@ permutations: { html: r`
 <p>There are \(n\) choices for the first position, \(n-1\) for the second, and so on down to 1. By the product rule the total is the factorial:</p>\[n!=n(n-1)(n-2)\cdots2\cdot1,\qquad 0!=1\]
 <p>Why \(0!=1\)? There is exactly one way to arrange nothing: do nothing.</p>
 <h3>3. Arranging r of n objects</h3>
-<p>Fill only \(r\) positions from \(n\) objects: \(n(n-1)\cdots(n-r+1)\), which equals</p>\[P(n,r)=\frac{n!}{(n-r)!}\]
+<p>For integers \(n\ge0\) and \(0\le r\le n\), fill only \(r\) positions from \(n\) distinct objects: \(n(n-1)\cdots(n-r+1)\), which equals</p>\[P(n,r)=\frac{n!}{(n-r)!}\]
 <h3>Illustration 1: a race</h3>
 <p>Gold, silver and bronze among 8 runners: \(P(8,3)=8\cdot7\cdot6=336\).</p>
 <h3>4. Repeated objects</h3>
@@ -72,6 +89,23 @@ permutations: { html: r`
 <p>Six different beads on a necklace. A circle gives \((6-1)!=120\), but a necklace can be flipped over, so each arrangement equals its mirror image: \(\frac{5!}{2}=60\).</p>
 <h3>Illustration 8: numbers from digits</h3>
 <p>Four-digit numbers from 1, 2, 3, 4, 5 with no repeats: \(P(5,4)=120\). Of these, the even ones: last digit 2 or 4 (2 ways), then arrange 3 of the other 4 digits: \(2\times P(4,3)=2\times24=48\).</p>
+<h3>Practice</h3>
+<p>State what is being arranged, whether positions are distinguishable, and whether repeated objects are identical before applying a formula.</p>
+<p><b>Problem 1</b> <i>(ordered assignment)</i>. From 8 applicants, how many ways can a chair, secretary and treasurer be appointed if no person may hold more than one office?</p>
+<details class="learner-disclosure"><summary>Hints</summary><div class="learner-disclosure__body"><ol><li>The three offices are distinct, so swapping two appointees changes the outcome.</li><li>Choose the chair, then the secretary, then the treasurer.</li><li>Check that the number of choices decreases after each appointment.</li></ol></div></details>
+<details class="learner-disclosure"><summary>Solution</summary><div class="learner-disclosure__body">There are 8 choices for chair, 7 for secretary and 6 for treasurer. The product rule gives \(8\cdot7\cdot6=P(8,3)=336\).</div></details>
+<p><b>Problem 2</b> <i>(identical objects)</i>. How many distinct arrangements of the letters in BALLOON are there?</p>
+<details class="learner-disclosure"><summary>Hints</summary><div class="learner-disclosure__body"><ol><li>There are 7 letters, but L occurs twice and O occurs twice.</li><li>First pretend all letters are distinct, then account for swaps of identical letters.</li><li>Divide by \(2!2!\), not by \(7!\).</li></ol></div></details>
+<details class="learner-disclosure"><summary>Solution</summary><div class="learner-disclosure__body">If all seven letters were distinct there would be \(7!\) arrangements. Swapping the two Ls or the two Os does not create a new word, so each distinct arrangement has been counted \(2!2!\) times. The answer is \(\frac{7!}{2!2!}=1260\).</div></details>
+<p><b>Problem 3</b> <i>(circular arrangements and complement)</i>. Seven distinct people sit around a round table. How many circular arrangements have two specified people not adjacent?</p>
+<details class="learner-disclosure"><summary>Hints</summary><div class="learner-disclosure__body"><ol><li>Count all circular arrangements by fixing one person.</li><li>For the unwanted case, glue the specified pair into one block.</li><li>There are two internal orders for that block.</li></ol></div></details>
+<details class="learner-disclosure"><summary>Solution</summary><div class="learner-disclosure__body">There are \((7-1)!=720\) circular arrangements in total. If the specified pair are adjacent, treat them as one block; there are then 6 objects around the table, giving \((6-1)!\) circular arrangements, and the pair can be ordered in 2 ways. Thus there are \(2\cdot5!=240\) adjacent arrangements. The required number is \(720-240=480\). Rotations are identified in both counts, while reflections are not.</div></details>
+<p><b>Problem 4</b> <i>(gap method)</i>. In how many ways can 5 distinct men and 4 distinct women stand in a row if no two women are adjacent?</p>
+<details class="learner-disclosure"><summary>Hints</summary><div class="learner-disclosure__body"><ol><li>Arrange the men first.</li><li>The men create gaps before, between and after them.</li><li>Choose 4 of those gaps, then order the women in them.</li></ol></div></details>
+<details class="learner-disclosure"><summary>Solution</summary><div class="learner-disclosure__body">Arrange the men in \(5!\) ways. This creates 6 distinct gaps. Choose 4 gaps for the women in \(\binom64\) ways and arrange the 4 distinct women in \(4!\) ways. The total is \(5!\binom64 4!=120\cdot15\cdot24=43200\).</div></details>
+<p><b>Problem 5</b> <i>(lexicographic rank)</i>. List all permutations of A, B, C, D, E in alphabetical order. What is the rank of CBADE, counting the first word as rank 1?</p>
+<details class="learner-disclosure"><summary>Hints</summary><div class="learner-disclosure__body"><ol><li>Count words that begin with a letter earlier than C.</li><li>After fixing C, count words whose second letter is earlier than B.</li><li>Continue position by position, and add 1 for CBADE itself.</li></ol></div></details>
+<details class="learner-disclosure"><summary>Solution</summary><div class="learner-disclosure__body">Words beginning with A or B contribute \(2\cdot4!=48\). With prefix C, words whose second letter is A contribute \(3!=6\). With prefix CB, the remaining letters are A, D, E and the target begins with A, so there are no earlier choices at the third position. No later position contributes an earlier word. Thus 54 words precede CBADE, and its rank is \(54+1=55\).</div></details>
 <h3>Common mistakes</h3>
 <p>Using \(n!\) when objects repeat. Treating a block as one position and forgetting to arrange within it. Using \(n!\) for a circle.</p>`,
 quiz: [
@@ -83,7 +117,7 @@ combinations: { html: r`
 <h3>1. Order does not matter</h3>
 <p>Choosing a committee of 3 from 5 people is different from arranging 3 of them in a row. {Ann, Bo, Cy} is the same committee however you list it. A <b>combination</b> is such a selection.</p>
 <h3>2. The formula, built from permutations</h3>
-<p>Count ordered selections first: \(P(n,r)\). Each unordered group has been counted \(r!\) times (once per ordering). So divide:</p>\[\binom nr=\frac{P(n,r)}{r!}=\frac{n!}{r!\,(n-r)!}\]
+<p>For integers \(n\ge0\) and \(0\le r\le n\), count ordered selections first: \(P(n,r)\). Each unordered group has been counted \(r!\) times (once per ordering). So divide:</p>\[\binom nr=\frac{P(n,r)}{r!}=\frac{n!}{r!\,(n-r)!}\]
 <p>Read \(\binom nr\) as "n choose r". Other notations: \(C(n,r)\), \({}^nC_r\).</p>
 <h3>3. Useful facts</h3>
 <p>\(\binom n0=\binom nn=1\), \(\binom n1=n\). <b>Symmetry:</b> \(\binom nr=\binom n{n-r}\), because choosing who is in is the same as choosing who is out.</p>
@@ -104,9 +138,34 @@ combinations: { html: r`
 <h3>Illustration 5: rectangles on a chessboard</h3>
 <p>A rectangle is fixed by choosing 2 of the 9 vertical lines and 2 of the 9 horizontal lines: \(\binom92^2=36^2=1296\). Squares are counted by size: \(1^2+2^2+\dots+8^2=204\).</p>
 <h3>Illustration 6: triangles from points</h3>
-<p>10 points in a plane, of which 4 lie on one line. Any 3 points make a triangle unless they are all on the line: \(\binom{10}3-\binom43=120-4=116\).</p>
+<p>10 points in a plane, of which exactly 4 lie on one line, and no other three are collinear. Under this assumption, any 3 points make a triangle unless they are all on the line: \(\binom{10}3-\binom43=120-4=116\).</p>
 <h3>Illustration 7: poker hands</h3>
 <p>A hand is 5 cards from 52, \(2{,}598{,}960\) in all. <b>Four of a kind:</b> choose the rank, then any fifth card: \(13\times48=624\). <b>Full house:</b> \(13\binom43\times12\binom42=3744\). <b>One pair:</b> \(13\binom42\binom{12}3\,4^3=1{,}098{,}240\).</p>
+<h3>Practice</h3>
+<p>For each selection, distinguish labelled roles or groups from interchangeable ones. When useful, count the same collection in two different ways.</p>
+<p><b>Problem 1</b> <i>(restricted committee)</i>. A committee of 5 is chosen from 7 men and 6 women. How many committees contain exactly 2 women?</p>
+<details class="learner-disclosure"><summary>Hints</summary><div class="learner-disclosure__body"><ol><li>Choose the women and men separately.</li><li>The two choices determine disjoint parts of the committee.</li><li>Multiply the numbers of choices.</li></ol></div></details>
+<details class="learner-disclosure"><summary>Solution</summary><div class="learner-disclosure__body">Choose 2 of the 6 women and 3 of the 7 men. These choices are independent, so the number is \(\binom62\binom73=15\cdot35=525\).</div></details>
+<p><b>Problem 2</b> <i>(unlabelled groups)</i>. In how many ways can 8 distinct people be split into two groups of 4 if the groups have no names or labels?</p>
+<details class="learner-disclosure"><summary>Hints</summary><div class="learner-disclosure__body"><ol><li>First choose the members of one group.</li><li>Every split is counted again when the other group is chosen as the first group.</li><li>Divide by the number of ways to exchange the two groups.</li></ol></div></details>
+<details class="learner-disclosure"><summary>Solution</summary><div class="learner-disclosure__body">Choosing 4 of the 8 people gives \(\binom84=70\), but each unlabelled split is counted twice: once for each group being selected first. Therefore the number is \(\binom84/2=35\). The division is valid because the two disjoint groups are distinct as sets, even though neither has a label.</div></details>
+<p><b>Problem 3</b> <i>(non-adjacent selection)</i>. A circular table has 9 numbered seats. How many ways can 4 seats be selected so that no two selected seats are adjacent around the circle?</p>
+<details class="learner-disclosure"><summary>Hints</summary><div class="learner-disclosure__body"><ol><li>First count selections on a line of 9 positions with no adjacent choices.</li><li>For the circle, split according to whether seat 1 is selected.</li><li>If seat 1 is selected, seats 2 and 9 are forbidden; otherwise choose 4 from seats 2 through 9 with no adjacency.</li></ol></div></details>
+<details class="learner-disclosure"><summary>Solution</summary><div class="learner-disclosure__body">If seat 1 is selected, seats 2 and 9 cannot be selected, and we need 3 non-adjacent seats from the line 3 through 8 (6 positions). The number is \(\binom{6-3+1}{3}=\binom43=4\). If seat 1 is not selected, choose 4 non-adjacent seats from the line 2 through 9 (8 positions), giving \(\binom{8-4+1}{4}=\binom54=5\). The total is \(4+5=9\). The line formula follows by shifting selected positions \(i_1<\cdots<i_k\) with gaps at least 2 to \(j_t=i_t-(t-1)\), producing an ordinary \(k\)-subset of \(n-k+1\) positions.</div></details>
+<p><b>Problem 4</b> <i>(Vandermonde identity)</i>. Let two disjoint groups contain \(m\) and \(n\) people. Prove that
+\[
+\sum_{k=0}^{r}\binom{m}{k}\binom{n}{r-k}=\binom{m+n}{r},
+\]
+where a binomial coefficient is interpreted as zero when its lower index is outside its valid range.</p>
+<details class="learner-disclosure"><summary>Hints</summary><div class="learner-disclosure__body"><ol><li>Count committees of size \(r\) from the combined population.</li><li>Partition committees according to the number \(k\) chosen from the first group.</li><li>Explain why these cases are disjoint and exhaustive.</li></ol></div></details>
+<details class="learner-disclosure"><summary>Solution</summary><div class="learner-disclosure__body">There are \(\binom{m+n}{r}\) committees of size \(r\) from the combined population. A committee containing exactly \(k\) people from the first group must contain \(r-k\) from the second, and there are \(\binom mk\binom n{r-k}\) such committees. As \(k\) ranges from 0 to \(r\), these cases are disjoint and cover every committee. Summing their counts gives the identity. The zero convention automatically handles values of \(k\) that are impossible for either group.</div></details>
+<p><b>Problem 5</b> <i>(counting twice)</i>. Prove that
+\[
+\sum_{k=0}^{n}\binom nk^2=\binom{2n}{n}.
+\]
+Give a combinatorial proof, not an algebraic manipulation of factorials.</p>
+<details class="learner-disclosure"><summary>Hints</summary><div class="learner-disclosure__body"><ol><li>Take two disjoint groups, each containing \(n\) people.</li><li>Count committees of size \(n\) from the combined \(2n\) people.</li><li>Partition by the number \(k\) selected from the first group.</li></ol></div></details>
+<details class="learner-disclosure"><summary>Solution</summary><div class="learner-disclosure__body">There are \(\binom{2n}{n}\) committees of size \(n\) from the two groups together. If exactly \(k\) are selected from the first group, then \(n-k\) must be selected from the second. The number is \(\binom nk\binom n{n-k}=\binom nk^2\), by symmetry of binomial coefficients. Summing over \(k=0,\ldots,n\) partitions all committees into disjoint cases and proves the identity.</div></details>
 <h3>Common mistakes</h3>
 <p>Using \(P(n,r)\) for a committee. Forgetting to divide when groups are identical. Adding instead of multiplying the independent choices.</p>`,
 quiz: [
@@ -140,6 +199,27 @@ binomial: { html: r`
 <p>For small \(h\), the first terms dominate: \((1+h)^n\approx1+nh+\binom n2h^2\). So \((1.02)^5\approx1+0.10+0.004=1.104\); the true value is 1.10408.</p>
 <h3>Illustration 8: middle term</h3>
 <p>\((x+y)^8\) has 9 terms, so the middle one is the 5th: \(\binom84x^4y^4=70x^4y^4\).</p>
+<h3>Practice</h3>
+<p>Use the general term with its index range stated explicitly. For coefficient problems, solve the exponent equation before substituting the index.</p>
+<p><b>Problem 1</b> <i>(coefficient with signs)</i>. Find the coefficient of \(x^4y^3\) in \((2x-3y)^7\).</p>
+<details class="learner-disclosure"><summary>Hints</summary><div class="learner-disclosure__body"><ol><li>In the general term, choose \(k\) copies of \(-3y\).</li><li>The power of \(y\) is \(k\), so set \(k=3\).</li><li>Keep the sign of \((-3)^3\).</li></ol></div></details>
+<details class="learner-disclosure"><summary>Solution</summary><div class="learner-disclosure__body">The general term is \(\binom7k(2x)^{7-k}(-3y)^k\). To obtain \(x^4y^3\), take \(k=3\), giving coefficient \(\binom73 2^4(-3)^3=35\cdot16\cdot(-27)=-15120\).</div></details>
+<p><b>Problem 2</b> <i>(constant term)</i>. Find the constant term in \(\left(x^2-\frac2x\right)^9\).</p>
+<details class="learner-disclosure"><summary>Hints</summary><div class="learner-disclosure__body"><ol><li>The term indexed by \(k\) has power \(x^{2(9-k)-k}\).</li><li>Set this exponent equal to zero.</li><li>Only one integer index in the range \(0\le k\le9\) satisfies the equation.</li></ol></div></details>
+<details class="learner-disclosure"><summary>Solution</summary><div class="learner-disclosure__body">The general term is \(\binom9k(x^2)^{9-k}(-2/x)^k=\binom9k(-2)^k x^{18-3k}\). A constant term requires \(18-3k=0\), so \(k=6\). Its coefficient is \(\binom96(-2)^6=84\cdot64=5376\).</div></details>
+<p><b>Problem 3</b> <i>(coefficient convolution)</i>. Find the coefficient of \(x^5\) in \((1+x)^8(1+x)^7\), and explain why the answer can also be written as a single binomial coefficient.</p>
+<details class="learner-disclosure"><summary>Hints</summary><div class="learner-disclosure__body"><ol><li>Combine the factors using the law of exponents.</li><li>Alternatively, multiply terms whose exponents add to 5.</li><li>Interpret the product as choosing 5 objects from two disjoint groups of sizes 8 and 7.</li></ol></div></details>
+<details class="learner-disclosure"><summary>Solution</summary><div class="learner-disclosure__body">Since \((1+x)^8(1+x)^7=(1+x)^{15}\), the coefficient is \(\binom{15}{5}=3003\). Expanding the product separately gives \(\sum_{k=0}^{5}\binom8k\binom7{5-k}\). This is the same count: choose 5 objects from two disjoint groups of sizes 8 and 7, partitioned by the number \(k\) chosen from the first group.</div></details>
+<p><b>Problem 4</b> <i>(lattice paths)</i>. A path from \((0,0)\) to \((4,4)\) uses only unit steps right and up. How many such paths pass through \((2,1)\)?</p>
+<details class="learner-disclosure"><summary>Hints</summary><div class="learner-disclosure__body"><ol><li>Every path through the specified point splits uniquely into an initial and a final segment.</li><li>The first segment has 2 right steps and 1 up step.</li><li>The second has 2 right steps and 3 up steps.</li></ol></div></details>
+<details class="learner-disclosure"><summary>Solution</summary><div class="learner-disclosure__body">From \((0,0)\) to \((2,1)\), there are 3 steps with 1 up step, giving \(\binom31=3\) paths. From \((2,1)\) to \((4,4)\), there are 5 steps with 2 right steps, giving \(\binom52=10\) paths. Concatenation is a bijection between a pair of such segments and a full path through \((2,1)\), so the answer is \(3\cdot10=30\).</div></details>
+<p><b>Problem 5</b> <i>(combinatorial identity)</i>. Prove the hockey-stick identity
+\[
+\sum_{j=r}^{n}\binom jr=\binom{n+1}{r+1}
+\]
+for integers \(0\le r\le n\).</p>
+<details class="learner-disclosure"><summary>Hints</summary><div class="learner-disclosure__body"><ol><li>Count subsets of size \(r+1\) from \(\{1,\ldots,n+1\}\).</li><li>Classify each subset by its largest element, say \(j+1\).</li><li>Once the largest element is fixed, choose the other \(r\) elements from the \(j\) smaller elements.</li></ol></div></details>
+<details class="learner-disclosure"><summary>Solution</summary><div class="learner-disclosure__body">There are \(\binom{n+1}{r+1}\) subsets of size \(r+1\) from \(\{1,\ldots,n+1\}\). If the largest element is \(j+1\), then the remaining \(r\) elements must be chosen from \(\{1,\ldots,j\}\), giving \(\binom jr\) subsets. The possible largest elements correspond to \(j=r,\ldots,n\). These classes are disjoint and exhaustive, so summing their sizes proves the identity.</div></details>
 <h3>Common mistakes</h3>
 <p>Forgetting that \(y\) can carry a coefficient: the \(2\) in \(2x\) is also raised to a power. Sign errors in \((x-y)^n\). Counting from \(k=1\) instead of \(0\).</p>`,
 quiz: [
@@ -157,14 +237,14 @@ quiz: [
 <p>Every share-out gives exactly one such row, and every row of 10 stars and 3 bars gives exactly one share-out. So counting share-outs is the same as counting rows.</p>
 <p>A row has \(10+3=13\) places. Choose which 3 places hold the bars and fill the rest with stars: \(\binom{13}{3}=286\).</p>
 <h3>3. The formula</h3>
-<p>The number of ways to put \(n\) identical items into \(k\) distinct boxes, empty boxes allowed, is
+<p>For integers \(n\ge0\) and \(k\ge1\), the number of ways to put \(n\) identical items into \(k\) distinct boxes, with empty boxes allowed, is
 \[\binom{n+k-1}{k-1}=\binom{n+k-1}{n}.\]
 This also counts the solutions of \(x_1+x_2+\dots+x_k=n\) in non-negative integers (where \(x_i\) is the amount in box \(i\)), and the ways to choose \(n\) objects from \(k\) types when repeats are allowed.</p>
 <h3>4. When every box must get something</h3>
-<p>If each box needs at least one item, hand one to every box first. That leaves \(n-k\) items to share freely among \(k\) boxes:
+<p>If each box needs at least one item, then \(n\ge k\) is necessary; if \(n<k\), there are no valid distributions. Hand one item to every box first. That leaves \(n-k\) items to share freely among \(k\) boxes:
 \[\binom{(n-k)+k-1}{k-1}=\binom{n-1}{k-1}.\]
 This counts the solutions of \(x_1+\dots+x_k=n\) in <i>positive</i> integers.</p>
-<p>The same trick handles any minimum amounts: set the required amounts aside, then share out what is left.</p>
+<p>The same trick handles any minimum amounts: set the required amounts aside, then share out what is left. If the required amounts already exceed \(n\), the count is zero.</p>
 <h3>5. A method</h3>
 <p><b>(1)</b> Name the boxes and say what is being shared. <b>(2)</b> Remove any guaranteed amounts so that what is left can be shared freely. <b>(3)</b> Apply \(\binom{n+k-1}{k-1}\) with the remaining \(n\). <b>(4)</b> Test the idea on a tiny case that you can list by hand.</p>
 <h3>6. When the formula does not apply</h3>
@@ -386,7 +466,7 @@ pigeonhole: { html: r`
 <p><b>Problem 3</b> <i>(constructing the boxes)</i>. Choose any 7 numbers from \(1,2,\dots,12\). Show that two of them add to 13.</p>
 <details class="learner-disclosure"><summary>Hints</summary><div class="learner-disclosure__body"><ol><li>Which pairs of numbers add to 13?</li><li>List them: \(\{1,12\},\{2,11\},\dots\). How many pairs are there?</li><li>Let each pair be a box.</li></ol></div></details>
 <details class="learner-disclosure"><summary>Solution</summary><div class="learner-disclosure__body">The numbers \(1,\dots,12\) split into the six pairs \(\{1,12\},\{2,11\},\{3,10\},\{4,9\},\{5,8\},\{6,7\}\), each adding to 13, and every number lies in exactly one pair. Seven chosen numbers go into six pairs, so two lie in the same pair, and those two add to 13. Six numbers are not enough: \(1,\dots,6\) contains no pair that adds to 13.</div></details>
-<p><b>Problem 4</b> <i>(error diagnosis)</i>. A drawer has socks in 3 colours. A student says: “Four socks are more than three colours, so four socks guarantee three of the same colour.” What is wrong? How many socks do you need?</p>
+<p><b>Problem 4</b> <i>(error diagnosis)</i>. A drawer contains at least 7 socks in 3 colours. A student says: “Four socks are more than three colours, so four socks guarantee three of the same colour.” What is wrong? What is the minimum number of socks that guarantees three of one colour?</p>
 <details class="learner-disclosure"><summary>Hints</summary><div class="learner-disclosure__body"><ol><li>What does \(N>k\) guarantee in the basic form of the principle?</li><li>To guarantee \(r\) objects in one box you need \(k(r-1)+1\) objects.</li><li>Describe the worst case with 6 socks.</li></ol></div></details>
 <details class="learner-disclosure"><summary>Solution</summary><div class="learner-disclosure__body">Four objects in three boxes guarantee only that some colour appears <i>twice</i>, not three times. To be sure of 3 of one colour you need \(3\cdot2+1=7\) socks, because 6 socks can be spread as 2 of each colour with no colour appearing 3 times, and a 7th must make one colour reach 3.</div></details>
 <p><b>Problem 5</b> <i>(transfer)</i>. Five points are placed anywhere inside or on an equilateral triangle of side 1. Show that two of them are at distance at most \(\tfrac12\).</p>
